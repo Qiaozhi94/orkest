@@ -1,0 +1,181 @@
+{
+  "contract": "StartTaskResult",
+  "schema": "../schema.json#/$defs/StartTaskResult",
+  "producer": "orkestDispatch.startTask",
+  "samples": [
+    {
+      "label": "拒绝：缺目标",
+      "value": {
+        "ok": false,
+        "code": "invalid_input",
+        "message": "先补充目标：要做什么、有什么约束、什么算做完"
+      },
+      "mutations": {
+        "dropRequired": [
+          "/ok",
+          "/code",
+          "/message"
+        ],
+        "unknownEnum": [
+          "/code"
+        ]
+      }
+    },
+    {
+      "label": "建任务并首派",
+      "value": {
+        "ok": true,
+        "task": {
+          "task_id": "tsk_fd17e9e6e5e74a4afd11f616ac2ad278961552640de00e01ceb876fcfb7c0711",
+          "goal": "给缓存层补单测",
+          "lifecycle": "open",
+          "work_state": "idle",
+          "pinned": false,
+          "starred": false,
+          "created_at": "2026-09-23T10:01:00.000Z",
+          "updated_at": "2026-09-23T10:01:00.000Z",
+          "project_id": "prj_1aaba93411fde68e495b29838e36ccd0a64a5da2560fa3557dd6718c3af65803",
+          "approval_tier": "standard",
+          "red_lines": [
+            {
+              "id": "force_push",
+              "pattern": "git push --force *",
+              "label": "强推远端",
+              "builtin": true
+            },
+            {
+              "id": "delete_outside_workspace",
+              "pattern": "rm / rmdir / unlink / find -delete（工作区外）",
+              "label": "删除工作区外文件",
+              "builtin": true
+            }
+          ],
+          "key": "ATL-1"
+        },
+        "room": {
+          "room_id": "rom_7398a1a17d3f855d4c15d54fc5594d41670a5ee4543a1750f01e7fcdea2cb570",
+          "task_id": "tsk_fd17e9e6e5e74a4afd11f616ac2ad278961552640de00e01ceb876fcfb7c0711",
+          "title": "给缓存层补单测",
+          "state": "active",
+          "created_at": "2026-09-23T10:01:00.000Z"
+        },
+        "message": {
+          "message_id": "msg_e447712005be8e16a4800c405dd80e2c842f7278233967c28d7f0395702673c8",
+          "room_id": "rom_7398a1a17d3f855d4c15d54fc5594d41670a5ee4543a1750f01e7fcdea2cb570",
+          "seq": 1,
+          "author_participant_id": "par_ee360a978f3bcb19cc3707fec3a38b27b0ce535b191b8f2a9af0d98ca8e0b1fd",
+          "body": "给缓存层补单测",
+          "mentions": [
+            "par_b6553eac9d8555dda975ffa308b02a0cdb2d65f04346e9ecdaf903a5c3a3086c"
+          ],
+          "body_digest": "096a634738444f5517017964f68d992549aeb7271871c94493ed506861476e81",
+          "created_at": "2026-09-23T10:01:00.000Z"
+        },
+        "dispatches": [
+          {
+            "dispatch_id": "dsp_2a34cba3da621121abff42304f3b5e2eacd79a53fbcb48463def1ba2ff2fe76f",
+            "room_id": "rom_7398a1a17d3f855d4c15d54fc5594d41670a5ee4543a1750f01e7fcdea2cb570",
+            "task_id": "tsk_fd17e9e6e5e74a4afd11f616ac2ad278961552640de00e01ceb876fcfb7c0711",
+            "origin": "user",
+            "source_message_id": "msg_e447712005be8e16a4800c405dd80e2c842f7278233967c28d7f0395702673c8",
+            "target_participant_id": "par_b6553eac9d8555dda975ffa308b02a0cdb2d65f04346e9ecdaf903a5c3a3086c",
+            "combo_snapshot": {
+              "executor_id": "codex",
+              "model": "m1",
+              "combo_ref": "codex//m1/",
+              "combo_label": "Codex · m1"
+            },
+            "instruction": "给缓存层补单测",
+            "context_sources": [],
+            "adoption": "pending",
+            "state": "pending_start",
+            "idempotency_key": "dsp_2a34cba3da621121abff42304f3b5e2eacd79a53fbcb48463def1ba2ff2fe76f",
+            "created_at": "2026-09-23T10:01:00.000Z",
+            "mode": "implement",
+            "mode_source": "default",
+            "context_policy": {
+              "mode": "implement",
+              "mode_source": "default",
+              "overridden": false
+            },
+            "behavior_profile_id": "builtin:implement",
+            "primitives_snapshot": {
+              "session": "continue",
+              "required_roles": [],
+              "adoption": true
+            },
+            "behavior_combo_instance_id": "bci:dsp_2a34cba3da621121abff42304f3b5e2eacd79a53fbcb48463def1ba2ff2fe76f",
+            "behavior_node_id": "implement",
+            "behavior_combo_def_version": "builtin:develop@1"
+          }
+        ]
+      },
+      "mutations": {
+        "dropRequired": [
+          "/ok",
+          "/task",
+          "/task/task_id",
+          "/task/goal",
+          "/task/lifecycle",
+          "/task/work_state",
+          "/task/pinned",
+          "/task/starred",
+          "/task/created_at",
+          "/task/updated_at",
+          "/task/red_lines/0/id",
+          "/task/red_lines/0/pattern",
+          "/task/red_lines/0/label",
+          "/task/red_lines/1/id",
+          "/task/red_lines/1/pattern",
+          "/task/red_lines/1/label",
+          "/room",
+          "/room/room_id",
+          "/room/title",
+          "/room/state",
+          "/room/created_at",
+          "/message",
+          "/message/message_id",
+          "/message/room_id",
+          "/message/seq",
+          "/message/author_participant_id",
+          "/message/body",
+          "/message/mentions",
+          "/message/body_digest",
+          "/message/created_at",
+          "/dispatches",
+          "/dispatches/0/dispatch_id",
+          "/dispatches/0/room_id",
+          "/dispatches/0/origin",
+          "/dispatches/0/target_participant_id",
+          "/dispatches/0/combo_snapshot",
+          "/dispatches/0/instruction",
+          "/dispatches/0/context_sources",
+          "/dispatches/0/adoption",
+          "/dispatches/0/state",
+          "/dispatches/0/idempotency_key",
+          "/dispatches/0/created_at",
+          "/dispatches/0/context_policy/mode",
+          "/dispatches/0/context_policy/mode_source",
+          "/dispatches/0/context_policy/overridden",
+          "/dispatches/0/primitives_snapshot/session",
+          "/dispatches/0/primitives_snapshot/required_roles",
+          "/dispatches/0/primitives_snapshot/adoption"
+        ],
+        "unknownEnum": [
+          "/task/lifecycle",
+          "/task/work_state",
+          "/task/approval_tier",
+          "/room/state",
+          "/dispatches/0/origin",
+          "/dispatches/0/adoption",
+          "/dispatches/0/state",
+          "/dispatches/0/mode",
+          "/dispatches/0/mode_source",
+          "/dispatches/0/context_policy/mode",
+          "/dispatches/0/context_policy/mode_source",
+          "/dispatches/0/primitives_snapshot/session"
+        ]
+      }
+    }
+  ]
+}

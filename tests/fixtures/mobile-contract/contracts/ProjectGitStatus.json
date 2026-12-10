@@ -1,0 +1,45 @@
+{
+  "contract": "ProjectGitStatus",
+  "schema": "../schema.json#/$defs/ProjectGitStatus",
+  "producer": "orkestProjects.projectGitStatus",
+  "samples": [
+    {
+      "label": "一处修改、一个未跟踪",
+      "value": {
+        "branch": "main",
+        "unborn": false,
+        "repoRootAbove": false,
+        "changed": [
+          {
+            "path": "README.md",
+            "kind": "modified"
+          },
+          {
+            "path": "notes.md",
+            "kind": "untracked"
+          }
+        ],
+        "count": 2,
+        "truncated": false
+      },
+      "mutations": {
+        "dropRequired": [
+          "/branch",
+          "/unborn",
+          "/repoRootAbove",
+          "/changed",
+          "/changed/0/path",
+          "/changed/0/kind",
+          "/changed/1/path",
+          "/changed/1/kind",
+          "/count",
+          "/truncated"
+        ],
+        "unknownEnum": [
+          "/changed/0/kind",
+          "/changed/1/kind"
+        ]
+      }
+    }
+  ]
+}

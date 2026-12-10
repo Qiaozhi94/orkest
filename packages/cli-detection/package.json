@@ -1,0 +1,16 @@
+{
+  "name": "@qiaozhi/orkest-cli-detection",
+  "version": "0.0.0",
+  "description": "Orkest CLI detection shapes shared by runner-local and executor plugins: detection → contract mapping and version parsing (pure functions; library, no apply)",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "dependencies": {
+    "@qiaozhi/orkest-contracts": "workspace:^"
+  }
+}

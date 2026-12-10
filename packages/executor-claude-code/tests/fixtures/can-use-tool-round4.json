@@ -1,0 +1,6 @@
+{
+  "provenance": "spikes/handoff-tool-probe/probe-result.json round4.claude.L8（2026-09-24 真实 claude CLI 实测）：宿主工具的 can_use_tool 控制请求带 tool_use_id，与 assistant 帧里 tool_use.id 一一对应。复制进本包，T027 退役 spike 后仍可用（F005 T006）。",
+  "requestKeys": ["display_name", "input", "mcp_server", "permission_suggestions", "subtype", "tool_name", "tool_use_id"],
+  "tool_name": "mcp__orkest__handoff",
+  "tool_use_id": "toolu_01Vm9XjassbkQFifKKKukMWC"
+}

@@ -1,0 +1,47 @@
+{
+  "contract": "ApprovalBatchResult",
+  "schema": "../schema.json#/$defs/ApprovalBatchResult",
+  "producer": "orkestDispatch.answerApprovalsBatch",
+  "samples": [
+    {
+      "label": "一项已答、一项拒绝",
+      "value": {
+        "ok": true,
+        "results": [
+          {
+            "executionId": "exe_d4aa9a1cc4647413c5ce7949932581166478f2a0f66b348982fcca5ccd9d985f",
+            "requestId": "rA1",
+            "outcome": "already_answered",
+            "decision": "allow",
+            "operationId": "opa_ffbac46e5d4efc2d3a6ec3db690c6ca3ca6fc602892652e998b19326d8b5f12f"
+          },
+          {
+            "executionId": "exe_d4aa9a1cc4647413c5ce7949932581166478f2a0f66b348982fcca5ccd9d985f",
+            "requestId": "rA2",
+            "outcome": "answered",
+            "decision": "deny",
+            "operationId": "opa_ce3ad68021d1899cc0c519a3ebdd63a4a0d149a60a41168affe5e77322670320"
+          }
+        ]
+      },
+      "mutations": {
+        "dropRequired": [
+          "/ok",
+          "/results",
+          "/results/0/executionId",
+          "/results/0/requestId",
+          "/results/0/outcome",
+          "/results/1/executionId",
+          "/results/1/requestId",
+          "/results/1/outcome"
+        ],
+        "unknownEnum": [
+          "/results/0/outcome",
+          "/results/0/decision",
+          "/results/1/outcome",
+          "/results/1/decision"
+        ]
+      }
+    }
+  ]
+}

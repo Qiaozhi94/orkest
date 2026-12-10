@@ -1,0 +1,113 @@
+{
+  "contract": "ExecutionStreamItem",
+  "schema": "../schema.json#/$defs/ExecutionStreamItem",
+  "producer": "orkestProjection.executionEvents（流元素）",
+  "samples": [
+    {
+      "label": "status",
+      "value": {
+        "kind": "status",
+        "seq": 1,
+        "state": "running"
+      },
+      "mutations": {
+        "dropRequired": [
+          "/kind"
+        ],
+        "unknownEnum": []
+      }
+    },
+    {
+      "label": "text",
+      "value": {
+        "kind": "text",
+        "seq": 2,
+        "delta": "先跑一遍现有测试。"
+      },
+      "mutations": {
+        "dropRequired": [
+          "/kind"
+        ],
+        "unknownEnum": []
+      }
+    },
+    {
+      "label": "tool_use",
+      "value": {
+        "kind": "tool_use",
+        "seq": 3,
+        "callId": "call-ls",
+        "name": "Bash",
+        "detailJson": "{\"command\":\"ls\"}"
+      },
+      "mutations": {
+        "dropRequired": [
+          "/kind"
+        ],
+        "unknownEnum": []
+      }
+    },
+    {
+      "label": "tool_result",
+      "value": {
+        "kind": "tool_result",
+        "seq": 4,
+        "callId": "call-ls",
+        "detailJson": "\"src\\n\"",
+        "status": "completed"
+      },
+      "mutations": {
+        "dropRequired": [
+          "/kind"
+        ],
+        "unknownEnum": []
+      }
+    },
+    {
+      "label": "approval_request",
+      "value": {
+        "kind": "approval_request",
+        "seq": 5,
+        "requestId": "rA1",
+        "approvalKind": "command_execution",
+        "detailJson": "{}"
+      },
+      "mutations": {
+        "dropRequired": [
+          "/kind"
+        ],
+        "unknownEnum": []
+      }
+    },
+    {
+      "label": "approval_request",
+      "value": {
+        "kind": "approval_request",
+        "seq": 6,
+        "requestId": "rA2",
+        "approvalKind": "command_execution",
+        "detailJson": "{}"
+      },
+      "mutations": {
+        "dropRequired": [
+          "/kind"
+        ],
+        "unknownEnum": []
+      }
+    },
+    {
+      "label": "text",
+      "value": {
+        "kind": "text",
+        "seq": 7,
+        "delta": "测试全部通过。"
+      },
+      "mutations": {
+        "dropRequired": [
+          "/kind"
+        ],
+        "unknownEnum": []
+      }
+    }
+  ]
+}

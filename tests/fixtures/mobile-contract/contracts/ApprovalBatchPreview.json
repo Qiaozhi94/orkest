@@ -1,0 +1,85 @@
+{
+  "contract": "ApprovalBatchPreview",
+  "schema": "../schema.json#/$defs/ApprovalBatchPreview",
+  "producer": "orkestDispatch.previewApprovalBatch",
+  "samples": [
+    {
+      "label": "全部任务",
+      "value": {
+        "ok": true,
+        "token": "apb_fixture",
+        "items": [
+          {
+            "executionId": "exe_d4aa9a1cc4647413c5ce7949932581166478f2a0f66b348982fcca5ccd9d985f",
+            "sessionId": "ses_af3961ce2eaf45d886b5a6ea4f1fbbf63be3a999bdb9ac8b270bf56c4767b633",
+            "requestId": "rA1",
+            "dispatchId": "dsp_2a34cba3da621121abff42304f3b5e2eacd79a53fbcb48463def1ba2ff2fe76f",
+            "roomId": "rom_7398a1a17d3f855d4c15d54fc5594d41670a5ee4543a1750f01e7fcdea2cb570",
+            "taskId": "tsk_fd17e9e6e5e74a4afd11f616ac2ad278961552640de00e01ceb876fcfb7c0711",
+            "subject": {
+              "tool": "Bash",
+              "call_id": "call-test",
+              "command": "npm test",
+              "cwd": "/fixture/demo-repo",
+              "cwd_source": "reported"
+            },
+            "askReason": "no_rule",
+            "combo": {
+              "executor_id": "codex",
+              "model": "m1",
+              "combo_ref": "codex//m1/",
+              "combo_label": "Codex · m1"
+            }
+          },
+          {
+            "executionId": "exe_d4aa9a1cc4647413c5ce7949932581166478f2a0f66b348982fcca5ccd9d985f",
+            "sessionId": "ses_af3961ce2eaf45d886b5a6ea4f1fbbf63be3a999bdb9ac8b270bf56c4767b633",
+            "requestId": "rA2",
+            "dispatchId": "dsp_2a34cba3da621121abff42304f3b5e2eacd79a53fbcb48463def1ba2ff2fe76f",
+            "roomId": "rom_7398a1a17d3f855d4c15d54fc5594d41670a5ee4543a1750f01e7fcdea2cb570",
+            "taskId": "tsk_fd17e9e6e5e74a4afd11f616ac2ad278961552640de00e01ceb876fcfb7c0711",
+            "subject": {
+              "tool": "Bash",
+              "call_id": "call-lint",
+              "command": "npm run lint",
+              "cwd": "/fixture/demo-repo",
+              "cwd_source": "reported"
+            },
+            "askReason": "no_rule",
+            "combo": {
+              "executor_id": "codex",
+              "model": "m1",
+              "combo_ref": "codex//m1/",
+              "combo_label": "Codex · m1"
+            }
+          }
+        ]
+      },
+      "mutations": {
+        "dropRequired": [
+          "/ok",
+          "/token",
+          "/items",
+          "/items/0/executionId",
+          "/items/0/sessionId",
+          "/items/0/requestId",
+          "/items/0/dispatchId",
+          "/items/0/roomId",
+          "/items/0/subject/tool",
+          "/items/0/subject/cwd_source",
+          "/items/1/executionId",
+          "/items/1/sessionId",
+          "/items/1/requestId",
+          "/items/1/dispatchId",
+          "/items/1/roomId",
+          "/items/1/subject/tool",
+          "/items/1/subject/cwd_source"
+        ],
+        "unknownEnum": [
+          "/items/0/subject/cwd_source",
+          "/items/1/subject/cwd_source"
+        ]
+      }
+    }
+  ]
+}

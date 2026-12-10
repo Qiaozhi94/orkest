@@ -1,0 +1,7 @@
+# F013 FR-009：@qiaozhi/orkest-executor-opencode 的 bundle 层——以 bundle 层装入后，这些行在 dsh 插件面板里按包列出、可整包启停，
+# 配置可经 dsh 设置写进 profile 用户层（命令行覆盖层插入的行写不进，F013 T001 ①）。行 id 与旧 dogfood.patch.yml 一致。
+# 清单与行以 bundle/optional-bundles.json 为准（executor-shared/tests/bundle-manifest.test.ts 锁定）。
+
+- insert:
+    - id: orkest-executor-opencode
+      name: '@qiaozhi/orkest-executor-opencode'

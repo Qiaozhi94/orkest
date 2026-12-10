@@ -1,0 +1,23 @@
+{
+  "contract": "ProjectFileContent",
+  "schema": "../schema.json#/$defs/ProjectFileContent",
+  "producer": "orkestProjects.readProjectFile",
+  "samples": [
+    {
+      "label": "README.md",
+      "value": {
+        "path": "README.md",
+        "content": "# 示例\n\n安装：npm i\n",
+        "size": 25
+      },
+      "mutations": {
+        "dropRequired": [
+          "/path",
+          "/content",
+          "/size"
+        ],
+        "unknownEnum": []
+      }
+    }
+  ]
+}

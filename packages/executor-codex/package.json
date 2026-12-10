@@ -1,0 +1,33 @@
+{
+  "name": "@qiaozhi/orkest-executor-codex",
+  "version": "0.0.0",
+  "description": "Orkest Codex executor adapter: the codex app-server protocol family (handshake, threads, turns, steering, interrupts, approvals, account) mapped onto the unified ExecutorEvent stream",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  },
+  "files": [
+    "src",
+    "cordis.patch.yml"
+  ],
+  "dependencies": {
+    "@deepseek-ai/schemastery": "3.19.0",
+    "@qiaozhi/orkest-cli-detection": "workspace:^",
+    "@qiaozhi/orkest-contracts": "workspace:^",
+    "@qiaozhi/orkest-runner-local": "workspace:^",
+    "smol-toml": "1.6.0"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "4.1.0"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "4.1.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

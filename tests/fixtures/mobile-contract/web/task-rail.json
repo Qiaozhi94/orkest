@@ -1,0 +1,1181 @@
+{
+  "timeZone": "Asia/Shanghai",
+  "now": 1790157600000,
+  "model": "taskRailModel(rows, view)",
+  "source": "packages/core-ui/src/client/views/rail/task-rail-model.ts",
+  "cases": [
+    {
+      "name": "正常视图·最近更新：置顶 → 按项目（分节内最近活动倒序）→ 未归属项目；不含已归档",
+      "input": {
+        "rows": [
+          {
+            "taskId": "tsk_01",
+            "key": "ATL-01",
+            "title": "置顶的发布清单",
+            "goal": "目标 tsk_01",
+            "roomId": "rom_tsk_01",
+            "status": "waiting_approval",
+            "lifecycle": "open",
+            "pinned": true,
+            "starred": false,
+            "needsAttention": true,
+            "attentionCount": 2,
+            "createdAt": "2026-09-21T08:00:00.000Z",
+            "lastActivityAt": "2026-09-23T09:55:00.000Z"
+          },
+          {
+            "taskId": "tsk_02",
+            "key": "ATL-02",
+            "title": "Alpha 缓存层",
+            "goal": "目标 tsk_02",
+            "roomId": "rom_tsk_02",
+            "status": "running",
+            "lifecycle": "open",
+            "pinned": false,
+            "starred": false,
+            "needsAttention": false,
+            "attentionCount": 0,
+            "createdAt": "2026-09-22T00:40:00.000Z",
+            "lastActivityAt": "2026-09-23T09:58:00.000Z",
+            "projectId": "prj_alpha",
+            "projectTitle": "Alpha"
+          },
+          {
+            "taskId": "tsk_03",
+            "key": "ATL-03",
+            "title": "Alpha 文档",
+            "goal": "目标 tsk_03",
+            "roomId": "rom_tsk_03",
+            "status": "completed",
+            "lifecycle": "open",
+            "pinned": false,
+            "starred": false,
+            "needsAttention": false,
+            "attentionCount": 0,
+            "createdAt": "2026-09-23T08:20:00.000Z",
+            "lastActivityAt": "2026-09-23T05:00:00.000Z",
+            "projectId": "prj_alpha",
+            "projectTitle": "Alpha"
+          },
+          {
+            "taskId": "tsk_04",
+            "key": "ATL-04",
+            "title": "Beta 迁移",
+            "goal": "目标 tsk_04",
+            "roomId": "rom_tsk_04",
+            "status": "failed",
+            "lifecycle": "open",
+            "pinned": false,
+            "starred": false,
+            "needsAttention": false,
+            "attentionCount": 0,
+            "createdAt": "2026-09-23T09:10:00.000Z",
+            "lastActivityAt": "2026-09-23T09:30:00.000Z",
+            "projectId": "prj_beta",
+            "projectTitle": "Beta"
+          },
+          {
+            "taskId": "tsk_05",
+            "key": "ATL-05",
+            "title": "未归属的调研",
+            "goal": "目标 tsk_05",
+            "roomId": "rom_tsk_05",
+            "status": "waiting_input",
+            "lifecycle": "open",
+            "pinned": false,
+            "starred": false,
+            "needsAttention": false,
+            "attentionCount": 0,
+            "createdAt": "2026-09-23T09:50:00.000Z",
+            "lastActivityAt": "2026-09-23T08:00:00.000Z"
+          },
+          {
+            "taskId": "tsk_06",
+            "key": "ATL-06",
+            "title": "同时刻 A",
+            "goal": "目标 tsk_06",
+            "roomId": "rom_tsk_06",
+            "status": "not_dispatched",
+            "lifecycle": "open",
+            "pinned": false,
+            "starred": false,
+            "needsAttention": false,
+            "attentionCount": 0,
+            "createdAt": "2026-09-23T03:20:00.000Z",
+            "lastActivityAt": "2026-09-23T06:40:00.000Z"
+          },
+          {
+            "taskId": "tsk_07",
+            "key": "ATL-07",
+            "title": "同时刻 B",
+            "goal": "目标 tsk_07",
+            "roomId": "rom_tsk_07",
+            "status": "not_dispatched",
+            "lifecycle": "open",
+            "pinned": false,
+            "starred": false,
+            "needsAttention": false,
+            "attentionCount": 0,
+            "createdAt": "2026-09-23T03:20:00.000Z",
+            "lastActivityAt": "2026-09-23T06:40:00.000Z"
+          },
+          {
+            "taskId": "tsk_08",
+            "key": "ATL-08",
+            "title": "已归档的旧任务",
+            "goal": "目标 tsk_08",
+            "roomId": "rom_tsk_08",
+            "status": "not_dispatched",
+            "lifecycle": "archived",
+            "pinned": false,
+            "starred": false,
+            "needsAttention": false,
+            "attentionCount": 0,
+            "createdAt": "2026-09-17T04:00:00.000Z",
+            "lastActivityAt": "2026-09-20T15:20:00.000Z"
+          },
+          {
+            "taskId": "tsk_09",
+            "key": "ATL-09",
+            "title": "已归档的项目任务",
+            "goal": "目标 tsk_09",
+            "roomId": "rom_tsk_09",
+            "status": "not_dispatched",
+            "lifecycle": "archived",
+            "pinned": false,
+            "starred": false,
+            "needsAttention": false,
+            "attentionCount": 0,
+            "createdAt": "2026-09-17T20:40:00.000Z",
+            "lastActivityAt": "2026-09-21T08:00:00.000Z",
+            "projectId": "prj_alpha",
+            "projectTitle": "Alpha"
+          },
+          {
+            "taskId": "tsk_10",
+            "key": "ATL-10",
+            "title": "已关闭的任务",
+            "goal": "目标 tsk_10",
+            "roomId": "rom_tsk_10",
+            "status": "completed",
+            "lifecycle": "closed",
+            "pinned": false,
+            "starred": false,
+            "needsAttention": false,
+            "attentionCount": 0,
+            "createdAt": "2026-09-22T22:20:00.000Z",
+            "lastActivityAt": "2026-09-23T08:30:00.000Z"
+          }
+        ],
+        "view": {
+          "sort": "updated",
+          "archived": false
+        }
+      },
+      "output": {
+        "sections": [
+          {
+            "key": "pinned",
+            "title": "置顶",
+            "rows": [
+              {
+                "taskId": "tsk_01",
+                "key": "ATL-01",
+                "title": "置顶的发布清单",
+                "goal": "目标 tsk_01",
+                "roomId": "rom_tsk_01",
+                "status": "waiting_approval",
+                "lifecycle": "open",
+                "pinned": true,
+                "starred": false,
+                "needsAttention": true,
+                "attentionCount": 2,
+                "createdAt": "2026-09-21T08:00:00.000Z",
+                "lastActivityAt": "2026-09-23T09:55:00.000Z"
+              }
+            ]
+          },
+          {
+            "key": "project:prj_alpha",
+            "title": "Alpha",
+            "rows": [
+              {
+                "taskId": "tsk_02",
+                "key": "ATL-02",
+                "title": "Alpha 缓存层",
+                "goal": "目标 tsk_02",
+                "roomId": "rom_tsk_02",
+                "status": "running",
+                "lifecycle": "open",
+                "pinned": false,
+                "starred": false,
+                "needsAttention": false,
+                "attentionCount": 0,
+                "createdAt": "2026-09-22T00:40:00.000Z",
+                "lastActivityAt": "2026-09-23T09:58:00.000Z",
+                "projectId": "prj_alpha",
+                "projectTitle": "Alpha"
+              },
+              {
+                "taskId": "tsk_03",
+                "key": "ATL-03",
+                "title": "Alpha 文档",
+                "goal": "目标 tsk_03",
+                "roomId": "rom_tsk_03",
+                "status": "completed",
+                "lifecycle": "open",
+                "pinned": false,
+                "starred": false,
+                "needsAttention": false,
+                "attentionCount": 0,
+                "createdAt": "2026-09-23T08:20:00.000Z",
+                "lastActivityAt": "2026-09-23T05:00:00.000Z",
+                "projectId": "prj_alpha",
+                "projectTitle": "Alpha"
+              }
+            ]
+          },
+          {
+            "key": "project:prj_beta",
+            "title": "Beta",
+            "rows": [
+              {
+                "taskId": "tsk_04",
+                "key": "ATL-04",
+                "title": "Beta 迁移",
+                "goal": "目标 tsk_04",
+                "roomId": "rom_tsk_04",
+                "status": "failed",
+                "lifecycle": "open",
+                "pinned": false,
+                "starred": false,
+                "needsAttention": false,
+                "attentionCount": 0,
+                "createdAt": "2026-09-23T09:10:00.000Z",
+                "lastActivityAt": "2026-09-23T09:30:00.000Z",
+                "projectId": "prj_beta",
+                "projectTitle": "Beta"
+              }
+            ]
+          },
+          {
+            "key": "tasks",
+            "title": "未归属项目",
+            "rows": [
+              {
+                "taskId": "tsk_10",
+                "key": "ATL-10",
+                "title": "已关闭的任务",
+                "goal": "目标 tsk_10",
+                "roomId": "rom_tsk_10",
+                "status": "completed",
+                "lifecycle": "closed",
+                "pinned": false,
+                "starred": false,
+                "needsAttention": false,
+                "attentionCount": 0,
+                "createdAt": "2026-09-22T22:20:00.000Z",
+                "lastActivityAt": "2026-09-23T08:30:00.000Z"
+              },
+              {
+                "taskId": "tsk_05",
+                "key": "ATL-05",
+                "title": "未归属的调研",
+                "goal": "目标 tsk_05",
+                "roomId": "rom_tsk_05",
+                "status": "waiting_input",
+                "lifecycle": "open",
+                "pinned": false,
+                "starred": false,
+                "needsAttention": false,
+                "attentionCount": 0,
+                "createdAt": "2026-09-23T09:50:00.000Z",
+                "lastActivityAt": "2026-09-23T08:00:00.000Z"
+              },
+              {
+                "taskId": "tsk_06",
+                "key": "ATL-06",
+                "title": "同时刻 A",
+                "goal": "目标 tsk_06",
+                "roomId": "rom_tsk_06",
+                "status": "not_dispatched",
+                "lifecycle": "open",
+                "pinned": false,
+                "starred": false,
+                "needsAttention": false,
+                "attentionCount": 0,
+                "createdAt": "2026-09-23T03:20:00.000Z",
+                "lastActivityAt": "2026-09-23T06:40:00.000Z"
+              },
+              {
+                "taskId": "tsk_07",
+                "key": "ATL-07",
+                "title": "同时刻 B",
+                "goal": "目标 tsk_07",
+                "roomId": "rom_tsk_07",
+                "status": "not_dispatched",
+                "lifecycle": "open",
+                "pinned": false,
+                "starred": false,
+                "needsAttention": false,
+                "attentionCount": 0,
+                "createdAt": "2026-09-23T03:20:00.000Z",
+                "lastActivityAt": "2026-09-23T06:40:00.000Z"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "正常视图·创建时间：同一份行按创建时间倒序，同值按 taskId",
+      "input": {
+        "rows": [
+          {
+            "taskId": "tsk_01",
+            "key": "ATL-01",
+            "title": "置顶的发布清单",
+            "goal": "目标 tsk_01",
+            "roomId": "rom_tsk_01",
+            "status": "waiting_approval",
+            "lifecycle": "open",
+            "pinned": true,
+            "starred": false,
+            "needsAttention": true,
+            "attentionCount": 2,
+            "createdAt": "2026-09-21T08:00:00.000Z",
+            "lastActivityAt": "2026-09-23T09:55:00.000Z"
+          },
+          {
+            "taskId": "tsk_02",
+            "key": "ATL-02",
+            "title": "Alpha 缓存层",
+            "goal": "目标 tsk_02",
+            "roomId": "rom_tsk_02",
+            "status": "running",
+            "lifecycle": "open",
+            "pinned": false,
+            "starred": false,
+            "needsAttention": false,
+            "attentionCount": 0,
+            "createdAt": "2026-09-22T00:40:00.000Z",
+            "lastActivityAt": "2026-09-23T09:58:00.000Z",
+            "projectId": "prj_alpha",
+            "projectTitle": "Alpha"
+          },
+          {
+            "taskId": "tsk_03",
+            "key": "ATL-03",
+            "title": "Alpha 文档",
+            "goal": "目标 tsk_03",
+            "roomId": "rom_tsk_03",
+            "status": "completed",
+            "lifecycle": "open",
+            "pinned": false,
+            "starred": false,
+            "needsAttention": false,
+            "attentionCount": 0,
+            "createdAt": "2026-09-23T08:20:00.000Z",
+            "lastActivityAt": "2026-09-23T05:00:00.000Z",
+            "projectId": "prj_alpha",
+            "projectTitle": "Alpha"
+          },
+          {
+            "taskId": "tsk_04",
+            "key": "ATL-04",
+            "title": "Beta 迁移",
+            "goal": "目标 tsk_04",
+            "roomId": "rom_tsk_04",
+            "status": "failed",
+            "lifecycle": "open",
+            "pinned": false,
+            "starred": false,
+            "needsAttention": false,
+            "attentionCount": 0,
+            "createdAt": "2026-09-23T09:10:00.000Z",
+            "lastActivityAt": "2026-09-23T09:30:00.000Z",
+            "projectId": "prj_beta",
+            "projectTitle": "Beta"
+          },
+          {
+            "taskId": "tsk_05",
+            "key": "ATL-05",
+            "title": "未归属的调研",
+            "goal": "目标 tsk_05",
+            "roomId": "rom_tsk_05",
+            "status": "waiting_input",
+            "lifecycle": "open",
+            "pinned": false,
+            "starred": false,
+            "needsAttention": false,
+            "attentionCount": 0,
+            "createdAt": "2026-09-23T09:50:00.000Z",
+            "lastActivityAt": "2026-09-23T08:00:00.000Z"
+          },
+          {
+            "taskId": "tsk_06",
+            "key": "ATL-06",
+            "title": "同时刻 A",
+            "goal": "目标 tsk_06",
+            "roomId": "rom_tsk_06",
+            "status": "not_dispatched",
+            "lifecycle": "open",
+            "pinned": false,
+            "starred": false,
+            "needsAttention": false,
+            "attentionCount": 0,
+            "createdAt": "2026-09-23T03:20:00.000Z",
+            "lastActivityAt": "2026-09-23T06:40:00.000Z"
+          },
+          {
+            "taskId": "tsk_07",
+            "key": "ATL-07",
+            "title": "同时刻 B",
+            "goal": "目标 tsk_07",
+            "roomId": "rom_tsk_07",
+            "status": "not_dispatched",
+            "lifecycle": "open",
+            "pinned": false,
+            "starred": false,
+            "needsAttention": false,
+            "attentionCount": 0,
+            "createdAt": "2026-09-23T03:20:00.000Z",
+            "lastActivityAt": "2026-09-23T06:40:00.000Z"
+          },
+          {
+            "taskId": "tsk_08",
+            "key": "ATL-08",
+            "title": "已归档的旧任务",
+            "goal": "目标 tsk_08",
+            "roomId": "rom_tsk_08",
+            "status": "not_dispatched",
+            "lifecycle": "archived",
+            "pinned": false,
+            "starred": false,
+            "needsAttention": false,
+            "attentionCount": 0,
+            "createdAt": "2026-09-17T04:00:00.000Z",
+            "lastActivityAt": "2026-09-20T15:20:00.000Z"
+          },
+          {
+            "taskId": "tsk_09",
+            "key": "ATL-09",
+            "title": "已归档的项目任务",
+            "goal": "目标 tsk_09",
+            "roomId": "rom_tsk_09",
+            "status": "not_dispatched",
+            "lifecycle": "archived",
+            "pinned": false,
+            "starred": false,
+            "needsAttention": false,
+            "attentionCount": 0,
+            "createdAt": "2026-09-17T20:40:00.000Z",
+            "lastActivityAt": "2026-09-21T08:00:00.000Z",
+            "projectId": "prj_alpha",
+            "projectTitle": "Alpha"
+          },
+          {
+            "taskId": "tsk_10",
+            "key": "ATL-10",
+            "title": "已关闭的任务",
+            "goal": "目标 tsk_10",
+            "roomId": "rom_tsk_10",
+            "status": "completed",
+            "lifecycle": "closed",
+            "pinned": false,
+            "starred": false,
+            "needsAttention": false,
+            "attentionCount": 0,
+            "createdAt": "2026-09-22T22:20:00.000Z",
+            "lastActivityAt": "2026-09-23T08:30:00.000Z"
+          }
+        ],
+        "view": {
+          "sort": "created",
+          "archived": false
+        }
+      },
+      "output": {
+        "sections": [
+          {
+            "key": "pinned",
+            "title": "置顶",
+            "rows": [
+              {
+                "taskId": "tsk_01",
+                "key": "ATL-01",
+                "title": "置顶的发布清单",
+                "goal": "目标 tsk_01",
+                "roomId": "rom_tsk_01",
+                "status": "waiting_approval",
+                "lifecycle": "open",
+                "pinned": true,
+                "starred": false,
+                "needsAttention": true,
+                "attentionCount": 2,
+                "createdAt": "2026-09-21T08:00:00.000Z",
+                "lastActivityAt": "2026-09-23T09:55:00.000Z"
+              }
+            ]
+          },
+          {
+            "key": "project:prj_alpha",
+            "title": "Alpha",
+            "rows": [
+              {
+                "taskId": "tsk_03",
+                "key": "ATL-03",
+                "title": "Alpha 文档",
+                "goal": "目标 tsk_03",
+                "roomId": "rom_tsk_03",
+                "status": "completed",
+                "lifecycle": "open",
+                "pinned": false,
+                "starred": false,
+                "needsAttention": false,
+                "attentionCount": 0,
+                "createdAt": "2026-09-23T08:20:00.000Z",
+                "lastActivityAt": "2026-09-23T05:00:00.000Z",
+                "projectId": "prj_alpha",
+                "projectTitle": "Alpha"
+              },
+              {
+                "taskId": "tsk_02",
+                "key": "ATL-02",
+                "title": "Alpha 缓存层",
+                "goal": "目标 tsk_02",
+                "roomId": "rom_tsk_02",
+                "status": "running",
+                "lifecycle": "open",
+                "pinned": false,
+                "starred": false,
+                "needsAttention": false,
+                "attentionCount": 0,
+                "createdAt": "2026-09-22T00:40:00.000Z",
+                "lastActivityAt": "2026-09-23T09:58:00.000Z",
+                "projectId": "prj_alpha",
+                "projectTitle": "Alpha"
+              }
+            ]
+          },
+          {
+            "key": "project:prj_beta",
+            "title": "Beta",
+            "rows": [
+              {
+                "taskId": "tsk_04",
+                "key": "ATL-04",
+                "title": "Beta 迁移",
+                "goal": "目标 tsk_04",
+                "roomId": "rom_tsk_04",
+                "status": "failed",
+                "lifecycle": "open",
+                "pinned": false,
+                "starred": false,
+                "needsAttention": false,
+                "attentionCount": 0,
+                "createdAt": "2026-09-23T09:10:00.000Z",
+                "lastActivityAt": "2026-09-23T09:30:00.000Z",
+                "projectId": "prj_beta",
+                "projectTitle": "Beta"
+              }
+            ]
+          },
+          {
+            "key": "tasks",
+            "title": "未归属项目",
+            "rows": [
+              {
+                "taskId": "tsk_05",
+                "key": "ATL-05",
+                "title": "未归属的调研",
+                "goal": "目标 tsk_05",
+                "roomId": "rom_tsk_05",
+                "status": "waiting_input",
+                "lifecycle": "open",
+                "pinned": false,
+                "starred": false,
+                "needsAttention": false,
+                "attentionCount": 0,
+                "createdAt": "2026-09-23T09:50:00.000Z",
+                "lastActivityAt": "2026-09-23T08:00:00.000Z"
+              },
+              {
+                "taskId": "tsk_06",
+                "key": "ATL-06",
+                "title": "同时刻 A",
+                "goal": "目标 tsk_06",
+                "roomId": "rom_tsk_06",
+                "status": "not_dispatched",
+                "lifecycle": "open",
+                "pinned": false,
+                "starred": false,
+                "needsAttention": false,
+                "attentionCount": 0,
+                "createdAt": "2026-09-23T03:20:00.000Z",
+                "lastActivityAt": "2026-09-23T06:40:00.000Z"
+              },
+              {
+                "taskId": "tsk_07",
+                "key": "ATL-07",
+                "title": "同时刻 B",
+                "goal": "目标 tsk_07",
+                "roomId": "rom_tsk_07",
+                "status": "not_dispatched",
+                "lifecycle": "open",
+                "pinned": false,
+                "starred": false,
+                "needsAttention": false,
+                "attentionCount": 0,
+                "createdAt": "2026-09-23T03:20:00.000Z",
+                "lastActivityAt": "2026-09-23T06:40:00.000Z"
+              },
+              {
+                "taskId": "tsk_10",
+                "key": "ATL-10",
+                "title": "已关闭的任务",
+                "goal": "目标 tsk_10",
+                "roomId": "rom_tsk_10",
+                "status": "completed",
+                "lifecycle": "closed",
+                "pinned": false,
+                "starred": false,
+                "needsAttention": false,
+                "attentionCount": 0,
+                "createdAt": "2026-09-22T22:20:00.000Z",
+                "lastActivityAt": "2026-09-23T08:30:00.000Z"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "没有项目：只有「置顶 / 任务」两节",
+      "input": {
+        "rows": [
+          {
+            "taskId": "tsk_01",
+            "key": "ATL-01",
+            "title": "置顶的发布清单",
+            "goal": "目标 tsk_01",
+            "roomId": "rom_tsk_01",
+            "status": "waiting_approval",
+            "lifecycle": "open",
+            "pinned": true,
+            "starred": false,
+            "needsAttention": true,
+            "attentionCount": 2,
+            "createdAt": "2026-09-21T08:00:00.000Z",
+            "lastActivityAt": "2026-09-23T09:55:00.000Z"
+          },
+          {
+            "taskId": "tsk_05",
+            "key": "ATL-05",
+            "title": "未归属的调研",
+            "goal": "目标 tsk_05",
+            "roomId": "rom_tsk_05",
+            "status": "waiting_input",
+            "lifecycle": "open",
+            "pinned": false,
+            "starred": false,
+            "needsAttention": false,
+            "attentionCount": 0,
+            "createdAt": "2026-09-23T09:50:00.000Z",
+            "lastActivityAt": "2026-09-23T08:00:00.000Z"
+          },
+          {
+            "taskId": "tsk_06",
+            "key": "ATL-06",
+            "title": "同时刻 A",
+            "goal": "目标 tsk_06",
+            "roomId": "rom_tsk_06",
+            "status": "not_dispatched",
+            "lifecycle": "open",
+            "pinned": false,
+            "starred": false,
+            "needsAttention": false,
+            "attentionCount": 0,
+            "createdAt": "2026-09-23T03:20:00.000Z",
+            "lastActivityAt": "2026-09-23T06:40:00.000Z"
+          },
+          {
+            "taskId": "tsk_07",
+            "key": "ATL-07",
+            "title": "同时刻 B",
+            "goal": "目标 tsk_07",
+            "roomId": "rom_tsk_07",
+            "status": "not_dispatched",
+            "lifecycle": "open",
+            "pinned": false,
+            "starred": false,
+            "needsAttention": false,
+            "attentionCount": 0,
+            "createdAt": "2026-09-23T03:20:00.000Z",
+            "lastActivityAt": "2026-09-23T06:40:00.000Z"
+          },
+          {
+            "taskId": "tsk_08",
+            "key": "ATL-08",
+            "title": "已归档的旧任务",
+            "goal": "目标 tsk_08",
+            "roomId": "rom_tsk_08",
+            "status": "not_dispatched",
+            "lifecycle": "archived",
+            "pinned": false,
+            "starred": false,
+            "needsAttention": false,
+            "attentionCount": 0,
+            "createdAt": "2026-09-17T04:00:00.000Z",
+            "lastActivityAt": "2026-09-20T15:20:00.000Z"
+          },
+          {
+            "taskId": "tsk_10",
+            "key": "ATL-10",
+            "title": "已关闭的任务",
+            "goal": "目标 tsk_10",
+            "roomId": "rom_tsk_10",
+            "status": "completed",
+            "lifecycle": "closed",
+            "pinned": false,
+            "starred": false,
+            "needsAttention": false,
+            "attentionCount": 0,
+            "createdAt": "2026-09-22T22:20:00.000Z",
+            "lastActivityAt": "2026-09-23T08:30:00.000Z"
+          }
+        ],
+        "view": {
+          "sort": "updated",
+          "archived": false
+        }
+      },
+      "output": {
+        "sections": [
+          {
+            "key": "pinned",
+            "title": "置顶",
+            "rows": [
+              {
+                "taskId": "tsk_01",
+                "key": "ATL-01",
+                "title": "置顶的发布清单",
+                "goal": "目标 tsk_01",
+                "roomId": "rom_tsk_01",
+                "status": "waiting_approval",
+                "lifecycle": "open",
+                "pinned": true,
+                "starred": false,
+                "needsAttention": true,
+                "attentionCount": 2,
+                "createdAt": "2026-09-21T08:00:00.000Z",
+                "lastActivityAt": "2026-09-23T09:55:00.000Z"
+              }
+            ]
+          },
+          {
+            "key": "tasks",
+            "title": "任务",
+            "rows": [
+              {
+                "taskId": "tsk_10",
+                "key": "ATL-10",
+                "title": "已关闭的任务",
+                "goal": "目标 tsk_10",
+                "roomId": "rom_tsk_10",
+                "status": "completed",
+                "lifecycle": "closed",
+                "pinned": false,
+                "starred": false,
+                "needsAttention": false,
+                "attentionCount": 0,
+                "createdAt": "2026-09-22T22:20:00.000Z",
+                "lastActivityAt": "2026-09-23T08:30:00.000Z"
+              },
+              {
+                "taskId": "tsk_05",
+                "key": "ATL-05",
+                "title": "未归属的调研",
+                "goal": "目标 tsk_05",
+                "roomId": "rom_tsk_05",
+                "status": "waiting_input",
+                "lifecycle": "open",
+                "pinned": false,
+                "starred": false,
+                "needsAttention": false,
+                "attentionCount": 0,
+                "createdAt": "2026-09-23T09:50:00.000Z",
+                "lastActivityAt": "2026-09-23T08:00:00.000Z"
+              },
+              {
+                "taskId": "tsk_06",
+                "key": "ATL-06",
+                "title": "同时刻 A",
+                "goal": "目标 tsk_06",
+                "roomId": "rom_tsk_06",
+                "status": "not_dispatched",
+                "lifecycle": "open",
+                "pinned": false,
+                "starred": false,
+                "needsAttention": false,
+                "attentionCount": 0,
+                "createdAt": "2026-09-23T03:20:00.000Z",
+                "lastActivityAt": "2026-09-23T06:40:00.000Z"
+              },
+              {
+                "taskId": "tsk_07",
+                "key": "ATL-07",
+                "title": "同时刻 B",
+                "goal": "目标 tsk_07",
+                "roomId": "rom_tsk_07",
+                "status": "not_dispatched",
+                "lifecycle": "open",
+                "pinned": false,
+                "starred": false,
+                "needsAttention": false,
+                "attentionCount": 0,
+                "createdAt": "2026-09-23T03:20:00.000Z",
+                "lastActivityAt": "2026-09-23T06:40:00.000Z"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "归档视图：只列已归档，标题带计数",
+      "input": {
+        "rows": [
+          {
+            "taskId": "tsk_01",
+            "key": "ATL-01",
+            "title": "置顶的发布清单",
+            "goal": "目标 tsk_01",
+            "roomId": "rom_tsk_01",
+            "status": "waiting_approval",
+            "lifecycle": "open",
+            "pinned": true,
+            "starred": false,
+            "needsAttention": true,
+            "attentionCount": 2,
+            "createdAt": "2026-09-21T08:00:00.000Z",
+            "lastActivityAt": "2026-09-23T09:55:00.000Z"
+          },
+          {
+            "taskId": "tsk_02",
+            "key": "ATL-02",
+            "title": "Alpha 缓存层",
+            "goal": "目标 tsk_02",
+            "roomId": "rom_tsk_02",
+            "status": "running",
+            "lifecycle": "open",
+            "pinned": false,
+            "starred": false,
+            "needsAttention": false,
+            "attentionCount": 0,
+            "createdAt": "2026-09-22T00:40:00.000Z",
+            "lastActivityAt": "2026-09-23T09:58:00.000Z",
+            "projectId": "prj_alpha",
+            "projectTitle": "Alpha"
+          },
+          {
+            "taskId": "tsk_03",
+            "key": "ATL-03",
+            "title": "Alpha 文档",
+            "goal": "目标 tsk_03",
+            "roomId": "rom_tsk_03",
+            "status": "completed",
+            "lifecycle": "open",
+            "pinned": false,
+            "starred": false,
+            "needsAttention": false,
+            "attentionCount": 0,
+            "createdAt": "2026-09-23T08:20:00.000Z",
+            "lastActivityAt": "2026-09-23T05:00:00.000Z",
+            "projectId": "prj_alpha",
+            "projectTitle": "Alpha"
+          },
+          {
+            "taskId": "tsk_04",
+            "key": "ATL-04",
+            "title": "Beta 迁移",
+            "goal": "目标 tsk_04",
+            "roomId": "rom_tsk_04",
+            "status": "failed",
+            "lifecycle": "open",
+            "pinned": false,
+            "starred": false,
+            "needsAttention": false,
+            "attentionCount": 0,
+            "createdAt": "2026-09-23T09:10:00.000Z",
+            "lastActivityAt": "2026-09-23T09:30:00.000Z",
+            "projectId": "prj_beta",
+            "projectTitle": "Beta"
+          },
+          {
+            "taskId": "tsk_05",
+            "key": "ATL-05",
+            "title": "未归属的调研",
+            "goal": "目标 tsk_05",
+            "roomId": "rom_tsk_05",
+            "status": "waiting_input",
+            "lifecycle": "open",
+            "pinned": false,
+            "starred": false,
+            "needsAttention": false,
+            "attentionCount": 0,
+            "createdAt": "2026-09-23T09:50:00.000Z",
+            "lastActivityAt": "2026-09-23T08:00:00.000Z"
+          },
+          {
+            "taskId": "tsk_06",
+            "key": "ATL-06",
+            "title": "同时刻 A",
+            "goal": "目标 tsk_06",
+            "roomId": "rom_tsk_06",
+            "status": "not_dispatched",
+            "lifecycle": "open",
+            "pinned": false,
+            "starred": false,
+            "needsAttention": false,
+            "attentionCount": 0,
+            "createdAt": "2026-09-23T03:20:00.000Z",
+            "lastActivityAt": "2026-09-23T06:40:00.000Z"
+          },
+          {
+            "taskId": "tsk_07",
+            "key": "ATL-07",
+            "title": "同时刻 B",
+            "goal": "目标 tsk_07",
+            "roomId": "rom_tsk_07",
+            "status": "not_dispatched",
+            "lifecycle": "open",
+            "pinned": false,
+            "starred": false,
+            "needsAttention": false,
+            "attentionCount": 0,
+            "createdAt": "2026-09-23T03:20:00.000Z",
+            "lastActivityAt": "2026-09-23T06:40:00.000Z"
+          },
+          {
+            "taskId": "tsk_08",
+            "key": "ATL-08",
+            "title": "已归档的旧任务",
+            "goal": "目标 tsk_08",
+            "roomId": "rom_tsk_08",
+            "status": "not_dispatched",
+            "lifecycle": "archived",
+            "pinned": false,
+            "starred": false,
+            "needsAttention": false,
+            "attentionCount": 0,
+            "createdAt": "2026-09-17T04:00:00.000Z",
+            "lastActivityAt": "2026-09-20T15:20:00.000Z"
+          },
+          {
+            "taskId": "tsk_09",
+            "key": "ATL-09",
+            "title": "已归档的项目任务",
+            "goal": "目标 tsk_09",
+            "roomId": "rom_tsk_09",
+            "status": "not_dispatched",
+            "lifecycle": "archived",
+            "pinned": false,
+            "starred": false,
+            "needsAttention": false,
+            "attentionCount": 0,
+            "createdAt": "2026-09-17T20:40:00.000Z",
+            "lastActivityAt": "2026-09-21T08:00:00.000Z",
+            "projectId": "prj_alpha",
+            "projectTitle": "Alpha"
+          },
+          {
+            "taskId": "tsk_10",
+            "key": "ATL-10",
+            "title": "已关闭的任务",
+            "goal": "目标 tsk_10",
+            "roomId": "rom_tsk_10",
+            "status": "completed",
+            "lifecycle": "closed",
+            "pinned": false,
+            "starred": false,
+            "needsAttention": false,
+            "attentionCount": 0,
+            "createdAt": "2026-09-22T22:20:00.000Z",
+            "lastActivityAt": "2026-09-23T08:30:00.000Z"
+          }
+        ],
+        "view": {
+          "sort": "updated",
+          "archived": true
+        }
+      },
+      "output": {
+        "archiveHeader": "归档任务 · 2",
+        "sections": [
+          {
+            "key": "tasks",
+            "title": "",
+            "rows": [
+              {
+                "taskId": "tsk_09",
+                "key": "ATL-09",
+                "title": "已归档的项目任务",
+                "goal": "目标 tsk_09",
+                "roomId": "rom_tsk_09",
+                "status": "not_dispatched",
+                "lifecycle": "archived",
+                "pinned": false,
+                "starred": false,
+                "needsAttention": false,
+                "attentionCount": 0,
+                "createdAt": "2026-09-17T20:40:00.000Z",
+                "lastActivityAt": "2026-09-21T08:00:00.000Z",
+                "projectId": "prj_alpha",
+                "projectTitle": "Alpha"
+              },
+              {
+                "taskId": "tsk_08",
+                "key": "ATL-08",
+                "title": "已归档的旧任务",
+                "goal": "目标 tsk_08",
+                "roomId": "rom_tsk_08",
+                "status": "not_dispatched",
+                "lifecycle": "archived",
+                "pinned": false,
+                "starred": false,
+                "needsAttention": false,
+                "attentionCount": 0,
+                "createdAt": "2026-09-17T04:00:00.000Z",
+                "lastActivityAt": "2026-09-20T15:20:00.000Z"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "归档视图·空",
+      "input": {
+        "rows": [
+          {
+            "taskId": "tsk_01",
+            "key": "ATL-01",
+            "title": "置顶的发布清单",
+            "goal": "目标 tsk_01",
+            "roomId": "rom_tsk_01",
+            "status": "waiting_approval",
+            "lifecycle": "open",
+            "pinned": true,
+            "starred": false,
+            "needsAttention": true,
+            "attentionCount": 2,
+            "createdAt": "2026-09-21T08:00:00.000Z",
+            "lastActivityAt": "2026-09-23T09:55:00.000Z"
+          },
+          {
+            "taskId": "tsk_05",
+            "key": "ATL-05",
+            "title": "未归属的调研",
+            "goal": "目标 tsk_05",
+            "roomId": "rom_tsk_05",
+            "status": "waiting_input",
+            "lifecycle": "open",
+            "pinned": false,
+            "starred": false,
+            "needsAttention": false,
+            "attentionCount": 0,
+            "createdAt": "2026-09-23T09:50:00.000Z",
+            "lastActivityAt": "2026-09-23T08:00:00.000Z"
+          },
+          {
+            "taskId": "tsk_06",
+            "key": "ATL-06",
+            "title": "同时刻 A",
+            "goal": "目标 tsk_06",
+            "roomId": "rom_tsk_06",
+            "status": "not_dispatched",
+            "lifecycle": "open",
+            "pinned": false,
+            "starred": false,
+            "needsAttention": false,
+            "attentionCount": 0,
+            "createdAt": "2026-09-23T03:20:00.000Z",
+            "lastActivityAt": "2026-09-23T06:40:00.000Z"
+          },
+          {
+            "taskId": "tsk_07",
+            "key": "ATL-07",
+            "title": "同时刻 B",
+            "goal": "目标 tsk_07",
+            "roomId": "rom_tsk_07",
+            "status": "not_dispatched",
+            "lifecycle": "open",
+            "pinned": false,
+            "starred": false,
+            "needsAttention": false,
+            "attentionCount": 0,
+            "createdAt": "2026-09-23T03:20:00.000Z",
+            "lastActivityAt": "2026-09-23T06:40:00.000Z"
+          },
+          {
+            "taskId": "tsk_10",
+            "key": "ATL-10",
+            "title": "已关闭的任务",
+            "goal": "目标 tsk_10",
+            "roomId": "rom_tsk_10",
+            "status": "completed",
+            "lifecycle": "closed",
+            "pinned": false,
+            "starred": false,
+            "needsAttention": false,
+            "attentionCount": 0,
+            "createdAt": "2026-09-22T22:20:00.000Z",
+            "lastActivityAt": "2026-09-23T08:30:00.000Z"
+          }
+        ],
+        "view": {
+          "sort": "created",
+          "archived": true
+        }
+      },
+      "output": {
+        "archiveHeader": "归档任务 · 0",
+        "sections": [
+          {
+            "key": "tasks",
+            "title": "",
+            "rows": [],
+            "empty": "暂无归档任务"
+          }
+        ]
+      }
+    },
+    {
+      "name": "正常视图·空：两节的空态文案",
+      "input": {
+        "rows": [],
+        "view": {
+          "sort": "updated",
+          "archived": false
+        }
+      },
+      "output": {
+        "sections": [
+          {
+            "key": "pinned",
+            "title": "置顶",
+            "rows": [],
+            "empty": "暂无置顶任务"
+          },
+          {
+            "key": "tasks",
+            "title": "任务",
+            "rows": [],
+            "empty": "暂无任务"
+          }
+        ]
+      }
+    }
+  ]
+}

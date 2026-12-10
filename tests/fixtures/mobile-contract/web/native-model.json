@@ -1,0 +1,1349 @@
+{
+  "timeZone": "Asia/Shanghai",
+  "now": 1790157600000,
+  "model": "nativeOpenable / nativeRowsOf / nativeSearchRowsOf（native-model.ts）+ nativeNoticeOf（surface-model.ts）",
+  "source": "packages/core-ui/src/client/views/threads/native-model.ts",
+  "cases": [
+    {
+      "name": "nativeOpenable n_plain",
+      "input": {
+        "fn": "nativeOpenable",
+        "id": "n_plain",
+        "member": {
+          "state": "ready",
+          "ids": [
+            "ses_member"
+          ],
+          "covered": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_win"
+          ]
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "nativeOpenable ses_member",
+      "input": {
+        "fn": "nativeOpenable",
+        "id": "ses_member",
+        "member": {
+          "state": "ready",
+          "ids": [
+            "ses_member"
+          ],
+          "covered": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_win"
+          ]
+        }
+      },
+      "output": false
+    },
+    {
+      "name": "nativeOpenable n_sub",
+      "input": {
+        "fn": "nativeOpenable",
+        "id": "n_sub",
+        "member": {
+          "state": "ready",
+          "ids": [
+            "ses_member"
+          ],
+          "covered": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_win"
+          ]
+        },
+        "origin": "subagent"
+      },
+      "output": false
+    },
+    {
+      "name": "nativeOpenable n_late",
+      "input": {
+        "fn": "nativeOpenable",
+        "id": "n_late",
+        "member": {
+          "state": "ready",
+          "ids": [
+            "ses_member"
+          ],
+          "covered": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_win"
+          ]
+        }
+      },
+      "output": false
+    },
+    {
+      "name": "nativeOpenable n_plain",
+      "input": {
+        "fn": "nativeOpenable",
+        "id": "n_plain",
+        "member": {
+          "state": "ready",
+          "ids": [
+            "ses_member"
+          ]
+        }
+      },
+      "output": true
+    },
+    {
+      "name": "nativeOpenable n_plain",
+      "input": {
+        "fn": "nativeOpenable",
+        "id": "n_plain",
+        "member": {
+          "state": "unknown"
+        }
+      },
+      "output": false
+    },
+    {
+      "name": "nativeOpenable n_plain",
+      "input": {
+        "fn": "nativeOpenable",
+        "id": "n_plain",
+        "member": {
+          "state": "unknown",
+          "reason": "Core 未就绪"
+        }
+      },
+      "output": false
+    },
+    {
+      "name": "nativeRowsOf：默认不含已归档，按最近更新倒序，副行是 dsh · 工作目录末段",
+      "input": {
+        "fn": "nativeRowsOf",
+        "list": {
+          "phase": "ready",
+          "ids": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_late",
+            "n_win"
+          ],
+          "byId": {
+            "n_plain": {
+              "id": "n_plain",
+              "displayTitle": "dsh 会话 n_plain",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790155200000,
+              "cwd": "/fixture/projects/alpha/"
+            },
+            "n_running": {
+              "id": "n_running",
+              "displayTitle": "查依赖冲突",
+              "running": true,
+              "blank": false,
+              "updatedAt": 1790157360000,
+              "cwd": "/fixture/projects/beta"
+            },
+            "ses_member": {
+              "id": "ses_member",
+              "displayTitle": "dsh 会话 ses_member",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157540000
+            },
+            "n_sub": {
+              "id": "n_sub",
+              "displayTitle": "dsh 会话 n_sub",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157480000,
+              "origin": "subagent"
+            },
+            "n_blank": {
+              "id": "n_blank",
+              "displayTitle": "dsh 会话 n_blank",
+              "running": false,
+              "blank": true,
+              "updatedAt": 1790157240000
+            },
+            "n_archived": {
+              "id": "n_archived",
+              "displayTitle": "dsh 会话 n_archived",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790121600000,
+              "cwd": "/fixture/projects/old"
+            },
+            "n_pinned": {
+              "id": "n_pinned",
+              "displayTitle": "dsh 会话 n_pinned",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790103600000
+            },
+            "n_late": {
+              "id": "n_late",
+              "displayTitle": "dsh 会话 n_late",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157600000
+            },
+            "n_win": {
+              "id": "n_win",
+              "displayTitle": "dsh 会话 n_win",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790153400000,
+              "cwd": "C:\\fixture\\repo"
+            }
+          }
+        },
+        "workspaces": {
+          "items": [
+            {
+              "workspaceId": "w_alpha",
+              "path": "/fixture/projects/alpha",
+              "sessionIds": [
+                "n_plain",
+                "n_running"
+              ],
+              "updatedAt": "2026-09-23T09:20:00.000Z"
+            }
+          ],
+          "archivedSessionIds": [
+            "n_archived"
+          ],
+          "pinnedSessionIds": [
+            "n_pinned"
+          ]
+        },
+        "member": {
+          "state": "ready",
+          "ids": [
+            "ses_member"
+          ],
+          "covered": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_win"
+          ]
+        },
+        "opts": {
+          "archived": false
+        }
+      },
+      "output": [
+        {
+          "id": "n_running",
+          "title": "查依赖冲突",
+          "subtitle": "dsh · beta",
+          "updatedAt": 1790157360000,
+          "running": true,
+          "archived": false,
+          "pinned": false
+        },
+        {
+          "id": "n_plain",
+          "title": "dsh 会话 n_plain",
+          "subtitle": "dsh · alpha",
+          "updatedAt": 1790155200000,
+          "running": false,
+          "archived": false,
+          "pinned": false
+        },
+        {
+          "id": "n_win",
+          "title": "dsh 会话 n_win",
+          "subtitle": "dsh · repo",
+          "updatedAt": 1790153400000,
+          "running": false,
+          "archived": false,
+          "pinned": false
+        },
+        {
+          "id": "n_pinned",
+          "title": "dsh 会话 n_pinned",
+          "subtitle": "dsh",
+          "updatedAt": 1790103600000,
+          "running": false,
+          "archived": false,
+          "pinned": true
+        }
+      ]
+    },
+    {
+      "name": "nativeRowsOf：archived = true 把已归档的加回并标记",
+      "input": {
+        "fn": "nativeRowsOf",
+        "list": {
+          "phase": "ready",
+          "ids": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_late",
+            "n_win"
+          ],
+          "byId": {
+            "n_plain": {
+              "id": "n_plain",
+              "displayTitle": "dsh 会话 n_plain",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790155200000,
+              "cwd": "/fixture/projects/alpha/"
+            },
+            "n_running": {
+              "id": "n_running",
+              "displayTitle": "查依赖冲突",
+              "running": true,
+              "blank": false,
+              "updatedAt": 1790157360000,
+              "cwd": "/fixture/projects/beta"
+            },
+            "ses_member": {
+              "id": "ses_member",
+              "displayTitle": "dsh 会话 ses_member",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157540000
+            },
+            "n_sub": {
+              "id": "n_sub",
+              "displayTitle": "dsh 会话 n_sub",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157480000,
+              "origin": "subagent"
+            },
+            "n_blank": {
+              "id": "n_blank",
+              "displayTitle": "dsh 会话 n_blank",
+              "running": false,
+              "blank": true,
+              "updatedAt": 1790157240000
+            },
+            "n_archived": {
+              "id": "n_archived",
+              "displayTitle": "dsh 会话 n_archived",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790121600000,
+              "cwd": "/fixture/projects/old"
+            },
+            "n_pinned": {
+              "id": "n_pinned",
+              "displayTitle": "dsh 会话 n_pinned",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790103600000
+            },
+            "n_late": {
+              "id": "n_late",
+              "displayTitle": "dsh 会话 n_late",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157600000
+            },
+            "n_win": {
+              "id": "n_win",
+              "displayTitle": "dsh 会话 n_win",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790153400000,
+              "cwd": "C:\\fixture\\repo"
+            }
+          }
+        },
+        "workspaces": {
+          "items": [
+            {
+              "workspaceId": "w_alpha",
+              "path": "/fixture/projects/alpha",
+              "sessionIds": [
+                "n_plain",
+                "n_running"
+              ],
+              "updatedAt": "2026-09-23T09:20:00.000Z"
+            }
+          ],
+          "archivedSessionIds": [
+            "n_archived"
+          ],
+          "pinnedSessionIds": [
+            "n_pinned"
+          ]
+        },
+        "member": {
+          "state": "ready",
+          "ids": [
+            "ses_member"
+          ],
+          "covered": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_win"
+          ]
+        },
+        "opts": {
+          "archived": true
+        }
+      },
+      "output": [
+        {
+          "id": "n_running",
+          "title": "查依赖冲突",
+          "subtitle": "dsh · beta",
+          "updatedAt": 1790157360000,
+          "running": true,
+          "archived": false,
+          "pinned": false
+        },
+        {
+          "id": "n_plain",
+          "title": "dsh 会话 n_plain",
+          "subtitle": "dsh · alpha",
+          "updatedAt": 1790155200000,
+          "running": false,
+          "archived": false,
+          "pinned": false
+        },
+        {
+          "id": "n_win",
+          "title": "dsh 会话 n_win",
+          "subtitle": "dsh · repo",
+          "updatedAt": 1790153400000,
+          "running": false,
+          "archived": false,
+          "pinned": false
+        },
+        {
+          "id": "n_archived",
+          "title": "dsh 会话 n_archived",
+          "subtitle": "dsh · old",
+          "updatedAt": 1790121600000,
+          "running": false,
+          "archived": true,
+          "pinned": false
+        },
+        {
+          "id": "n_pinned",
+          "title": "dsh 会话 n_pinned",
+          "subtitle": "dsh",
+          "updatedAt": 1790103600000,
+          "running": false,
+          "archived": false,
+          "pinned": true
+        }
+      ]
+    },
+    {
+      "name": "nativeRowsOf：空白会话只在选中时列出",
+      "input": {
+        "fn": "nativeRowsOf",
+        "list": {
+          "phase": "ready",
+          "ids": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_late",
+            "n_win"
+          ],
+          "byId": {
+            "n_plain": {
+              "id": "n_plain",
+              "displayTitle": "dsh 会话 n_plain",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790155200000,
+              "cwd": "/fixture/projects/alpha/"
+            },
+            "n_running": {
+              "id": "n_running",
+              "displayTitle": "查依赖冲突",
+              "running": true,
+              "blank": false,
+              "updatedAt": 1790157360000,
+              "cwd": "/fixture/projects/beta"
+            },
+            "ses_member": {
+              "id": "ses_member",
+              "displayTitle": "dsh 会话 ses_member",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157540000
+            },
+            "n_sub": {
+              "id": "n_sub",
+              "displayTitle": "dsh 会话 n_sub",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157480000,
+              "origin": "subagent"
+            },
+            "n_blank": {
+              "id": "n_blank",
+              "displayTitle": "dsh 会话 n_blank",
+              "running": false,
+              "blank": true,
+              "updatedAt": 1790157240000
+            },
+            "n_archived": {
+              "id": "n_archived",
+              "displayTitle": "dsh 会话 n_archived",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790121600000,
+              "cwd": "/fixture/projects/old"
+            },
+            "n_pinned": {
+              "id": "n_pinned",
+              "displayTitle": "dsh 会话 n_pinned",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790103600000
+            },
+            "n_late": {
+              "id": "n_late",
+              "displayTitle": "dsh 会话 n_late",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157600000
+            },
+            "n_win": {
+              "id": "n_win",
+              "displayTitle": "dsh 会话 n_win",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790153400000,
+              "cwd": "C:\\fixture\\repo"
+            }
+          }
+        },
+        "workspaces": {
+          "items": [
+            {
+              "workspaceId": "w_alpha",
+              "path": "/fixture/projects/alpha",
+              "sessionIds": [
+                "n_plain",
+                "n_running"
+              ],
+              "updatedAt": "2026-09-23T09:20:00.000Z"
+            }
+          ],
+          "archivedSessionIds": [
+            "n_archived"
+          ],
+          "pinnedSessionIds": [
+            "n_pinned"
+          ]
+        },
+        "member": {
+          "state": "ready",
+          "ids": [
+            "ses_member"
+          ],
+          "covered": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_win"
+          ]
+        },
+        "opts": {
+          "archived": false,
+          "selectedId": "n_blank"
+        }
+      },
+      "output": [
+        {
+          "id": "n_running",
+          "title": "查依赖冲突",
+          "subtitle": "dsh · beta",
+          "updatedAt": 1790157360000,
+          "running": true,
+          "archived": false,
+          "pinned": false
+        },
+        {
+          "id": "n_blank",
+          "title": "dsh 会话 n_blank",
+          "subtitle": "dsh",
+          "updatedAt": 1790157240000,
+          "running": false,
+          "archived": false,
+          "pinned": false
+        },
+        {
+          "id": "n_plain",
+          "title": "dsh 会话 n_plain",
+          "subtitle": "dsh · alpha",
+          "updatedAt": 1790155200000,
+          "running": false,
+          "archived": false,
+          "pinned": false
+        },
+        {
+          "id": "n_win",
+          "title": "dsh 会话 n_win",
+          "subtitle": "dsh · repo",
+          "updatedAt": 1790153400000,
+          "running": false,
+          "archived": false,
+          "pinned": false
+        },
+        {
+          "id": "n_pinned",
+          "title": "dsh 会话 n_pinned",
+          "subtitle": "dsh",
+          "updatedAt": 1790103600000,
+          "running": false,
+          "archived": false,
+          "pinned": true
+        }
+      ]
+    },
+    {
+      "name": "nativeRowsOf：标题搜索（不区分大小写、去首尾空白）",
+      "input": {
+        "fn": "nativeRowsOf",
+        "list": {
+          "phase": "ready",
+          "ids": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_late",
+            "n_win"
+          ],
+          "byId": {
+            "n_plain": {
+              "id": "n_plain",
+              "displayTitle": "dsh 会话 n_plain",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790155200000,
+              "cwd": "/fixture/projects/alpha/"
+            },
+            "n_running": {
+              "id": "n_running",
+              "displayTitle": "查依赖冲突",
+              "running": true,
+              "blank": false,
+              "updatedAt": 1790157360000,
+              "cwd": "/fixture/projects/beta"
+            },
+            "ses_member": {
+              "id": "ses_member",
+              "displayTitle": "dsh 会话 ses_member",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157540000
+            },
+            "n_sub": {
+              "id": "n_sub",
+              "displayTitle": "dsh 会话 n_sub",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157480000,
+              "origin": "subagent"
+            },
+            "n_blank": {
+              "id": "n_blank",
+              "displayTitle": "dsh 会话 n_blank",
+              "running": false,
+              "blank": true,
+              "updatedAt": 1790157240000
+            },
+            "n_archived": {
+              "id": "n_archived",
+              "displayTitle": "dsh 会话 n_archived",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790121600000,
+              "cwd": "/fixture/projects/old"
+            },
+            "n_pinned": {
+              "id": "n_pinned",
+              "displayTitle": "dsh 会话 n_pinned",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790103600000
+            },
+            "n_late": {
+              "id": "n_late",
+              "displayTitle": "dsh 会话 n_late",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157600000
+            },
+            "n_win": {
+              "id": "n_win",
+              "displayTitle": "dsh 会话 n_win",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790153400000,
+              "cwd": "C:\\fixture\\repo"
+            }
+          }
+        },
+        "workspaces": {
+          "items": [
+            {
+              "workspaceId": "w_alpha",
+              "path": "/fixture/projects/alpha",
+              "sessionIds": [
+                "n_plain",
+                "n_running"
+              ],
+              "updatedAt": "2026-09-23T09:20:00.000Z"
+            }
+          ],
+          "archivedSessionIds": [
+            "n_archived"
+          ],
+          "pinnedSessionIds": [
+            "n_pinned"
+          ]
+        },
+        "member": {
+          "state": "ready",
+          "ids": [
+            "ses_member"
+          ],
+          "covered": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_win"
+          ]
+        },
+        "opts": {
+          "archived": false,
+          "query": "  依赖 "
+        }
+      },
+      "output": [
+        {
+          "id": "n_running",
+          "title": "查依赖冲突",
+          "subtitle": "dsh · beta",
+          "updatedAt": 1790157360000,
+          "running": true,
+          "archived": false,
+          "pinned": false
+        }
+      ]
+    },
+    {
+      "name": "nativeRowsOf：清单未覆盖缺省时按全覆盖（n_late 照列）",
+      "input": {
+        "fn": "nativeRowsOf",
+        "list": {
+          "phase": "ready",
+          "ids": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_late",
+            "n_win"
+          ],
+          "byId": {
+            "n_plain": {
+              "id": "n_plain",
+              "displayTitle": "dsh 会话 n_plain",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790155200000,
+              "cwd": "/fixture/projects/alpha/"
+            },
+            "n_running": {
+              "id": "n_running",
+              "displayTitle": "查依赖冲突",
+              "running": true,
+              "blank": false,
+              "updatedAt": 1790157360000,
+              "cwd": "/fixture/projects/beta"
+            },
+            "ses_member": {
+              "id": "ses_member",
+              "displayTitle": "dsh 会话 ses_member",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157540000
+            },
+            "n_sub": {
+              "id": "n_sub",
+              "displayTitle": "dsh 会话 n_sub",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157480000,
+              "origin": "subagent"
+            },
+            "n_blank": {
+              "id": "n_blank",
+              "displayTitle": "dsh 会话 n_blank",
+              "running": false,
+              "blank": true,
+              "updatedAt": 1790157240000
+            },
+            "n_archived": {
+              "id": "n_archived",
+              "displayTitle": "dsh 会话 n_archived",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790121600000,
+              "cwd": "/fixture/projects/old"
+            },
+            "n_pinned": {
+              "id": "n_pinned",
+              "displayTitle": "dsh 会话 n_pinned",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790103600000
+            },
+            "n_late": {
+              "id": "n_late",
+              "displayTitle": "dsh 会话 n_late",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157600000
+            },
+            "n_win": {
+              "id": "n_win",
+              "displayTitle": "dsh 会话 n_win",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790153400000,
+              "cwd": "C:\\fixture\\repo"
+            }
+          }
+        },
+        "workspaces": {
+          "items": [
+            {
+              "workspaceId": "w_alpha",
+              "path": "/fixture/projects/alpha",
+              "sessionIds": [
+                "n_plain",
+                "n_running"
+              ],
+              "updatedAt": "2026-09-23T09:20:00.000Z"
+            }
+          ],
+          "archivedSessionIds": [
+            "n_archived"
+          ],
+          "pinnedSessionIds": [
+            "n_pinned"
+          ]
+        },
+        "member": {
+          "state": "ready",
+          "ids": [
+            "ses_member"
+          ]
+        },
+        "opts": {
+          "archived": false
+        }
+      },
+      "output": [
+        {
+          "id": "n_late",
+          "title": "dsh 会话 n_late",
+          "subtitle": "dsh",
+          "updatedAt": 1790157600000,
+          "running": false,
+          "archived": false,
+          "pinned": false
+        },
+        {
+          "id": "n_running",
+          "title": "查依赖冲突",
+          "subtitle": "dsh · beta",
+          "updatedAt": 1790157360000,
+          "running": true,
+          "archived": false,
+          "pinned": false
+        },
+        {
+          "id": "n_plain",
+          "title": "dsh 会话 n_plain",
+          "subtitle": "dsh · alpha",
+          "updatedAt": 1790155200000,
+          "running": false,
+          "archived": false,
+          "pinned": false
+        },
+        {
+          "id": "n_win",
+          "title": "dsh 会话 n_win",
+          "subtitle": "dsh · repo",
+          "updatedAt": 1790153400000,
+          "running": false,
+          "archived": false,
+          "pinned": false
+        },
+        {
+          "id": "n_pinned",
+          "title": "dsh 会话 n_pinned",
+          "subtitle": "dsh",
+          "updatedAt": 1790103600000,
+          "running": false,
+          "archived": false,
+          "pinned": true
+        }
+      ]
+    },
+    {
+      "name": "nativeRowsOf：清单读取中一个都不列",
+      "input": {
+        "fn": "nativeRowsOf",
+        "list": {
+          "phase": "ready",
+          "ids": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_late",
+            "n_win"
+          ],
+          "byId": {
+            "n_plain": {
+              "id": "n_plain",
+              "displayTitle": "dsh 会话 n_plain",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790155200000,
+              "cwd": "/fixture/projects/alpha/"
+            },
+            "n_running": {
+              "id": "n_running",
+              "displayTitle": "查依赖冲突",
+              "running": true,
+              "blank": false,
+              "updatedAt": 1790157360000,
+              "cwd": "/fixture/projects/beta"
+            },
+            "ses_member": {
+              "id": "ses_member",
+              "displayTitle": "dsh 会话 ses_member",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157540000
+            },
+            "n_sub": {
+              "id": "n_sub",
+              "displayTitle": "dsh 会话 n_sub",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157480000,
+              "origin": "subagent"
+            },
+            "n_blank": {
+              "id": "n_blank",
+              "displayTitle": "dsh 会话 n_blank",
+              "running": false,
+              "blank": true,
+              "updatedAt": 1790157240000
+            },
+            "n_archived": {
+              "id": "n_archived",
+              "displayTitle": "dsh 会话 n_archived",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790121600000,
+              "cwd": "/fixture/projects/old"
+            },
+            "n_pinned": {
+              "id": "n_pinned",
+              "displayTitle": "dsh 会话 n_pinned",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790103600000
+            },
+            "n_late": {
+              "id": "n_late",
+              "displayTitle": "dsh 会话 n_late",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157600000
+            },
+            "n_win": {
+              "id": "n_win",
+              "displayTitle": "dsh 会话 n_win",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790153400000,
+              "cwd": "C:\\fixture\\repo"
+            }
+          }
+        },
+        "workspaces": {
+          "items": [
+            {
+              "workspaceId": "w_alpha",
+              "path": "/fixture/projects/alpha",
+              "sessionIds": [
+                "n_plain",
+                "n_running"
+              ],
+              "updatedAt": "2026-09-23T09:20:00.000Z"
+            }
+          ],
+          "archivedSessionIds": [
+            "n_archived"
+          ],
+          "pinnedSessionIds": [
+            "n_pinned"
+          ]
+        },
+        "member": {
+          "state": "unknown"
+        },
+        "opts": {
+          "archived": false
+        }
+      },
+      "output": []
+    },
+    {
+      "name": "nativeSearchRowsOf：与默认视图同一判定，不含已归档",
+      "input": {
+        "fn": "nativeSearchRowsOf",
+        "list": {
+          "phase": "ready",
+          "ids": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_late",
+            "n_win"
+          ],
+          "byId": {
+            "n_plain": {
+              "id": "n_plain",
+              "displayTitle": "dsh 会话 n_plain",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790155200000,
+              "cwd": "/fixture/projects/alpha/"
+            },
+            "n_running": {
+              "id": "n_running",
+              "displayTitle": "查依赖冲突",
+              "running": true,
+              "blank": false,
+              "updatedAt": 1790157360000,
+              "cwd": "/fixture/projects/beta"
+            },
+            "ses_member": {
+              "id": "ses_member",
+              "displayTitle": "dsh 会话 ses_member",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157540000
+            },
+            "n_sub": {
+              "id": "n_sub",
+              "displayTitle": "dsh 会话 n_sub",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157480000,
+              "origin": "subagent"
+            },
+            "n_blank": {
+              "id": "n_blank",
+              "displayTitle": "dsh 会话 n_blank",
+              "running": false,
+              "blank": true,
+              "updatedAt": 1790157240000
+            },
+            "n_archived": {
+              "id": "n_archived",
+              "displayTitle": "dsh 会话 n_archived",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790121600000,
+              "cwd": "/fixture/projects/old"
+            },
+            "n_pinned": {
+              "id": "n_pinned",
+              "displayTitle": "dsh 会话 n_pinned",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790103600000
+            },
+            "n_late": {
+              "id": "n_late",
+              "displayTitle": "dsh 会话 n_late",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157600000
+            },
+            "n_win": {
+              "id": "n_win",
+              "displayTitle": "dsh 会话 n_win",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790153400000,
+              "cwd": "C:\\fixture\\repo"
+            }
+          }
+        },
+        "workspaces": {
+          "items": [
+            {
+              "workspaceId": "w_alpha",
+              "path": "/fixture/projects/alpha",
+              "sessionIds": [
+                "n_plain",
+                "n_running"
+              ],
+              "updatedAt": "2026-09-23T09:20:00.000Z"
+            }
+          ],
+          "archivedSessionIds": [
+            "n_archived"
+          ],
+          "pinnedSessionIds": [
+            "n_pinned"
+          ]
+        },
+        "member": {
+          "state": "ready",
+          "ids": [
+            "ses_member"
+          ],
+          "covered": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_win"
+          ]
+        }
+      },
+      "output": [
+        {
+          "id": "n_running",
+          "title": "查依赖冲突",
+          "lastActivityAt": "2026-09-23T09:56:00.000Z"
+        },
+        {
+          "id": "n_plain",
+          "title": "dsh 会话 n_plain",
+          "lastActivityAt": "2026-09-23T09:20:00.000Z"
+        },
+        {
+          "id": "n_win",
+          "title": "dsh 会话 n_win",
+          "lastActivityAt": "2026-09-23T08:50:00.000Z"
+        },
+        {
+          "id": "n_pinned",
+          "title": "dsh 会话 n_pinned",
+          "lastActivityAt": "2026-09-22T19:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "name": "nativeRowsOf：目录还没到（list 缺省）",
+      "input": {
+        "fn": "nativeRowsOf",
+        "member": {
+          "state": "ready",
+          "ids": [
+            "ses_member"
+          ],
+          "covered": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_win"
+          ]
+        },
+        "opts": {
+          "archived": false
+        }
+      },
+      "output": []
+    },
+    {
+      "name": "nativeNoticeOf：dsh 会话服务缺席",
+      "input": {
+        "fn": "nativeNoticeOf",
+        "category": "solo",
+        "sessionsPresent": false,
+        "member": {
+          "state": "ready",
+          "ids": [
+            "ses_member"
+          ],
+          "covered": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_win"
+          ]
+        }
+      },
+      "output": {
+        "kind": "missing",
+        "text": "dsh 会话服务未就绪，暂时无法列出 dsh 会话"
+      }
+    },
+    {
+      "name": "nativeNoticeOf：清单读取中",
+      "input": {
+        "fn": "nativeNoticeOf",
+        "category": "solo",
+        "sessionsPresent": true,
+        "member": {
+          "state": "unknown"
+        }
+      },
+      "output": {
+        "kind": "loading",
+        "text": "正在读取成员会话清单，dsh 会话稍后显示…"
+      }
+    },
+    {
+      "name": "nativeNoticeOf：清单读取失败（带原因）",
+      "input": {
+        "fn": "nativeNoticeOf",
+        "category": "solo",
+        "sessionsPresent": true,
+        "member": {
+          "state": "unknown",
+          "reason": "Core 未就绪"
+        }
+      },
+      "output": {
+        "kind": "unknown",
+        "text": "读不到成员会话清单，暂不显示 dsh 会话（Core 未就绪）"
+      }
+    },
+    {
+      "name": "nativeNoticeOf：清单就绪不出说明（null）",
+      "input": {
+        "fn": "nativeNoticeOf",
+        "category": "solo",
+        "sessionsPresent": true,
+        "member": {
+          "state": "ready",
+          "ids": [
+            "ses_member"
+          ],
+          "covered": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_win"
+          ]
+        }
+      },
+      "output": null
+    },
+    {
+      "name": "nativeNoticeOf：任务档不出说明（null）",
+      "input": {
+        "fn": "nativeNoticeOf",
+        "category": "task",
+        "sessionsPresent": false,
+        "member": {
+          "state": "unknown"
+        }
+      },
+      "output": null
+    }
+  ]
+}

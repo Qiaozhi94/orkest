@@ -1,0 +1,15 @@
+{
+  // dsh-typert-generator 的「工作区根」：参与 Typert 生成的包经 project references 登记（包须位于 packages/ 下）。
+  // protocol 经 paths 指向 packages/typert-protocol-types 的类型镜像——生成器只认工作区里登记的 protocol 包为
+  // @Remote 的来源（F003 T041 实测）；运行时加载的永远是真包。
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "types": ["node"],
+    "lib": ["ES2023", "DOM"],
+    "paths": { "@deepseek-ai/dsh-typert-protocol": ["./packages/typert-protocol-types/src/index.ts"] }
+  },
+  "files": [],
+  "references": [{ "path": "./packages/core-service" }, { "path": "./packages/artifact" }, { "path": "./packages/evidence" }, { "path": "./packages/notify" },{ "path": "./packages/typert-protocol-types" }]
+}

@@ -1,0 +1,45 @@
+[
+ {
+  "initialize": {
+   "mcpCapabilities": {
+    "http": true
+   },
+   "promptCapabilities": {
+    "image": false,
+    "audio": false,
+    "embeddedContext": false
+   },
+   "sessionCapabilities": {
+    "close": {},
+    "list": {},
+    "resume": {}
+   }
+  }
+ },
+ {
+  "op": "resume",
+  "sessionId": "4a10edd3-2546-4890-b192-b64a07f97be4",
+  "error": {
+   "code": -32602,
+   "message": "Invalid params: session is not resumable: 4a10edd3-2546-4890-b192-b64a07f97be4"
+  },
+  "ok": false
+ },
+ {
+  "op": "prompt",
+  "text": "RECALL? wrong data root",
+  "error": {
+   "code": -32602,
+   "message": "Invalid params",
+   "data": {
+    "_errors": [],
+    "sessionId": {
+     "_errors": [
+      "Invalid input: expected string, received undefined"
+     ]
+    }
+   }
+  },
+  "events": []
+ }
+]

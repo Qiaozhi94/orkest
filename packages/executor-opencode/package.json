@@ -1,0 +1,33 @@
+{
+  "name": "@qiaozhi/orkest-executor-opencode",
+  "version": "0.0.0",
+  "description": "Orkest executor plugin for OpenCode (ACP family): the OpenCode profile — carrier resolution, process-level permission injection and per-execution approval verification, member-process isolation, sign-in/model probing, OpenCode 1.x / 2.x launch paths and the model effort catalog — on top of executor-acp",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  },
+  "files": [
+    "src",
+    "cordis.patch.yml"
+  ],
+  "dependencies": {
+    "@deepseek-ai/schemastery": "3.19.0",
+    "@qiaozhi/orkest-cli-detection": "workspace:^",
+    "@qiaozhi/orkest-contracts": "workspace:^",
+    "@qiaozhi/orkest-executor-acp": "workspace:^",
+    "@qiaozhi/orkest-host-tools-stub": "workspace:^",
+    "@qiaozhi/orkest-runner-local": "workspace:^",
+    "zod": "^4.4.3"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "4.1.0",
+    "@deepseek-ai/dsh-storage-domain": "0.2.2-rc.5"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

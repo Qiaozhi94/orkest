@@ -1,0 +1,47 @@
+{
+  "contract": "ApprovalAnswer",
+  "schema": "../schema.json#/$defs/ApprovalAnswer",
+  "producer": "orkestDispatch.answerApproval",
+  "samples": [
+    {
+      "label": "允许本次",
+      "value": {
+        "ok": true,
+        "operationId": "opa_ffbac46e5d4efc2d3a6ec3db690c6ca3ca6fc602892652e998b19326d8b5f12f",
+        "decision": "allow",
+        "repeated": false
+      },
+      "mutations": {
+        "dropRequired": [
+          "/ok",
+          "/operationId",
+          "/decision",
+          "/repeated"
+        ],
+        "unknownEnum": [
+          "/decision"
+        ]
+      }
+    },
+    {
+      "label": "重复应答",
+      "value": {
+        "ok": true,
+        "operationId": "opa_ffbac46e5d4efc2d3a6ec3db690c6ca3ca6fc602892652e998b19326d8b5f12f",
+        "decision": "allow",
+        "repeated": true
+      },
+      "mutations": {
+        "dropRequired": [
+          "/ok",
+          "/operationId",
+          "/decision",
+          "/repeated"
+        ],
+        "unknownEnum": [
+          "/decision"
+        ]
+      }
+    }
+  ]
+}

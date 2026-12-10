@@ -1,0 +1,33 @@
+{
+  "contract": "StartRoomInput",
+  "schema": "../schema.json#/$defs/StartRoomInput",
+  "producer": "orkestRooms.startRoom 的参数",
+  "samples": [
+    {
+      "label": "独立会话",
+      "value": {
+        "body": "@Claude 帮我看看这个报错",
+        "mentions": [
+          {
+            "comboRef": "claude-code//m1/"
+          }
+        ],
+        "clientMessageId": "m-solo",
+        "idempotencyKey": "k-solo",
+        "approvalTier": "strict"
+      },
+      "mutations": {
+        "dropRequired": [
+          "/body",
+          "/mentions",
+          "/mentions/0/comboRef",
+          "/clientMessageId",
+          "/idempotencyKey"
+        ],
+        "unknownEnum": [
+          "/approvalTier"
+        ]
+      }
+    }
+  ]
+}

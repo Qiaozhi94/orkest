@@ -1,0 +1,136 @@
+{
+  "contract": "ActionInboxEntry",
+  "schema": "../schema.json#/$defs/ActionInboxEntry",
+  "producer": "orkestProjection.actionInbox / watchActionInbox（数组元素）",
+  "samples": [
+    {
+      "label": "waiting_approval",
+      "value": {
+        "code": "waiting_approval",
+        "sourceKey": "waiting_approval:dsp_2a34cba3da621121abff42304f3b5e2eacd79a53fbcb48463def1ba2ff2fe76f",
+        "at": "2026-09-23T10:01:00.000Z",
+        "roomId": "rom_7398a1a17d3f855d4c15d54fc5594d41670a5ee4543a1750f01e7fcdea2cb570",
+        "taskId": "tsk_fd17e9e6e5e74a4afd11f616ac2ad278961552640de00e01ceb876fcfb7c0711",
+        "ref": {
+          "kind": "dispatch",
+          "id": "dsp_2a34cba3da621121abff42304f3b5e2eacd79a53fbcb48463def1ba2ff2fe76f"
+        },
+        "summary": "Codex · m1 等待审批",
+        "taskTitle": "给缓存层补单测",
+        "roomTitle": "给缓存层补单测",
+        "approvals": [
+          {
+            "executionId": "exe_d4aa9a1cc4647413c5ce7949932581166478f2a0f66b348982fcca5ccd9d985f",
+            "requestId": "rA1",
+            "dispatchId": "dsp_2a34cba3da621121abff42304f3b5e2eacd79a53fbcb48463def1ba2ff2fe76f",
+            "subject": {
+              "tool": "Bash",
+              "call_id": "call-test",
+              "command": "npm test",
+              "cwd": "/fixture/demo-repo",
+              "cwd_source": "reported"
+            },
+            "askReason": "no_rule",
+            "combo": {
+              "executor_id": "codex",
+              "model": "m1",
+              "combo_ref": "codex//m1/",
+              "combo_label": "Codex · m1"
+            }
+          },
+          {
+            "executionId": "exe_d4aa9a1cc4647413c5ce7949932581166478f2a0f66b348982fcca5ccd9d985f",
+            "requestId": "rA2",
+            "dispatchId": "dsp_2a34cba3da621121abff42304f3b5e2eacd79a53fbcb48463def1ba2ff2fe76f",
+            "subject": {
+              "tool": "Bash",
+              "call_id": "call-lint",
+              "command": "npm run lint",
+              "cwd": "/fixture/demo-repo",
+              "cwd_source": "reported"
+            },
+            "askReason": "no_rule",
+            "combo": {
+              "executor_id": "codex",
+              "model": "m1",
+              "combo_ref": "codex//m1/",
+              "combo_label": "Codex · m1"
+            }
+          }
+        ]
+      },
+      "mutations": {
+        "dropRequired": [
+          "/code",
+          "/sourceKey",
+          "/at",
+          "/roomId",
+          "/ref",
+          "/ref/kind",
+          "/ref/id",
+          "/summary",
+          "/approvals/0/executionId",
+          "/approvals/0/requestId",
+          "/approvals/0/dispatchId",
+          "/approvals/0/subject/tool",
+          "/approvals/0/subject/cwd_source",
+          "/approvals/1/executionId",
+          "/approvals/1/requestId",
+          "/approvals/1/dispatchId",
+          "/approvals/1/subject/tool",
+          "/approvals/1/subject/cwd_source"
+        ],
+        "unknownEnum": [
+          "/code",
+          "/ref/kind",
+          "/approvals/0/subject/cwd_source",
+          "/approvals/1/subject/cwd_source"
+        ]
+      }
+    },
+    {
+      "label": "waiting_input",
+      "value": {
+        "code": "waiting_input",
+        "sourceKey": "waiting_input:dsp_377d770e63f5b5347cf4e843173a6221fe958a88187f034675d3381d2f7596b9",
+        "at": "2026-09-23T10:01:01.000Z",
+        "roomId": "rom_7398a1a17d3f855d4c15d54fc5594d41670a5ee4543a1750f01e7fcdea2cb570",
+        "taskId": "tsk_fd17e9e6e5e74a4afd11f616ac2ad278961552640de00e01ceb876fcfb7c0711",
+        "ref": {
+          "kind": "dispatch",
+          "id": "dsp_377d770e63f5b5347cf4e843173a6221fe958a88187f034675d3381d2f7596b9"
+        },
+        "summary": "Claude Code · m1 在等你回答",
+        "taskTitle": "给缓存层补单测",
+        "roomTitle": "给缓存层补单测",
+        "inputs": [
+          {
+            "executionId": "exe_6c9708976dec388eb6bd82c1246c639f6d6350f942793ca8660b4237e29fb640",
+            "requestId": "q1",
+            "message": "用哪种缓存？",
+            "questionsJson": "[{\"id\":\"缓存\",\"question\":\"用哪种缓存？\",\"multiSelect\":false,\"options\":[{\"id\":\"lru\",\"label\":\"LRU\"},{\"id\":\"ttl\",\"label\":\"TTL\"}]}]",
+            "answerable": true
+          }
+        ]
+      },
+      "mutations": {
+        "dropRequired": [
+          "/code",
+          "/sourceKey",
+          "/at",
+          "/roomId",
+          "/ref",
+          "/ref/kind",
+          "/ref/id",
+          "/summary",
+          "/inputs/0/executionId",
+          "/inputs/0/requestId"
+        ],
+        "unknownEnum": [
+          "/code",
+          "/ref/kind"
+        ]
+      }
+    }
+  ]
+}

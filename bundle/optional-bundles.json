@@ -1,0 +1,13 @@
+{
+  "$comment": "F013 FR-009：Orkest 可选插件的 bundle 清单（唯一数据源）。日用入口 orkest.sh、测试入口（e2e/support 等）、core-ui 的「去配置」包名都读这里；行 id 与旧 dogfood.patch.yml 一致。Core 不在此列（bundle/package.json）；F041 起执行器共享层（runner-local + executor-shared）与 dsh 原生成员执行器并入 Core，不再是可选 bundle。",
+  "bundles": [
+    { "package": "@qiaozhi/orkest-executor-codex", "dir": "packages/executor-codex", "rows": [{ "id": "orkest-executor-codex", "name": "@qiaozhi/orkest-executor-codex" }] },
+    { "package": "@qiaozhi/orkest-executor-claude-code", "dir": "packages/executor-claude-code", "rows": [{ "id": "orkest-executor-claude-code", "name": "@qiaozhi/orkest-executor-claude-code" }] },
+    { "package": "@qiaozhi/orkest-executor-opencode", "dir": "packages/executor-opencode", "rows": [{ "id": "orkest-executor-opencode", "name": "@qiaozhi/orkest-executor-opencode" }] },
+    { "package": "@qiaozhi/orkest-executor-zcode", "dir": "packages/executor-zcode", "rows": [{ "id": "orkest-executor-zcode", "name": "@qiaozhi/orkest-executor-zcode" }] },
+    { "package": "@qiaozhi/orkest-executor-agy", "dir": "packages/executor-agy", "rows": [{ "id": "orkest-executor-agy", "name": "@qiaozhi/orkest-executor-agy" }] },
+    { "package": "@qiaozhi/orkest-artifact", "dir": "packages/artifact", "rows": [{ "id": "orkest-artifact", "name": "@qiaozhi/orkest-artifact" }] },
+    { "package": "@qiaozhi/orkest-evidence", "dir": "packages/evidence", "rows": [{ "id": "orkest-evidence", "name": "@qiaozhi/orkest-evidence" }] },
+    { "package": "@qiaozhi/orkest-notify", "dir": "packages/notify", "rows": [{ "id": "orkest-notify", "name": "@qiaozhi/orkest-notify" }] }
+  ]
+}

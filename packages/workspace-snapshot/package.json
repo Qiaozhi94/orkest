@@ -1,0 +1,17 @@
+{
+  "name": "@qiaozhi/orkest-workspace-snapshot",
+  "version": "0.0.0",
+  "description": "Orkest workspace snapshots (F015): git command recipe and environment over the dsh ctx.subprocess seam, private object store + alternates + temporary index, change lists, line-numbered hunks, patches and restore previews (library, no apply)",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "devDependencies": {
+    "@deepseek-ai/cordis": "4.1.0",
+    "@deepseek-ai/dsh-subprocess-local": "0.2.2-rc.5"
+  }
+}

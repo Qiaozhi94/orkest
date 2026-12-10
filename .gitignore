@@ -1,0 +1,50 @@
+# Editor / tooling artifacts
+.history/
+.claude/
+.codegraph
+.code-review-graph/
+.omo/
+.sdd/
+.sisyphus/
+.playwright-mcp/
+
+# Local SQLite runtime files
+*.db
+*.db-shm
+*.db-wal
+
+# Local runtime artifacts
+.local/
+
+# Dependencies
+node_modules/
+
+# Environment / secrets
+.env
+.env.local
+.env.*.local
+
+# Build output
+dist/
+packages/*/lib/
+*.tsbuildinfo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+!packages/*/tests/fixtures/**/*.log
+npm-debug.log*
+server-stdout.txt
+server-stderr.txt
+
+# E2E runtime artifacts
+e2e/.tmp/
+e2e/test-results/
+e2e/playwright-report/
+e2e/blob-report/
+
+# Gate test temp fixtures
+tools/tests/.tmp-*/

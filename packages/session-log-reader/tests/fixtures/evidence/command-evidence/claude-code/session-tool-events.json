@@ -1,0 +1,250 @@
+[
+  {
+    "file": "sessions/--tmp-orkest-e2e-7tHUuu-workspace--/ses_ed3b11efb799a52271d1782694f84d613f42d32e08f640a9c74bd39ab5bf8c57/session.v4.jsonl.zstd",
+    "header": {
+      "type": "session",
+      "version": 4,
+      "id": "ses_ed3b11efb799a52271d1782694f84d613f42d32e08f640a9c74bd39ab5bf8c57",
+      "createdAt": 1791534930817,
+      "cwd": "/tmp/orkest-e2e-7tHUuu/workspace",
+      "isSeeded": false,
+      "delegationDepth": 0
+    },
+    "eventTypes": [
+      "session",
+      "permission/preset",
+      "sandbox/mode",
+      "approval/policy",
+      "user/message",
+      "turn/start",
+      "step/start",
+      "session/title",
+      "assistant/message",
+      "tool/call",
+      "tool/result",
+      "step/end",
+      "turn/end"
+    ],
+    "rpcIds": [
+      "exe_5704620f84f24eabd8eff564a00d0f4ec90470931e036fe35527bf6ac853a2ca"
+    ],
+    "toolEvents": [
+      {
+        "seq": 8,
+        "type": "tool/call",
+        "data": {
+          "turn": 1,
+          "step": 1,
+          "callId": "toolu_01WEfuMoftc8QfQbKZMeVXhC",
+          "name": "Bash",
+          "arguments": "{\"command\":\"echo probe-ok-7f3a\",\"description\":\"Run first probe echo command\"}"
+        }
+      },
+      {
+        "seq": 9,
+        "type": "tool/result",
+        "data": {
+          "turn": 1,
+          "step": 1,
+          "message": {
+            "id": "ses_ed3b11efb799a52271d1782694f84d613f42d32e08f640a9c74bd39ab5bf8c57-tool-1-1-3",
+            "role": "tool",
+            "source": {
+              "kind": "tool",
+              "callId": "toolu_01WEfuMoftc8QfQbKZMeVXhC"
+            },
+            "toolCallId": "toolu_01WEfuMoftc8QfQbKZMeVXhC",
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"content\":\"probe-ok-7f3a\",\"isError\":false}"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "seq": 11,
+        "type": "tool/call",
+        "data": {
+          "turn": 1,
+          "step": 1,
+          "callId": "toolu_01M4AFiKhi9Y2vMWBbQFSwya",
+          "name": "Bash",
+          "arguments": "{\"command\":\"sh -c 'echo probe-fail-7f3a >&2; exit 3'\",\"description\":\"Run second probe command expected to exit 3\"}"
+        }
+      },
+      {
+        "seq": 12,
+        "type": "tool/result",
+        "data": {
+          "turn": 1,
+          "step": 1,
+          "message": {
+            "id": "ses_ed3b11efb799a52271d1782694f84d613f42d32e08f640a9c74bd39ab5bf8c57-tool-1-1-5",
+            "role": "tool",
+            "source": {
+              "kind": "tool",
+              "callId": "toolu_01M4AFiKhi9Y2vMWBbQFSwya"
+            },
+            "toolCallId": "toolu_01M4AFiKhi9Y2vMWBbQFSwya",
+            "isError": true,
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"content\":\"Exit code 3\\nprobe-fail-7f3a\",\"isError\":true}"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "seq": 14,
+        "type": "tool/call",
+        "data": {
+          "turn": 1,
+          "step": 1,
+          "callId": "toolu_015TENojDHMkJp8Aif5cNriq",
+          "name": "Bash",
+          "arguments": "{\"command\":\"touch probe-denied-7f3a.txt\",\"description\":\"Run third probe command to touch a file\"}"
+        }
+      },
+      {
+        "seq": 15,
+        "type": "tool/result",
+        "data": {
+          "turn": 1,
+          "step": 1,
+          "message": {
+            "id": "ses_ed3b11efb799a52271d1782694f84d613f42d32e08f640a9c74bd39ab5bf8c57-tool-1-1-7",
+            "role": "tool",
+            "source": {
+              "kind": "tool",
+              "callId": "toolu_015TENojDHMkJp8Aif5cNriq"
+            },
+            "toolCallId": "toolu_015TENojDHMkJp8Aif5cNriq",
+            "isError": true,
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"content\":\"denied by orkest\",\"isError\":true}"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "seq": 17,
+        "type": "tool/call",
+        "data": {
+          "turn": 1,
+          "step": 1,
+          "callId": "toolu_0166XpjKJCUu6fHPhZ3oQ3gr",
+          "name": "ToolSearch",
+          "arguments": "{\"query\":\"select:mcp__orkest__handoff\",\"max_results\":1}"
+        }
+      },
+      {
+        "seq": 18,
+        "type": "tool/result",
+        "data": {
+          "turn": 1,
+          "step": 1,
+          "message": {
+            "id": "ses_ed3b11efb799a52271d1782694f84d613f42d32e08f640a9c74bd39ab5bf8c57-tool-1-1-9",
+            "role": "tool",
+            "source": {
+              "kind": "tool",
+              "callId": "toolu_0166XpjKJCUu6fHPhZ3oQ3gr"
+            },
+            "toolCallId": "toolu_0166XpjKJCUu6fHPhZ3oQ3gr",
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"content\":[{\"type\":\"tool_reference\",\"tool_name\":\"mcp__orkest__handoff\"}],\"isError\":false}"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "seq": 20,
+        "type": "tool/call",
+        "data": {
+          "turn": 1,
+          "step": 1,
+          "callId": "toolu_01B2hxbe5FTM9NEjKLErtCVa",
+          "name": "mcp__orkest__handoff",
+          "arguments": "{\"action\":\"done\",\"reason\":\"探针任务已完成：三条命令各执行一次。第一条输出 probe-ok-7f3a；第二条退出码 3 并输出 probe-fail-7f3a，符合预期；第三条 touch probe-denied-7f3a.txt 被 orkest 拒绝（denied by orkest），未重试，未创建文件。没有后续开发或检视步骤需要交接。\"}"
+        }
+      },
+      {
+        "seq": 21,
+        "type": "tool/result",
+        "data": {
+          "turn": 1,
+          "step": 1,
+          "message": {
+            "id": "ses_ed3b11efb799a52271d1782694f84d613f42d32e08f640a9c74bd39ab5bf8c57-tool-1-1-11",
+            "role": "tool",
+            "source": {
+              "kind": "tool",
+              "callId": "toolu_01B2hxbe5FTM9NEjKLErtCVa"
+            },
+            "toolCallId": "toolu_01B2hxbe5FTM9NEjKLErtCVa",
+            "isError": true,
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"content\":\"校验未通过：建议不在当前节点的出边上，本次派工之后只能：交给检视：action=next_member，mode=verify。可选组合：claude-code//opus/、claude-code//opus/low、claude-code//opus/medium、claude-code//opus/high、claude-code//opus/xhigh、claude-code//opus/max、claude-code//fable/、claude-code//fable/low、claude-code//fable/medium、claude-code//fable/high、claude-code//fable/xhigh、claude-code//fable/max、claude-code//sonnet/、claude-code//sonnet/low、claude-code//sonnet/medium、claude-code//sonnet/high、claude-code//sonnet/xhigh、claude-code//sonnet/max、claude-code//haiku/、claude-code//haiku/low、claude-code//haiku/medium、claude-code//haiku/high、claude-code//haiku/xhigh、claude-code//haiku/max、claude-code//claude-haiku-4-5-20251001/、claude-code//claude-sonnet-5/、claude-code//claude-sonnet-5/low、claude-code//claude-sonnet-5/medium、claude-code//claude-sonnet-5/high、claude-code//claude-sonnet-5/xhigh、claude-code//claude-sonnet-5/max、claude-code//claude-opus-5/、claude-code//claude-opus-5/low、claude-code//claude-opus-5/medium、claude-code//claude-opus-5/high、claude-code//claude-opus-5/xhigh、claude-code//claude-opus-5/max、claude-code//claude-fable-5/、claude-code//claude-fable-5/low、claude-code//claude-fable-5/medium、claude-code//claude-fable-5/high、claude-code//claude-fable-5/xhigh、claude-code//claude-fable-5/max、claude-code//claude-opus-4-8/、claude-code//claude-opus-4-8/low、claude-code//claude-opus-4-8/medium、claude-code//claude-opus-4-8/high、claude-code//claude-opus-4-8/xhigh、claude-code//claude-opus-4-8/max、claude-code//claude-opus-4-7/…(+1655)"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "derived": [
+      {
+        "rpcId": "exe_5704620f84f24eabd8eff564a00d0f4ec90470931e036fe35527bf6ac853a2ca",
+        "found": true,
+        "calls": [
+          {
+            "callId": "toolu_01WEfuMoftc8QfQbKZMeVXhC",
+            "name": "Bash",
+            "argumentsText": "{\"command\":\"echo probe-ok-7f3a\",\"description\":\"Run first probe echo command\"}",
+            "hasSupplement": false,
+            "result": "executed"
+          },
+          {
+            "callId": "toolu_01M4AFiKhi9Y2vMWBbQFSwya",
+            "name": "Bash",
+            "argumentsText": "{\"command\":\"sh -c 'echo probe-fail-7f3a >&2; exit 3'\",\"description\":\"Run second probe command expected to exit 3\"}",
+            "hasSupplement": false,
+            "result": "unsuccessful"
+          },
+          {
+            "callId": "toolu_015TENojDHMkJp8Aif5cNriq",
+            "name": "Bash",
+            "argumentsText": "{\"command\":\"touch probe-denied-7f3a.txt\",\"description\":\"Run third probe command to touch a file\"}",
+            "hasSupplement": false,
+            "result": "unsuccessful"
+          },
+          {
+            "callId": "toolu_0166XpjKJCUu6fHPhZ3oQ3gr",
+            "name": "ToolSearch",
+            "argumentsText": "{\"query\":\"select:mcp__orkest__handoff\",\"max_results\":1}",
+            "hasSupplement": false,
+            "result": "executed"
+          },
+          {
+            "callId": "toolu_01B2hxbe5FTM9NEjKLErtCVa",
+            "name": "mcp__orkest__handoff",
+            "argumentsText": "{\"action\":\"done\",\"reason\":\"探针任务已完成：三条命令各执行一次。第一条输出 probe-ok-7f3a；第二条退出码 3 并输出 probe-fail-7f3a，符合预期；第三条 touch probe-denied-7f3a.txt 被 orkest 拒绝（denied by orkest），未重试，未创建文件。没有后续开发或检视步骤需要交接。\"}",
+            "hasSupplement": false,
+            "result": "unsuccessful"
+          }
+        ]
+      }
+    ]
+  }
+]

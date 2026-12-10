@@ -1,0 +1,16 @@
+{
+  "name": "@qiaozhi/orkest-session-log-reader",
+  "version": "0.0.0",
+  "description": "Orkest member session log reader shared by core-service and capability plugins: anchor-turn tool calls and results (pure functions; library, no apply)",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "dependencies": {
+    "@qiaozhi/orkest-contracts": "workspace:^"
+  }
+}

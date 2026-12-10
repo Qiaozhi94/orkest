@@ -1,0 +1,1696 @@
+{
+  "timeZone": "Asia/Shanghai",
+  "now": 1790157600000,
+  "model": "hostTerminalPathOf / isHostTerminalSession（host-terminal-workspace.ts）+ 带 profileDir 的 nativeRowsOf / nativeSearchRowsOf / threadRailModel",
+  "source": "packages/core-ui/src/client/host-terminal-workspace.ts",
+  "cases": [
+    {
+      "name": "hostTerminalPathOf /fixture/dsh-home/profiles/orkest",
+      "input": {
+        "fn": "hostTerminalPathOf",
+        "profileDir": "/fixture/dsh-home/profiles/orkest"
+      },
+      "output": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal"
+    },
+    {
+      "name": "hostTerminalPathOf /fixture/dsh-home/profiles/orkest/",
+      "input": {
+        "fn": "hostTerminalPathOf",
+        "profileDir": "/fixture/dsh-home/profiles/orkest/"
+      },
+      "output": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal"
+    },
+    {
+      "name": "hostTerminalPathOf /fixture/dsh-home/profiles/orkest//",
+      "input": {
+        "fn": "hostTerminalPathOf",
+        "profileDir": "/fixture/dsh-home/profiles/orkest//"
+      },
+      "output": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal"
+    },
+    {
+      "name": "isHostTerminalSession h_ws：所在工作区就是专用工作区（工作区路径末尾带 /）",
+      "input": {
+        "fn": "isHostTerminalSession",
+        "id": "h_ws",
+        "list": {
+          "phase": "ready",
+          "ids": [
+            "h_ws",
+            "h_blank",
+            "h_moved",
+            "h_cwd",
+            "h_prefix",
+            "n_plain"
+          ],
+          "byId": {
+            "h_ws": {
+              "id": "h_ws",
+              "displayTitle": "终端里登录 codex",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157420000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal"
+            },
+            "h_blank": {
+              "id": "h_blank",
+              "displayTitle": "dsh 会话 h_blank",
+              "running": false,
+              "blank": true,
+              "updatedAt": 1790157360000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal"
+            },
+            "h_moved": {
+              "id": "h_moved",
+              "displayTitle": "dsh 会话 h_moved",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157300000,
+              "cwd": "/fixture/projects/alpha"
+            },
+            "h_cwd": {
+              "id": "h_cwd",
+              "displayTitle": "dsh 会话 h_cwd",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157240000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal/"
+            },
+            "h_prefix": {
+              "id": "h_prefix",
+              "displayTitle": "dsh 会话 h_prefix",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157180000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal-x"
+            },
+            "n_plain": {
+              "id": "n_plain",
+              "displayTitle": "dsh 会话 n_plain",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790155200000,
+              "cwd": "/fixture/projects/alpha/"
+            }
+          }
+        },
+        "workspaces": {
+          "items": [
+            {
+              "workspaceId": "w_host",
+              "path": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal/",
+              "sessionIds": [
+                "h_ws",
+                "h_blank",
+                "h_moved"
+              ],
+              "updatedAt": "2026-09-23T09:57:00.000Z"
+            },
+            {
+              "workspaceId": "w_alpha",
+              "path": "/fixture/projects/alpha",
+              "sessionIds": [
+                "n_plain"
+              ],
+              "updatedAt": "2026-09-23T09:20:00.000Z"
+            }
+          ],
+          "archivedSessionIds": [
+            "h_cwd"
+          ],
+          "pinnedSessionIds": []
+        },
+        "profileDir": "/fixture/dsh-home/profiles/orkest"
+      },
+      "output": true
+    },
+    {
+      "name": "isHostTerminalSession h_moved：所在工作区是专用工作区、cwd 却在别处——以工作区为准",
+      "input": {
+        "fn": "isHostTerminalSession",
+        "id": "h_moved",
+        "list": {
+          "phase": "ready",
+          "ids": [
+            "h_ws",
+            "h_blank",
+            "h_moved",
+            "h_cwd",
+            "h_prefix",
+            "n_plain"
+          ],
+          "byId": {
+            "h_ws": {
+              "id": "h_ws",
+              "displayTitle": "终端里登录 codex",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157420000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal"
+            },
+            "h_blank": {
+              "id": "h_blank",
+              "displayTitle": "dsh 会话 h_blank",
+              "running": false,
+              "blank": true,
+              "updatedAt": 1790157360000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal"
+            },
+            "h_moved": {
+              "id": "h_moved",
+              "displayTitle": "dsh 会话 h_moved",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157300000,
+              "cwd": "/fixture/projects/alpha"
+            },
+            "h_cwd": {
+              "id": "h_cwd",
+              "displayTitle": "dsh 会话 h_cwd",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157240000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal/"
+            },
+            "h_prefix": {
+              "id": "h_prefix",
+              "displayTitle": "dsh 会话 h_prefix",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157180000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal-x"
+            },
+            "n_plain": {
+              "id": "n_plain",
+              "displayTitle": "dsh 会话 n_plain",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790155200000,
+              "cwd": "/fixture/projects/alpha/"
+            }
+          }
+        },
+        "workspaces": {
+          "items": [
+            {
+              "workspaceId": "w_host",
+              "path": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal/",
+              "sessionIds": [
+                "h_ws",
+                "h_blank",
+                "h_moved"
+              ],
+              "updatedAt": "2026-09-23T09:57:00.000Z"
+            },
+            {
+              "workspaceId": "w_alpha",
+              "path": "/fixture/projects/alpha",
+              "sessionIds": [
+                "n_plain"
+              ],
+              "updatedAt": "2026-09-23T09:20:00.000Z"
+            }
+          ],
+          "archivedSessionIds": [
+            "h_cwd"
+          ],
+          "pinnedSessionIds": []
+        },
+        "profileDir": "/fixture/dsh-home/profiles/orkest"
+      },
+      "output": true
+    },
+    {
+      "name": "isHostTerminalSession h_cwd：不在任何工作区（已归档）时按 cwd",
+      "input": {
+        "fn": "isHostTerminalSession",
+        "id": "h_cwd",
+        "list": {
+          "phase": "ready",
+          "ids": [
+            "h_ws",
+            "h_blank",
+            "h_moved",
+            "h_cwd",
+            "h_prefix",
+            "n_plain"
+          ],
+          "byId": {
+            "h_ws": {
+              "id": "h_ws",
+              "displayTitle": "终端里登录 codex",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157420000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal"
+            },
+            "h_blank": {
+              "id": "h_blank",
+              "displayTitle": "dsh 会话 h_blank",
+              "running": false,
+              "blank": true,
+              "updatedAt": 1790157360000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal"
+            },
+            "h_moved": {
+              "id": "h_moved",
+              "displayTitle": "dsh 会话 h_moved",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157300000,
+              "cwd": "/fixture/projects/alpha"
+            },
+            "h_cwd": {
+              "id": "h_cwd",
+              "displayTitle": "dsh 会话 h_cwd",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157240000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal/"
+            },
+            "h_prefix": {
+              "id": "h_prefix",
+              "displayTitle": "dsh 会话 h_prefix",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157180000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal-x"
+            },
+            "n_plain": {
+              "id": "n_plain",
+              "displayTitle": "dsh 会话 n_plain",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790155200000,
+              "cwd": "/fixture/projects/alpha/"
+            }
+          }
+        },
+        "workspaces": {
+          "items": [
+            {
+              "workspaceId": "w_host",
+              "path": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal/",
+              "sessionIds": [
+                "h_ws",
+                "h_blank",
+                "h_moved"
+              ],
+              "updatedAt": "2026-09-23T09:57:00.000Z"
+            },
+            {
+              "workspaceId": "w_alpha",
+              "path": "/fixture/projects/alpha",
+              "sessionIds": [
+                "n_plain"
+              ],
+              "updatedAt": "2026-09-23T09:20:00.000Z"
+            }
+          ],
+          "archivedSessionIds": [
+            "h_cwd"
+          ],
+          "pinnedSessionIds": []
+        },
+        "profileDir": "/fixture/dsh-home/profiles/orkest"
+      },
+      "output": true
+    },
+    {
+      "name": "isHostTerminalSession h_prefix：路径只是前缀相同（host-terminal-x）不算",
+      "input": {
+        "fn": "isHostTerminalSession",
+        "id": "h_prefix",
+        "list": {
+          "phase": "ready",
+          "ids": [
+            "h_ws",
+            "h_blank",
+            "h_moved",
+            "h_cwd",
+            "h_prefix",
+            "n_plain"
+          ],
+          "byId": {
+            "h_ws": {
+              "id": "h_ws",
+              "displayTitle": "终端里登录 codex",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157420000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal"
+            },
+            "h_blank": {
+              "id": "h_blank",
+              "displayTitle": "dsh 会话 h_blank",
+              "running": false,
+              "blank": true,
+              "updatedAt": 1790157360000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal"
+            },
+            "h_moved": {
+              "id": "h_moved",
+              "displayTitle": "dsh 会话 h_moved",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157300000,
+              "cwd": "/fixture/projects/alpha"
+            },
+            "h_cwd": {
+              "id": "h_cwd",
+              "displayTitle": "dsh 会话 h_cwd",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157240000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal/"
+            },
+            "h_prefix": {
+              "id": "h_prefix",
+              "displayTitle": "dsh 会话 h_prefix",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157180000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal-x"
+            },
+            "n_plain": {
+              "id": "n_plain",
+              "displayTitle": "dsh 会话 n_plain",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790155200000,
+              "cwd": "/fixture/projects/alpha/"
+            }
+          }
+        },
+        "workspaces": {
+          "items": [
+            {
+              "workspaceId": "w_host",
+              "path": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal/",
+              "sessionIds": [
+                "h_ws",
+                "h_blank",
+                "h_moved"
+              ],
+              "updatedAt": "2026-09-23T09:57:00.000Z"
+            },
+            {
+              "workspaceId": "w_alpha",
+              "path": "/fixture/projects/alpha",
+              "sessionIds": [
+                "n_plain"
+              ],
+              "updatedAt": "2026-09-23T09:20:00.000Z"
+            }
+          ],
+          "archivedSessionIds": [
+            "h_cwd"
+          ],
+          "pinnedSessionIds": []
+        },
+        "profileDir": "/fixture/dsh-home/profiles/orkest"
+      },
+      "output": false
+    },
+    {
+      "name": "isHostTerminalSession n_plain：普通工作区的会话",
+      "input": {
+        "fn": "isHostTerminalSession",
+        "id": "n_plain",
+        "list": {
+          "phase": "ready",
+          "ids": [
+            "h_ws",
+            "h_blank",
+            "h_moved",
+            "h_cwd",
+            "h_prefix",
+            "n_plain"
+          ],
+          "byId": {
+            "h_ws": {
+              "id": "h_ws",
+              "displayTitle": "终端里登录 codex",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157420000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal"
+            },
+            "h_blank": {
+              "id": "h_blank",
+              "displayTitle": "dsh 会话 h_blank",
+              "running": false,
+              "blank": true,
+              "updatedAt": 1790157360000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal"
+            },
+            "h_moved": {
+              "id": "h_moved",
+              "displayTitle": "dsh 会话 h_moved",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157300000,
+              "cwd": "/fixture/projects/alpha"
+            },
+            "h_cwd": {
+              "id": "h_cwd",
+              "displayTitle": "dsh 会话 h_cwd",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157240000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal/"
+            },
+            "h_prefix": {
+              "id": "h_prefix",
+              "displayTitle": "dsh 会话 h_prefix",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157180000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal-x"
+            },
+            "n_plain": {
+              "id": "n_plain",
+              "displayTitle": "dsh 会话 n_plain",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790155200000,
+              "cwd": "/fixture/projects/alpha/"
+            }
+          }
+        },
+        "workspaces": {
+          "items": [
+            {
+              "workspaceId": "w_host",
+              "path": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal/",
+              "sessionIds": [
+                "h_ws",
+                "h_blank",
+                "h_moved"
+              ],
+              "updatedAt": "2026-09-23T09:57:00.000Z"
+            },
+            {
+              "workspaceId": "w_alpha",
+              "path": "/fixture/projects/alpha",
+              "sessionIds": [
+                "n_plain"
+              ],
+              "updatedAt": "2026-09-23T09:20:00.000Z"
+            }
+          ],
+          "archivedSessionIds": [
+            "h_cwd"
+          ],
+          "pinnedSessionIds": []
+        },
+        "profileDir": "/fixture/dsh-home/profiles/orkest"
+      },
+      "output": false
+    },
+    {
+      "name": "isHostTerminalSession h_ws：profileDir 末尾带 / 也一样",
+      "input": {
+        "fn": "isHostTerminalSession",
+        "id": "h_ws",
+        "list": {
+          "phase": "ready",
+          "ids": [
+            "h_ws",
+            "h_blank",
+            "h_moved",
+            "h_cwd",
+            "h_prefix",
+            "n_plain"
+          ],
+          "byId": {
+            "h_ws": {
+              "id": "h_ws",
+              "displayTitle": "终端里登录 codex",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157420000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal"
+            },
+            "h_blank": {
+              "id": "h_blank",
+              "displayTitle": "dsh 会话 h_blank",
+              "running": false,
+              "blank": true,
+              "updatedAt": 1790157360000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal"
+            },
+            "h_moved": {
+              "id": "h_moved",
+              "displayTitle": "dsh 会话 h_moved",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157300000,
+              "cwd": "/fixture/projects/alpha"
+            },
+            "h_cwd": {
+              "id": "h_cwd",
+              "displayTitle": "dsh 会话 h_cwd",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157240000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal/"
+            },
+            "h_prefix": {
+              "id": "h_prefix",
+              "displayTitle": "dsh 会话 h_prefix",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157180000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal-x"
+            },
+            "n_plain": {
+              "id": "n_plain",
+              "displayTitle": "dsh 会话 n_plain",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790155200000,
+              "cwd": "/fixture/projects/alpha/"
+            }
+          }
+        },
+        "workspaces": {
+          "items": [
+            {
+              "workspaceId": "w_host",
+              "path": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal/",
+              "sessionIds": [
+                "h_ws",
+                "h_blank",
+                "h_moved"
+              ],
+              "updatedAt": "2026-09-23T09:57:00.000Z"
+            },
+            {
+              "workspaceId": "w_alpha",
+              "path": "/fixture/projects/alpha",
+              "sessionIds": [
+                "n_plain"
+              ],
+              "updatedAt": "2026-09-23T09:20:00.000Z"
+            }
+          ],
+          "archivedSessionIds": [
+            "h_cwd"
+          ],
+          "pinnedSessionIds": []
+        },
+        "profileDir": "/fixture/dsh-home/profiles/orkest/"
+      },
+      "output": true
+    },
+    {
+      "name": "isHostTerminalSession h_ws：profileDir 缺省（Core 没报）恒为 false",
+      "input": {
+        "fn": "isHostTerminalSession",
+        "id": "h_ws",
+        "list": {
+          "phase": "ready",
+          "ids": [
+            "h_ws",
+            "h_blank",
+            "h_moved",
+            "h_cwd",
+            "h_prefix",
+            "n_plain"
+          ],
+          "byId": {
+            "h_ws": {
+              "id": "h_ws",
+              "displayTitle": "终端里登录 codex",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157420000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal"
+            },
+            "h_blank": {
+              "id": "h_blank",
+              "displayTitle": "dsh 会话 h_blank",
+              "running": false,
+              "blank": true,
+              "updatedAt": 1790157360000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal"
+            },
+            "h_moved": {
+              "id": "h_moved",
+              "displayTitle": "dsh 会话 h_moved",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157300000,
+              "cwd": "/fixture/projects/alpha"
+            },
+            "h_cwd": {
+              "id": "h_cwd",
+              "displayTitle": "dsh 会话 h_cwd",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157240000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal/"
+            },
+            "h_prefix": {
+              "id": "h_prefix",
+              "displayTitle": "dsh 会话 h_prefix",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157180000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal-x"
+            },
+            "n_plain": {
+              "id": "n_plain",
+              "displayTitle": "dsh 会话 n_plain",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790155200000,
+              "cwd": "/fixture/projects/alpha/"
+            }
+          }
+        },
+        "workspaces": {
+          "items": [
+            {
+              "workspaceId": "w_host",
+              "path": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal/",
+              "sessionIds": [
+                "h_ws",
+                "h_blank",
+                "h_moved"
+              ],
+              "updatedAt": "2026-09-23T09:57:00.000Z"
+            },
+            {
+              "workspaceId": "w_alpha",
+              "path": "/fixture/projects/alpha",
+              "sessionIds": [
+                "n_plain"
+              ],
+              "updatedAt": "2026-09-23T09:20:00.000Z"
+            }
+          ],
+          "archivedSessionIds": [
+            "h_cwd"
+          ],
+          "pinnedSessionIds": []
+        },
+        "profileDir": null
+      },
+      "output": false
+    },
+    {
+      "name": "isHostTerminalSession h_cwd：profileDir 缺省时按 cwd 也不算",
+      "input": {
+        "fn": "isHostTerminalSession",
+        "id": "h_cwd",
+        "list": {
+          "phase": "ready",
+          "ids": [
+            "h_ws",
+            "h_blank",
+            "h_moved",
+            "h_cwd",
+            "h_prefix",
+            "n_plain"
+          ],
+          "byId": {
+            "h_ws": {
+              "id": "h_ws",
+              "displayTitle": "终端里登录 codex",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157420000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal"
+            },
+            "h_blank": {
+              "id": "h_blank",
+              "displayTitle": "dsh 会话 h_blank",
+              "running": false,
+              "blank": true,
+              "updatedAt": 1790157360000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal"
+            },
+            "h_moved": {
+              "id": "h_moved",
+              "displayTitle": "dsh 会话 h_moved",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157300000,
+              "cwd": "/fixture/projects/alpha"
+            },
+            "h_cwd": {
+              "id": "h_cwd",
+              "displayTitle": "dsh 会话 h_cwd",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157240000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal/"
+            },
+            "h_prefix": {
+              "id": "h_prefix",
+              "displayTitle": "dsh 会话 h_prefix",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157180000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal-x"
+            },
+            "n_plain": {
+              "id": "n_plain",
+              "displayTitle": "dsh 会话 n_plain",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790155200000,
+              "cwd": "/fixture/projects/alpha/"
+            }
+          }
+        },
+        "workspaces": {
+          "items": [
+            {
+              "workspaceId": "w_host",
+              "path": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal/",
+              "sessionIds": [
+                "h_ws",
+                "h_blank",
+                "h_moved"
+              ],
+              "updatedAt": "2026-09-23T09:57:00.000Z"
+            },
+            {
+              "workspaceId": "w_alpha",
+              "path": "/fixture/projects/alpha",
+              "sessionIds": [
+                "n_plain"
+              ],
+              "updatedAt": "2026-09-23T09:20:00.000Z"
+            }
+          ],
+          "archivedSessionIds": [
+            "h_cwd"
+          ],
+          "pinnedSessionIds": []
+        },
+        "profileDir": null
+      },
+      "output": false
+    },
+    {
+      "name": "isHostTerminalSession h_ws：工作区基线未到：只按 cwd 判（cwd 在专用工作区）",
+      "input": {
+        "fn": "isHostTerminalSession",
+        "id": "h_ws",
+        "list": {
+          "phase": "ready",
+          "ids": [
+            "h_ws",
+            "h_blank",
+            "h_moved",
+            "h_cwd",
+            "h_prefix",
+            "n_plain"
+          ],
+          "byId": {
+            "h_ws": {
+              "id": "h_ws",
+              "displayTitle": "终端里登录 codex",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157420000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal"
+            },
+            "h_blank": {
+              "id": "h_blank",
+              "displayTitle": "dsh 会话 h_blank",
+              "running": false,
+              "blank": true,
+              "updatedAt": 1790157360000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal"
+            },
+            "h_moved": {
+              "id": "h_moved",
+              "displayTitle": "dsh 会话 h_moved",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157300000,
+              "cwd": "/fixture/projects/alpha"
+            },
+            "h_cwd": {
+              "id": "h_cwd",
+              "displayTitle": "dsh 会话 h_cwd",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157240000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal/"
+            },
+            "h_prefix": {
+              "id": "h_prefix",
+              "displayTitle": "dsh 会话 h_prefix",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157180000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal-x"
+            },
+            "n_plain": {
+              "id": "n_plain",
+              "displayTitle": "dsh 会话 n_plain",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790155200000,
+              "cwd": "/fixture/projects/alpha/"
+            }
+          }
+        },
+        "workspaces": null,
+        "profileDir": "/fixture/dsh-home/profiles/orkest"
+      },
+      "output": true
+    },
+    {
+      "name": "isHostTerminalSession h_moved：工作区基线未到：所在工作区信息没有，cwd 在别处即 false",
+      "input": {
+        "fn": "isHostTerminalSession",
+        "id": "h_moved",
+        "list": {
+          "phase": "ready",
+          "ids": [
+            "h_ws",
+            "h_blank",
+            "h_moved",
+            "h_cwd",
+            "h_prefix",
+            "n_plain"
+          ],
+          "byId": {
+            "h_ws": {
+              "id": "h_ws",
+              "displayTitle": "终端里登录 codex",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157420000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal"
+            },
+            "h_blank": {
+              "id": "h_blank",
+              "displayTitle": "dsh 会话 h_blank",
+              "running": false,
+              "blank": true,
+              "updatedAt": 1790157360000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal"
+            },
+            "h_moved": {
+              "id": "h_moved",
+              "displayTitle": "dsh 会话 h_moved",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157300000,
+              "cwd": "/fixture/projects/alpha"
+            },
+            "h_cwd": {
+              "id": "h_cwd",
+              "displayTitle": "dsh 会话 h_cwd",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157240000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal/"
+            },
+            "h_prefix": {
+              "id": "h_prefix",
+              "displayTitle": "dsh 会话 h_prefix",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157180000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal-x"
+            },
+            "n_plain": {
+              "id": "n_plain",
+              "displayTitle": "dsh 会话 n_plain",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790155200000,
+              "cwd": "/fixture/projects/alpha/"
+            }
+          }
+        },
+        "workspaces": null,
+        "profileDir": "/fixture/dsh-home/profiles/orkest"
+      },
+      "output": false
+    },
+    {
+      "name": "nativeRowsOf 带 profileDir：专用工作区的会话不列（空白与否都不列），其余照旧",
+      "input": {
+        "fn": "nativeRowsOf",
+        "list": {
+          "phase": "ready",
+          "ids": [
+            "h_ws",
+            "h_blank",
+            "h_moved",
+            "h_cwd",
+            "h_prefix",
+            "n_plain"
+          ],
+          "byId": {
+            "h_ws": {
+              "id": "h_ws",
+              "displayTitle": "终端里登录 codex",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157420000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal"
+            },
+            "h_blank": {
+              "id": "h_blank",
+              "displayTitle": "dsh 会话 h_blank",
+              "running": false,
+              "blank": true,
+              "updatedAt": 1790157360000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal"
+            },
+            "h_moved": {
+              "id": "h_moved",
+              "displayTitle": "dsh 会话 h_moved",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157300000,
+              "cwd": "/fixture/projects/alpha"
+            },
+            "h_cwd": {
+              "id": "h_cwd",
+              "displayTitle": "dsh 会话 h_cwd",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157240000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal/"
+            },
+            "h_prefix": {
+              "id": "h_prefix",
+              "displayTitle": "dsh 会话 h_prefix",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157180000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal-x"
+            },
+            "n_plain": {
+              "id": "n_plain",
+              "displayTitle": "dsh 会话 n_plain",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790155200000,
+              "cwd": "/fixture/projects/alpha/"
+            }
+          }
+        },
+        "workspaces": {
+          "items": [
+            {
+              "workspaceId": "w_host",
+              "path": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal/",
+              "sessionIds": [
+                "h_ws",
+                "h_blank",
+                "h_moved"
+              ],
+              "updatedAt": "2026-09-23T09:57:00.000Z"
+            },
+            {
+              "workspaceId": "w_alpha",
+              "path": "/fixture/projects/alpha",
+              "sessionIds": [
+                "n_plain"
+              ],
+              "updatedAt": "2026-09-23T09:20:00.000Z"
+            }
+          ],
+          "archivedSessionIds": [
+            "h_cwd"
+          ],
+          "pinnedSessionIds": []
+        },
+        "member": {
+          "state": "ready",
+          "ids": [
+            "ses_member"
+          ]
+        },
+        "opts": {
+          "archived": false,
+          "profileDir": "/fixture/dsh-home/profiles/orkest"
+        }
+      },
+      "output": [
+        {
+          "id": "h_prefix",
+          "title": "dsh 会话 h_prefix",
+          "subtitle": "dsh · host-terminal-x",
+          "updatedAt": 1790157180000,
+          "running": false,
+          "archived": false,
+          "pinned": false
+        },
+        {
+          "id": "n_plain",
+          "title": "dsh 会话 n_plain",
+          "subtitle": "dsh · alpha",
+          "updatedAt": 1790155200000,
+          "running": false,
+          "archived": false,
+          "pinned": false
+        }
+      ]
+    },
+    {
+      "name": "nativeRowsOf 带 profileDir、归档视图：已归档的专用工作区会话也不列",
+      "input": {
+        "fn": "nativeRowsOf",
+        "list": {
+          "phase": "ready",
+          "ids": [
+            "h_ws",
+            "h_blank",
+            "h_moved",
+            "h_cwd",
+            "h_prefix",
+            "n_plain"
+          ],
+          "byId": {
+            "h_ws": {
+              "id": "h_ws",
+              "displayTitle": "终端里登录 codex",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157420000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal"
+            },
+            "h_blank": {
+              "id": "h_blank",
+              "displayTitle": "dsh 会话 h_blank",
+              "running": false,
+              "blank": true,
+              "updatedAt": 1790157360000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal"
+            },
+            "h_moved": {
+              "id": "h_moved",
+              "displayTitle": "dsh 会话 h_moved",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157300000,
+              "cwd": "/fixture/projects/alpha"
+            },
+            "h_cwd": {
+              "id": "h_cwd",
+              "displayTitle": "dsh 会话 h_cwd",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157240000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal/"
+            },
+            "h_prefix": {
+              "id": "h_prefix",
+              "displayTitle": "dsh 会话 h_prefix",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157180000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal-x"
+            },
+            "n_plain": {
+              "id": "n_plain",
+              "displayTitle": "dsh 会话 n_plain",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790155200000,
+              "cwd": "/fixture/projects/alpha/"
+            }
+          }
+        },
+        "workspaces": {
+          "items": [
+            {
+              "workspaceId": "w_host",
+              "path": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal/",
+              "sessionIds": [
+                "h_ws",
+                "h_blank",
+                "h_moved"
+              ],
+              "updatedAt": "2026-09-23T09:57:00.000Z"
+            },
+            {
+              "workspaceId": "w_alpha",
+              "path": "/fixture/projects/alpha",
+              "sessionIds": [
+                "n_plain"
+              ],
+              "updatedAt": "2026-09-23T09:20:00.000Z"
+            }
+          ],
+          "archivedSessionIds": [
+            "h_cwd"
+          ],
+          "pinnedSessionIds": []
+        },
+        "member": {
+          "state": "ready",
+          "ids": [
+            "ses_member"
+          ]
+        },
+        "opts": {
+          "archived": true,
+          "profileDir": "/fixture/dsh-home/profiles/orkest"
+        }
+      },
+      "output": [
+        {
+          "id": "h_prefix",
+          "title": "dsh 会话 h_prefix",
+          "subtitle": "dsh · host-terminal-x",
+          "updatedAt": 1790157180000,
+          "running": false,
+          "archived": false,
+          "pinned": false
+        },
+        {
+          "id": "n_plain",
+          "title": "dsh 会话 n_plain",
+          "subtitle": "dsh · alpha",
+          "updatedAt": 1790155200000,
+          "running": false,
+          "archived": false,
+          "pinned": false
+        }
+      ]
+    },
+    {
+      "name": "nativeRowsOf profileDir 缺省：一个都不排除",
+      "input": {
+        "fn": "nativeRowsOf",
+        "list": {
+          "phase": "ready",
+          "ids": [
+            "h_ws",
+            "h_blank",
+            "h_moved",
+            "h_cwd",
+            "h_prefix",
+            "n_plain"
+          ],
+          "byId": {
+            "h_ws": {
+              "id": "h_ws",
+              "displayTitle": "终端里登录 codex",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157420000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal"
+            },
+            "h_blank": {
+              "id": "h_blank",
+              "displayTitle": "dsh 会话 h_blank",
+              "running": false,
+              "blank": true,
+              "updatedAt": 1790157360000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal"
+            },
+            "h_moved": {
+              "id": "h_moved",
+              "displayTitle": "dsh 会话 h_moved",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157300000,
+              "cwd": "/fixture/projects/alpha"
+            },
+            "h_cwd": {
+              "id": "h_cwd",
+              "displayTitle": "dsh 会话 h_cwd",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157240000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal/"
+            },
+            "h_prefix": {
+              "id": "h_prefix",
+              "displayTitle": "dsh 会话 h_prefix",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157180000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal-x"
+            },
+            "n_plain": {
+              "id": "n_plain",
+              "displayTitle": "dsh 会话 n_plain",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790155200000,
+              "cwd": "/fixture/projects/alpha/"
+            }
+          }
+        },
+        "workspaces": {
+          "items": [
+            {
+              "workspaceId": "w_host",
+              "path": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal/",
+              "sessionIds": [
+                "h_ws",
+                "h_blank",
+                "h_moved"
+              ],
+              "updatedAt": "2026-09-23T09:57:00.000Z"
+            },
+            {
+              "workspaceId": "w_alpha",
+              "path": "/fixture/projects/alpha",
+              "sessionIds": [
+                "n_plain"
+              ],
+              "updatedAt": "2026-09-23T09:20:00.000Z"
+            }
+          ],
+          "archivedSessionIds": [
+            "h_cwd"
+          ],
+          "pinnedSessionIds": []
+        },
+        "member": {
+          "state": "ready",
+          "ids": [
+            "ses_member"
+          ]
+        },
+        "opts": {
+          "archived": false
+        }
+      },
+      "output": [
+        {
+          "id": "h_ws",
+          "title": "终端里登录 codex",
+          "subtitle": "dsh · host-terminal",
+          "updatedAt": 1790157420000,
+          "running": false,
+          "archived": false,
+          "pinned": false
+        },
+        {
+          "id": "h_moved",
+          "title": "dsh 会话 h_moved",
+          "subtitle": "dsh · alpha",
+          "updatedAt": 1790157300000,
+          "running": false,
+          "archived": false,
+          "pinned": false
+        },
+        {
+          "id": "h_prefix",
+          "title": "dsh 会话 h_prefix",
+          "subtitle": "dsh · host-terminal-x",
+          "updatedAt": 1790157180000,
+          "running": false,
+          "archived": false,
+          "pinned": false
+        },
+        {
+          "id": "n_plain",
+          "title": "dsh 会话 n_plain",
+          "subtitle": "dsh · alpha",
+          "updatedAt": 1790155200000,
+          "running": false,
+          "archived": false,
+          "pinned": false
+        }
+      ]
+    },
+    {
+      "name": "nativeRowsOf 工作区基线未到：只按 cwd 排除",
+      "input": {
+        "fn": "nativeRowsOf",
+        "list": {
+          "phase": "ready",
+          "ids": [
+            "h_ws",
+            "h_blank",
+            "h_moved",
+            "h_cwd",
+            "h_prefix",
+            "n_plain"
+          ],
+          "byId": {
+            "h_ws": {
+              "id": "h_ws",
+              "displayTitle": "终端里登录 codex",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157420000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal"
+            },
+            "h_blank": {
+              "id": "h_blank",
+              "displayTitle": "dsh 会话 h_blank",
+              "running": false,
+              "blank": true,
+              "updatedAt": 1790157360000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal"
+            },
+            "h_moved": {
+              "id": "h_moved",
+              "displayTitle": "dsh 会话 h_moved",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157300000,
+              "cwd": "/fixture/projects/alpha"
+            },
+            "h_cwd": {
+              "id": "h_cwd",
+              "displayTitle": "dsh 会话 h_cwd",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157240000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal/"
+            },
+            "h_prefix": {
+              "id": "h_prefix",
+              "displayTitle": "dsh 会话 h_prefix",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157180000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal-x"
+            },
+            "n_plain": {
+              "id": "n_plain",
+              "displayTitle": "dsh 会话 n_plain",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790155200000,
+              "cwd": "/fixture/projects/alpha/"
+            }
+          }
+        },
+        "workspaces": null,
+        "member": {
+          "state": "ready",
+          "ids": [
+            "ses_member"
+          ]
+        },
+        "opts": {
+          "archived": false,
+          "profileDir": "/fixture/dsh-home/profiles/orkest"
+        }
+      },
+      "output": [
+        {
+          "id": "h_moved",
+          "title": "dsh 会话 h_moved",
+          "subtitle": "dsh · alpha",
+          "updatedAt": 1790157300000,
+          "running": false,
+          "archived": false,
+          "pinned": false
+        },
+        {
+          "id": "h_prefix",
+          "title": "dsh 会话 h_prefix",
+          "subtitle": "dsh · host-terminal-x",
+          "updatedAt": 1790157180000,
+          "running": false,
+          "archived": false,
+          "pinned": false
+        },
+        {
+          "id": "n_plain",
+          "title": "dsh 会话 n_plain",
+          "subtitle": "dsh · alpha",
+          "updatedAt": 1790155200000,
+          "running": false,
+          "archived": false,
+          "pinned": false
+        }
+      ]
+    },
+    {
+      "name": "nativeSearchRowsOf 带 profileDir：搜索同一判定",
+      "input": {
+        "fn": "nativeSearchRowsOf",
+        "list": {
+          "phase": "ready",
+          "ids": [
+            "h_ws",
+            "h_blank",
+            "h_moved",
+            "h_cwd",
+            "h_prefix",
+            "n_plain"
+          ],
+          "byId": {
+            "h_ws": {
+              "id": "h_ws",
+              "displayTitle": "终端里登录 codex",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157420000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal"
+            },
+            "h_blank": {
+              "id": "h_blank",
+              "displayTitle": "dsh 会话 h_blank",
+              "running": false,
+              "blank": true,
+              "updatedAt": 1790157360000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal"
+            },
+            "h_moved": {
+              "id": "h_moved",
+              "displayTitle": "dsh 会话 h_moved",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157300000,
+              "cwd": "/fixture/projects/alpha"
+            },
+            "h_cwd": {
+              "id": "h_cwd",
+              "displayTitle": "dsh 会话 h_cwd",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157240000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal/"
+            },
+            "h_prefix": {
+              "id": "h_prefix",
+              "displayTitle": "dsh 会话 h_prefix",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157180000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal-x"
+            },
+            "n_plain": {
+              "id": "n_plain",
+              "displayTitle": "dsh 会话 n_plain",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790155200000,
+              "cwd": "/fixture/projects/alpha/"
+            }
+          }
+        },
+        "workspaces": {
+          "items": [
+            {
+              "workspaceId": "w_host",
+              "path": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal/",
+              "sessionIds": [
+                "h_ws",
+                "h_blank",
+                "h_moved"
+              ],
+              "updatedAt": "2026-09-23T09:57:00.000Z"
+            },
+            {
+              "workspaceId": "w_alpha",
+              "path": "/fixture/projects/alpha",
+              "sessionIds": [
+                "n_plain"
+              ],
+              "updatedAt": "2026-09-23T09:20:00.000Z"
+            }
+          ],
+          "archivedSessionIds": [
+            "h_cwd"
+          ],
+          "pinnedSessionIds": []
+        },
+        "member": {
+          "state": "ready",
+          "ids": [
+            "ses_member"
+          ]
+        },
+        "profileDir": "/fixture/dsh-home/profiles/orkest"
+      },
+      "output": [
+        {
+          "id": "h_prefix",
+          "title": "dsh 会话 h_prefix",
+          "lastActivityAt": "2026-09-23T09:53:00.000Z"
+        },
+        {
+          "id": "n_plain",
+          "title": "dsh 会话 n_plain",
+          "lastActivityAt": "2026-09-23T09:20:00.000Z"
+        }
+      ]
+    },
+    {
+      "name": "threadRailModel 带 profileDir：独立档不列专用工作区会话",
+      "input": {
+        "rooms": [],
+        "list": {
+          "phase": "ready",
+          "ids": [
+            "h_ws",
+            "h_blank",
+            "h_moved",
+            "h_cwd",
+            "h_prefix",
+            "n_plain"
+          ],
+          "byId": {
+            "h_ws": {
+              "id": "h_ws",
+              "displayTitle": "终端里登录 codex",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157420000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal"
+            },
+            "h_blank": {
+              "id": "h_blank",
+              "displayTitle": "dsh 会话 h_blank",
+              "running": false,
+              "blank": true,
+              "updatedAt": 1790157360000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal"
+            },
+            "h_moved": {
+              "id": "h_moved",
+              "displayTitle": "dsh 会话 h_moved",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157300000,
+              "cwd": "/fixture/projects/alpha"
+            },
+            "h_cwd": {
+              "id": "h_cwd",
+              "displayTitle": "dsh 会话 h_cwd",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157240000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal/"
+            },
+            "h_prefix": {
+              "id": "h_prefix",
+              "displayTitle": "dsh 会话 h_prefix",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157180000,
+              "cwd": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal-x"
+            },
+            "n_plain": {
+              "id": "n_plain",
+              "displayTitle": "dsh 会话 n_plain",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790155200000,
+              "cwd": "/fixture/projects/alpha/"
+            }
+          }
+        },
+        "workspaces": {
+          "items": [
+            {
+              "workspaceId": "w_host",
+              "path": "/fixture/dsh-home/profiles/orkest/orkest/host-terminal/",
+              "sessionIds": [
+                "h_ws",
+                "h_blank",
+                "h_moved"
+              ],
+              "updatedAt": "2026-09-23T09:57:00.000Z"
+            },
+            {
+              "workspaceId": "w_alpha",
+              "path": "/fixture/projects/alpha",
+              "sessionIds": [
+                "n_plain"
+              ],
+              "updatedAt": "2026-09-23T09:20:00.000Z"
+            }
+          ],
+          "archivedSessionIds": [
+            "h_cwd"
+          ],
+          "pinnedSessionIds": []
+        },
+        "member": {
+          "state": "ready",
+          "ids": [
+            "ses_member"
+          ]
+        },
+        "nativeCreatedAt": {},
+        "category": "solo",
+        "profileDir": "/fixture/dsh-home/profiles/orkest",
+        "view": {
+          "sort": "updated",
+          "archived": false,
+          "now": 1790157600000
+        }
+      },
+      "output": {
+        "model": {
+          "sections": [
+            {
+              "key": "pinned",
+              "title": "置顶",
+              "rows": [],
+              "empty": "暂无置顶会话"
+            },
+            {
+              "key": "sessions",
+              "title": "会话",
+              "rows": [
+                {
+                  "key": "h_prefix",
+                  "kind": "native",
+                  "title": "dsh 会话 h_prefix",
+                  "subtitle": "dsh · host-terminal-x",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T09:53:00.000Z",
+                  "running": false
+                },
+                {
+                  "key": "n_plain",
+                  "kind": "native",
+                  "title": "dsh 会话 n_plain",
+                  "subtitle": "dsh · alpha",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T09:20:00.000Z",
+                  "running": false
+                }
+              ]
+            }
+          ]
+        },
+        "counts": {
+          "solo": 0,
+          "task": 0
+        }
+      }
+    }
+  ]
+}

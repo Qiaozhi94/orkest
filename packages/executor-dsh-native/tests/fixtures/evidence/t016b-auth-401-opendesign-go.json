@@ -1,0 +1,13 @@
+{
+  "at": "2026-11-10T07:11:32.655Z",
+  "dsh": "0.2.1-alpha.1",
+  "provider": "opendesign-go",
+  "model": "deepseek-v4.1-flash",
+  "case": "auth_failure_wrong_key",
+  "key": "<deliberately wrong placeholder, not a real key>",
+  "error": {
+    "code": -32603,
+    "message": "Internal error: turn failed: 401: {\"code\":\"invalid_api_key\",\"message\":\"[code=invalid_api_key] api key not found\",\"type\":\"invalid_api_key\"}"
+  },
+  "result": null
+}

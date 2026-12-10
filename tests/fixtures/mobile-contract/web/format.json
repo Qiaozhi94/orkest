@@ -1,0 +1,460 @@
+{
+  "timeZone": "Asia/Shanghai",
+  "now": 1790157600000,
+  "model": "quotaOf / elapsedText / agoText（copy.ts，spec UX-006）",
+  "source": "packages/core-ui/src/client/copy.ts",
+  "cases": [
+    {
+      "name": "quotaOf 执行器未加载（executor = null）",
+      "input": {
+        "fn": "quotaOf",
+        "executor": null,
+        "now": 1790157600000
+      },
+      "output": {
+        "state": "offline",
+        "text": "离线",
+        "title": "执行器未加载"
+      }
+    },
+    {
+      "name": "quotaOf 离线 · 原因",
+      "input": {
+        "fn": "quotaOf",
+        "executor": {
+          "executorId": "codex",
+          "displayName": "Codex",
+          "online": false,
+          "capabilities": {},
+          "capabilityReasons": {},
+          "reason": "未登录"
+        },
+        "now": 1790157600000
+      },
+      "output": {
+        "state": "offline",
+        "text": "离线 · 未登录",
+        "title": "未登录"
+      }
+    },
+    {
+      "name": "quotaOf 状态未知（探测没结论）",
+      "input": {
+        "fn": "quotaOf",
+        "executor": {
+          "executorId": "codex",
+          "displayName": "Codex",
+          "online": false,
+          "capabilities": {},
+          "capabilityReasons": {},
+          "stateUnknown": true,
+          "reason": "探测超时"
+        },
+        "now": 1790157600000
+      },
+      "output": {
+        "state": "unknown",
+        "text": "状态未知",
+        "title": "探测超时"
+      }
+    },
+    {
+      "name": "quotaOf 读不出（没有额度读数）",
+      "input": {
+        "fn": "quotaOf",
+        "executor": {
+          "executorId": "codex",
+          "displayName": "Codex",
+          "online": true,
+          "capabilities": {},
+          "capabilityReasons": {}
+        },
+        "now": 1790157600000
+      },
+      "output": {
+        "state": "unknown",
+        "text": "—",
+        "title": "执行器没有提供额度读数"
+      }
+    },
+    {
+      "name": "quotaOf 读不出（带原因）",
+      "input": {
+        "fn": "quotaOf",
+        "executor": {
+          "executorId": "codex",
+          "displayName": "Codex",
+          "online": true,
+          "capabilities": {},
+          "capabilityReasons": {},
+          "rateLimitsNote": "额度接口返回 401"
+        },
+        "now": 1790157600000
+      },
+      "output": {
+        "state": "unknown",
+        "text": "—",
+        "title": "额度读不出：额度接口返回 401"
+      }
+    },
+    {
+      "name": "quotaOf 可读但没有窗口（∞）",
+      "input": {
+        "fn": "quotaOf",
+        "executor": {
+          "executorId": "codex",
+          "displayName": "Codex",
+          "online": true,
+          "capabilities": {},
+          "capabilityReasons": {},
+          "rateLimits": []
+        },
+        "now": 1790157600000
+      },
+      "output": {
+        "state": "readable",
+        "text": "∞",
+        "segments": [
+          {
+            "text": "∞",
+            "full": false
+          }
+        ],
+        "exhausted": false,
+        "title": ""
+      }
+    },
+    {
+      "name": "quotaOf 当天重置 HH:MM",
+      "input": {
+        "fn": "quotaOf",
+        "executor": {
+          "executorId": "codex",
+          "displayName": "Codex",
+          "online": true,
+          "capabilities": {},
+          "capabilityReasons": {},
+          "rateLimits": [
+            {
+              "label": "five_hour",
+              "usedPercent": 42,
+              "resetsAt": 1790164800000
+            }
+          ]
+        },
+        "now": 1790157600000
+      },
+      "output": {
+        "state": "readable",
+        "text": "5H:42%(20:00)",
+        "segments": [
+          {
+            "text": "5H:42%(20:00)",
+            "full": false
+          }
+        ],
+        "exhausted": false,
+        "title": ""
+      }
+    },
+    {
+      "name": "quotaOf 跨天重置 M/D HH:MM + 打满（≥100）",
+      "input": {
+        "fn": "quotaOf",
+        "executor": {
+          "executorId": "codex",
+          "displayName": "Codex",
+          "online": true,
+          "capabilities": {},
+          "capabilityReasons": {},
+          "rateLimits": [
+            {
+              "label": "5h",
+              "usedPercent": 12,
+              "resetsAt": 1790168400000
+            },
+            {
+              "label": "weekly",
+              "usedPercent": 100,
+              "resetsAt": 1790337600000
+            }
+          ]
+        },
+        "now": 1790157600000
+      },
+      "output": {
+        "state": "readable",
+        "text": "5H:12%(21:00) 7D:100%(9/25 20:00)",
+        "segments": [
+          {
+            "text": "5H:12%(21:00)",
+            "full": false
+          },
+          {
+            "text": "7D:100%(9/25 20:00)",
+            "full": true
+          }
+        ],
+        "exhausted": true,
+        "title": ""
+      }
+    },
+    {
+      "name": "quotaOf 1D 窗口、缺已用与重置",
+      "input": {
+        "fn": "quotaOf",
+        "executor": {
+          "executorId": "codex",
+          "displayName": "Codex",
+          "online": true,
+          "capabilities": {},
+          "capabilityReasons": {},
+          "rateLimits": [
+            {
+              "label": "daily"
+            }
+          ]
+        },
+        "now": 1790157600000
+      },
+      "output": {
+        "state": "readable",
+        "text": "1D:?%",
+        "segments": [
+          {
+            "text": "1D:?%",
+            "full": false
+          }
+        ],
+        "exhausted": false,
+        "title": ""
+      }
+    },
+    {
+      "name": "quotaOf 认不出的窗口名原样大写、分钟窗口",
+      "input": {
+        "fn": "quotaOf",
+        "executor": {
+          "executorId": "codex",
+          "displayName": "Codex",
+          "online": true,
+          "capabilities": {},
+          "capabilityReasons": {},
+          "rateLimits": [
+            {
+              "label": "30min",
+              "usedPercent": 5
+            },
+            {
+              "label": "burst",
+              "usedPercent": 101,
+              "resetsAt": 1790159400000
+            }
+          ]
+        },
+        "now": 1790157600000
+      },
+      "output": {
+        "state": "readable",
+        "text": "30M:5% BURST:101%(18:30)",
+        "segments": [
+          {
+            "text": "30M:5%",
+            "full": false
+          },
+          {
+            "text": "BURST:101%(18:30)",
+            "full": true
+          }
+        ],
+        "exhausted": true,
+        "title": ""
+      }
+    },
+    {
+      "name": "quotaOf 观测窗口（撞限额时 CLI 报告的恢复时刻）",
+      "input": {
+        "fn": "quotaOf",
+        "executor": {
+          "executorId": "codex",
+          "displayName": "Codex",
+          "online": true,
+          "capabilities": {},
+          "capabilityReasons": {},
+          "rateLimits": [
+            {
+              "label": "观测",
+              "usedPercent": 100,
+              "resetsAt": 1790161200000
+            }
+          ]
+        },
+        "now": 1790157600000
+      },
+      "output": {
+        "state": "readable",
+        "text": "观测:100%(19:00)",
+        "segments": [
+          {
+            "text": "观测:100%(19:00)",
+            "full": true
+          }
+        ],
+        "exhausted": true,
+        "title": "本次派工撞到额度上限时 CLI 报告的恢复时刻"
+      }
+    },
+    {
+      "name": "elapsedText -5",
+      "input": {
+        "fn": "elapsedText",
+        "ms": -5
+      },
+      "output": "0s"
+    },
+    {
+      "name": "elapsedText 0",
+      "input": {
+        "fn": "elapsedText",
+        "ms": 0
+      },
+      "output": "0s"
+    },
+    {
+      "name": "elapsedText 499",
+      "input": {
+        "fn": "elapsedText",
+        "ms": 499
+      },
+      "output": "0s"
+    },
+    {
+      "name": "elapsedText 46000",
+      "input": {
+        "fn": "elapsedText",
+        "ms": 46000
+      },
+      "output": "46s"
+    },
+    {
+      "name": "elapsedText 59499",
+      "input": {
+        "fn": "elapsedText",
+        "ms": 59499
+      },
+      "output": "59s"
+    },
+    {
+      "name": "elapsedText 59500",
+      "input": {
+        "fn": "elapsedText",
+        "ms": 59500
+      },
+      "output": "1m00s"
+    },
+    {
+      "name": "elapsedText 63000",
+      "input": {
+        "fn": "elapsedText",
+        "ms": 63000
+      },
+      "output": "1m03s"
+    },
+    {
+      "name": "elapsedText 3599000",
+      "input": {
+        "fn": "elapsedText",
+        "ms": 3599000
+      },
+      "output": "59m59s"
+    },
+    {
+      "name": "elapsedText 3720000",
+      "input": {
+        "fn": "elapsedText",
+        "ms": 3720000
+      },
+      "output": "1h02m"
+    },
+    {
+      "name": "elapsedText 90061000",
+      "input": {
+        "fn": "elapsedText",
+        "ms": 90061000
+      },
+      "output": "25h01m"
+    },
+    {
+      "name": "agoText 不到 45 秒：刚刚",
+      "input": {
+        "fn": "agoText",
+        "iso": "2026-09-23T09:59:30.000Z",
+        "now": 1790157600000
+      },
+      "output": "刚刚"
+    },
+    {
+      "name": "agoText 3 分钟前",
+      "input": {
+        "fn": "agoText",
+        "iso": "2026-09-23T09:57:00.000Z",
+        "now": 1790157600000
+      },
+      "output": "3 分钟前"
+    },
+    {
+      "name": "agoText 59 分钟前",
+      "input": {
+        "fn": "agoText",
+        "iso": "2026-09-23T09:01:00.000Z",
+        "now": 1790157600000
+      },
+      "output": "59 分钟前"
+    },
+    {
+      "name": "agoText 2 小时前",
+      "input": {
+        "fn": "agoText",
+        "iso": "2026-09-23T08:00:00.000Z",
+        "now": 1790157600000
+      },
+      "output": "2 小时前"
+    },
+    {
+      "name": "agoText 23 小时前",
+      "input": {
+        "fn": "agoText",
+        "iso": "2026-09-22T11:00:00.000Z",
+        "now": 1790157600000
+      },
+      "output": "23 小时前"
+    },
+    {
+      "name": "agoText 超过一天：M/D",
+      "input": {
+        "fn": "agoText",
+        "iso": "2026-09-22T04:00:00.000Z",
+        "now": 1790157600000
+      },
+      "output": "9/22"
+    },
+    {
+      "name": "agoText 跨年：M/D",
+      "input": {
+        "fn": "agoText",
+        "iso": "2025-12-31T15:00:00.000Z",
+        "now": 1790157600000
+      },
+      "output": "12/31"
+    },
+    {
+      "name": "agoText 读不出的时刻：刚刚",
+      "input": {
+        "fn": "agoText",
+        "iso": "not-a-date",
+        "now": 1790157600000
+      },
+      "output": "刚刚"
+    }
+  ]
+}

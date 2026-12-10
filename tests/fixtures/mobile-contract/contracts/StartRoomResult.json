@@ -1,0 +1,123 @@
+{
+  "contract": "StartRoomResult",
+  "schema": "../schema.json#/$defs/StartRoomResult",
+  "producer": "orkestRooms.startRoom",
+  "samples": [
+    {
+      "label": "独立会话 + 首派",
+      "value": {
+        "room": {
+          "room_id": "rom_edb70e5aad0b65d48ad564ea6883ec0e24a70b546d536845db76524f31fc8dac",
+          "title": "@Claude 帮我看看这个报错",
+          "state": "active",
+          "created_at": "2026-09-23T10:04:01.000Z",
+          "approval_tier": "strict"
+        },
+        "send": {
+          "ok": true,
+          "message": {
+            "message_id": "msg_3bc2ac10f04969d579965d3a0cc9030a2b7668033232e5a40e934cc87baaca23",
+            "room_id": "rom_edb70e5aad0b65d48ad564ea6883ec0e24a70b546d536845db76524f31fc8dac",
+            "seq": 1,
+            "author_participant_id": "par_43d72b369610c6f1a21dad7565edd270ecdb9bf2a78f487305c99b150ef52144",
+            "body": "@Claude 帮我看看这个报错",
+            "mentions": [
+              "par_05dbc29aba338d3d100dbc4ccef367a0d0ac98b1cfe355284a5646c14224a873"
+            ],
+            "body_digest": "5f389d5254a604632c183dd6d55385ac5f9108cd5eeae018f885cccc158d42b7",
+            "created_at": "2026-09-23T10:04:01.000Z"
+          },
+          "dispatches": [
+            {
+              "dispatch_id": "dsp_90c3b9c6715bdfe6bb5ccdd659468f4896e299bec54ad3d1e37f6dc0160afb1b",
+              "room_id": "rom_edb70e5aad0b65d48ad564ea6883ec0e24a70b546d536845db76524f31fc8dac",
+              "origin": "user",
+              "source_message_id": "msg_3bc2ac10f04969d579965d3a0cc9030a2b7668033232e5a40e934cc87baaca23",
+              "target_participant_id": "par_05dbc29aba338d3d100dbc4ccef367a0d0ac98b1cfe355284a5646c14224a873",
+              "combo_snapshot": {
+                "executor_id": "claude-code",
+                "model": "m1",
+                "combo_ref": "claude-code//m1/",
+                "combo_label": "Claude Code · m1"
+              },
+              "instruction": "@Claude 帮我看看这个报错",
+              "context_sources": [],
+              "adoption": "pending",
+              "state": "pending_start",
+              "idempotency_key": "dsp_90c3b9c6715bdfe6bb5ccdd659468f4896e299bec54ad3d1e37f6dc0160afb1b",
+              "created_at": "2026-09-23T10:04:01.000Z",
+              "mode": "implement",
+              "mode_source": "default",
+              "context_policy": {
+                "mode": "implement",
+                "mode_source": "default",
+                "overridden": false
+              },
+              "behavior_profile_id": "builtin:implement",
+              "primitives_snapshot": {
+                "session": "continue",
+                "required_roles": [],
+                "adoption": true
+              },
+              "behavior_combo_instance_id": "bci:dsp_90c3b9c6715bdfe6bb5ccdd659468f4896e299bec54ad3d1e37f6dc0160afb1b",
+              "behavior_node_id": "implement",
+              "behavior_combo_def_version": "builtin:develop@1"
+            }
+          ],
+          "steers": []
+        }
+      },
+      "mutations": {
+        "dropRequired": [
+          "/room",
+          "/room/room_id",
+          "/room/title",
+          "/room/state",
+          "/room/created_at",
+          "/send",
+          "/send/ok",
+          "/send/message",
+          "/send/message/message_id",
+          "/send/message/room_id",
+          "/send/message/seq",
+          "/send/message/author_participant_id",
+          "/send/message/body",
+          "/send/message/mentions",
+          "/send/message/body_digest",
+          "/send/message/created_at",
+          "/send/dispatches",
+          "/send/dispatches/0/dispatch_id",
+          "/send/dispatches/0/room_id",
+          "/send/dispatches/0/origin",
+          "/send/dispatches/0/target_participant_id",
+          "/send/dispatches/0/combo_snapshot",
+          "/send/dispatches/0/instruction",
+          "/send/dispatches/0/context_sources",
+          "/send/dispatches/0/adoption",
+          "/send/dispatches/0/state",
+          "/send/dispatches/0/idempotency_key",
+          "/send/dispatches/0/created_at",
+          "/send/dispatches/0/context_policy/mode",
+          "/send/dispatches/0/context_policy/mode_source",
+          "/send/dispatches/0/context_policy/overridden",
+          "/send/dispatches/0/primitives_snapshot/session",
+          "/send/dispatches/0/primitives_snapshot/required_roles",
+          "/send/dispatches/0/primitives_snapshot/adoption",
+          "/send/steers"
+        ],
+        "unknownEnum": [
+          "/room/state",
+          "/room/approval_tier",
+          "/send/dispatches/0/origin",
+          "/send/dispatches/0/adoption",
+          "/send/dispatches/0/state",
+          "/send/dispatches/0/mode",
+          "/send/dispatches/0/mode_source",
+          "/send/dispatches/0/context_policy/mode",
+          "/send/dispatches/0/context_policy/mode_source",
+          "/send/dispatches/0/primitives_snapshot/session"
+        ]
+      }
+    }
+  ]
+}

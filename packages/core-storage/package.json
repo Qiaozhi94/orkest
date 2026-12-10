@@ -1,0 +1,21 @@
+{
+  "name": "@qiaozhi/orkest-core-storage",
+  "version": "0.0.0",
+  "description": "Orkest Core storage domain orkest_core: record schemas, idempotent operation log and startup reconciliation reads (no business rules)",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "dependencies": {
+    "@qiaozhi/orkest-core-domain": "workspace:^",
+    "zod": "^4.4.3"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "4.1.0",
+    "@deepseek-ai/dsh-storage-domain": "0.2.2-rc.5"
+  }
+}

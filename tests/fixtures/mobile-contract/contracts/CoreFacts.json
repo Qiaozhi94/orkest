@@ -1,0 +1,62 @@
+{
+  "contract": "CoreFacts",
+  "schema": "../schema.json#/$defs/CoreFacts",
+  "producer": "orkestProjection.coreFacts（F046 的 profileDir 由 T046 补）",
+  "samples": [
+    {
+      "label": "缺省档 standard",
+      "value": {
+        "defaultApprovalTier": "standard",
+        "keyPrefix": "ATL",
+        "workspace": "/fixture/workspace",
+        "dataRoot": "/fixture/dsh-home/orkest/store",
+        "lockPath": "/fixture/dsh-home/orkest/instance.lock",
+        "build": {
+          "version": "0.0.0",
+          "commit": "fixture"
+        }
+      },
+      "mutations": {
+        "dropRequired": [
+          "/defaultApprovalTier",
+          "/keyPrefix",
+          "/workspace",
+          "/build",
+          "/build/version",
+          "/build/commit"
+        ],
+        "unknownEnum": [
+          "/defaultApprovalTier"
+        ]
+      }
+    },
+    {
+      "label": "F046：带 profileDir（主机终端专用工作区在其下 orkest/host-terminal）",
+      "value": {
+        "defaultApprovalTier": "standard",
+        "keyPrefix": "ATL",
+        "workspace": "/fixture/workspace",
+        "dataRoot": "/fixture/dsh-home/orkest/store",
+        "lockPath": "/fixture/dsh-home/orkest/instance.lock",
+        "profileDir": "/fixture/dsh-home/profiles/orkest",
+        "build": {
+          "version": "0.0.0",
+          "commit": "fixture"
+        }
+      },
+      "mutations": {
+        "dropRequired": [
+          "/defaultApprovalTier",
+          "/keyPrefix",
+          "/workspace",
+          "/build",
+          "/build/version",
+          "/build/commit"
+        ],
+        "unknownEnum": [
+          "/defaultApprovalTier"
+        ]
+      }
+    }
+  ]
+}

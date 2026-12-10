@@ -1,0 +1,23 @@
+{
+  "contract": "MemberSessionIds",
+  "schema": "../schema.json#/$defs/MemberSessionIds",
+  "producer": "orkestProjection.memberSessionIds",
+  "samples": [
+    {
+      "label": "成员会话清单",
+      "value": {
+        "ids": [
+          "ses_31f1c7a45d43ddf77ec93a4a629bd85ef331fff75a0bafefac031392dcd3850f",
+          "ses_8663a5996f95047e32270dea392b97fbb6980b32c5154af27aafe9b3e5da9b76",
+          "ses_af3961ce2eaf45d886b5a6ea4f1fbbf63be3a999bdb9ac8b270bf56c4767b633"
+        ]
+      },
+      "mutations": {
+        "dropRequired": [
+          "/ids"
+        ],
+        "unknownEnum": []
+      }
+    }
+  ]
+}

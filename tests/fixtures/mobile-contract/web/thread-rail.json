@@ -1,0 +1,3976 @@
+{
+  "timeZone": "Asia/Shanghai",
+  "now": 1790157600000,
+  "model": "threadRailModel(input) + roomCountsOf(input.rooms)",
+  "source": "packages/core-ui/src/client/views/rail/thread-rail-model.ts",
+  "cases": [
+    {
+      "name": "独立·最近更新：Orkest 独立会话与 dsh 会话混排，置顶常驻（含 dsh 的 pinnedSessionIds），成员 / 子代理 / 空白 / 已归档 / 清单后新出现的不列",
+      "input": {
+        "rooms": [
+          {
+            "roomId": "rom_s1",
+            "title": "置顶的独立会话",
+            "state": "active",
+            "createdAt": "2026-09-22T19:00:00.000Z",
+            "lastActivityAt": "2026-09-23T09:59:00.000Z",
+            "inFlight": false,
+            "pinned": true,
+            "lastCombo": {
+              "comboRef": "codex//gpt-5-codex/medium",
+              "label": "Codex · gpt-5-codex · medium"
+            }
+          },
+          {
+            "roomId": "rom_s2",
+            "title": "进行中的独立会话",
+            "state": "active",
+            "createdAt": "2026-09-23T09:40:00.000Z",
+            "lastActivityAt": "2026-09-23T09:57:00.000Z",
+            "inFlight": true,
+            "pinned": false,
+            "lastCombo": {
+              "comboRef": "codex//gpt-5-codex/medium",
+              "label": "Codex · gpt-5-codex · medium"
+            }
+          },
+          {
+            "roomId": "rom_s3",
+            "title": "已结束的独立会话",
+            "state": "ended",
+            "createdAt": "2026-09-23T05:00:00.000Z",
+            "lastActivityAt": "2026-09-23T07:00:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "endReason": "user"
+          },
+          {
+            "roomId": "rom_s4",
+            "title": "已归档的独立会话",
+            "state": "ended",
+            "createdAt": "2026-09-22T00:40:00.000Z",
+            "lastActivityAt": "2026-09-22T09:00:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "endReason": "user",
+            "archivedAt": "2026-09-23T08:20:00.000Z"
+          },
+          {
+            "roomId": "rom_s5",
+            "title": "缺创建时间的旧会话",
+            "state": "active",
+            "createdAt": "",
+            "lastActivityAt": "2026-09-21T10:00:00.000Z",
+            "inFlight": false,
+            "pinned": false
+          },
+          {
+            "roomId": "rom_t1",
+            "title": "Alpha 主会话",
+            "state": "active",
+            "createdAt": "2026-09-22T00:40:00.000Z",
+            "lastActivityAt": "2026-09-23T09:58:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_02",
+            "taskTitle": "Alpha 缓存层",
+            "taskLifecycle": "open",
+            "projectId": "prj_alpha",
+            "projectTitle": "Alpha",
+            "lastCombo": {
+              "comboRef": "codex//gpt-5-codex/medium",
+              "label": "Codex · gpt-5-codex · medium"
+            }
+          },
+          {
+            "roomId": "rom_t2",
+            "title": "Beta 主会话",
+            "state": "active",
+            "createdAt": "2026-09-23T09:10:00.000Z",
+            "lastActivityAt": "2026-09-23T09:30:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_04",
+            "taskTitle": "Beta 迁移",
+            "taskLifecycle": "open",
+            "projectId": "prj_beta",
+            "projectTitle": "Beta"
+          },
+          {
+            "roomId": "rom_t3",
+            "title": "未归属任务的会话",
+            "state": "active",
+            "createdAt": "2026-09-23T09:50:00.000Z",
+            "lastActivityAt": "2026-09-23T08:00:00.000Z",
+            "inFlight": false,
+            "pinned": true,
+            "taskId": "tsk_05",
+            "taskTitle": "未归属的调研",
+            "taskLifecycle": "open"
+          },
+          {
+            "roomId": "rom_t4",
+            "title": "已关闭任务的会话",
+            "state": "ended",
+            "createdAt": "2026-09-22T22:20:00.000Z",
+            "lastActivityAt": "2026-09-23T08:30:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_10",
+            "taskTitle": "已关闭的任务",
+            "taskLifecycle": "closed",
+            "endReason": "task_lifecycle"
+          },
+          {
+            "roomId": "rom_t5",
+            "title": "任务已归档的会话",
+            "state": "ended",
+            "createdAt": "2026-09-17T04:00:00.000Z",
+            "lastActivityAt": "2026-09-20T15:20:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_08",
+            "taskTitle": "已归档的旧任务",
+            "taskLifecycle": "archived",
+            "endReason": "task_lifecycle"
+          },
+          {
+            "roomId": "rom_t6",
+            "title": "会话与任务都归档",
+            "state": "ended",
+            "createdAt": "2026-09-17T20:40:00.000Z",
+            "lastActivityAt": "2026-09-21T08:00:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_09",
+            "taskTitle": "已归档的项目任务",
+            "taskLifecycle": "archived",
+            "endReason": "user",
+            "archivedAt": "2026-09-20T23:40:00.000Z",
+            "projectId": "prj_alpha",
+            "projectTitle": "Alpha"
+          }
+        ],
+        "list": {
+          "phase": "ready",
+          "ids": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_late",
+            "n_win"
+          ],
+          "byId": {
+            "n_plain": {
+              "id": "n_plain",
+              "displayTitle": "dsh 会话 n_plain",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790155200000,
+              "cwd": "/fixture/projects/alpha/"
+            },
+            "n_running": {
+              "id": "n_running",
+              "displayTitle": "查依赖冲突",
+              "running": true,
+              "blank": false,
+              "updatedAt": 1790157360000,
+              "cwd": "/fixture/projects/beta"
+            },
+            "ses_member": {
+              "id": "ses_member",
+              "displayTitle": "dsh 会话 ses_member",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157540000
+            },
+            "n_sub": {
+              "id": "n_sub",
+              "displayTitle": "dsh 会话 n_sub",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157480000,
+              "origin": "subagent"
+            },
+            "n_blank": {
+              "id": "n_blank",
+              "displayTitle": "dsh 会话 n_blank",
+              "running": false,
+              "blank": true,
+              "updatedAt": 1790157240000
+            },
+            "n_archived": {
+              "id": "n_archived",
+              "displayTitle": "dsh 会话 n_archived",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790121600000,
+              "cwd": "/fixture/projects/old"
+            },
+            "n_pinned": {
+              "id": "n_pinned",
+              "displayTitle": "dsh 会话 n_pinned",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790103600000
+            },
+            "n_late": {
+              "id": "n_late",
+              "displayTitle": "dsh 会话 n_late",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157600000
+            },
+            "n_win": {
+              "id": "n_win",
+              "displayTitle": "dsh 会话 n_win",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790153400000,
+              "cwd": "C:\\fixture\\repo"
+            }
+          }
+        },
+        "workspaces": {
+          "items": [
+            {
+              "workspaceId": "w_alpha",
+              "path": "/fixture/projects/alpha",
+              "sessionIds": [
+                "n_plain",
+                "n_running"
+              ],
+              "updatedAt": "2026-09-23T09:20:00.000Z"
+            }
+          ],
+          "archivedSessionIds": [
+            "n_archived"
+          ],
+          "pinnedSessionIds": [
+            "n_pinned"
+          ]
+        },
+        "member": {
+          "state": "ready",
+          "ids": [
+            "ses_member"
+          ],
+          "covered": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_win"
+          ]
+        },
+        "nativeCreatedAt": {
+          "n_plain": 1789857600000,
+          "n_running": 1790157000000
+        },
+        "category": "solo",
+        "view": {
+          "sort": "updated",
+          "archived": false,
+          "now": 1790157600000
+        }
+      },
+      "output": {
+        "model": {
+          "sections": [
+            {
+              "key": "pinned",
+              "title": "置顶",
+              "rows": [
+                {
+                  "key": "rom_s1",
+                  "kind": "orkest",
+                  "title": "置顶的独立会话",
+                  "subtitle": "Codex · gpt-5-codex · medium · 1 分钟前",
+                  "pinned": true,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T09:59:00.000Z",
+                  "ended": false,
+                  "createdAt": "2026-09-22T19:00:00.000Z"
+                },
+                {
+                  "key": "n_pinned",
+                  "kind": "native",
+                  "title": "dsh 会话 n_pinned",
+                  "subtitle": "dsh",
+                  "pinned": true,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-22T19:00:00.000Z",
+                  "running": false
+                }
+              ]
+            },
+            {
+              "key": "sessions",
+              "title": "会话",
+              "rows": [
+                {
+                  "key": "rom_s2",
+                  "kind": "orkest",
+                  "title": "进行中的独立会话",
+                  "subtitle": "Codex · gpt-5-codex · medium · 3 分钟前",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T09:57:00.000Z",
+                  "ended": false,
+                  "createdAt": "2026-09-23T09:40:00.000Z"
+                },
+                {
+                  "key": "n_running",
+                  "kind": "native",
+                  "title": "查依赖冲突",
+                  "subtitle": "dsh · beta",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T09:56:00.000Z",
+                  "running": true,
+                  "createdAt": "2026-09-23T09:50:00.000Z"
+                },
+                {
+                  "key": "n_plain",
+                  "kind": "native",
+                  "title": "dsh 会话 n_plain",
+                  "subtitle": "dsh · alpha",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T09:20:00.000Z",
+                  "running": false,
+                  "createdAt": "2026-09-19T22:40:00.000Z"
+                },
+                {
+                  "key": "n_win",
+                  "kind": "native",
+                  "title": "dsh 会话 n_win",
+                  "subtitle": "dsh · repo",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T08:50:00.000Z",
+                  "running": false
+                },
+                {
+                  "key": "rom_s3",
+                  "kind": "orkest",
+                  "title": "已结束的独立会话",
+                  "subtitle": "还没派给任何执行组合 · 3 小时前",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T07:00:00.000Z",
+                  "ended": true,
+                  "createdAt": "2026-09-23T05:00:00.000Z",
+                  "stateLabel": "已结束"
+                },
+                {
+                  "key": "rom_s5",
+                  "kind": "orkest",
+                  "title": "缺创建时间的旧会话",
+                  "subtitle": "还没派给任何执行组合 · 9/21",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-21T10:00:00.000Z",
+                  "ended": false
+                }
+              ]
+            }
+          ]
+        },
+        "counts": {
+          "solo": 4,
+          "task": 4
+        }
+      }
+    },
+    {
+      "name": "独立·创建时间：缺创建时间的（Orkest 空串、dsh 未取到）排末尾",
+      "input": {
+        "rooms": [
+          {
+            "roomId": "rom_s1",
+            "title": "置顶的独立会话",
+            "state": "active",
+            "createdAt": "2026-09-22T19:00:00.000Z",
+            "lastActivityAt": "2026-09-23T09:59:00.000Z",
+            "inFlight": false,
+            "pinned": true,
+            "lastCombo": {
+              "comboRef": "codex//gpt-5-codex/medium",
+              "label": "Codex · gpt-5-codex · medium"
+            }
+          },
+          {
+            "roomId": "rom_s2",
+            "title": "进行中的独立会话",
+            "state": "active",
+            "createdAt": "2026-09-23T09:40:00.000Z",
+            "lastActivityAt": "2026-09-23T09:57:00.000Z",
+            "inFlight": true,
+            "pinned": false,
+            "lastCombo": {
+              "comboRef": "codex//gpt-5-codex/medium",
+              "label": "Codex · gpt-5-codex · medium"
+            }
+          },
+          {
+            "roomId": "rom_s3",
+            "title": "已结束的独立会话",
+            "state": "ended",
+            "createdAt": "2026-09-23T05:00:00.000Z",
+            "lastActivityAt": "2026-09-23T07:00:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "endReason": "user"
+          },
+          {
+            "roomId": "rom_s4",
+            "title": "已归档的独立会话",
+            "state": "ended",
+            "createdAt": "2026-09-22T00:40:00.000Z",
+            "lastActivityAt": "2026-09-22T09:00:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "endReason": "user",
+            "archivedAt": "2026-09-23T08:20:00.000Z"
+          },
+          {
+            "roomId": "rom_s5",
+            "title": "缺创建时间的旧会话",
+            "state": "active",
+            "createdAt": "",
+            "lastActivityAt": "2026-09-21T10:00:00.000Z",
+            "inFlight": false,
+            "pinned": false
+          },
+          {
+            "roomId": "rom_t1",
+            "title": "Alpha 主会话",
+            "state": "active",
+            "createdAt": "2026-09-22T00:40:00.000Z",
+            "lastActivityAt": "2026-09-23T09:58:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_02",
+            "taskTitle": "Alpha 缓存层",
+            "taskLifecycle": "open",
+            "projectId": "prj_alpha",
+            "projectTitle": "Alpha",
+            "lastCombo": {
+              "comboRef": "codex//gpt-5-codex/medium",
+              "label": "Codex · gpt-5-codex · medium"
+            }
+          },
+          {
+            "roomId": "rom_t2",
+            "title": "Beta 主会话",
+            "state": "active",
+            "createdAt": "2026-09-23T09:10:00.000Z",
+            "lastActivityAt": "2026-09-23T09:30:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_04",
+            "taskTitle": "Beta 迁移",
+            "taskLifecycle": "open",
+            "projectId": "prj_beta",
+            "projectTitle": "Beta"
+          },
+          {
+            "roomId": "rom_t3",
+            "title": "未归属任务的会话",
+            "state": "active",
+            "createdAt": "2026-09-23T09:50:00.000Z",
+            "lastActivityAt": "2026-09-23T08:00:00.000Z",
+            "inFlight": false,
+            "pinned": true,
+            "taskId": "tsk_05",
+            "taskTitle": "未归属的调研",
+            "taskLifecycle": "open"
+          },
+          {
+            "roomId": "rom_t4",
+            "title": "已关闭任务的会话",
+            "state": "ended",
+            "createdAt": "2026-09-22T22:20:00.000Z",
+            "lastActivityAt": "2026-09-23T08:30:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_10",
+            "taskTitle": "已关闭的任务",
+            "taskLifecycle": "closed",
+            "endReason": "task_lifecycle"
+          },
+          {
+            "roomId": "rom_t5",
+            "title": "任务已归档的会话",
+            "state": "ended",
+            "createdAt": "2026-09-17T04:00:00.000Z",
+            "lastActivityAt": "2026-09-20T15:20:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_08",
+            "taskTitle": "已归档的旧任务",
+            "taskLifecycle": "archived",
+            "endReason": "task_lifecycle"
+          },
+          {
+            "roomId": "rom_t6",
+            "title": "会话与任务都归档",
+            "state": "ended",
+            "createdAt": "2026-09-17T20:40:00.000Z",
+            "lastActivityAt": "2026-09-21T08:00:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_09",
+            "taskTitle": "已归档的项目任务",
+            "taskLifecycle": "archived",
+            "endReason": "user",
+            "archivedAt": "2026-09-20T23:40:00.000Z",
+            "projectId": "prj_alpha",
+            "projectTitle": "Alpha"
+          }
+        ],
+        "list": {
+          "phase": "ready",
+          "ids": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_late",
+            "n_win"
+          ],
+          "byId": {
+            "n_plain": {
+              "id": "n_plain",
+              "displayTitle": "dsh 会话 n_plain",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790155200000,
+              "cwd": "/fixture/projects/alpha/"
+            },
+            "n_running": {
+              "id": "n_running",
+              "displayTitle": "查依赖冲突",
+              "running": true,
+              "blank": false,
+              "updatedAt": 1790157360000,
+              "cwd": "/fixture/projects/beta"
+            },
+            "ses_member": {
+              "id": "ses_member",
+              "displayTitle": "dsh 会话 ses_member",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157540000
+            },
+            "n_sub": {
+              "id": "n_sub",
+              "displayTitle": "dsh 会话 n_sub",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157480000,
+              "origin": "subagent"
+            },
+            "n_blank": {
+              "id": "n_blank",
+              "displayTitle": "dsh 会话 n_blank",
+              "running": false,
+              "blank": true,
+              "updatedAt": 1790157240000
+            },
+            "n_archived": {
+              "id": "n_archived",
+              "displayTitle": "dsh 会话 n_archived",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790121600000,
+              "cwd": "/fixture/projects/old"
+            },
+            "n_pinned": {
+              "id": "n_pinned",
+              "displayTitle": "dsh 会话 n_pinned",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790103600000
+            },
+            "n_late": {
+              "id": "n_late",
+              "displayTitle": "dsh 会话 n_late",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157600000
+            },
+            "n_win": {
+              "id": "n_win",
+              "displayTitle": "dsh 会话 n_win",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790153400000,
+              "cwd": "C:\\fixture\\repo"
+            }
+          }
+        },
+        "workspaces": {
+          "items": [
+            {
+              "workspaceId": "w_alpha",
+              "path": "/fixture/projects/alpha",
+              "sessionIds": [
+                "n_plain",
+                "n_running"
+              ],
+              "updatedAt": "2026-09-23T09:20:00.000Z"
+            }
+          ],
+          "archivedSessionIds": [
+            "n_archived"
+          ],
+          "pinnedSessionIds": [
+            "n_pinned"
+          ]
+        },
+        "member": {
+          "state": "ready",
+          "ids": [
+            "ses_member"
+          ],
+          "covered": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_win"
+          ]
+        },
+        "nativeCreatedAt": {
+          "n_plain": 1789857600000,
+          "n_running": 1790157000000
+        },
+        "category": "solo",
+        "view": {
+          "sort": "created",
+          "archived": false,
+          "now": 1790157600000
+        }
+      },
+      "output": {
+        "model": {
+          "sections": [
+            {
+              "key": "pinned",
+              "title": "置顶",
+              "rows": [
+                {
+                  "key": "rom_s1",
+                  "kind": "orkest",
+                  "title": "置顶的独立会话",
+                  "subtitle": "Codex · gpt-5-codex · medium · 1 分钟前",
+                  "pinned": true,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T09:59:00.000Z",
+                  "ended": false,
+                  "createdAt": "2026-09-22T19:00:00.000Z"
+                },
+                {
+                  "key": "n_pinned",
+                  "kind": "native",
+                  "title": "dsh 会话 n_pinned",
+                  "subtitle": "dsh",
+                  "pinned": true,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-22T19:00:00.000Z",
+                  "running": false
+                }
+              ]
+            },
+            {
+              "key": "sessions",
+              "title": "会话",
+              "rows": [
+                {
+                  "key": "n_running",
+                  "kind": "native",
+                  "title": "查依赖冲突",
+                  "subtitle": "dsh · beta",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T09:56:00.000Z",
+                  "running": true,
+                  "createdAt": "2026-09-23T09:50:00.000Z"
+                },
+                {
+                  "key": "rom_s2",
+                  "kind": "orkest",
+                  "title": "进行中的独立会话",
+                  "subtitle": "Codex · gpt-5-codex · medium · 3 分钟前",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T09:57:00.000Z",
+                  "ended": false,
+                  "createdAt": "2026-09-23T09:40:00.000Z"
+                },
+                {
+                  "key": "rom_s3",
+                  "kind": "orkest",
+                  "title": "已结束的独立会话",
+                  "subtitle": "还没派给任何执行组合 · 3 小时前",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T07:00:00.000Z",
+                  "ended": true,
+                  "createdAt": "2026-09-23T05:00:00.000Z",
+                  "stateLabel": "已结束"
+                },
+                {
+                  "key": "n_plain",
+                  "kind": "native",
+                  "title": "dsh 会话 n_plain",
+                  "subtitle": "dsh · alpha",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T09:20:00.000Z",
+                  "running": false,
+                  "createdAt": "2026-09-19T22:40:00.000Z"
+                },
+                {
+                  "key": "n_win",
+                  "kind": "native",
+                  "title": "dsh 会话 n_win",
+                  "subtitle": "dsh · repo",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T08:50:00.000Z",
+                  "running": false
+                },
+                {
+                  "key": "rom_s5",
+                  "kind": "orkest",
+                  "title": "缺创建时间的旧会话",
+                  "subtitle": "还没派给任何执行组合 · 9/21",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-21T10:00:00.000Z",
+                  "ended": false
+                }
+              ]
+            }
+          ]
+        },
+        "counts": {
+          "solo": 4,
+          "task": 4
+        }
+      }
+    },
+    {
+      "name": "独立·选中空白 dsh 会话时它也列出",
+      "input": {
+        "rooms": [
+          {
+            "roomId": "rom_s1",
+            "title": "置顶的独立会话",
+            "state": "active",
+            "createdAt": "2026-09-22T19:00:00.000Z",
+            "lastActivityAt": "2026-09-23T09:59:00.000Z",
+            "inFlight": false,
+            "pinned": true,
+            "lastCombo": {
+              "comboRef": "codex//gpt-5-codex/medium",
+              "label": "Codex · gpt-5-codex · medium"
+            }
+          },
+          {
+            "roomId": "rom_s2",
+            "title": "进行中的独立会话",
+            "state": "active",
+            "createdAt": "2026-09-23T09:40:00.000Z",
+            "lastActivityAt": "2026-09-23T09:57:00.000Z",
+            "inFlight": true,
+            "pinned": false,
+            "lastCombo": {
+              "comboRef": "codex//gpt-5-codex/medium",
+              "label": "Codex · gpt-5-codex · medium"
+            }
+          },
+          {
+            "roomId": "rom_s3",
+            "title": "已结束的独立会话",
+            "state": "ended",
+            "createdAt": "2026-09-23T05:00:00.000Z",
+            "lastActivityAt": "2026-09-23T07:00:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "endReason": "user"
+          },
+          {
+            "roomId": "rom_s4",
+            "title": "已归档的独立会话",
+            "state": "ended",
+            "createdAt": "2026-09-22T00:40:00.000Z",
+            "lastActivityAt": "2026-09-22T09:00:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "endReason": "user",
+            "archivedAt": "2026-09-23T08:20:00.000Z"
+          },
+          {
+            "roomId": "rom_s5",
+            "title": "缺创建时间的旧会话",
+            "state": "active",
+            "createdAt": "",
+            "lastActivityAt": "2026-09-21T10:00:00.000Z",
+            "inFlight": false,
+            "pinned": false
+          },
+          {
+            "roomId": "rom_t1",
+            "title": "Alpha 主会话",
+            "state": "active",
+            "createdAt": "2026-09-22T00:40:00.000Z",
+            "lastActivityAt": "2026-09-23T09:58:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_02",
+            "taskTitle": "Alpha 缓存层",
+            "taskLifecycle": "open",
+            "projectId": "prj_alpha",
+            "projectTitle": "Alpha",
+            "lastCombo": {
+              "comboRef": "codex//gpt-5-codex/medium",
+              "label": "Codex · gpt-5-codex · medium"
+            }
+          },
+          {
+            "roomId": "rom_t2",
+            "title": "Beta 主会话",
+            "state": "active",
+            "createdAt": "2026-09-23T09:10:00.000Z",
+            "lastActivityAt": "2026-09-23T09:30:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_04",
+            "taskTitle": "Beta 迁移",
+            "taskLifecycle": "open",
+            "projectId": "prj_beta",
+            "projectTitle": "Beta"
+          },
+          {
+            "roomId": "rom_t3",
+            "title": "未归属任务的会话",
+            "state": "active",
+            "createdAt": "2026-09-23T09:50:00.000Z",
+            "lastActivityAt": "2026-09-23T08:00:00.000Z",
+            "inFlight": false,
+            "pinned": true,
+            "taskId": "tsk_05",
+            "taskTitle": "未归属的调研",
+            "taskLifecycle": "open"
+          },
+          {
+            "roomId": "rom_t4",
+            "title": "已关闭任务的会话",
+            "state": "ended",
+            "createdAt": "2026-09-22T22:20:00.000Z",
+            "lastActivityAt": "2026-09-23T08:30:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_10",
+            "taskTitle": "已关闭的任务",
+            "taskLifecycle": "closed",
+            "endReason": "task_lifecycle"
+          },
+          {
+            "roomId": "rom_t5",
+            "title": "任务已归档的会话",
+            "state": "ended",
+            "createdAt": "2026-09-17T04:00:00.000Z",
+            "lastActivityAt": "2026-09-20T15:20:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_08",
+            "taskTitle": "已归档的旧任务",
+            "taskLifecycle": "archived",
+            "endReason": "task_lifecycle"
+          },
+          {
+            "roomId": "rom_t6",
+            "title": "会话与任务都归档",
+            "state": "ended",
+            "createdAt": "2026-09-17T20:40:00.000Z",
+            "lastActivityAt": "2026-09-21T08:00:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_09",
+            "taskTitle": "已归档的项目任务",
+            "taskLifecycle": "archived",
+            "endReason": "user",
+            "archivedAt": "2026-09-20T23:40:00.000Z",
+            "projectId": "prj_alpha",
+            "projectTitle": "Alpha"
+          }
+        ],
+        "list": {
+          "phase": "ready",
+          "ids": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_late",
+            "n_win"
+          ],
+          "byId": {
+            "n_plain": {
+              "id": "n_plain",
+              "displayTitle": "dsh 会话 n_plain",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790155200000,
+              "cwd": "/fixture/projects/alpha/"
+            },
+            "n_running": {
+              "id": "n_running",
+              "displayTitle": "查依赖冲突",
+              "running": true,
+              "blank": false,
+              "updatedAt": 1790157360000,
+              "cwd": "/fixture/projects/beta"
+            },
+            "ses_member": {
+              "id": "ses_member",
+              "displayTitle": "dsh 会话 ses_member",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157540000
+            },
+            "n_sub": {
+              "id": "n_sub",
+              "displayTitle": "dsh 会话 n_sub",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157480000,
+              "origin": "subagent"
+            },
+            "n_blank": {
+              "id": "n_blank",
+              "displayTitle": "dsh 会话 n_blank",
+              "running": false,
+              "blank": true,
+              "updatedAt": 1790157240000
+            },
+            "n_archived": {
+              "id": "n_archived",
+              "displayTitle": "dsh 会话 n_archived",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790121600000,
+              "cwd": "/fixture/projects/old"
+            },
+            "n_pinned": {
+              "id": "n_pinned",
+              "displayTitle": "dsh 会话 n_pinned",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790103600000
+            },
+            "n_late": {
+              "id": "n_late",
+              "displayTitle": "dsh 会话 n_late",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157600000
+            },
+            "n_win": {
+              "id": "n_win",
+              "displayTitle": "dsh 会话 n_win",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790153400000,
+              "cwd": "C:\\fixture\\repo"
+            }
+          }
+        },
+        "workspaces": {
+          "items": [
+            {
+              "workspaceId": "w_alpha",
+              "path": "/fixture/projects/alpha",
+              "sessionIds": [
+                "n_plain",
+                "n_running"
+              ],
+              "updatedAt": "2026-09-23T09:20:00.000Z"
+            }
+          ],
+          "archivedSessionIds": [
+            "n_archived"
+          ],
+          "pinnedSessionIds": [
+            "n_pinned"
+          ]
+        },
+        "member": {
+          "state": "ready",
+          "ids": [
+            "ses_member"
+          ],
+          "covered": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_win"
+          ]
+        },
+        "nativeCreatedAt": {
+          "n_plain": 1789857600000,
+          "n_running": 1790157000000
+        },
+        "category": "solo",
+        "view": {
+          "sort": "updated",
+          "archived": false,
+          "now": 1790157600000,
+          "selectedId": "n_blank"
+        }
+      },
+      "output": {
+        "model": {
+          "sections": [
+            {
+              "key": "pinned",
+              "title": "置顶",
+              "rows": [
+                {
+                  "key": "rom_s1",
+                  "kind": "orkest",
+                  "title": "置顶的独立会话",
+                  "subtitle": "Codex · gpt-5-codex · medium · 1 分钟前",
+                  "pinned": true,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T09:59:00.000Z",
+                  "ended": false,
+                  "createdAt": "2026-09-22T19:00:00.000Z"
+                },
+                {
+                  "key": "n_pinned",
+                  "kind": "native",
+                  "title": "dsh 会话 n_pinned",
+                  "subtitle": "dsh",
+                  "pinned": true,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-22T19:00:00.000Z",
+                  "running": false
+                }
+              ]
+            },
+            {
+              "key": "sessions",
+              "title": "会话",
+              "rows": [
+                {
+                  "key": "rom_s2",
+                  "kind": "orkest",
+                  "title": "进行中的独立会话",
+                  "subtitle": "Codex · gpt-5-codex · medium · 3 分钟前",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T09:57:00.000Z",
+                  "ended": false,
+                  "createdAt": "2026-09-23T09:40:00.000Z"
+                },
+                {
+                  "key": "n_running",
+                  "kind": "native",
+                  "title": "查依赖冲突",
+                  "subtitle": "dsh · beta",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T09:56:00.000Z",
+                  "running": true,
+                  "createdAt": "2026-09-23T09:50:00.000Z"
+                },
+                {
+                  "key": "n_blank",
+                  "kind": "native",
+                  "title": "dsh 会话 n_blank",
+                  "subtitle": "dsh",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T09:54:00.000Z",
+                  "running": false
+                },
+                {
+                  "key": "n_plain",
+                  "kind": "native",
+                  "title": "dsh 会话 n_plain",
+                  "subtitle": "dsh · alpha",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T09:20:00.000Z",
+                  "running": false,
+                  "createdAt": "2026-09-19T22:40:00.000Z"
+                },
+                {
+                  "key": "n_win",
+                  "kind": "native",
+                  "title": "dsh 会话 n_win",
+                  "subtitle": "dsh · repo",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T08:50:00.000Z",
+                  "running": false
+                },
+                {
+                  "key": "rom_s3",
+                  "kind": "orkest",
+                  "title": "已结束的独立会话",
+                  "subtitle": "还没派给任何执行组合 · 3 小时前",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T07:00:00.000Z",
+                  "ended": true,
+                  "createdAt": "2026-09-23T05:00:00.000Z",
+                  "stateLabel": "已结束"
+                },
+                {
+                  "key": "rom_s5",
+                  "kind": "orkest",
+                  "title": "缺创建时间的旧会话",
+                  "subtitle": "还没派给任何执行组合 · 9/21",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-21T10:00:00.000Z",
+                  "ended": false
+                }
+              ]
+            }
+          ]
+        },
+        "counts": {
+          "solo": 4,
+          "task": 4
+        }
+      }
+    },
+    {
+      "name": "任务：按项目分节 → 未归属项目；任务已归档的会话不列",
+      "input": {
+        "rooms": [
+          {
+            "roomId": "rom_s1",
+            "title": "置顶的独立会话",
+            "state": "active",
+            "createdAt": "2026-09-22T19:00:00.000Z",
+            "lastActivityAt": "2026-09-23T09:59:00.000Z",
+            "inFlight": false,
+            "pinned": true,
+            "lastCombo": {
+              "comboRef": "codex//gpt-5-codex/medium",
+              "label": "Codex · gpt-5-codex · medium"
+            }
+          },
+          {
+            "roomId": "rom_s2",
+            "title": "进行中的独立会话",
+            "state": "active",
+            "createdAt": "2026-09-23T09:40:00.000Z",
+            "lastActivityAt": "2026-09-23T09:57:00.000Z",
+            "inFlight": true,
+            "pinned": false,
+            "lastCombo": {
+              "comboRef": "codex//gpt-5-codex/medium",
+              "label": "Codex · gpt-5-codex · medium"
+            }
+          },
+          {
+            "roomId": "rom_s3",
+            "title": "已结束的独立会话",
+            "state": "ended",
+            "createdAt": "2026-09-23T05:00:00.000Z",
+            "lastActivityAt": "2026-09-23T07:00:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "endReason": "user"
+          },
+          {
+            "roomId": "rom_s4",
+            "title": "已归档的独立会话",
+            "state": "ended",
+            "createdAt": "2026-09-22T00:40:00.000Z",
+            "lastActivityAt": "2026-09-22T09:00:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "endReason": "user",
+            "archivedAt": "2026-09-23T08:20:00.000Z"
+          },
+          {
+            "roomId": "rom_s5",
+            "title": "缺创建时间的旧会话",
+            "state": "active",
+            "createdAt": "",
+            "lastActivityAt": "2026-09-21T10:00:00.000Z",
+            "inFlight": false,
+            "pinned": false
+          },
+          {
+            "roomId": "rom_t1",
+            "title": "Alpha 主会话",
+            "state": "active",
+            "createdAt": "2026-09-22T00:40:00.000Z",
+            "lastActivityAt": "2026-09-23T09:58:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_02",
+            "taskTitle": "Alpha 缓存层",
+            "taskLifecycle": "open",
+            "projectId": "prj_alpha",
+            "projectTitle": "Alpha",
+            "lastCombo": {
+              "comboRef": "codex//gpt-5-codex/medium",
+              "label": "Codex · gpt-5-codex · medium"
+            }
+          },
+          {
+            "roomId": "rom_t2",
+            "title": "Beta 主会话",
+            "state": "active",
+            "createdAt": "2026-09-23T09:10:00.000Z",
+            "lastActivityAt": "2026-09-23T09:30:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_04",
+            "taskTitle": "Beta 迁移",
+            "taskLifecycle": "open",
+            "projectId": "prj_beta",
+            "projectTitle": "Beta"
+          },
+          {
+            "roomId": "rom_t3",
+            "title": "未归属任务的会话",
+            "state": "active",
+            "createdAt": "2026-09-23T09:50:00.000Z",
+            "lastActivityAt": "2026-09-23T08:00:00.000Z",
+            "inFlight": false,
+            "pinned": true,
+            "taskId": "tsk_05",
+            "taskTitle": "未归属的调研",
+            "taskLifecycle": "open"
+          },
+          {
+            "roomId": "rom_t4",
+            "title": "已关闭任务的会话",
+            "state": "ended",
+            "createdAt": "2026-09-22T22:20:00.000Z",
+            "lastActivityAt": "2026-09-23T08:30:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_10",
+            "taskTitle": "已关闭的任务",
+            "taskLifecycle": "closed",
+            "endReason": "task_lifecycle"
+          },
+          {
+            "roomId": "rom_t5",
+            "title": "任务已归档的会话",
+            "state": "ended",
+            "createdAt": "2026-09-17T04:00:00.000Z",
+            "lastActivityAt": "2026-09-20T15:20:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_08",
+            "taskTitle": "已归档的旧任务",
+            "taskLifecycle": "archived",
+            "endReason": "task_lifecycle"
+          },
+          {
+            "roomId": "rom_t6",
+            "title": "会话与任务都归档",
+            "state": "ended",
+            "createdAt": "2026-09-17T20:40:00.000Z",
+            "lastActivityAt": "2026-09-21T08:00:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_09",
+            "taskTitle": "已归档的项目任务",
+            "taskLifecycle": "archived",
+            "endReason": "user",
+            "archivedAt": "2026-09-20T23:40:00.000Z",
+            "projectId": "prj_alpha",
+            "projectTitle": "Alpha"
+          }
+        ],
+        "list": {
+          "phase": "ready",
+          "ids": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_late",
+            "n_win"
+          ],
+          "byId": {
+            "n_plain": {
+              "id": "n_plain",
+              "displayTitle": "dsh 会话 n_plain",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790155200000,
+              "cwd": "/fixture/projects/alpha/"
+            },
+            "n_running": {
+              "id": "n_running",
+              "displayTitle": "查依赖冲突",
+              "running": true,
+              "blank": false,
+              "updatedAt": 1790157360000,
+              "cwd": "/fixture/projects/beta"
+            },
+            "ses_member": {
+              "id": "ses_member",
+              "displayTitle": "dsh 会话 ses_member",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157540000
+            },
+            "n_sub": {
+              "id": "n_sub",
+              "displayTitle": "dsh 会话 n_sub",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157480000,
+              "origin": "subagent"
+            },
+            "n_blank": {
+              "id": "n_blank",
+              "displayTitle": "dsh 会话 n_blank",
+              "running": false,
+              "blank": true,
+              "updatedAt": 1790157240000
+            },
+            "n_archived": {
+              "id": "n_archived",
+              "displayTitle": "dsh 会话 n_archived",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790121600000,
+              "cwd": "/fixture/projects/old"
+            },
+            "n_pinned": {
+              "id": "n_pinned",
+              "displayTitle": "dsh 会话 n_pinned",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790103600000
+            },
+            "n_late": {
+              "id": "n_late",
+              "displayTitle": "dsh 会话 n_late",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157600000
+            },
+            "n_win": {
+              "id": "n_win",
+              "displayTitle": "dsh 会话 n_win",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790153400000,
+              "cwd": "C:\\fixture\\repo"
+            }
+          }
+        },
+        "workspaces": {
+          "items": [
+            {
+              "workspaceId": "w_alpha",
+              "path": "/fixture/projects/alpha",
+              "sessionIds": [
+                "n_plain",
+                "n_running"
+              ],
+              "updatedAt": "2026-09-23T09:20:00.000Z"
+            }
+          ],
+          "archivedSessionIds": [
+            "n_archived"
+          ],
+          "pinnedSessionIds": [
+            "n_pinned"
+          ]
+        },
+        "member": {
+          "state": "ready",
+          "ids": [
+            "ses_member"
+          ],
+          "covered": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_win"
+          ]
+        },
+        "nativeCreatedAt": {
+          "n_plain": 1789857600000,
+          "n_running": 1790157000000
+        },
+        "category": "task",
+        "view": {
+          "sort": "updated",
+          "archived": false,
+          "now": 1790157600000
+        }
+      },
+      "output": {
+        "model": {
+          "sections": [
+            {
+              "key": "pinned",
+              "title": "置顶",
+              "rows": [
+                {
+                  "key": "rom_t3",
+                  "kind": "orkest",
+                  "title": "未归属任务的会话",
+                  "subtitle": "还没派给任何执行组合 · 2 小时前",
+                  "pinned": true,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T08:00:00.000Z",
+                  "ended": false,
+                  "createdAt": "2026-09-23T09:50:00.000Z"
+                }
+              ]
+            },
+            {
+              "key": "project:prj_alpha",
+              "title": "Alpha",
+              "rows": [
+                {
+                  "key": "rom_t1",
+                  "kind": "orkest",
+                  "title": "Alpha 主会话",
+                  "subtitle": "Codex · gpt-5-codex · medium · 2 分钟前",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T09:58:00.000Z",
+                  "ended": false,
+                  "projectId": "prj_alpha",
+                  "projectTitle": "Alpha",
+                  "createdAt": "2026-09-22T00:40:00.000Z"
+                }
+              ]
+            },
+            {
+              "key": "project:prj_beta",
+              "title": "Beta",
+              "rows": [
+                {
+                  "key": "rom_t2",
+                  "kind": "orkest",
+                  "title": "Beta 主会话",
+                  "subtitle": "还没派给任何执行组合 · 30 分钟前",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T09:30:00.000Z",
+                  "ended": false,
+                  "projectId": "prj_beta",
+                  "projectTitle": "Beta",
+                  "createdAt": "2026-09-23T09:10:00.000Z"
+                }
+              ]
+            },
+            {
+              "key": "sessions",
+              "title": "未归属项目",
+              "rows": [
+                {
+                  "key": "rom_t4",
+                  "kind": "orkest",
+                  "title": "已关闭任务的会话",
+                  "subtitle": "还没派给任何执行组合 · 2 小时前",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T08:30:00.000Z",
+                  "ended": true,
+                  "createdAt": "2026-09-22T22:20:00.000Z",
+                  "stateLabel": "已结束 · 任务已关闭"
+                }
+              ]
+            }
+          ]
+        },
+        "counts": {
+          "solo": 4,
+          "task": 4
+        }
+      }
+    },
+    {
+      "name": "任务·创建时间",
+      "input": {
+        "rooms": [
+          {
+            "roomId": "rom_s1",
+            "title": "置顶的独立会话",
+            "state": "active",
+            "createdAt": "2026-09-22T19:00:00.000Z",
+            "lastActivityAt": "2026-09-23T09:59:00.000Z",
+            "inFlight": false,
+            "pinned": true,
+            "lastCombo": {
+              "comboRef": "codex//gpt-5-codex/medium",
+              "label": "Codex · gpt-5-codex · medium"
+            }
+          },
+          {
+            "roomId": "rom_s2",
+            "title": "进行中的独立会话",
+            "state": "active",
+            "createdAt": "2026-09-23T09:40:00.000Z",
+            "lastActivityAt": "2026-09-23T09:57:00.000Z",
+            "inFlight": true,
+            "pinned": false,
+            "lastCombo": {
+              "comboRef": "codex//gpt-5-codex/medium",
+              "label": "Codex · gpt-5-codex · medium"
+            }
+          },
+          {
+            "roomId": "rom_s3",
+            "title": "已结束的独立会话",
+            "state": "ended",
+            "createdAt": "2026-09-23T05:00:00.000Z",
+            "lastActivityAt": "2026-09-23T07:00:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "endReason": "user"
+          },
+          {
+            "roomId": "rom_s4",
+            "title": "已归档的独立会话",
+            "state": "ended",
+            "createdAt": "2026-09-22T00:40:00.000Z",
+            "lastActivityAt": "2026-09-22T09:00:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "endReason": "user",
+            "archivedAt": "2026-09-23T08:20:00.000Z"
+          },
+          {
+            "roomId": "rom_s5",
+            "title": "缺创建时间的旧会话",
+            "state": "active",
+            "createdAt": "",
+            "lastActivityAt": "2026-09-21T10:00:00.000Z",
+            "inFlight": false,
+            "pinned": false
+          },
+          {
+            "roomId": "rom_t1",
+            "title": "Alpha 主会话",
+            "state": "active",
+            "createdAt": "2026-09-22T00:40:00.000Z",
+            "lastActivityAt": "2026-09-23T09:58:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_02",
+            "taskTitle": "Alpha 缓存层",
+            "taskLifecycle": "open",
+            "projectId": "prj_alpha",
+            "projectTitle": "Alpha",
+            "lastCombo": {
+              "comboRef": "codex//gpt-5-codex/medium",
+              "label": "Codex · gpt-5-codex · medium"
+            }
+          },
+          {
+            "roomId": "rom_t2",
+            "title": "Beta 主会话",
+            "state": "active",
+            "createdAt": "2026-09-23T09:10:00.000Z",
+            "lastActivityAt": "2026-09-23T09:30:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_04",
+            "taskTitle": "Beta 迁移",
+            "taskLifecycle": "open",
+            "projectId": "prj_beta",
+            "projectTitle": "Beta"
+          },
+          {
+            "roomId": "rom_t3",
+            "title": "未归属任务的会话",
+            "state": "active",
+            "createdAt": "2026-09-23T09:50:00.000Z",
+            "lastActivityAt": "2026-09-23T08:00:00.000Z",
+            "inFlight": false,
+            "pinned": true,
+            "taskId": "tsk_05",
+            "taskTitle": "未归属的调研",
+            "taskLifecycle": "open"
+          },
+          {
+            "roomId": "rom_t4",
+            "title": "已关闭任务的会话",
+            "state": "ended",
+            "createdAt": "2026-09-22T22:20:00.000Z",
+            "lastActivityAt": "2026-09-23T08:30:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_10",
+            "taskTitle": "已关闭的任务",
+            "taskLifecycle": "closed",
+            "endReason": "task_lifecycle"
+          },
+          {
+            "roomId": "rom_t5",
+            "title": "任务已归档的会话",
+            "state": "ended",
+            "createdAt": "2026-09-17T04:00:00.000Z",
+            "lastActivityAt": "2026-09-20T15:20:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_08",
+            "taskTitle": "已归档的旧任务",
+            "taskLifecycle": "archived",
+            "endReason": "task_lifecycle"
+          },
+          {
+            "roomId": "rom_t6",
+            "title": "会话与任务都归档",
+            "state": "ended",
+            "createdAt": "2026-09-17T20:40:00.000Z",
+            "lastActivityAt": "2026-09-21T08:00:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_09",
+            "taskTitle": "已归档的项目任务",
+            "taskLifecycle": "archived",
+            "endReason": "user",
+            "archivedAt": "2026-09-20T23:40:00.000Z",
+            "projectId": "prj_alpha",
+            "projectTitle": "Alpha"
+          }
+        ],
+        "list": {
+          "phase": "ready",
+          "ids": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_late",
+            "n_win"
+          ],
+          "byId": {
+            "n_plain": {
+              "id": "n_plain",
+              "displayTitle": "dsh 会话 n_plain",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790155200000,
+              "cwd": "/fixture/projects/alpha/"
+            },
+            "n_running": {
+              "id": "n_running",
+              "displayTitle": "查依赖冲突",
+              "running": true,
+              "blank": false,
+              "updatedAt": 1790157360000,
+              "cwd": "/fixture/projects/beta"
+            },
+            "ses_member": {
+              "id": "ses_member",
+              "displayTitle": "dsh 会话 ses_member",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157540000
+            },
+            "n_sub": {
+              "id": "n_sub",
+              "displayTitle": "dsh 会话 n_sub",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157480000,
+              "origin": "subagent"
+            },
+            "n_blank": {
+              "id": "n_blank",
+              "displayTitle": "dsh 会话 n_blank",
+              "running": false,
+              "blank": true,
+              "updatedAt": 1790157240000
+            },
+            "n_archived": {
+              "id": "n_archived",
+              "displayTitle": "dsh 会话 n_archived",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790121600000,
+              "cwd": "/fixture/projects/old"
+            },
+            "n_pinned": {
+              "id": "n_pinned",
+              "displayTitle": "dsh 会话 n_pinned",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790103600000
+            },
+            "n_late": {
+              "id": "n_late",
+              "displayTitle": "dsh 会话 n_late",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157600000
+            },
+            "n_win": {
+              "id": "n_win",
+              "displayTitle": "dsh 会话 n_win",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790153400000,
+              "cwd": "C:\\fixture\\repo"
+            }
+          }
+        },
+        "workspaces": {
+          "items": [
+            {
+              "workspaceId": "w_alpha",
+              "path": "/fixture/projects/alpha",
+              "sessionIds": [
+                "n_plain",
+                "n_running"
+              ],
+              "updatedAt": "2026-09-23T09:20:00.000Z"
+            }
+          ],
+          "archivedSessionIds": [
+            "n_archived"
+          ],
+          "pinnedSessionIds": [
+            "n_pinned"
+          ]
+        },
+        "member": {
+          "state": "ready",
+          "ids": [
+            "ses_member"
+          ],
+          "covered": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_win"
+          ]
+        },
+        "nativeCreatedAt": {
+          "n_plain": 1789857600000,
+          "n_running": 1790157000000
+        },
+        "category": "task",
+        "view": {
+          "sort": "created",
+          "archived": false,
+          "now": 1790157600000
+        }
+      },
+      "output": {
+        "model": {
+          "sections": [
+            {
+              "key": "pinned",
+              "title": "置顶",
+              "rows": [
+                {
+                  "key": "rom_t3",
+                  "kind": "orkest",
+                  "title": "未归属任务的会话",
+                  "subtitle": "还没派给任何执行组合 · 2 小时前",
+                  "pinned": true,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T08:00:00.000Z",
+                  "ended": false,
+                  "createdAt": "2026-09-23T09:50:00.000Z"
+                }
+              ]
+            },
+            {
+              "key": "project:prj_alpha",
+              "title": "Alpha",
+              "rows": [
+                {
+                  "key": "rom_t1",
+                  "kind": "orkest",
+                  "title": "Alpha 主会话",
+                  "subtitle": "Codex · gpt-5-codex · medium · 2 分钟前",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T09:58:00.000Z",
+                  "ended": false,
+                  "projectId": "prj_alpha",
+                  "projectTitle": "Alpha",
+                  "createdAt": "2026-09-22T00:40:00.000Z"
+                }
+              ]
+            },
+            {
+              "key": "project:prj_beta",
+              "title": "Beta",
+              "rows": [
+                {
+                  "key": "rom_t2",
+                  "kind": "orkest",
+                  "title": "Beta 主会话",
+                  "subtitle": "还没派给任何执行组合 · 30 分钟前",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T09:30:00.000Z",
+                  "ended": false,
+                  "projectId": "prj_beta",
+                  "projectTitle": "Beta",
+                  "createdAt": "2026-09-23T09:10:00.000Z"
+                }
+              ]
+            },
+            {
+              "key": "sessions",
+              "title": "未归属项目",
+              "rows": [
+                {
+                  "key": "rom_t4",
+                  "kind": "orkest",
+                  "title": "已关闭任务的会话",
+                  "subtitle": "还没派给任何执行组合 · 2 小时前",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T08:30:00.000Z",
+                  "ended": true,
+                  "createdAt": "2026-09-22T22:20:00.000Z",
+                  "stateLabel": "已结束 · 任务已关闭"
+                }
+              ]
+            }
+          ]
+        },
+        "counts": {
+          "solo": 4,
+          "task": 4
+        }
+      }
+    },
+    {
+      "name": "本机搜索：标题包含「会话」，不含已归档",
+      "input": {
+        "rooms": [
+          {
+            "roomId": "rom_s1",
+            "title": "置顶的独立会话",
+            "state": "active",
+            "createdAt": "2026-09-22T19:00:00.000Z",
+            "lastActivityAt": "2026-09-23T09:59:00.000Z",
+            "inFlight": false,
+            "pinned": true,
+            "lastCombo": {
+              "comboRef": "codex//gpt-5-codex/medium",
+              "label": "Codex · gpt-5-codex · medium"
+            }
+          },
+          {
+            "roomId": "rom_s2",
+            "title": "进行中的独立会话",
+            "state": "active",
+            "createdAt": "2026-09-23T09:40:00.000Z",
+            "lastActivityAt": "2026-09-23T09:57:00.000Z",
+            "inFlight": true,
+            "pinned": false,
+            "lastCombo": {
+              "comboRef": "codex//gpt-5-codex/medium",
+              "label": "Codex · gpt-5-codex · medium"
+            }
+          },
+          {
+            "roomId": "rom_s3",
+            "title": "已结束的独立会话",
+            "state": "ended",
+            "createdAt": "2026-09-23T05:00:00.000Z",
+            "lastActivityAt": "2026-09-23T07:00:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "endReason": "user"
+          },
+          {
+            "roomId": "rom_s4",
+            "title": "已归档的独立会话",
+            "state": "ended",
+            "createdAt": "2026-09-22T00:40:00.000Z",
+            "lastActivityAt": "2026-09-22T09:00:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "endReason": "user",
+            "archivedAt": "2026-09-23T08:20:00.000Z"
+          },
+          {
+            "roomId": "rom_s5",
+            "title": "缺创建时间的旧会话",
+            "state": "active",
+            "createdAt": "",
+            "lastActivityAt": "2026-09-21T10:00:00.000Z",
+            "inFlight": false,
+            "pinned": false
+          },
+          {
+            "roomId": "rom_t1",
+            "title": "Alpha 主会话",
+            "state": "active",
+            "createdAt": "2026-09-22T00:40:00.000Z",
+            "lastActivityAt": "2026-09-23T09:58:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_02",
+            "taskTitle": "Alpha 缓存层",
+            "taskLifecycle": "open",
+            "projectId": "prj_alpha",
+            "projectTitle": "Alpha",
+            "lastCombo": {
+              "comboRef": "codex//gpt-5-codex/medium",
+              "label": "Codex · gpt-5-codex · medium"
+            }
+          },
+          {
+            "roomId": "rom_t2",
+            "title": "Beta 主会话",
+            "state": "active",
+            "createdAt": "2026-09-23T09:10:00.000Z",
+            "lastActivityAt": "2026-09-23T09:30:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_04",
+            "taskTitle": "Beta 迁移",
+            "taskLifecycle": "open",
+            "projectId": "prj_beta",
+            "projectTitle": "Beta"
+          },
+          {
+            "roomId": "rom_t3",
+            "title": "未归属任务的会话",
+            "state": "active",
+            "createdAt": "2026-09-23T09:50:00.000Z",
+            "lastActivityAt": "2026-09-23T08:00:00.000Z",
+            "inFlight": false,
+            "pinned": true,
+            "taskId": "tsk_05",
+            "taskTitle": "未归属的调研",
+            "taskLifecycle": "open"
+          },
+          {
+            "roomId": "rom_t4",
+            "title": "已关闭任务的会话",
+            "state": "ended",
+            "createdAt": "2026-09-22T22:20:00.000Z",
+            "lastActivityAt": "2026-09-23T08:30:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_10",
+            "taskTitle": "已关闭的任务",
+            "taskLifecycle": "closed",
+            "endReason": "task_lifecycle"
+          },
+          {
+            "roomId": "rom_t5",
+            "title": "任务已归档的会话",
+            "state": "ended",
+            "createdAt": "2026-09-17T04:00:00.000Z",
+            "lastActivityAt": "2026-09-20T15:20:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_08",
+            "taskTitle": "已归档的旧任务",
+            "taskLifecycle": "archived",
+            "endReason": "task_lifecycle"
+          },
+          {
+            "roomId": "rom_t6",
+            "title": "会话与任务都归档",
+            "state": "ended",
+            "createdAt": "2026-09-17T20:40:00.000Z",
+            "lastActivityAt": "2026-09-21T08:00:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_09",
+            "taskTitle": "已归档的项目任务",
+            "taskLifecycle": "archived",
+            "endReason": "user",
+            "archivedAt": "2026-09-20T23:40:00.000Z",
+            "projectId": "prj_alpha",
+            "projectTitle": "Alpha"
+          }
+        ],
+        "list": {
+          "phase": "ready",
+          "ids": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_late",
+            "n_win"
+          ],
+          "byId": {
+            "n_plain": {
+              "id": "n_plain",
+              "displayTitle": "dsh 会话 n_plain",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790155200000,
+              "cwd": "/fixture/projects/alpha/"
+            },
+            "n_running": {
+              "id": "n_running",
+              "displayTitle": "查依赖冲突",
+              "running": true,
+              "blank": false,
+              "updatedAt": 1790157360000,
+              "cwd": "/fixture/projects/beta"
+            },
+            "ses_member": {
+              "id": "ses_member",
+              "displayTitle": "dsh 会话 ses_member",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157540000
+            },
+            "n_sub": {
+              "id": "n_sub",
+              "displayTitle": "dsh 会话 n_sub",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157480000,
+              "origin": "subagent"
+            },
+            "n_blank": {
+              "id": "n_blank",
+              "displayTitle": "dsh 会话 n_blank",
+              "running": false,
+              "blank": true,
+              "updatedAt": 1790157240000
+            },
+            "n_archived": {
+              "id": "n_archived",
+              "displayTitle": "dsh 会话 n_archived",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790121600000,
+              "cwd": "/fixture/projects/old"
+            },
+            "n_pinned": {
+              "id": "n_pinned",
+              "displayTitle": "dsh 会话 n_pinned",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790103600000
+            },
+            "n_late": {
+              "id": "n_late",
+              "displayTitle": "dsh 会话 n_late",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157600000
+            },
+            "n_win": {
+              "id": "n_win",
+              "displayTitle": "dsh 会话 n_win",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790153400000,
+              "cwd": "C:\\fixture\\repo"
+            }
+          }
+        },
+        "workspaces": {
+          "items": [
+            {
+              "workspaceId": "w_alpha",
+              "path": "/fixture/projects/alpha",
+              "sessionIds": [
+                "n_plain",
+                "n_running"
+              ],
+              "updatedAt": "2026-09-23T09:20:00.000Z"
+            }
+          ],
+          "archivedSessionIds": [
+            "n_archived"
+          ],
+          "pinnedSessionIds": [
+            "n_pinned"
+          ]
+        },
+        "member": {
+          "state": "ready",
+          "ids": [
+            "ses_member"
+          ],
+          "covered": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_win"
+          ]
+        },
+        "nativeCreatedAt": {
+          "n_plain": 1789857600000,
+          "n_running": 1790157000000
+        },
+        "category": "solo",
+        "view": {
+          "sort": "updated",
+          "archived": false,
+          "now": 1790157600000,
+          "query": "会话"
+        }
+      },
+      "output": {
+        "model": {
+          "sections": [
+            {
+              "key": "pinned",
+              "title": "置顶",
+              "rows": [
+                {
+                  "key": "rom_s1",
+                  "kind": "orkest",
+                  "title": "置顶的独立会话",
+                  "subtitle": "Codex · gpt-5-codex · medium · 1 分钟前",
+                  "pinned": true,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T09:59:00.000Z",
+                  "ended": false,
+                  "createdAt": "2026-09-22T19:00:00.000Z"
+                },
+                {
+                  "key": "n_pinned",
+                  "kind": "native",
+                  "title": "dsh 会话 n_pinned",
+                  "subtitle": "dsh",
+                  "pinned": true,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-22T19:00:00.000Z",
+                  "running": false
+                }
+              ]
+            },
+            {
+              "key": "sessions",
+              "title": "会话",
+              "rows": [
+                {
+                  "key": "rom_s2",
+                  "kind": "orkest",
+                  "title": "进行中的独立会话",
+                  "subtitle": "Codex · gpt-5-codex · medium · 3 分钟前",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T09:57:00.000Z",
+                  "ended": false,
+                  "createdAt": "2026-09-23T09:40:00.000Z"
+                },
+                {
+                  "key": "n_plain",
+                  "kind": "native",
+                  "title": "dsh 会话 n_plain",
+                  "subtitle": "dsh · alpha",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T09:20:00.000Z",
+                  "running": false,
+                  "createdAt": "2026-09-19T22:40:00.000Z"
+                },
+                {
+                  "key": "n_win",
+                  "kind": "native",
+                  "title": "dsh 会话 n_win",
+                  "subtitle": "dsh · repo",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T08:50:00.000Z",
+                  "running": false
+                },
+                {
+                  "key": "rom_s3",
+                  "kind": "orkest",
+                  "title": "已结束的独立会话",
+                  "subtitle": "还没派给任何执行组合 · 3 小时前",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T07:00:00.000Z",
+                  "ended": true,
+                  "createdAt": "2026-09-23T05:00:00.000Z",
+                  "stateLabel": "已结束"
+                },
+                {
+                  "key": "rom_s5",
+                  "kind": "orkest",
+                  "title": "缺创建时间的旧会话",
+                  "subtitle": "还没派给任何执行组合 · 9/21",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-21T10:00:00.000Z",
+                  "ended": false
+                }
+              ]
+            }
+          ]
+        },
+        "counts": {
+          "solo": 4,
+          "task": 4
+        }
+      }
+    },
+    {
+      "name": "归档视图·独立：会话自身归档（room）与 dsh 归档（native）",
+      "input": {
+        "rooms": [
+          {
+            "roomId": "rom_s1",
+            "title": "置顶的独立会话",
+            "state": "active",
+            "createdAt": "2026-09-22T19:00:00.000Z",
+            "lastActivityAt": "2026-09-23T09:59:00.000Z",
+            "inFlight": false,
+            "pinned": true,
+            "lastCombo": {
+              "comboRef": "codex//gpt-5-codex/medium",
+              "label": "Codex · gpt-5-codex · medium"
+            }
+          },
+          {
+            "roomId": "rom_s2",
+            "title": "进行中的独立会话",
+            "state": "active",
+            "createdAt": "2026-09-23T09:40:00.000Z",
+            "lastActivityAt": "2026-09-23T09:57:00.000Z",
+            "inFlight": true,
+            "pinned": false,
+            "lastCombo": {
+              "comboRef": "codex//gpt-5-codex/medium",
+              "label": "Codex · gpt-5-codex · medium"
+            }
+          },
+          {
+            "roomId": "rom_s3",
+            "title": "已结束的独立会话",
+            "state": "ended",
+            "createdAt": "2026-09-23T05:00:00.000Z",
+            "lastActivityAt": "2026-09-23T07:00:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "endReason": "user"
+          },
+          {
+            "roomId": "rom_s4",
+            "title": "已归档的独立会话",
+            "state": "ended",
+            "createdAt": "2026-09-22T00:40:00.000Z",
+            "lastActivityAt": "2026-09-22T09:00:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "endReason": "user",
+            "archivedAt": "2026-09-23T08:20:00.000Z"
+          },
+          {
+            "roomId": "rom_s5",
+            "title": "缺创建时间的旧会话",
+            "state": "active",
+            "createdAt": "",
+            "lastActivityAt": "2026-09-21T10:00:00.000Z",
+            "inFlight": false,
+            "pinned": false
+          },
+          {
+            "roomId": "rom_t1",
+            "title": "Alpha 主会话",
+            "state": "active",
+            "createdAt": "2026-09-22T00:40:00.000Z",
+            "lastActivityAt": "2026-09-23T09:58:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_02",
+            "taskTitle": "Alpha 缓存层",
+            "taskLifecycle": "open",
+            "projectId": "prj_alpha",
+            "projectTitle": "Alpha",
+            "lastCombo": {
+              "comboRef": "codex//gpt-5-codex/medium",
+              "label": "Codex · gpt-5-codex · medium"
+            }
+          },
+          {
+            "roomId": "rom_t2",
+            "title": "Beta 主会话",
+            "state": "active",
+            "createdAt": "2026-09-23T09:10:00.000Z",
+            "lastActivityAt": "2026-09-23T09:30:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_04",
+            "taskTitle": "Beta 迁移",
+            "taskLifecycle": "open",
+            "projectId": "prj_beta",
+            "projectTitle": "Beta"
+          },
+          {
+            "roomId": "rom_t3",
+            "title": "未归属任务的会话",
+            "state": "active",
+            "createdAt": "2026-09-23T09:50:00.000Z",
+            "lastActivityAt": "2026-09-23T08:00:00.000Z",
+            "inFlight": false,
+            "pinned": true,
+            "taskId": "tsk_05",
+            "taskTitle": "未归属的调研",
+            "taskLifecycle": "open"
+          },
+          {
+            "roomId": "rom_t4",
+            "title": "已关闭任务的会话",
+            "state": "ended",
+            "createdAt": "2026-09-22T22:20:00.000Z",
+            "lastActivityAt": "2026-09-23T08:30:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_10",
+            "taskTitle": "已关闭的任务",
+            "taskLifecycle": "closed",
+            "endReason": "task_lifecycle"
+          },
+          {
+            "roomId": "rom_t5",
+            "title": "任务已归档的会话",
+            "state": "ended",
+            "createdAt": "2026-09-17T04:00:00.000Z",
+            "lastActivityAt": "2026-09-20T15:20:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_08",
+            "taskTitle": "已归档的旧任务",
+            "taskLifecycle": "archived",
+            "endReason": "task_lifecycle"
+          },
+          {
+            "roomId": "rom_t6",
+            "title": "会话与任务都归档",
+            "state": "ended",
+            "createdAt": "2026-09-17T20:40:00.000Z",
+            "lastActivityAt": "2026-09-21T08:00:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_09",
+            "taskTitle": "已归档的项目任务",
+            "taskLifecycle": "archived",
+            "endReason": "user",
+            "archivedAt": "2026-09-20T23:40:00.000Z",
+            "projectId": "prj_alpha",
+            "projectTitle": "Alpha"
+          }
+        ],
+        "list": {
+          "phase": "ready",
+          "ids": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_late",
+            "n_win"
+          ],
+          "byId": {
+            "n_plain": {
+              "id": "n_plain",
+              "displayTitle": "dsh 会话 n_plain",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790155200000,
+              "cwd": "/fixture/projects/alpha/"
+            },
+            "n_running": {
+              "id": "n_running",
+              "displayTitle": "查依赖冲突",
+              "running": true,
+              "blank": false,
+              "updatedAt": 1790157360000,
+              "cwd": "/fixture/projects/beta"
+            },
+            "ses_member": {
+              "id": "ses_member",
+              "displayTitle": "dsh 会话 ses_member",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157540000
+            },
+            "n_sub": {
+              "id": "n_sub",
+              "displayTitle": "dsh 会话 n_sub",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157480000,
+              "origin": "subagent"
+            },
+            "n_blank": {
+              "id": "n_blank",
+              "displayTitle": "dsh 会话 n_blank",
+              "running": false,
+              "blank": true,
+              "updatedAt": 1790157240000
+            },
+            "n_archived": {
+              "id": "n_archived",
+              "displayTitle": "dsh 会话 n_archived",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790121600000,
+              "cwd": "/fixture/projects/old"
+            },
+            "n_pinned": {
+              "id": "n_pinned",
+              "displayTitle": "dsh 会话 n_pinned",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790103600000
+            },
+            "n_late": {
+              "id": "n_late",
+              "displayTitle": "dsh 会话 n_late",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157600000
+            },
+            "n_win": {
+              "id": "n_win",
+              "displayTitle": "dsh 会话 n_win",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790153400000,
+              "cwd": "C:\\fixture\\repo"
+            }
+          }
+        },
+        "workspaces": {
+          "items": [
+            {
+              "workspaceId": "w_alpha",
+              "path": "/fixture/projects/alpha",
+              "sessionIds": [
+                "n_plain",
+                "n_running"
+              ],
+              "updatedAt": "2026-09-23T09:20:00.000Z"
+            }
+          ],
+          "archivedSessionIds": [
+            "n_archived"
+          ],
+          "pinnedSessionIds": [
+            "n_pinned"
+          ]
+        },
+        "member": {
+          "state": "ready",
+          "ids": [
+            "ses_member"
+          ],
+          "covered": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_win"
+          ]
+        },
+        "nativeCreatedAt": {
+          "n_plain": 1789857600000,
+          "n_running": 1790157000000
+        },
+        "category": "solo",
+        "view": {
+          "sort": "updated",
+          "archived": true,
+          "now": 1790157600000
+        }
+      },
+      "output": {
+        "model": {
+          "archiveHeader": "归档会话 · 2",
+          "sections": [
+            {
+              "key": "sessions",
+              "title": "",
+              "rows": [
+                {
+                  "key": "n_archived",
+                  "kind": "native",
+                  "title": "dsh 会话 n_archived",
+                  "subtitle": "dsh · old",
+                  "pinned": false,
+                  "archived": true,
+                  "lastActivityAt": "2026-09-23T00:00:00.000Z",
+                  "running": false,
+                  "archiveReason": "native"
+                },
+                {
+                  "key": "rom_s4",
+                  "kind": "orkest",
+                  "title": "已归档的独立会话",
+                  "subtitle": "还没派给任何执行组合 · 9/22",
+                  "pinned": false,
+                  "archived": true,
+                  "lastActivityAt": "2026-09-22T09:00:00.000Z",
+                  "createdAt": "2026-09-22T00:40:00.000Z",
+                  "archiveReason": "room"
+                }
+              ]
+            }
+          ]
+        },
+        "counts": {
+          "solo": 4,
+          "task": 4
+        }
+      }
+    },
+    {
+      "name": "归档视图·任务：所属任务归档（task）与两者都归档（both）",
+      "input": {
+        "rooms": [
+          {
+            "roomId": "rom_s1",
+            "title": "置顶的独立会话",
+            "state": "active",
+            "createdAt": "2026-09-22T19:00:00.000Z",
+            "lastActivityAt": "2026-09-23T09:59:00.000Z",
+            "inFlight": false,
+            "pinned": true,
+            "lastCombo": {
+              "comboRef": "codex//gpt-5-codex/medium",
+              "label": "Codex · gpt-5-codex · medium"
+            }
+          },
+          {
+            "roomId": "rom_s2",
+            "title": "进行中的独立会话",
+            "state": "active",
+            "createdAt": "2026-09-23T09:40:00.000Z",
+            "lastActivityAt": "2026-09-23T09:57:00.000Z",
+            "inFlight": true,
+            "pinned": false,
+            "lastCombo": {
+              "comboRef": "codex//gpt-5-codex/medium",
+              "label": "Codex · gpt-5-codex · medium"
+            }
+          },
+          {
+            "roomId": "rom_s3",
+            "title": "已结束的独立会话",
+            "state": "ended",
+            "createdAt": "2026-09-23T05:00:00.000Z",
+            "lastActivityAt": "2026-09-23T07:00:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "endReason": "user"
+          },
+          {
+            "roomId": "rom_s4",
+            "title": "已归档的独立会话",
+            "state": "ended",
+            "createdAt": "2026-09-22T00:40:00.000Z",
+            "lastActivityAt": "2026-09-22T09:00:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "endReason": "user",
+            "archivedAt": "2026-09-23T08:20:00.000Z"
+          },
+          {
+            "roomId": "rom_s5",
+            "title": "缺创建时间的旧会话",
+            "state": "active",
+            "createdAt": "",
+            "lastActivityAt": "2026-09-21T10:00:00.000Z",
+            "inFlight": false,
+            "pinned": false
+          },
+          {
+            "roomId": "rom_t1",
+            "title": "Alpha 主会话",
+            "state": "active",
+            "createdAt": "2026-09-22T00:40:00.000Z",
+            "lastActivityAt": "2026-09-23T09:58:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_02",
+            "taskTitle": "Alpha 缓存层",
+            "taskLifecycle": "open",
+            "projectId": "prj_alpha",
+            "projectTitle": "Alpha",
+            "lastCombo": {
+              "comboRef": "codex//gpt-5-codex/medium",
+              "label": "Codex · gpt-5-codex · medium"
+            }
+          },
+          {
+            "roomId": "rom_t2",
+            "title": "Beta 主会话",
+            "state": "active",
+            "createdAt": "2026-09-23T09:10:00.000Z",
+            "lastActivityAt": "2026-09-23T09:30:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_04",
+            "taskTitle": "Beta 迁移",
+            "taskLifecycle": "open",
+            "projectId": "prj_beta",
+            "projectTitle": "Beta"
+          },
+          {
+            "roomId": "rom_t3",
+            "title": "未归属任务的会话",
+            "state": "active",
+            "createdAt": "2026-09-23T09:50:00.000Z",
+            "lastActivityAt": "2026-09-23T08:00:00.000Z",
+            "inFlight": false,
+            "pinned": true,
+            "taskId": "tsk_05",
+            "taskTitle": "未归属的调研",
+            "taskLifecycle": "open"
+          },
+          {
+            "roomId": "rom_t4",
+            "title": "已关闭任务的会话",
+            "state": "ended",
+            "createdAt": "2026-09-22T22:20:00.000Z",
+            "lastActivityAt": "2026-09-23T08:30:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_10",
+            "taskTitle": "已关闭的任务",
+            "taskLifecycle": "closed",
+            "endReason": "task_lifecycle"
+          },
+          {
+            "roomId": "rom_t5",
+            "title": "任务已归档的会话",
+            "state": "ended",
+            "createdAt": "2026-09-17T04:00:00.000Z",
+            "lastActivityAt": "2026-09-20T15:20:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_08",
+            "taskTitle": "已归档的旧任务",
+            "taskLifecycle": "archived",
+            "endReason": "task_lifecycle"
+          },
+          {
+            "roomId": "rom_t6",
+            "title": "会话与任务都归档",
+            "state": "ended",
+            "createdAt": "2026-09-17T20:40:00.000Z",
+            "lastActivityAt": "2026-09-21T08:00:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_09",
+            "taskTitle": "已归档的项目任务",
+            "taskLifecycle": "archived",
+            "endReason": "user",
+            "archivedAt": "2026-09-20T23:40:00.000Z",
+            "projectId": "prj_alpha",
+            "projectTitle": "Alpha"
+          }
+        ],
+        "list": {
+          "phase": "ready",
+          "ids": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_late",
+            "n_win"
+          ],
+          "byId": {
+            "n_plain": {
+              "id": "n_plain",
+              "displayTitle": "dsh 会话 n_plain",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790155200000,
+              "cwd": "/fixture/projects/alpha/"
+            },
+            "n_running": {
+              "id": "n_running",
+              "displayTitle": "查依赖冲突",
+              "running": true,
+              "blank": false,
+              "updatedAt": 1790157360000,
+              "cwd": "/fixture/projects/beta"
+            },
+            "ses_member": {
+              "id": "ses_member",
+              "displayTitle": "dsh 会话 ses_member",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157540000
+            },
+            "n_sub": {
+              "id": "n_sub",
+              "displayTitle": "dsh 会话 n_sub",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157480000,
+              "origin": "subagent"
+            },
+            "n_blank": {
+              "id": "n_blank",
+              "displayTitle": "dsh 会话 n_blank",
+              "running": false,
+              "blank": true,
+              "updatedAt": 1790157240000
+            },
+            "n_archived": {
+              "id": "n_archived",
+              "displayTitle": "dsh 会话 n_archived",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790121600000,
+              "cwd": "/fixture/projects/old"
+            },
+            "n_pinned": {
+              "id": "n_pinned",
+              "displayTitle": "dsh 会话 n_pinned",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790103600000
+            },
+            "n_late": {
+              "id": "n_late",
+              "displayTitle": "dsh 会话 n_late",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157600000
+            },
+            "n_win": {
+              "id": "n_win",
+              "displayTitle": "dsh 会话 n_win",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790153400000,
+              "cwd": "C:\\fixture\\repo"
+            }
+          }
+        },
+        "workspaces": {
+          "items": [
+            {
+              "workspaceId": "w_alpha",
+              "path": "/fixture/projects/alpha",
+              "sessionIds": [
+                "n_plain",
+                "n_running"
+              ],
+              "updatedAt": "2026-09-23T09:20:00.000Z"
+            }
+          ],
+          "archivedSessionIds": [
+            "n_archived"
+          ],
+          "pinnedSessionIds": [
+            "n_pinned"
+          ]
+        },
+        "member": {
+          "state": "ready",
+          "ids": [
+            "ses_member"
+          ],
+          "covered": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_win"
+          ]
+        },
+        "nativeCreatedAt": {
+          "n_plain": 1789857600000,
+          "n_running": 1790157000000
+        },
+        "category": "task",
+        "view": {
+          "sort": "updated",
+          "archived": true,
+          "now": 1790157600000
+        }
+      },
+      "output": {
+        "model": {
+          "archiveHeader": "归档会话 · 2",
+          "sections": [
+            {
+              "key": "sessions",
+              "title": "",
+              "rows": [
+                {
+                  "key": "rom_t6",
+                  "kind": "orkest",
+                  "title": "会话与任务都归档",
+                  "subtitle": "还没派给任何执行组合 · 9/21",
+                  "pinned": false,
+                  "archived": true,
+                  "lastActivityAt": "2026-09-21T08:00:00.000Z",
+                  "createdAt": "2026-09-17T20:40:00.000Z",
+                  "archiveReason": "both"
+                },
+                {
+                  "key": "rom_t5",
+                  "kind": "orkest",
+                  "title": "任务已归档的会话",
+                  "subtitle": "还没派给任何执行组合 · 9/20",
+                  "pinned": false,
+                  "archived": true,
+                  "lastActivityAt": "2026-09-20T15:20:00.000Z",
+                  "createdAt": "2026-09-17T04:00:00.000Z",
+                  "archiveReason": "task"
+                }
+              ]
+            }
+          ]
+        },
+        "counts": {
+          "solo": 4,
+          "task": 4
+        }
+      }
+    },
+    {
+      "name": "成员清单读取中：一个 dsh 会话都不列",
+      "input": {
+        "rooms": [
+          {
+            "roomId": "rom_s1",
+            "title": "置顶的独立会话",
+            "state": "active",
+            "createdAt": "2026-09-22T19:00:00.000Z",
+            "lastActivityAt": "2026-09-23T09:59:00.000Z",
+            "inFlight": false,
+            "pinned": true,
+            "lastCombo": {
+              "comboRef": "codex//gpt-5-codex/medium",
+              "label": "Codex · gpt-5-codex · medium"
+            }
+          },
+          {
+            "roomId": "rom_s2",
+            "title": "进行中的独立会话",
+            "state": "active",
+            "createdAt": "2026-09-23T09:40:00.000Z",
+            "lastActivityAt": "2026-09-23T09:57:00.000Z",
+            "inFlight": true,
+            "pinned": false,
+            "lastCombo": {
+              "comboRef": "codex//gpt-5-codex/medium",
+              "label": "Codex · gpt-5-codex · medium"
+            }
+          },
+          {
+            "roomId": "rom_s3",
+            "title": "已结束的独立会话",
+            "state": "ended",
+            "createdAt": "2026-09-23T05:00:00.000Z",
+            "lastActivityAt": "2026-09-23T07:00:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "endReason": "user"
+          },
+          {
+            "roomId": "rom_s4",
+            "title": "已归档的独立会话",
+            "state": "ended",
+            "createdAt": "2026-09-22T00:40:00.000Z",
+            "lastActivityAt": "2026-09-22T09:00:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "endReason": "user",
+            "archivedAt": "2026-09-23T08:20:00.000Z"
+          },
+          {
+            "roomId": "rom_s5",
+            "title": "缺创建时间的旧会话",
+            "state": "active",
+            "createdAt": "",
+            "lastActivityAt": "2026-09-21T10:00:00.000Z",
+            "inFlight": false,
+            "pinned": false
+          },
+          {
+            "roomId": "rom_t1",
+            "title": "Alpha 主会话",
+            "state": "active",
+            "createdAt": "2026-09-22T00:40:00.000Z",
+            "lastActivityAt": "2026-09-23T09:58:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_02",
+            "taskTitle": "Alpha 缓存层",
+            "taskLifecycle": "open",
+            "projectId": "prj_alpha",
+            "projectTitle": "Alpha",
+            "lastCombo": {
+              "comboRef": "codex//gpt-5-codex/medium",
+              "label": "Codex · gpt-5-codex · medium"
+            }
+          },
+          {
+            "roomId": "rom_t2",
+            "title": "Beta 主会话",
+            "state": "active",
+            "createdAt": "2026-09-23T09:10:00.000Z",
+            "lastActivityAt": "2026-09-23T09:30:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_04",
+            "taskTitle": "Beta 迁移",
+            "taskLifecycle": "open",
+            "projectId": "prj_beta",
+            "projectTitle": "Beta"
+          },
+          {
+            "roomId": "rom_t3",
+            "title": "未归属任务的会话",
+            "state": "active",
+            "createdAt": "2026-09-23T09:50:00.000Z",
+            "lastActivityAt": "2026-09-23T08:00:00.000Z",
+            "inFlight": false,
+            "pinned": true,
+            "taskId": "tsk_05",
+            "taskTitle": "未归属的调研",
+            "taskLifecycle": "open"
+          },
+          {
+            "roomId": "rom_t4",
+            "title": "已关闭任务的会话",
+            "state": "ended",
+            "createdAt": "2026-09-22T22:20:00.000Z",
+            "lastActivityAt": "2026-09-23T08:30:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_10",
+            "taskTitle": "已关闭的任务",
+            "taskLifecycle": "closed",
+            "endReason": "task_lifecycle"
+          },
+          {
+            "roomId": "rom_t5",
+            "title": "任务已归档的会话",
+            "state": "ended",
+            "createdAt": "2026-09-17T04:00:00.000Z",
+            "lastActivityAt": "2026-09-20T15:20:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_08",
+            "taskTitle": "已归档的旧任务",
+            "taskLifecycle": "archived",
+            "endReason": "task_lifecycle"
+          },
+          {
+            "roomId": "rom_t6",
+            "title": "会话与任务都归档",
+            "state": "ended",
+            "createdAt": "2026-09-17T20:40:00.000Z",
+            "lastActivityAt": "2026-09-21T08:00:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_09",
+            "taskTitle": "已归档的项目任务",
+            "taskLifecycle": "archived",
+            "endReason": "user",
+            "archivedAt": "2026-09-20T23:40:00.000Z",
+            "projectId": "prj_alpha",
+            "projectTitle": "Alpha"
+          }
+        ],
+        "list": {
+          "phase": "ready",
+          "ids": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_late",
+            "n_win"
+          ],
+          "byId": {
+            "n_plain": {
+              "id": "n_plain",
+              "displayTitle": "dsh 会话 n_plain",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790155200000,
+              "cwd": "/fixture/projects/alpha/"
+            },
+            "n_running": {
+              "id": "n_running",
+              "displayTitle": "查依赖冲突",
+              "running": true,
+              "blank": false,
+              "updatedAt": 1790157360000,
+              "cwd": "/fixture/projects/beta"
+            },
+            "ses_member": {
+              "id": "ses_member",
+              "displayTitle": "dsh 会话 ses_member",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157540000
+            },
+            "n_sub": {
+              "id": "n_sub",
+              "displayTitle": "dsh 会话 n_sub",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157480000,
+              "origin": "subagent"
+            },
+            "n_blank": {
+              "id": "n_blank",
+              "displayTitle": "dsh 会话 n_blank",
+              "running": false,
+              "blank": true,
+              "updatedAt": 1790157240000
+            },
+            "n_archived": {
+              "id": "n_archived",
+              "displayTitle": "dsh 会话 n_archived",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790121600000,
+              "cwd": "/fixture/projects/old"
+            },
+            "n_pinned": {
+              "id": "n_pinned",
+              "displayTitle": "dsh 会话 n_pinned",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790103600000
+            },
+            "n_late": {
+              "id": "n_late",
+              "displayTitle": "dsh 会话 n_late",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157600000
+            },
+            "n_win": {
+              "id": "n_win",
+              "displayTitle": "dsh 会话 n_win",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790153400000,
+              "cwd": "C:\\fixture\\repo"
+            }
+          }
+        },
+        "workspaces": {
+          "items": [
+            {
+              "workspaceId": "w_alpha",
+              "path": "/fixture/projects/alpha",
+              "sessionIds": [
+                "n_plain",
+                "n_running"
+              ],
+              "updatedAt": "2026-09-23T09:20:00.000Z"
+            }
+          ],
+          "archivedSessionIds": [
+            "n_archived"
+          ],
+          "pinnedSessionIds": [
+            "n_pinned"
+          ]
+        },
+        "member": {
+          "state": "unknown"
+        },
+        "nativeCreatedAt": {
+          "n_plain": 1789857600000,
+          "n_running": 1790157000000
+        },
+        "category": "solo",
+        "view": {
+          "sort": "updated",
+          "archived": false,
+          "now": 1790157600000
+        }
+      },
+      "output": {
+        "model": {
+          "sections": [
+            {
+              "key": "pinned",
+              "title": "置顶",
+              "rows": [
+                {
+                  "key": "rom_s1",
+                  "kind": "orkest",
+                  "title": "置顶的独立会话",
+                  "subtitle": "Codex · gpt-5-codex · medium · 1 分钟前",
+                  "pinned": true,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T09:59:00.000Z",
+                  "ended": false,
+                  "createdAt": "2026-09-22T19:00:00.000Z"
+                }
+              ]
+            },
+            {
+              "key": "sessions",
+              "title": "会话",
+              "rows": [
+                {
+                  "key": "rom_s2",
+                  "kind": "orkest",
+                  "title": "进行中的独立会话",
+                  "subtitle": "Codex · gpt-5-codex · medium · 3 分钟前",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T09:57:00.000Z",
+                  "ended": false,
+                  "createdAt": "2026-09-23T09:40:00.000Z"
+                },
+                {
+                  "key": "rom_s3",
+                  "kind": "orkest",
+                  "title": "已结束的独立会话",
+                  "subtitle": "还没派给任何执行组合 · 3 小时前",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T07:00:00.000Z",
+                  "ended": true,
+                  "createdAt": "2026-09-23T05:00:00.000Z",
+                  "stateLabel": "已结束"
+                },
+                {
+                  "key": "rom_s5",
+                  "kind": "orkest",
+                  "title": "缺创建时间的旧会话",
+                  "subtitle": "还没派给任何执行组合 · 9/21",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-21T10:00:00.000Z",
+                  "ended": false
+                }
+              ]
+            }
+          ]
+        },
+        "counts": {
+          "solo": 4,
+          "task": 4
+        }
+      }
+    },
+    {
+      "name": "成员清单读取失败：一个 dsh 会话都不列",
+      "input": {
+        "rooms": [
+          {
+            "roomId": "rom_s1",
+            "title": "置顶的独立会话",
+            "state": "active",
+            "createdAt": "2026-09-22T19:00:00.000Z",
+            "lastActivityAt": "2026-09-23T09:59:00.000Z",
+            "inFlight": false,
+            "pinned": true,
+            "lastCombo": {
+              "comboRef": "codex//gpt-5-codex/medium",
+              "label": "Codex · gpt-5-codex · medium"
+            }
+          },
+          {
+            "roomId": "rom_s2",
+            "title": "进行中的独立会话",
+            "state": "active",
+            "createdAt": "2026-09-23T09:40:00.000Z",
+            "lastActivityAt": "2026-09-23T09:57:00.000Z",
+            "inFlight": true,
+            "pinned": false,
+            "lastCombo": {
+              "comboRef": "codex//gpt-5-codex/medium",
+              "label": "Codex · gpt-5-codex · medium"
+            }
+          },
+          {
+            "roomId": "rom_s3",
+            "title": "已结束的独立会话",
+            "state": "ended",
+            "createdAt": "2026-09-23T05:00:00.000Z",
+            "lastActivityAt": "2026-09-23T07:00:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "endReason": "user"
+          },
+          {
+            "roomId": "rom_s4",
+            "title": "已归档的独立会话",
+            "state": "ended",
+            "createdAt": "2026-09-22T00:40:00.000Z",
+            "lastActivityAt": "2026-09-22T09:00:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "endReason": "user",
+            "archivedAt": "2026-09-23T08:20:00.000Z"
+          },
+          {
+            "roomId": "rom_s5",
+            "title": "缺创建时间的旧会话",
+            "state": "active",
+            "createdAt": "",
+            "lastActivityAt": "2026-09-21T10:00:00.000Z",
+            "inFlight": false,
+            "pinned": false
+          },
+          {
+            "roomId": "rom_t1",
+            "title": "Alpha 主会话",
+            "state": "active",
+            "createdAt": "2026-09-22T00:40:00.000Z",
+            "lastActivityAt": "2026-09-23T09:58:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_02",
+            "taskTitle": "Alpha 缓存层",
+            "taskLifecycle": "open",
+            "projectId": "prj_alpha",
+            "projectTitle": "Alpha",
+            "lastCombo": {
+              "comboRef": "codex//gpt-5-codex/medium",
+              "label": "Codex · gpt-5-codex · medium"
+            }
+          },
+          {
+            "roomId": "rom_t2",
+            "title": "Beta 主会话",
+            "state": "active",
+            "createdAt": "2026-09-23T09:10:00.000Z",
+            "lastActivityAt": "2026-09-23T09:30:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_04",
+            "taskTitle": "Beta 迁移",
+            "taskLifecycle": "open",
+            "projectId": "prj_beta",
+            "projectTitle": "Beta"
+          },
+          {
+            "roomId": "rom_t3",
+            "title": "未归属任务的会话",
+            "state": "active",
+            "createdAt": "2026-09-23T09:50:00.000Z",
+            "lastActivityAt": "2026-09-23T08:00:00.000Z",
+            "inFlight": false,
+            "pinned": true,
+            "taskId": "tsk_05",
+            "taskTitle": "未归属的调研",
+            "taskLifecycle": "open"
+          },
+          {
+            "roomId": "rom_t4",
+            "title": "已关闭任务的会话",
+            "state": "ended",
+            "createdAt": "2026-09-22T22:20:00.000Z",
+            "lastActivityAt": "2026-09-23T08:30:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_10",
+            "taskTitle": "已关闭的任务",
+            "taskLifecycle": "closed",
+            "endReason": "task_lifecycle"
+          },
+          {
+            "roomId": "rom_t5",
+            "title": "任务已归档的会话",
+            "state": "ended",
+            "createdAt": "2026-09-17T04:00:00.000Z",
+            "lastActivityAt": "2026-09-20T15:20:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_08",
+            "taskTitle": "已归档的旧任务",
+            "taskLifecycle": "archived",
+            "endReason": "task_lifecycle"
+          },
+          {
+            "roomId": "rom_t6",
+            "title": "会话与任务都归档",
+            "state": "ended",
+            "createdAt": "2026-09-17T20:40:00.000Z",
+            "lastActivityAt": "2026-09-21T08:00:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_09",
+            "taskTitle": "已归档的项目任务",
+            "taskLifecycle": "archived",
+            "endReason": "user",
+            "archivedAt": "2026-09-20T23:40:00.000Z",
+            "projectId": "prj_alpha",
+            "projectTitle": "Alpha"
+          }
+        ],
+        "list": {
+          "phase": "ready",
+          "ids": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_late",
+            "n_win"
+          ],
+          "byId": {
+            "n_plain": {
+              "id": "n_plain",
+              "displayTitle": "dsh 会话 n_plain",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790155200000,
+              "cwd": "/fixture/projects/alpha/"
+            },
+            "n_running": {
+              "id": "n_running",
+              "displayTitle": "查依赖冲突",
+              "running": true,
+              "blank": false,
+              "updatedAt": 1790157360000,
+              "cwd": "/fixture/projects/beta"
+            },
+            "ses_member": {
+              "id": "ses_member",
+              "displayTitle": "dsh 会话 ses_member",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157540000
+            },
+            "n_sub": {
+              "id": "n_sub",
+              "displayTitle": "dsh 会话 n_sub",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157480000,
+              "origin": "subagent"
+            },
+            "n_blank": {
+              "id": "n_blank",
+              "displayTitle": "dsh 会话 n_blank",
+              "running": false,
+              "blank": true,
+              "updatedAt": 1790157240000
+            },
+            "n_archived": {
+              "id": "n_archived",
+              "displayTitle": "dsh 会话 n_archived",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790121600000,
+              "cwd": "/fixture/projects/old"
+            },
+            "n_pinned": {
+              "id": "n_pinned",
+              "displayTitle": "dsh 会话 n_pinned",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790103600000
+            },
+            "n_late": {
+              "id": "n_late",
+              "displayTitle": "dsh 会话 n_late",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157600000
+            },
+            "n_win": {
+              "id": "n_win",
+              "displayTitle": "dsh 会话 n_win",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790153400000,
+              "cwd": "C:\\fixture\\repo"
+            }
+          }
+        },
+        "workspaces": {
+          "items": [
+            {
+              "workspaceId": "w_alpha",
+              "path": "/fixture/projects/alpha",
+              "sessionIds": [
+                "n_plain",
+                "n_running"
+              ],
+              "updatedAt": "2026-09-23T09:20:00.000Z"
+            }
+          ],
+          "archivedSessionIds": [
+            "n_archived"
+          ],
+          "pinnedSessionIds": [
+            "n_pinned"
+          ]
+        },
+        "member": {
+          "state": "unknown",
+          "reason": "Core 未就绪"
+        },
+        "nativeCreatedAt": {
+          "n_plain": 1789857600000,
+          "n_running": 1790157000000
+        },
+        "category": "solo",
+        "view": {
+          "sort": "updated",
+          "archived": false,
+          "now": 1790157600000
+        }
+      },
+      "output": {
+        "model": {
+          "sections": [
+            {
+              "key": "pinned",
+              "title": "置顶",
+              "rows": [
+                {
+                  "key": "rom_s1",
+                  "kind": "orkest",
+                  "title": "置顶的独立会话",
+                  "subtitle": "Codex · gpt-5-codex · medium · 1 分钟前",
+                  "pinned": true,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T09:59:00.000Z",
+                  "ended": false,
+                  "createdAt": "2026-09-22T19:00:00.000Z"
+                }
+              ]
+            },
+            {
+              "key": "sessions",
+              "title": "会话",
+              "rows": [
+                {
+                  "key": "rom_s2",
+                  "kind": "orkest",
+                  "title": "进行中的独立会话",
+                  "subtitle": "Codex · gpt-5-codex · medium · 3 分钟前",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T09:57:00.000Z",
+                  "ended": false,
+                  "createdAt": "2026-09-23T09:40:00.000Z"
+                },
+                {
+                  "key": "rom_s3",
+                  "kind": "orkest",
+                  "title": "已结束的独立会话",
+                  "subtitle": "还没派给任何执行组合 · 3 小时前",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T07:00:00.000Z",
+                  "ended": true,
+                  "createdAt": "2026-09-23T05:00:00.000Z",
+                  "stateLabel": "已结束"
+                },
+                {
+                  "key": "rom_s5",
+                  "kind": "orkest",
+                  "title": "缺创建时间的旧会话",
+                  "subtitle": "还没派给任何执行组合 · 9/21",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-21T10:00:00.000Z",
+                  "ended": false
+                }
+              ]
+            }
+          ]
+        },
+        "counts": {
+          "solo": 4,
+          "task": 4
+        }
+      }
+    },
+    {
+      "name": "独立·按项目分节：置顶 → 项目分节 → 未归属项目（含 dsh 会话），项目名读不到写「未知项目」",
+      "input": {
+        "rooms": [
+          {
+            "roomId": "rom_s1",
+            "title": "置顶的独立会话",
+            "state": "active",
+            "createdAt": "2026-09-22T19:00:00.000Z",
+            "lastActivityAt": "2026-09-23T09:59:00.000Z",
+            "inFlight": false,
+            "pinned": true,
+            "lastCombo": {
+              "comboRef": "codex//gpt-5-codex/medium",
+              "label": "Codex · gpt-5-codex · medium"
+            }
+          },
+          {
+            "roomId": "rom_s2",
+            "title": "进行中的独立会话",
+            "state": "active",
+            "createdAt": "2026-09-23T09:40:00.000Z",
+            "lastActivityAt": "2026-09-23T09:57:00.000Z",
+            "inFlight": true,
+            "pinned": false,
+            "lastCombo": {
+              "comboRef": "codex//gpt-5-codex/medium",
+              "label": "Codex · gpt-5-codex · medium"
+            },
+            "projectId": "prj_alpha",
+            "projectTitle": "Alpha"
+          },
+          {
+            "roomId": "rom_s3",
+            "title": "已结束的独立会话",
+            "state": "ended",
+            "createdAt": "2026-09-23T05:00:00.000Z",
+            "lastActivityAt": "2026-09-23T07:00:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "endReason": "user"
+          },
+          {
+            "roomId": "rom_s4",
+            "title": "已归档的独立会话",
+            "state": "ended",
+            "createdAt": "2026-09-22T00:40:00.000Z",
+            "lastActivityAt": "2026-09-22T09:00:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "endReason": "user",
+            "archivedAt": "2026-09-23T08:20:00.000Z"
+          },
+          {
+            "roomId": "rom_s5",
+            "title": "缺创建时间的旧会话",
+            "state": "active",
+            "createdAt": "",
+            "lastActivityAt": "2026-09-21T10:00:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "projectId": "prj_gone"
+          },
+          {
+            "roomId": "rom_t1",
+            "title": "Alpha 主会话",
+            "state": "active",
+            "createdAt": "2026-09-22T00:40:00.000Z",
+            "lastActivityAt": "2026-09-23T09:58:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_02",
+            "taskTitle": "Alpha 缓存层",
+            "taskLifecycle": "open",
+            "projectId": "prj_alpha",
+            "projectTitle": "Alpha",
+            "lastCombo": {
+              "comboRef": "codex//gpt-5-codex/medium",
+              "label": "Codex · gpt-5-codex · medium"
+            }
+          },
+          {
+            "roomId": "rom_t2",
+            "title": "Beta 主会话",
+            "state": "active",
+            "createdAt": "2026-09-23T09:10:00.000Z",
+            "lastActivityAt": "2026-09-23T09:30:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_04",
+            "taskTitle": "Beta 迁移",
+            "taskLifecycle": "open",
+            "projectId": "prj_beta",
+            "projectTitle": "Beta"
+          },
+          {
+            "roomId": "rom_t3",
+            "title": "未归属任务的会话",
+            "state": "active",
+            "createdAt": "2026-09-23T09:50:00.000Z",
+            "lastActivityAt": "2026-09-23T08:00:00.000Z",
+            "inFlight": false,
+            "pinned": true,
+            "taskId": "tsk_05",
+            "taskTitle": "未归属的调研",
+            "taskLifecycle": "open"
+          },
+          {
+            "roomId": "rom_t4",
+            "title": "已关闭任务的会话",
+            "state": "ended",
+            "createdAt": "2026-09-22T22:20:00.000Z",
+            "lastActivityAt": "2026-09-23T08:30:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_10",
+            "taskTitle": "已关闭的任务",
+            "taskLifecycle": "closed",
+            "endReason": "task_lifecycle"
+          },
+          {
+            "roomId": "rom_t5",
+            "title": "任务已归档的会话",
+            "state": "ended",
+            "createdAt": "2026-09-17T04:00:00.000Z",
+            "lastActivityAt": "2026-09-20T15:20:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_08",
+            "taskTitle": "已归档的旧任务",
+            "taskLifecycle": "archived",
+            "endReason": "task_lifecycle"
+          },
+          {
+            "roomId": "rom_t6",
+            "title": "会话与任务都归档",
+            "state": "ended",
+            "createdAt": "2026-09-17T20:40:00.000Z",
+            "lastActivityAt": "2026-09-21T08:00:00.000Z",
+            "inFlight": false,
+            "pinned": false,
+            "taskId": "tsk_09",
+            "taskTitle": "已归档的项目任务",
+            "taskLifecycle": "archived",
+            "endReason": "user",
+            "archivedAt": "2026-09-20T23:40:00.000Z",
+            "projectId": "prj_alpha",
+            "projectTitle": "Alpha"
+          }
+        ],
+        "list": {
+          "phase": "ready",
+          "ids": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_late",
+            "n_win"
+          ],
+          "byId": {
+            "n_plain": {
+              "id": "n_plain",
+              "displayTitle": "dsh 会话 n_plain",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790155200000,
+              "cwd": "/fixture/projects/alpha/"
+            },
+            "n_running": {
+              "id": "n_running",
+              "displayTitle": "查依赖冲突",
+              "running": true,
+              "blank": false,
+              "updatedAt": 1790157360000,
+              "cwd": "/fixture/projects/beta"
+            },
+            "ses_member": {
+              "id": "ses_member",
+              "displayTitle": "dsh 会话 ses_member",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157540000
+            },
+            "n_sub": {
+              "id": "n_sub",
+              "displayTitle": "dsh 会话 n_sub",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157480000,
+              "origin": "subagent"
+            },
+            "n_blank": {
+              "id": "n_blank",
+              "displayTitle": "dsh 会话 n_blank",
+              "running": false,
+              "blank": true,
+              "updatedAt": 1790157240000
+            },
+            "n_archived": {
+              "id": "n_archived",
+              "displayTitle": "dsh 会话 n_archived",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790121600000,
+              "cwd": "/fixture/projects/old"
+            },
+            "n_pinned": {
+              "id": "n_pinned",
+              "displayTitle": "dsh 会话 n_pinned",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790103600000
+            },
+            "n_late": {
+              "id": "n_late",
+              "displayTitle": "dsh 会话 n_late",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790157600000
+            },
+            "n_win": {
+              "id": "n_win",
+              "displayTitle": "dsh 会话 n_win",
+              "running": false,
+              "blank": false,
+              "updatedAt": 1790153400000,
+              "cwd": "C:\\fixture\\repo"
+            }
+          }
+        },
+        "workspaces": {
+          "items": [
+            {
+              "workspaceId": "w_alpha",
+              "path": "/fixture/projects/alpha",
+              "sessionIds": [
+                "n_plain",
+                "n_running"
+              ],
+              "updatedAt": "2026-09-23T09:20:00.000Z"
+            }
+          ],
+          "archivedSessionIds": [
+            "n_archived"
+          ],
+          "pinnedSessionIds": [
+            "n_pinned"
+          ]
+        },
+        "member": {
+          "state": "ready",
+          "ids": [
+            "ses_member"
+          ],
+          "covered": [
+            "n_plain",
+            "n_running",
+            "ses_member",
+            "n_sub",
+            "n_blank",
+            "n_archived",
+            "n_pinned",
+            "n_win"
+          ]
+        },
+        "nativeCreatedAt": {
+          "n_plain": 1789857600000,
+          "n_running": 1790157000000
+        },
+        "category": "solo",
+        "view": {
+          "sort": "updated",
+          "archived": false,
+          "now": 1790157600000
+        }
+      },
+      "output": {
+        "model": {
+          "sections": [
+            {
+              "key": "pinned",
+              "title": "置顶",
+              "rows": [
+                {
+                  "key": "rom_s1",
+                  "kind": "orkest",
+                  "title": "置顶的独立会话",
+                  "subtitle": "Codex · gpt-5-codex · medium · 1 分钟前",
+                  "pinned": true,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T09:59:00.000Z",
+                  "ended": false,
+                  "createdAt": "2026-09-22T19:00:00.000Z"
+                },
+                {
+                  "key": "n_pinned",
+                  "kind": "native",
+                  "title": "dsh 会话 n_pinned",
+                  "subtitle": "dsh",
+                  "pinned": true,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-22T19:00:00.000Z",
+                  "running": false
+                }
+              ]
+            },
+            {
+              "key": "project:prj_alpha",
+              "title": "Alpha",
+              "rows": [
+                {
+                  "key": "rom_s2",
+                  "kind": "orkest",
+                  "title": "进行中的独立会话",
+                  "subtitle": "Codex · gpt-5-codex · medium · 3 分钟前",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T09:57:00.000Z",
+                  "ended": false,
+                  "projectId": "prj_alpha",
+                  "projectTitle": "Alpha",
+                  "createdAt": "2026-09-23T09:40:00.000Z"
+                }
+              ]
+            },
+            {
+              "key": "project:prj_gone",
+              "title": "未知项目",
+              "rows": [
+                {
+                  "key": "rom_s5",
+                  "kind": "orkest",
+                  "title": "缺创建时间的旧会话",
+                  "subtitle": "还没派给任何执行组合 · 9/21",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-21T10:00:00.000Z",
+                  "ended": false,
+                  "projectId": "prj_gone"
+                }
+              ]
+            },
+            {
+              "key": "sessions",
+              "title": "未归属项目",
+              "rows": [
+                {
+                  "key": "n_running",
+                  "kind": "native",
+                  "title": "查依赖冲突",
+                  "subtitle": "dsh · beta",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T09:56:00.000Z",
+                  "running": true,
+                  "createdAt": "2026-09-23T09:50:00.000Z"
+                },
+                {
+                  "key": "n_plain",
+                  "kind": "native",
+                  "title": "dsh 会话 n_plain",
+                  "subtitle": "dsh · alpha",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T09:20:00.000Z",
+                  "running": false,
+                  "createdAt": "2026-09-19T22:40:00.000Z"
+                },
+                {
+                  "key": "n_win",
+                  "kind": "native",
+                  "title": "dsh 会话 n_win",
+                  "subtitle": "dsh · repo",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T08:50:00.000Z",
+                  "running": false
+                },
+                {
+                  "key": "rom_s3",
+                  "kind": "orkest",
+                  "title": "已结束的独立会话",
+                  "subtitle": "还没派给任何执行组合 · 3 小时前",
+                  "pinned": false,
+                  "archived": false,
+                  "lastActivityAt": "2026-09-23T07:00:00.000Z",
+                  "ended": true,
+                  "createdAt": "2026-09-23T05:00:00.000Z",
+                  "stateLabel": "已结束"
+                }
+              ]
+            }
+          ]
+        },
+        "counts": {
+          "solo": 4,
+          "task": 4
+        }
+      }
+    }
+  ]
+}

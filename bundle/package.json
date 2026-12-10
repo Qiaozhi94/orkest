@@ -1,0 +1,27 @@
+{
+  "name": "@qiaozhi/orkest-core",
+  "version": "0.0.0",
+  "description": "Orkest Core bundle (in progress): the minimal supported Orkest composition for DeepSeek Harness, delivered as one profile bundle — core-storage / core-service / core-ui, the executor shared layer (runner-local + executor-shared) and the dsh-native member executor (F041: installing Core alone can dispatch to dsh-native members).",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "cordis.patch.yml"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "dependencies": {
+    "@qiaozhi/orkest-core-storage": "workspace:^",
+    "@qiaozhi/orkest-core-service": "workspace:^",
+    "@qiaozhi/orkest-core-ui": "workspace:^",
+    "@qiaozhi/orkest-runner-local": "workspace:^",
+    "@qiaozhi/orkest-executor-shared": "workspace:^",
+    "@qiaozhi/orkest-executor-dsh-native": "workspace:^"
+  }
+}

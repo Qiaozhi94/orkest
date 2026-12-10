@@ -1,0 +1,79 @@
+{
+  "contract": "ProjectDirListing",
+  "schema": "../schema.json#/$defs/ProjectDirListing",
+  "producer": "orkestProjects.listProjectDir",
+  "samples": [
+    {
+      "label": "根目录",
+      "value": {
+        "path": "",
+        "entries": [
+          {
+            "name": "src",
+            "path": "src",
+            "kind": "directory"
+          },
+          {
+            "name": "notes.md",
+            "path": "notes.md",
+            "kind": "file"
+          },
+          {
+            "name": "README.md",
+            "path": "README.md",
+            "kind": "file"
+          }
+        ],
+        "truncated": false
+      },
+      "mutations": {
+        "dropRequired": [
+          "/path",
+          "/entries",
+          "/entries/0/name",
+          "/entries/0/path",
+          "/entries/0/kind",
+          "/entries/1/name",
+          "/entries/1/path",
+          "/entries/1/kind",
+          "/entries/2/name",
+          "/entries/2/path",
+          "/entries/2/kind",
+          "/truncated"
+        ],
+        "unknownEnum": [
+          "/entries/0/kind",
+          "/entries/1/kind",
+          "/entries/2/kind"
+        ]
+      }
+    },
+    {
+      "label": "src",
+      "value": {
+        "path": "src",
+        "entries": [
+          {
+            "name": "app.ts",
+            "path": "src/app.ts",
+            "kind": "file"
+          }
+        ],
+        "truncated": false
+      },
+      "mutations": {
+        "dropRequired": [
+          "/path",
+          "/entries",
+          "/entries/0/name",
+          "/entries/0/path",
+          "/entries/0/kind",
+          "/truncated"
+        ],
+        "unknownEnum": [
+          "/entries/0/kind"
+        ]
+      }
+    }
+  ]
+}

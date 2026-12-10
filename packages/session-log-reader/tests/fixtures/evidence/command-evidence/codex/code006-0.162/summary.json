@@ -1,0 +1,159 @@
+{
+  "codexVersion": "codex-cli 0.162.0",
+  "cwd": "/tmp/claude-1000/-home-tester-projects-orkest/329a6c5c-a13c-4604-a8cb-583f5220768f/scratchpad/probe-root/f016-codex-actions-PnQVFt",
+  "configSha256": {
+    "before": "d9b251567b569a160edf5e5fd809f7f5557921d1cd9d45ff5def6239b1f968ba",
+    "after": "d9b251567b569a160edf5e5fd809f7f5557921d1cd9d45ff5def6239b1f968ba",
+    "unchanged": true
+  },
+  "turnCompleted": true,
+  "requested": [
+    "npm test | tail -5",
+    "false || true",
+    "cd x && cat y",
+    "rg -n TODO . || true",
+    "cat a.txt || cat b.txt",
+    "sed -n 1,2p x/y",
+    "ls x | head -3",
+    "echo one; echo two",
+    "npm test",
+    "sh -c 'exit 3'"
+  ],
+  "completed": [
+    {
+      "command": "/bin/bash -lc 'npm test | tail -5'",
+      "commandActions": [
+        {
+          "type": "unknown",
+          "command": "npm test | tail -5"
+        }
+      ],
+      "exitCode": 0,
+      "status": "completed",
+      "outputHead": "26\n27\n28\n29\n30\n"
+    },
+    {
+      "command": "/bin/bash -lc 'false || true'",
+      "commandActions": [
+        {
+          "type": "unknown",
+          "command": "false || true"
+        }
+      ],
+      "exitCode": 0,
+      "status": "completed",
+      "outputHead": null
+    },
+    {
+      "command": "/bin/bash -lc 'cd x && cat y'",
+      "commandActions": [
+        {
+          "type": "read",
+          "command": "cat y",
+          "name": "y",
+          "path": "/tmp/claude-1000/-home-tester-projects-orkest/329a6c5c-a13c-4604-a8cb-583f5220768f/scratchpad/probe-root/f016-codex-actions-PnQVFt/x/y"
+        }
+      ],
+      "exitCode": 0,
+      "status": "completed",
+      "outputHead": "line-1 of y\nline-2 of y\nTODO in y\n"
+    },
+    {
+      "command": "/bin/bash -lc 'rg -n TODO . || true'",
+      "commandActions": [
+        {
+          "type": "search",
+          "command": "rg -n TODO .",
+          "query": "TODO",
+          "path": "."
+        }
+      ],
+      "exitCode": 0,
+      "status": "completed",
+      "outputHead": "./x/y:3:TODO in y\n"
+    },
+    {
+      "command": "/bin/bash -lc 'cat a.txt || cat b.txt'",
+      "commandActions": [
+        {
+          "type": "read",
+          "command": "cat a.txt",
+          "name": "a.txt",
+          "path": "/tmp/claude-1000/-home-tester-projects-orkest/329a6c5c-a13c-4604-a8cb-583f5220768f/scratchpad/probe-root/f016-codex-actions-PnQVFt/a.txt"
+        },
+        {
+          "type": "read",
+          "command": "cat b.txt",
+          "name": "b.txt",
+          "path": "/tmp/claude-1000/-home-tester-projects-orkest/329a6c5c-a13c-4604-a8cb-583f5220768f/scratchpad/probe-root/f016-codex-actions-PnQVFt/b.txt"
+        }
+      ],
+      "exitCode": 0,
+      "status": "completed",
+      "outputHead": "content of a\n"
+    },
+    {
+      "command": "/bin/bash -lc 'sed -n 1,2p x/y'",
+      "commandActions": [
+        {
+          "type": "read",
+          "command": "sed -n '1,2p' x/y",
+          "name": "y",
+          "path": "/tmp/claude-1000/-home-tester-projects-orkest/329a6c5c-a13c-4604-a8cb-583f5220768f/scratchpad/probe-root/f016-codex-actions-PnQVFt/x/y"
+        }
+      ],
+      "exitCode": 0,
+      "status": "completed",
+      "outputHead": "line-1 of y\nline-2 of y\n"
+    },
+    {
+      "command": "/bin/bash -lc 'ls x | head -3'",
+      "commandActions": [
+        {
+          "type": "listFiles",
+          "command": "ls x",
+          "path": "x"
+        }
+      ],
+      "exitCode": 0,
+      "status": "completed",
+      "outputHead": "y\nz\n"
+    },
+    {
+      "command": "/bin/bash -lc 'echo one; echo two'",
+      "commandActions": [
+        {
+          "type": "unknown",
+          "command": "echo one; echo two"
+        }
+      ],
+      "exitCode": 0,
+      "status": "completed",
+      "outputHead": "one\ntwo\n"
+    },
+    {
+      "command": "/bin/bash -lc 'npm test'",
+      "commandActions": [
+        {
+          "type": "unknown",
+          "command": "npm test"
+        }
+      ],
+      "exitCode": 0,
+      "status": "completed",
+      "outputHead": "\n> probe@0.0.0 test\n> seq 1 30\n\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n"
+    },
+    {
+      "command": "/bin/bash -lc \"sh -c 'exit 3'\"",
+      "commandActions": [
+        {
+          "type": "unknown",
+          "command": "sh -c 'exit 3'"
+        }
+      ],
+      "exitCode": 3,
+      "status": "failed",
+      "outputHead": null
+    }
+  ]
+}

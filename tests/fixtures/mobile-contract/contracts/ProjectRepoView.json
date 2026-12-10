@@ -1,0 +1,41 @@
+{
+  "contract": "ProjectRepoView",
+  "schema": "../schema.json#/$defs/ProjectRepoView",
+  "producer": "orkestProjects.listRepos（数组元素）",
+  "samples": [
+    {
+      "label": "demo-repo",
+      "value": {
+        "repo_id": "rep_1a45cb7851bbed6cd52423830de7a23923f51130df9ed7b5d7d77d6ad3a0f9ec",
+        "project_id": "prj_1aaba93411fde68e495b29838e36ccd0a64a5da2560fa3557dd6718c3af65803",
+        "role": "primary",
+        "resolved_path": "/fixture/demo-repo",
+        "display_name": "demo-repo",
+        "created_at": "2026-09-23T10:00:00.000Z",
+        "updated_at": "2026-09-23T10:00:00.000Z",
+        "status": "available",
+        "project_title": "示例项目",
+        "project_state": "active"
+      },
+      "mutations": {
+        "dropRequired": [
+          "/repo_id",
+          "/project_id",
+          "/role",
+          "/resolved_path",
+          "/display_name",
+          "/created_at",
+          "/updated_at",
+          "/status",
+          "/project_title",
+          "/project_state"
+        ],
+        "unknownEnum": [
+          "/role",
+          "/status",
+          "/project_state"
+        ]
+      }
+    }
+  ]
+}

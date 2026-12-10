@@ -1,0 +1,13 @@
+{
+  "name": "@qiaozhi/orkest-e2e-fake-executor",
+  "version": "0.0.0",
+  "private": true,
+  "description": "E2E-only executor adapters that spawn nothing: behaviour is scripted by markers in the prompt",
+  "type": "module",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "4.1.0"
+  }
+}

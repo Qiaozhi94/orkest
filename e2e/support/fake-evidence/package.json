@@ -1,0 +1,13 @@
+{
+  "name": "@qiaozhi/orkest-evidence",
+  "version": "0.0.0-e2e",
+  "private": true,
+  "description": "E2E-ONLY FIXTURE (F009): server-only stand-in for the Evidence capability so the task.view host can be driven into its missing states. Not the real Evidence plugin (F016); linked only into the e2e profile, and only loaded by specs that opt in.",
+  "type": "module",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "4.1.0"
+  }
+}

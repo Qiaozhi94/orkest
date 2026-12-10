@@ -1,0 +1,19 @@
+packages:
+  - "packages/*"
+  # 构建期类型镜像（F003 T041）：与 npm 上的真包同名，不能进 workspace，否则会遮蔽真包。
+  - "!packages/typert-protocol-types"
+  - "bundle"
+
+# 三个原生构建全部不放行。P-SUBPROC 探针实测：不跑这些 build script，
+# `LocalSubprocessRuntime.spawn` 照常工作（P1/P2/P3 全部成立）——`node-pty` 与 `koffi`
+# 只为 `spawnTerminal` 的终端分配服务，而 Orkest 的执行器不需要终端。
+# 注意区分：F001 design 记录的「不放行则 dsh 无法拉起子进程」说的是**全局安装的 dsh CLI**，
+# 与本仓库把这些包作为探针 devDependency 引入是两回事。
+allowBuilds:
+  '@deepseek-ai/dsh-subprocess-local': false
+  koffi: false
+  node-pty: false
+
+# pnpm 11 默认在 `pnpm run` 前自动安装并改写 lockfile，会让 ci:local 的
+# frozen-lockfile 检查失效；改为依赖过期时直接报错。
+verifyDepsBeforeRun: error

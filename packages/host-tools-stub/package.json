@@ -1,0 +1,17 @@
+{
+  "name": "@qiaozhi/orkest-host-tools-stub",
+  "version": "0.0.0",
+  "description": "Orkest host-tool MCP stub shared by executor plugins: the stdio MCP server binary, its launch spec and a spawn-injected preflight (library, no apply)",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src",
+    "bin"
+  ],
+  "dependencies": {
+    "@qiaozhi/orkest-contracts": "workspace:^"
+  }
+}

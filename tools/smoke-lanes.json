@@ -1,0 +1,49 @@
+{
+  "$comment": "真实 CLI 冒烟的分道（tools/test-shards.mjs 读取，ORKEST_TEST_SHARDS > 1 时生效）：各道并行、道内串行，同一时刻同一个 CLI 只有一个用例在用；serialAfter 与未列出的文件在各道跑完后串行跑（同时用 claude 与 codex 的文件放这里）。条目可写成 {file, env}：同一文件带不同环境变量在两道各跑一半（如 handoff 按 ORKEST_SMOKE_ONLY_EXECUTOR 拆）。新增冒烟文件时按它用到的 CLI 归道，不确定就不列（默认串行）。",
+  "lanes": {
+    "claude": [
+      "tests/smoke/claude.test.ts",
+      "tests/smoke/claude-isolation.test.ts",
+      "tests/smoke/claude-quota.test.ts",
+      "tests/smoke/claude-recycle.test.ts",
+      "tests/smoke/artifact-real-member.test.ts",
+      "tests/smoke/f011-wind-down.test.ts",
+      "tests/smoke/f013-settings.test.ts",
+      "tests/smoke/f053-project-room.test.ts",
+      { "file": "tests/smoke/handoff.test.ts", "env": { "ORKEST_SMOKE_ONLY_EXECUTOR": "claude" } }
+    ],
+    "codex": [
+      "tests/smoke/codex.test.ts",
+      "tests/smoke/f054-codex-accounts.test.ts",
+      { "file": "tests/smoke/handoff.test.ts", "env": { "ORKEST_SMOKE_ONLY_EXECUTOR": "codex" } }
+    ],
+    "other": [
+      "tests/smoke/opencode.test.ts",
+      "tests/smoke/opencode-isolation.test.ts",
+      "tests/smoke/opencode2-isolation.test.ts",
+      "tests/smoke/opencode2-resume-v1.test.ts",
+      "tests/smoke/opencode-effort-probe.test.ts",
+      "tests/smoke/f007-room.test.ts",
+      "tests/smoke/zcode.test.ts",
+      "tests/smoke/zcode-question.test.ts",
+      "tests/smoke/zcode-isolation.test.ts",
+      "tests/smoke/dsh-native.test.ts",
+      "tests/smoke/dsh-native-isolation.test.ts",
+      "tests/smoke/dsh-native-real.test.ts",
+      "tests/smoke/f043-scratch-dsh-native.test.ts",
+      "tests/smoke/agy.test.ts",
+      "tests/smoke/agy-isolation.test.ts",
+      "tests/smoke/agy-contract.test.ts",
+      "tests/smoke/f044-remote-client.test.ts"
+    ]
+  },
+  "serialAfter": [
+    "tests/smoke/f014-real-shapes.test.ts",
+    "tests/smoke/f003-room.test.ts",
+    "tests/smoke/f004-modes.test.ts",
+    "tests/smoke/f009-workbench.test.ts",
+    "tests/smoke/f018-approval.test.ts",
+    "tests/smoke/f012-project-workspace.test.ts",
+    "tests/smoke/f043-scratch-executors.test.ts"
+  ]
+}

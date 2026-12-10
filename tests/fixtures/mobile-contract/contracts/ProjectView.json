@@ -1,0 +1,49 @@
+{
+  "contract": "ProjectView",
+  "schema": "../schema.json#/$defs/ProjectView",
+  "producer": "orkestProjects.listProjects（数组元素）",
+  "samples": [
+    {
+      "label": "示例项目",
+      "value": {
+        "project_id": "prj_1aaba93411fde68e495b29838e36ccd0a64a5da2560fa3557dd6718c3af65803",
+        "title": "示例项目",
+        "description": "契约快照用的假项目",
+        "state": "active",
+        "created_at": "2026-09-23T10:00:00.000Z",
+        "updated_at": "2026-09-23T10:00:00.000Z",
+        "primary": {
+          "repo_id": "rep_1a45cb7851bbed6cd52423830de7a23923f51130df9ed7b5d7d77d6ad3a0f9ec",
+          "project_id": "prj_1aaba93411fde68e495b29838e36ccd0a64a5da2560fa3557dd6718c3af65803",
+          "role": "primary",
+          "resolved_path": "/fixture/demo-repo",
+          "display_name": "demo-repo",
+          "created_at": "2026-09-23T10:00:00.000Z",
+          "updated_at": "2026-09-23T10:00:00.000Z"
+        },
+        "references": []
+      },
+      "mutations": {
+        "dropRequired": [
+          "/project_id",
+          "/title",
+          "/state",
+          "/created_at",
+          "/updated_at",
+          "/primary/repo_id",
+          "/primary/project_id",
+          "/primary/role",
+          "/primary/resolved_path",
+          "/primary/display_name",
+          "/primary/created_at",
+          "/primary/updated_at",
+          "/references"
+        ],
+        "unknownEnum": [
+          "/state",
+          "/primary/role"
+        ]
+      }
+    }
+  ]
+}

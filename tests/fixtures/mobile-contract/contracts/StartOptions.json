@@ -1,0 +1,87 @@
+{
+  "contract": "StartOptions",
+  "schema": "../schema.json#/$defs/StartOptions",
+  "producer": "orkestProjection.startOptions",
+  "samples": [
+    {
+      "label": "三个执行器在线",
+      "value": {
+        "options": [
+          {
+            "comboRef": "codex//m1/",
+            "comboLabel": "Codex · m1",
+            "executorId": "codex",
+            "model": "m1",
+            "availability": "available"
+          },
+          {
+            "comboRef": "claude-code//m1/",
+            "comboLabel": "Claude Code · m1",
+            "executorId": "claude-code",
+            "model": "m1",
+            "availability": "available"
+          },
+          {
+            "comboRef": "zcode//m1/",
+            "comboLabel": "zcode · m1",
+            "executorId": "zcode",
+            "model": "m1",
+            "availability": "available"
+          }
+        ],
+        "executors": [
+          {
+            "executorId": "codex",
+            "displayName": "Codex",
+            "state": "online"
+          },
+          {
+            "executorId": "claude-code",
+            "displayName": "Claude Code",
+            "state": "online"
+          },
+          {
+            "executorId": "zcode",
+            "displayName": "zcode",
+            "state": "online"
+          }
+        ]
+      },
+      "mutations": {
+        "dropRequired": [
+          "/options",
+          "/options/0/comboRef",
+          "/options/0/comboLabel",
+          "/options/0/executorId",
+          "/options/0/model",
+          "/options/1/comboRef",
+          "/options/1/comboLabel",
+          "/options/1/executorId",
+          "/options/1/model",
+          "/options/2/comboRef",
+          "/options/2/comboLabel",
+          "/options/2/executorId",
+          "/options/2/model",
+          "/executors",
+          "/executors/0/executorId",
+          "/executors/0/displayName",
+          "/executors/0/state",
+          "/executors/1/executorId",
+          "/executors/1/displayName",
+          "/executors/1/state",
+          "/executors/2/executorId",
+          "/executors/2/displayName",
+          "/executors/2/state"
+        ],
+        "unknownEnum": [
+          "/options/0/availability",
+          "/options/1/availability",
+          "/options/2/availability",
+          "/executors/0/state",
+          "/executors/1/state",
+          "/executors/2/state"
+        ]
+      }
+    }
+  ]
+}

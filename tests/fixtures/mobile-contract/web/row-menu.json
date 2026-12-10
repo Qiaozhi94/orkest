@@ -1,0 +1,801 @@
+{
+  "timeZone": "Asia/Shanghai",
+  "now": 1790157600000,
+  "model": "rowMenuOf / pinnedToggleOf（task 行菜单）+ rowControlsOf / restorePlanOf（会话行）",
+  "source": "packages/core-ui/src/client/views/task/row-menu-model.ts",
+  "cases": [
+    {
+      "name": "rowMenuOf 置顶的发布清单",
+      "input": {
+        "fn": "rowMenuOf",
+        "row": {
+          "taskId": "tsk_01",
+          "key": "ATL-01",
+          "title": "置顶的发布清单",
+          "goal": "目标 tsk_01",
+          "roomId": "rom_tsk_01",
+          "status": "waiting_approval",
+          "lifecycle": "open",
+          "pinned": true,
+          "starred": false,
+          "needsAttention": true,
+          "attentionCount": 2,
+          "createdAt": "2026-09-21T08:00:00.000Z",
+          "lastActivityAt": "2026-09-23T09:55:00.000Z"
+        }
+      },
+      "output": [
+        {
+          "id": "pinned",
+          "label": "取消置顶"
+        },
+        {
+          "id": "tag",
+          "label": "打标签…",
+          "disabledReason": "后续版本开放"
+        },
+        {
+          "id": "rename",
+          "label": "重命名"
+        },
+        {
+          "id": "archive",
+          "label": "归档…"
+        },
+        {
+          "id": "delete",
+          "label": "删除…",
+          "disabledReason": "暂不支持删除",
+          "danger": true,
+          "separatorBefore": true
+        }
+      ]
+    },
+    {
+      "name": "rowMenuOf Alpha 缓存层",
+      "input": {
+        "fn": "rowMenuOf",
+        "row": {
+          "taskId": "tsk_02",
+          "key": "ATL-02",
+          "title": "Alpha 缓存层",
+          "goal": "目标 tsk_02",
+          "roomId": "rom_tsk_02",
+          "status": "running",
+          "lifecycle": "open",
+          "pinned": false,
+          "starred": false,
+          "needsAttention": false,
+          "attentionCount": 0,
+          "createdAt": "2026-09-22T00:40:00.000Z",
+          "lastActivityAt": "2026-09-23T09:58:00.000Z",
+          "projectId": "prj_alpha",
+          "projectTitle": "Alpha"
+        }
+      },
+      "output": [
+        {
+          "id": "pinned",
+          "label": "置顶"
+        },
+        {
+          "id": "tag",
+          "label": "打标签…",
+          "disabledReason": "后续版本开放"
+        },
+        {
+          "id": "rename",
+          "label": "重命名"
+        },
+        {
+          "id": "archive",
+          "label": "归档…"
+        },
+        {
+          "id": "delete",
+          "label": "删除…",
+          "disabledReason": "暂不支持删除",
+          "danger": true,
+          "separatorBefore": true
+        }
+      ]
+    },
+    {
+      "name": "rowMenuOf 已归档的旧任务",
+      "input": {
+        "fn": "rowMenuOf",
+        "row": {
+          "taskId": "tsk_08",
+          "key": "ATL-08",
+          "title": "已归档的旧任务",
+          "goal": "目标 tsk_08",
+          "roomId": "rom_tsk_08",
+          "status": "not_dispatched",
+          "lifecycle": "archived",
+          "pinned": false,
+          "starred": false,
+          "needsAttention": false,
+          "attentionCount": 0,
+          "createdAt": "2026-09-17T04:00:00.000Z",
+          "lastActivityAt": "2026-09-20T15:20:00.000Z"
+        }
+      },
+      "output": [
+        {
+          "id": "pinned",
+          "label": "置顶"
+        },
+        {
+          "id": "tag",
+          "label": "打标签…",
+          "disabledReason": "后续版本开放"
+        },
+        {
+          "id": "rename",
+          "label": "重命名"
+        },
+        {
+          "id": "archive",
+          "label": "恢复"
+        },
+        {
+          "id": "delete",
+          "label": "删除…",
+          "disabledReason": "暂不支持删除",
+          "danger": true,
+          "separatorBefore": true
+        }
+      ]
+    },
+    {
+      "name": "rowMenuOf 已关闭的任务",
+      "input": {
+        "fn": "rowMenuOf",
+        "row": {
+          "taskId": "tsk_10",
+          "key": "ATL-10",
+          "title": "已关闭的任务",
+          "goal": "目标 tsk_10",
+          "roomId": "rom_tsk_10",
+          "status": "completed",
+          "lifecycle": "closed",
+          "pinned": false,
+          "starred": false,
+          "needsAttention": false,
+          "attentionCount": 0,
+          "createdAt": "2026-09-22T22:20:00.000Z",
+          "lastActivityAt": "2026-09-23T08:30:00.000Z"
+        }
+      },
+      "output": [
+        {
+          "id": "pinned",
+          "label": "置顶"
+        },
+        {
+          "id": "tag",
+          "label": "打标签…",
+          "disabledReason": "后续版本开放"
+        },
+        {
+          "id": "rename",
+          "label": "重命名"
+        },
+        {
+          "id": "archive",
+          "label": "归档…"
+        },
+        {
+          "id": "delete",
+          "label": "删除…",
+          "disabledReason": "暂不支持删除",
+          "danger": true,
+          "separatorBefore": true
+        }
+      ]
+    },
+    {
+      "name": "pinnedToggleOf pinned=true",
+      "input": {
+        "fn": "pinnedToggleOf",
+        "row": {
+          "pinned": true
+        }
+      },
+      "output": {
+        "label": "取消置顶",
+        "flags": {
+          "pinned": false
+        }
+      }
+    },
+    {
+      "name": "pinnedToggleOf pinned=false",
+      "input": {
+        "fn": "pinnedToggleOf",
+        "row": {
+          "pinned": false
+        }
+      },
+      "output": {
+        "label": "置顶",
+        "flags": {
+          "pinned": true
+        }
+      }
+    },
+    {
+      "name": "rowControlsOf Orkest 进行中",
+      "input": {
+        "fn": "rowControlsOf",
+        "row": {
+          "key": "rom_s1",
+          "kind": "orkest",
+          "title": "会话",
+          "subtitle": "—",
+          "pinned": false,
+          "archived": false,
+          "lastActivityAt": "2026-09-23T09:59:00.000Z"
+        },
+        "caps": {
+          "nativePin": true
+        }
+      },
+      "output": {
+        "pin": "toggle",
+        "archive": false
+      }
+    },
+    {
+      "name": "rowControlsOf Orkest 已结束（可归档）",
+      "input": {
+        "fn": "rowControlsOf",
+        "row": {
+          "key": "rom_s1",
+          "kind": "orkest",
+          "title": "会话",
+          "subtitle": "—",
+          "pinned": false,
+          "archived": false,
+          "lastActivityAt": "2026-09-23T09:59:00.000Z",
+          "ended": true
+        },
+        "caps": {
+          "nativePin": true
+        }
+      },
+      "output": {
+        "pin": "toggle",
+        "archive": true
+      }
+    },
+    {
+      "name": "rowControlsOf Orkest 已结束且置顶",
+      "input": {
+        "fn": "rowControlsOf",
+        "row": {
+          "key": "rom_s1",
+          "kind": "orkest",
+          "title": "会话",
+          "subtitle": "—",
+          "pinned": true,
+          "archived": false,
+          "lastActivityAt": "2026-09-23T09:59:00.000Z",
+          "ended": true
+        },
+        "caps": {
+          "nativePin": false
+        }
+      },
+      "output": {
+        "pin": "toggle",
+        "archive": true
+      }
+    },
+    {
+      "name": "rowControlsOf dsh 会话·有置顶能力",
+      "input": {
+        "fn": "rowControlsOf",
+        "row": {
+          "key": "n_plain",
+          "kind": "native",
+          "title": "会话",
+          "subtitle": "—",
+          "pinned": false,
+          "archived": false,
+          "lastActivityAt": "2026-09-23T09:59:00.000Z"
+        },
+        "caps": {
+          "nativePin": true
+        }
+      },
+      "output": {
+        "pin": "toggle",
+        "archive": true
+      }
+    },
+    {
+      "name": "rowControlsOf dsh 会话·无置顶能力（置灰）",
+      "input": {
+        "fn": "rowControlsOf",
+        "row": {
+          "key": "n_plain",
+          "kind": "native",
+          "title": "会话",
+          "subtitle": "—",
+          "pinned": false,
+          "archived": false,
+          "lastActivityAt": "2026-09-23T09:59:00.000Z"
+        },
+        "caps": {
+          "nativePin": false
+        }
+      },
+      "output": {
+        "pin": "unavailable",
+        "archive": true
+      }
+    },
+    {
+      "name": "rowControlsOf 归档视图 room",
+      "input": {
+        "fn": "rowControlsOf",
+        "row": {
+          "key": "rom_s1",
+          "kind": "orkest",
+          "title": "会话",
+          "subtitle": "—",
+          "pinned": false,
+          "archived": true,
+          "lastActivityAt": "2026-09-23T09:59:00.000Z",
+          "archiveReason": "room"
+        },
+        "caps": {
+          "nativePin": true
+        }
+      },
+      "output": {
+        "pin": "none",
+        "archive": false,
+        "restore": "room"
+      }
+    },
+    {
+      "name": "rowControlsOf 归档视图 task",
+      "input": {
+        "fn": "rowControlsOf",
+        "row": {
+          "key": "rom_s1",
+          "kind": "orkest",
+          "title": "会话",
+          "subtitle": "—",
+          "pinned": false,
+          "archived": true,
+          "lastActivityAt": "2026-09-23T09:59:00.000Z",
+          "archiveReason": "task"
+        },
+        "caps": {
+          "nativePin": true
+        }
+      },
+      "output": {
+        "pin": "none",
+        "archive": false,
+        "restore": "task"
+      }
+    },
+    {
+      "name": "rowControlsOf 归档视图 both",
+      "input": {
+        "fn": "rowControlsOf",
+        "row": {
+          "key": "rom_s1",
+          "kind": "orkest",
+          "title": "会话",
+          "subtitle": "—",
+          "pinned": false,
+          "archived": true,
+          "lastActivityAt": "2026-09-23T09:59:00.000Z",
+          "archiveReason": "both"
+        },
+        "caps": {
+          "nativePin": true
+        }
+      },
+      "output": {
+        "pin": "none",
+        "archive": false,
+        "restore": "both"
+      }
+    },
+    {
+      "name": "rowControlsOf 归档视图 native",
+      "input": {
+        "fn": "rowControlsOf",
+        "row": {
+          "key": "rom_s1",
+          "kind": "orkest",
+          "title": "会话",
+          "subtitle": "—",
+          "pinned": false,
+          "archived": true,
+          "lastActivityAt": "2026-09-23T09:59:00.000Z",
+          "archiveReason": "native"
+        },
+        "caps": {
+          "nativePin": true
+        }
+      },
+      "output": {
+        "pin": "none",
+        "archive": false,
+        "restore": "native"
+      }
+    },
+    {
+      "name": "restorePlanOf native",
+      "input": {
+        "fn": "restorePlanOf",
+        "row": {
+          "key": "n_archived",
+          "kind": "native",
+          "title": "会话",
+          "subtitle": "—",
+          "pinned": false,
+          "archived": true,
+          "lastActivityAt": "2026-09-23T09:59:00.000Z",
+          "archiveReason": "native"
+        },
+        "rooms": [
+          {
+            "roomId": "rom_s1"
+          },
+          {
+            "roomId": "rom_s2"
+          },
+          {
+            "roomId": "rom_s3"
+          },
+          {
+            "roomId": "rom_s4"
+          },
+          {
+            "roomId": "rom_s5"
+          },
+          {
+            "roomId": "rom_t1",
+            "taskId": "tsk_02"
+          },
+          {
+            "roomId": "rom_t2",
+            "taskId": "tsk_04"
+          },
+          {
+            "roomId": "rom_t3",
+            "taskId": "tsk_05"
+          },
+          {
+            "roomId": "rom_t4",
+            "taskId": "tsk_10"
+          },
+          {
+            "roomId": "rom_t5",
+            "taskId": "tsk_08"
+          },
+          {
+            "roomId": "rom_t6",
+            "taskId": "tsk_09"
+          }
+        ]
+      },
+      "output": {
+        "kind": "native"
+      }
+    },
+    {
+      "name": "restorePlanOf room",
+      "input": {
+        "fn": "restorePlanOf",
+        "row": {
+          "key": "rom_s4",
+          "kind": "orkest",
+          "title": "会话",
+          "subtitle": "—",
+          "pinned": false,
+          "archived": true,
+          "lastActivityAt": "2026-09-23T09:59:00.000Z",
+          "archiveReason": "room"
+        },
+        "rooms": [
+          {
+            "roomId": "rom_s1"
+          },
+          {
+            "roomId": "rom_s2"
+          },
+          {
+            "roomId": "rom_s3"
+          },
+          {
+            "roomId": "rom_s4"
+          },
+          {
+            "roomId": "rom_s5"
+          },
+          {
+            "roomId": "rom_t1",
+            "taskId": "tsk_02"
+          },
+          {
+            "roomId": "rom_t2",
+            "taskId": "tsk_04"
+          },
+          {
+            "roomId": "rom_t3",
+            "taskId": "tsk_05"
+          },
+          {
+            "roomId": "rom_t4",
+            "taskId": "tsk_10"
+          },
+          {
+            "roomId": "rom_t5",
+            "taskId": "tsk_08"
+          },
+          {
+            "roomId": "rom_t6",
+            "taskId": "tsk_09"
+          }
+        ]
+      },
+      "output": {
+        "kind": "room"
+      }
+    },
+    {
+      "name": "restorePlanOf task（确认后 restoreTask）",
+      "input": {
+        "fn": "restorePlanOf",
+        "row": {
+          "key": "rom_t5",
+          "kind": "orkest",
+          "title": "会话",
+          "subtitle": "—",
+          "pinned": false,
+          "archived": true,
+          "lastActivityAt": "2026-09-23T09:59:00.000Z",
+          "archiveReason": "task"
+        },
+        "rooms": [
+          {
+            "roomId": "rom_s1"
+          },
+          {
+            "roomId": "rom_s2"
+          },
+          {
+            "roomId": "rom_s3"
+          },
+          {
+            "roomId": "rom_s4"
+          },
+          {
+            "roomId": "rom_s5"
+          },
+          {
+            "roomId": "rom_t1",
+            "taskId": "tsk_02"
+          },
+          {
+            "roomId": "rom_t2",
+            "taskId": "tsk_04"
+          },
+          {
+            "roomId": "rom_t3",
+            "taskId": "tsk_05"
+          },
+          {
+            "roomId": "rom_t4",
+            "taskId": "tsk_10"
+          },
+          {
+            "roomId": "rom_t5",
+            "taskId": "tsk_08"
+          },
+          {
+            "roomId": "rom_t6",
+            "taskId": "tsk_09"
+          }
+        ]
+      },
+      "output": {
+        "kind": "task",
+        "taskId": "tsk_08",
+        "confirm": "恢复所属任务会恢复整个任务及其会话，继续？"
+      }
+    },
+    {
+      "name": "restorePlanOf both（先恢复所属任务）",
+      "input": {
+        "fn": "restorePlanOf",
+        "row": {
+          "key": "rom_t6",
+          "kind": "orkest",
+          "title": "会话",
+          "subtitle": "—",
+          "pinned": false,
+          "archived": true,
+          "lastActivityAt": "2026-09-23T09:59:00.000Z",
+          "archiveReason": "both"
+        },
+        "rooms": [
+          {
+            "roomId": "rom_s1"
+          },
+          {
+            "roomId": "rom_s2"
+          },
+          {
+            "roomId": "rom_s3"
+          },
+          {
+            "roomId": "rom_s4"
+          },
+          {
+            "roomId": "rom_s5"
+          },
+          {
+            "roomId": "rom_t1",
+            "taskId": "tsk_02"
+          },
+          {
+            "roomId": "rom_t2",
+            "taskId": "tsk_04"
+          },
+          {
+            "roomId": "rom_t3",
+            "taskId": "tsk_05"
+          },
+          {
+            "roomId": "rom_t4",
+            "taskId": "tsk_10"
+          },
+          {
+            "roomId": "rom_t5",
+            "taskId": "tsk_08"
+          },
+          {
+            "roomId": "rom_t6",
+            "taskId": "tsk_09"
+          }
+        ]
+      },
+      "output": {
+        "kind": "task",
+        "taskId": "tsk_09",
+        "confirm": "恢复所属任务会恢复整个任务及其会话，继续？"
+      }
+    },
+    {
+      "name": "restorePlanOf task 但找不到所属任务",
+      "input": {
+        "fn": "restorePlanOf",
+        "row": {
+          "key": "rom_s4",
+          "kind": "orkest",
+          "title": "会话",
+          "subtitle": "—",
+          "pinned": false,
+          "archived": true,
+          "lastActivityAt": "2026-09-23T09:59:00.000Z",
+          "archiveReason": "task"
+        },
+        "rooms": [
+          {
+            "roomId": "rom_s1"
+          },
+          {
+            "roomId": "rom_s2"
+          },
+          {
+            "roomId": "rom_s3"
+          },
+          {
+            "roomId": "rom_s4"
+          },
+          {
+            "roomId": "rom_s5"
+          },
+          {
+            "roomId": "rom_t1",
+            "taskId": "tsk_02"
+          },
+          {
+            "roomId": "rom_t2",
+            "taskId": "tsk_04"
+          },
+          {
+            "roomId": "rom_t3",
+            "taskId": "tsk_05"
+          },
+          {
+            "roomId": "rom_t4",
+            "taskId": "tsk_10"
+          },
+          {
+            "roomId": "rom_t5",
+            "taskId": "tsk_08"
+          },
+          {
+            "roomId": "rom_t6",
+            "taskId": "tsk_09"
+          }
+        ]
+      },
+      "output": {
+        "kind": "error",
+        "message": "找不到所属任务"
+      }
+    },
+    {
+      "name": "restorePlanOf 不在归档视图",
+      "input": {
+        "fn": "restorePlanOf",
+        "row": {
+          "key": "rom_s1",
+          "kind": "orkest",
+          "title": "会话",
+          "subtitle": "—",
+          "pinned": false,
+          "archived": false,
+          "lastActivityAt": "2026-09-23T09:59:00.000Z"
+        },
+        "rooms": [
+          {
+            "roomId": "rom_s1"
+          },
+          {
+            "roomId": "rom_s2"
+          },
+          {
+            "roomId": "rom_s3"
+          },
+          {
+            "roomId": "rom_s4"
+          },
+          {
+            "roomId": "rom_s5"
+          },
+          {
+            "roomId": "rom_t1",
+            "taskId": "tsk_02"
+          },
+          {
+            "roomId": "rom_t2",
+            "taskId": "tsk_04"
+          },
+          {
+            "roomId": "rom_t3",
+            "taskId": "tsk_05"
+          },
+          {
+            "roomId": "rom_t4",
+            "taskId": "tsk_10"
+          },
+          {
+            "roomId": "rom_t5",
+            "taskId": "tsk_08"
+          },
+          {
+            "roomId": "rom_t6",
+            "taskId": "tsk_09"
+          }
+        ]
+      },
+      "output": {
+        "kind": "error",
+        "message": "这一行不在归档视图里"
+      }
+    }
+  ]
+}

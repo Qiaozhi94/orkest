@@ -1,0 +1,16 @@
+{
+  "name": "@deepseek-ai/dsh-typert-protocol",
+  "version": "0.2.2-rc.5",
+  "private": true,
+  "description": "Build-time type mirror of the published @deepseek-ai/dsh-typert-protocol@0.2.2-rc.5 so dsh-typert-generator recognizes @Remote outside the dsh monorepo (F003 T041). Excluded from the pnpm workspace; runtime always loads the real package.",
+  "type": "module",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "node ../../build/typert-protocol-mirror.mjs"
+  }
+}

@@ -1,0 +1,625 @@
+{
+  "contract": "RuntimeView",
+  "schema": "../schema.json#/$defs/RuntimeView",
+  "producer": "orkestProjection.runtimeView / watchRuntime",
+  "samples": [
+    {
+      "label": "本机",
+      "value": {
+        "machine": {
+          "hostname": "test",
+          "kind": "local",
+          "state": "online",
+          "processCount": 0,
+          "recycledCount": 0,
+          "snapshotStore": {
+            "bytes": 0,
+            "root": "/fixture/snapshots"
+          }
+        },
+        "native": {
+          "available": false,
+          "routes": [],
+          "unlisted": []
+        },
+        "executors": [
+          {
+            "executorId": "codex",
+            "displayName": "Codex",
+            "online": true,
+            "capabilities": {},
+            "capabilityReasons": {},
+            "rateLimits": [
+              {
+                "label": "5h",
+                "usedPercent": 42,
+                "resetsAt": 1790161200000
+              },
+              {
+                "label": "weekly",
+                "usedPercent": 100,
+                "resetsAt": 1790330400000
+              }
+            ],
+            "protocolFamily": "codex_app_server",
+            "observedAt": 0,
+            "capabilityTable": [
+              {
+                "id": "resume",
+                "value": "unknown",
+                "source": "unknown"
+              },
+              {
+                "id": "stream_events",
+                "value": "unknown",
+                "source": "unknown"
+              },
+              {
+                "id": "approvals",
+                "value": "unknown",
+                "source": "unknown"
+              },
+              {
+                "id": "approvals_active",
+                "value": "unknown",
+                "source": "unknown"
+              },
+              {
+                "id": "per_turn_model",
+                "value": "unknown",
+                "source": "unknown"
+              },
+              {
+                "id": "per_turn_effort",
+                "value": "unknown",
+                "source": "unknown"
+              },
+              {
+                "id": "structured_output",
+                "value": "unknown",
+                "source": "unknown"
+              },
+              {
+                "id": "queue_followup",
+                "value": "unknown",
+                "source": "unknown"
+              },
+              {
+                "id": "steer_followup",
+                "value": "unknown",
+                "source": "unknown"
+              },
+              {
+                "id": "stop",
+                "value": "unknown",
+                "source": "unknown"
+              },
+              {
+                "id": "rate_limits",
+                "value": "unknown",
+                "source": "unknown"
+              }
+            ],
+            "combos": [
+              {
+                "comboRef": "codex//m1/",
+                "label": "Codex · m1",
+                "available": true,
+                "availability": "available",
+                "executorId": "codex",
+                "model": "m1",
+                "rateLimits": false,
+                "windows": [
+                  {
+                    "label": "5h",
+                    "usedPercent": 42,
+                    "resetsAt": 1790161200000
+                  },
+                  {
+                    "label": "weekly",
+                    "usedPercent": 100,
+                    "resetsAt": 1790330400000
+                  }
+                ],
+                "sealed": true
+              }
+            ],
+            "inflight": [
+              {
+                "executionId": "exe_d4aa9a1cc4647413c5ce7949932581166478f2a0f66b348982fcca5ccd9d985f",
+                "dispatchId": "dsp_2a34cba3da621121abff42304f3b5e2eacd79a53fbcb48463def1ba2ff2fe76f",
+                "roomId": "rom_7398a1a17d3f855d4c15d54fc5594d41670a5ee4543a1750f01e7fcdea2cb570",
+                "title": "给缓存层补单测",
+                "participantId": "par_b6553eac9d8555dda975ffa308b02a0cdb2d65f04346e9ecdaf903a5c3a3086c",
+                "comboLabel": "Codex · m1",
+                "mode": "implement",
+                "startedAt": "2026-09-23T10:01:00.000Z",
+                "observedState": "waiting_approval"
+              }
+            ]
+          },
+          {
+            "executorId": "claude-code",
+            "displayName": "Claude Code",
+            "online": true,
+            "capabilities": {},
+            "capabilityReasons": {},
+            "protocolFamily": "codex_app_server",
+            "observedAt": 0,
+            "capabilityTable": [
+              {
+                "id": "resume",
+                "value": "unknown",
+                "source": "unknown"
+              },
+              {
+                "id": "stream_events",
+                "value": "unknown",
+                "source": "unknown"
+              },
+              {
+                "id": "approvals",
+                "value": "unknown",
+                "source": "unknown"
+              },
+              {
+                "id": "approvals_active",
+                "value": "unknown",
+                "source": "unknown"
+              },
+              {
+                "id": "per_turn_model",
+                "value": "unknown",
+                "source": "unknown"
+              },
+              {
+                "id": "per_turn_effort",
+                "value": "unknown",
+                "source": "unknown"
+              },
+              {
+                "id": "structured_output",
+                "value": "unknown",
+                "source": "unknown"
+              },
+              {
+                "id": "queue_followup",
+                "value": "unknown",
+                "source": "unknown"
+              },
+              {
+                "id": "steer_followup",
+                "value": "unknown",
+                "source": "unknown"
+              },
+              {
+                "id": "stop",
+                "value": "unknown",
+                "source": "unknown"
+              },
+              {
+                "id": "rate_limits",
+                "value": "unknown",
+                "source": "unknown"
+              }
+            ],
+            "combos": [
+              {
+                "comboRef": "claude-code//m1/",
+                "label": "Claude Code · m1",
+                "available": true,
+                "availability": "available",
+                "executorId": "claude-code",
+                "model": "m1",
+                "rateLimits": false,
+                "sealed": true
+              }
+            ],
+            "inflight": [
+              {
+                "executionId": "exe_6c9708976dec388eb6bd82c1246c639f6d6350f942793ca8660b4237e29fb640",
+                "dispatchId": "dsp_377d770e63f5b5347cf4e843173a6221fe958a88187f034675d3381d2f7596b9",
+                "roomId": "rom_7398a1a17d3f855d4c15d54fc5594d41670a5ee4543a1750f01e7fcdea2cb570",
+                "title": "给缓存层补单测",
+                "participantId": "par_5af45888f58c64531c77bb2f7c7a3850fc17402e89b4090024f6581ee1eaed0f",
+                "comboLabel": "Claude Code · m1",
+                "mode": "discuss",
+                "startedAt": "2026-09-23T10:01:01.000Z",
+                "observedState": "waiting_input"
+              },
+              {
+                "executionId": "exe_bb0a560f221eb069aa0686ffa41cd463ba0eb856aaeb856fddb25c5f34f6a838",
+                "dispatchId": "dsp_90c3b9c6715bdfe6bb5ccdd659468f4896e299bec54ad3d1e37f6dc0160afb1b",
+                "roomId": "rom_edb70e5aad0b65d48ad564ea6883ec0e24a70b546d536845db76524f31fc8dac",
+                "title": "@Claude 帮我看看这个报错",
+                "participantId": "par_05dbc29aba338d3d100dbc4ccef367a0d0ac98b1cfe355284a5646c14224a873",
+                "comboLabel": "Claude Code · m1",
+                "mode": "implement",
+                "startedAt": "2026-09-23T10:04:01.000Z",
+                "observedState": "starting"
+              }
+            ]
+          },
+          {
+            "executorId": "zcode",
+            "displayName": "zcode",
+            "online": true,
+            "capabilities": {},
+            "capabilityReasons": {},
+            "protocolFamily": "codex_app_server",
+            "observedAt": 0,
+            "capabilityTable": [
+              {
+                "id": "resume",
+                "value": "unknown",
+                "source": "unknown"
+              },
+              {
+                "id": "stream_events",
+                "value": "unknown",
+                "source": "unknown"
+              },
+              {
+                "id": "approvals",
+                "value": "unknown",
+                "source": "unknown"
+              },
+              {
+                "id": "approvals_active",
+                "value": "unknown",
+                "source": "unknown"
+              },
+              {
+                "id": "per_turn_model",
+                "value": "unknown",
+                "source": "unknown"
+              },
+              {
+                "id": "per_turn_effort",
+                "value": "unknown",
+                "source": "unknown"
+              },
+              {
+                "id": "structured_output",
+                "value": "unknown",
+                "source": "unknown"
+              },
+              {
+                "id": "queue_followup",
+                "value": "unknown",
+                "source": "unknown"
+              },
+              {
+                "id": "steer_followup",
+                "value": "unknown",
+                "source": "unknown"
+              },
+              {
+                "id": "stop",
+                "value": "unknown",
+                "source": "unknown"
+              },
+              {
+                "id": "rate_limits",
+                "value": "unknown",
+                "source": "unknown"
+              }
+            ],
+            "combos": [
+              {
+                "comboRef": "zcode//m1/",
+                "label": "zcode · m1",
+                "available": true,
+                "availability": "available",
+                "executorId": "zcode",
+                "model": "m1",
+                "rateLimits": false,
+                "sealed": false
+              }
+            ],
+            "inflight": []
+          }
+        ],
+        "probing": false,
+        "observedAt": 0
+      },
+      "mutations": {
+        "dropRequired": [
+          "/machine",
+          "/machine/hostname",
+          "/machine/kind",
+          "/machine/state",
+          "/machine/processCount",
+          "/machine/recycledCount",
+          "/machine/snapshotStore",
+          "/machine/snapshotStore/root",
+          "/native",
+          "/native/available",
+          "/native/routes",
+          "/native/unlisted",
+          "/executors",
+          "/executors/0/executorId",
+          "/executors/0/displayName",
+          "/executors/0/online",
+          "/executors/0/capabilities",
+          "/executors/0/capabilityReasons",
+          "/executors/0/rateLimits/0/label",
+          "/executors/0/rateLimits/1/label",
+          "/executors/0/protocolFamily",
+          "/executors/0/observedAt",
+          "/executors/0/capabilityTable",
+          "/executors/0/capabilityTable/0/id",
+          "/executors/0/capabilityTable/0/value",
+          "/executors/0/capabilityTable/0/source",
+          "/executors/0/capabilityTable/1/id",
+          "/executors/0/capabilityTable/1/value",
+          "/executors/0/capabilityTable/1/source",
+          "/executors/0/capabilityTable/2/id",
+          "/executors/0/capabilityTable/2/value",
+          "/executors/0/capabilityTable/2/source",
+          "/executors/0/capabilityTable/3/id",
+          "/executors/0/capabilityTable/3/value",
+          "/executors/0/capabilityTable/3/source",
+          "/executors/0/capabilityTable/4/id",
+          "/executors/0/capabilityTable/4/value",
+          "/executors/0/capabilityTable/4/source",
+          "/executors/0/capabilityTable/5/id",
+          "/executors/0/capabilityTable/5/value",
+          "/executors/0/capabilityTable/5/source",
+          "/executors/0/capabilityTable/6/id",
+          "/executors/0/capabilityTable/6/value",
+          "/executors/0/capabilityTable/6/source",
+          "/executors/0/capabilityTable/7/id",
+          "/executors/0/capabilityTable/7/value",
+          "/executors/0/capabilityTable/7/source",
+          "/executors/0/capabilityTable/8/id",
+          "/executors/0/capabilityTable/8/value",
+          "/executors/0/capabilityTable/8/source",
+          "/executors/0/capabilityTable/9/id",
+          "/executors/0/capabilityTable/9/value",
+          "/executors/0/capabilityTable/9/source",
+          "/executors/0/capabilityTable/10/id",
+          "/executors/0/capabilityTable/10/value",
+          "/executors/0/capabilityTable/10/source",
+          "/executors/0/combos",
+          "/executors/0/combos/0/comboRef",
+          "/executors/0/combos/0/label",
+          "/executors/0/combos/0/availability",
+          "/executors/0/combos/0/rateLimits",
+          "/executors/0/combos/0/windows/0/label",
+          "/executors/0/combos/0/windows/1/label",
+          "/executors/0/inflight",
+          "/executors/0/inflight/0/executionId",
+          "/executors/0/inflight/0/dispatchId",
+          "/executors/0/inflight/0/roomId",
+          "/executors/0/inflight/0/title",
+          "/executors/0/inflight/0/participantId",
+          "/executors/0/inflight/0/comboLabel",
+          "/executors/0/inflight/0/observedState",
+          "/executors/1/executorId",
+          "/executors/1/displayName",
+          "/executors/1/online",
+          "/executors/1/capabilities",
+          "/executors/1/capabilityReasons",
+          "/executors/1/protocolFamily",
+          "/executors/1/observedAt",
+          "/executors/1/capabilityTable",
+          "/executors/1/capabilityTable/0/id",
+          "/executors/1/capabilityTable/0/value",
+          "/executors/1/capabilityTable/0/source",
+          "/executors/1/capabilityTable/1/id",
+          "/executors/1/capabilityTable/1/value",
+          "/executors/1/capabilityTable/1/source",
+          "/executors/1/capabilityTable/2/id",
+          "/executors/1/capabilityTable/2/value",
+          "/executors/1/capabilityTable/2/source",
+          "/executors/1/capabilityTable/3/id",
+          "/executors/1/capabilityTable/3/value",
+          "/executors/1/capabilityTable/3/source",
+          "/executors/1/capabilityTable/4/id",
+          "/executors/1/capabilityTable/4/value",
+          "/executors/1/capabilityTable/4/source",
+          "/executors/1/capabilityTable/5/id",
+          "/executors/1/capabilityTable/5/value",
+          "/executors/1/capabilityTable/5/source",
+          "/executors/1/capabilityTable/6/id",
+          "/executors/1/capabilityTable/6/value",
+          "/executors/1/capabilityTable/6/source",
+          "/executors/1/capabilityTable/7/id",
+          "/executors/1/capabilityTable/7/value",
+          "/executors/1/capabilityTable/7/source",
+          "/executors/1/capabilityTable/8/id",
+          "/executors/1/capabilityTable/8/value",
+          "/executors/1/capabilityTable/8/source",
+          "/executors/1/capabilityTable/9/id",
+          "/executors/1/capabilityTable/9/value",
+          "/executors/1/capabilityTable/9/source",
+          "/executors/1/capabilityTable/10/id",
+          "/executors/1/capabilityTable/10/value",
+          "/executors/1/capabilityTable/10/source",
+          "/executors/1/combos",
+          "/executors/1/combos/0/comboRef",
+          "/executors/1/combos/0/label",
+          "/executors/1/combos/0/availability",
+          "/executors/1/combos/0/rateLimits",
+          "/executors/1/inflight",
+          "/executors/1/inflight/0/executionId",
+          "/executors/1/inflight/0/dispatchId",
+          "/executors/1/inflight/0/roomId",
+          "/executors/1/inflight/0/title",
+          "/executors/1/inflight/0/participantId",
+          "/executors/1/inflight/0/comboLabel",
+          "/executors/1/inflight/0/observedState",
+          "/executors/1/inflight/1/executionId",
+          "/executors/1/inflight/1/dispatchId",
+          "/executors/1/inflight/1/roomId",
+          "/executors/1/inflight/1/title",
+          "/executors/1/inflight/1/participantId",
+          "/executors/1/inflight/1/comboLabel",
+          "/executors/1/inflight/1/observedState",
+          "/executors/2/executorId",
+          "/executors/2/displayName",
+          "/executors/2/online",
+          "/executors/2/capabilities",
+          "/executors/2/capabilityReasons",
+          "/executors/2/protocolFamily",
+          "/executors/2/observedAt",
+          "/executors/2/capabilityTable",
+          "/executors/2/capabilityTable/0/id",
+          "/executors/2/capabilityTable/0/value",
+          "/executors/2/capabilityTable/0/source",
+          "/executors/2/capabilityTable/1/id",
+          "/executors/2/capabilityTable/1/value",
+          "/executors/2/capabilityTable/1/source",
+          "/executors/2/capabilityTable/2/id",
+          "/executors/2/capabilityTable/2/value",
+          "/executors/2/capabilityTable/2/source",
+          "/executors/2/capabilityTable/3/id",
+          "/executors/2/capabilityTable/3/value",
+          "/executors/2/capabilityTable/3/source",
+          "/executors/2/capabilityTable/4/id",
+          "/executors/2/capabilityTable/4/value",
+          "/executors/2/capabilityTable/4/source",
+          "/executors/2/capabilityTable/5/id",
+          "/executors/2/capabilityTable/5/value",
+          "/executors/2/capabilityTable/5/source",
+          "/executors/2/capabilityTable/6/id",
+          "/executors/2/capabilityTable/6/value",
+          "/executors/2/capabilityTable/6/source",
+          "/executors/2/capabilityTable/7/id",
+          "/executors/2/capabilityTable/7/value",
+          "/executors/2/capabilityTable/7/source",
+          "/executors/2/capabilityTable/8/id",
+          "/executors/2/capabilityTable/8/value",
+          "/executors/2/capabilityTable/8/source",
+          "/executors/2/capabilityTable/9/id",
+          "/executors/2/capabilityTable/9/value",
+          "/executors/2/capabilityTable/9/source",
+          "/executors/2/capabilityTable/10/id",
+          "/executors/2/capabilityTable/10/value",
+          "/executors/2/capabilityTable/10/source",
+          "/executors/2/combos",
+          "/executors/2/combos/0/comboRef",
+          "/executors/2/combos/0/label",
+          "/executors/2/combos/0/availability",
+          "/executors/2/combos/0/rateLimits",
+          "/executors/2/inflight",
+          "/probing",
+          "/observedAt"
+        ],
+        "unknownEnum": [
+          "/machine/kind",
+          "/machine/state",
+          "/executors/0/capabilityTable/0/id",
+          "/executors/0/capabilityTable/0/value",
+          "/executors/0/capabilityTable/0/source",
+          "/executors/0/capabilityTable/1/id",
+          "/executors/0/capabilityTable/1/value",
+          "/executors/0/capabilityTable/1/source",
+          "/executors/0/capabilityTable/2/id",
+          "/executors/0/capabilityTable/2/value",
+          "/executors/0/capabilityTable/2/source",
+          "/executors/0/capabilityTable/3/id",
+          "/executors/0/capabilityTable/3/value",
+          "/executors/0/capabilityTable/3/source",
+          "/executors/0/capabilityTable/4/id",
+          "/executors/0/capabilityTable/4/value",
+          "/executors/0/capabilityTable/4/source",
+          "/executors/0/capabilityTable/5/id",
+          "/executors/0/capabilityTable/5/value",
+          "/executors/0/capabilityTable/5/source",
+          "/executors/0/capabilityTable/6/id",
+          "/executors/0/capabilityTable/6/value",
+          "/executors/0/capabilityTable/6/source",
+          "/executors/0/capabilityTable/7/id",
+          "/executors/0/capabilityTable/7/value",
+          "/executors/0/capabilityTable/7/source",
+          "/executors/0/capabilityTable/8/id",
+          "/executors/0/capabilityTable/8/value",
+          "/executors/0/capabilityTable/8/source",
+          "/executors/0/capabilityTable/9/id",
+          "/executors/0/capabilityTable/9/value",
+          "/executors/0/capabilityTable/9/source",
+          "/executors/0/capabilityTable/10/id",
+          "/executors/0/capabilityTable/10/value",
+          "/executors/0/capabilityTable/10/source",
+          "/executors/0/combos/0/availability",
+          "/executors/0/inflight/0/mode",
+          "/executors/0/inflight/0/observedState",
+          "/executors/1/capabilityTable/0/id",
+          "/executors/1/capabilityTable/0/value",
+          "/executors/1/capabilityTable/0/source",
+          "/executors/1/capabilityTable/1/id",
+          "/executors/1/capabilityTable/1/value",
+          "/executors/1/capabilityTable/1/source",
+          "/executors/1/capabilityTable/2/id",
+          "/executors/1/capabilityTable/2/value",
+          "/executors/1/capabilityTable/2/source",
+          "/executors/1/capabilityTable/3/id",
+          "/executors/1/capabilityTable/3/value",
+          "/executors/1/capabilityTable/3/source",
+          "/executors/1/capabilityTable/4/id",
+          "/executors/1/capabilityTable/4/value",
+          "/executors/1/capabilityTable/4/source",
+          "/executors/1/capabilityTable/5/id",
+          "/executors/1/capabilityTable/5/value",
+          "/executors/1/capabilityTable/5/source",
+          "/executors/1/capabilityTable/6/id",
+          "/executors/1/capabilityTable/6/value",
+          "/executors/1/capabilityTable/6/source",
+          "/executors/1/capabilityTable/7/id",
+          "/executors/1/capabilityTable/7/value",
+          "/executors/1/capabilityTable/7/source",
+          "/executors/1/capabilityTable/8/id",
+          "/executors/1/capabilityTable/8/value",
+          "/executors/1/capabilityTable/8/source",
+          "/executors/1/capabilityTable/9/id",
+          "/executors/1/capabilityTable/9/value",
+          "/executors/1/capabilityTable/9/source",
+          "/executors/1/capabilityTable/10/id",
+          "/executors/1/capabilityTable/10/value",
+          "/executors/1/capabilityTable/10/source",
+          "/executors/1/combos/0/availability",
+          "/executors/1/inflight/0/mode",
+          "/executors/1/inflight/0/observedState",
+          "/executors/1/inflight/1/mode",
+          "/executors/1/inflight/1/observedState",
+          "/executors/2/capabilityTable/0/id",
+          "/executors/2/capabilityTable/0/value",
+          "/executors/2/capabilityTable/0/source",
+          "/executors/2/capabilityTable/1/id",
+          "/executors/2/capabilityTable/1/value",
+          "/executors/2/capabilityTable/1/source",
+          "/executors/2/capabilityTable/2/id",
+          "/executors/2/capabilityTable/2/value",
+          "/executors/2/capabilityTable/2/source",
+          "/executors/2/capabilityTable/3/id",
+          "/executors/2/capabilityTable/3/value",
+          "/executors/2/capabilityTable/3/source",
+          "/executors/2/capabilityTable/4/id",
+          "/executors/2/capabilityTable/4/value",
+          "/executors/2/capabilityTable/4/source",
+          "/executors/2/capabilityTable/5/id",
+          "/executors/2/capabilityTable/5/value",
+          "/executors/2/capabilityTable/5/source",
+          "/executors/2/capabilityTable/6/id",
+          "/executors/2/capabilityTable/6/value",
+          "/executors/2/capabilityTable/6/source",
+          "/executors/2/capabilityTable/7/id",
+          "/executors/2/capabilityTable/7/value",
+          "/executors/2/capabilityTable/7/source",
+          "/executors/2/capabilityTable/8/id",
+          "/executors/2/capabilityTable/8/value",
+          "/executors/2/capabilityTable/8/source",
+          "/executors/2/capabilityTable/9/id",
+          "/executors/2/capabilityTable/9/value",
+          "/executors/2/capabilityTable/9/source",
+          "/executors/2/capabilityTable/10/id",
+          "/executors/2/capabilityTable/10/value",
+          "/executors/2/capabilityTable/10/source",
+          "/executors/2/combos/0/availability"
+        ]
+      }
+    }
+  ]
+}

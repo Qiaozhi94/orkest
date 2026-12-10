@@ -1,0 +1,138 @@
+/**
+ * F012 T017（`FR-001`、`FR-011`、`UX-003` / `UX-005`）—— 项目工作面：左栏项目列表（含归档视图），主栏 tab 文件 / 项目记忆（置灰）/ Skills（置灰）/ 设置。
+ * 与运行时、会话一样是工作台里的一个 `Surface`。新建项目走对话框（BUG-20261109002：名称、描述、目录浏览 / 粘贴路径、选中即检查），见 `project-new-dialog.tsx`。
+ * BUG-20261110003：结构与样式照基线稿 VS-26（`.split-surface` → `.sp-list` 左栏 + `.sp-main.project-main`：`.pane-bar` 里 tab 在左、项目名在右），
+ * 样式表见 `project-style.ts`；归档视图切换与空态是 F012 要求、基线没画的部分，沿用同一套类。
+ * @module @qiaozhi/orkest-core-ui/client/views/project/project-surface
+ */
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
+
+import type { ProjectView } from '@qiaozhi/orkest-core-service/types'
+
+import { isRejection } from '../../data/api.ts'
+import type { ProjectsApi } from '../../data/api.ts'
+import type { DirectoryPickerApi } from '../../data/directory-picker-api.ts'
+import { projectFocus } from '../../surface-state.ts'
+import { ProjectFilesTab } from './project-files-tab.tsx'
+import { NewProjectDialog } from './project-new-dialog.tsx'
+import { PROJECT_COPY, projectSubtitleOf } from './project-model.ts'
+import { projectRevision, useProjectRevision } from './project-refresh.ts'
+import { ProjectSettingsTab } from './project-settings-tab.tsx'
+import { PROJECT_CSS } from './project-style.ts'
+import { useGitLines } from './project-git-lines.ts'
+import { ProjectBadge } from './project-icon.tsx'
+import { GIT_COPY } from './project-git-model.ts'
+import type { GitLine } from './project-git-model.ts'
+
+type Tab = 'files' | 'settings'
+type Loaded = { readonly status: 'loading' } | { readonly status: 'error'; readonly message: string } | { readonly status: 'ready'; readonly projects: readonly ProjectView[] }
+
+// 四个 tab 写在 .pane-tabs 里（静态扫描按最近的带类祖先认基线类）：记忆、Skills 置灰（后续版本）。
+const TABS: readonly { readonly key: string; readonly label: string; readonly real?: Tab }[] = [
+  { key: 'files', label: PROJECT_COPY.tabFiles, real: 'files' },
+  { key: 'knowledge', label: PROJECT_COPY.tabMemory },
+  { key: 'skills', label: PROJECT_COPY.tabSkills },
+  { key: 'settings', label: PROJECT_COPY.tabSettings, real: 'settings' },
+]
+
+/** 基线 `[data-project-refresh]` 的线框图标。 */
+/** 左栏头「看已归档」：基线 VS-26 同款线框图标（`.sp-head > button svg`，14px、描边 1.7），按下态由 `aria-pressed` 着色。 */
+const ArchiveIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1" /><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4" /></svg>
+)
+
+const RefreshIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7" /><path d="M20 4v7h-7" /></svg>
+)
+
+/** 左栏 git 副行（基线「main · 3 个改动」）：不是仓库、没有 git 时不渲染。 */
+const gitSubline = (line: GitLine | undefined) => (line === undefined ? null : <small data-project-git={line.kind} data-project-git-line="">{line.text}</small>)
+
+export function ProjectSurface({ projects, directoryPicker }: { projects: ProjectsApi | undefined; directoryPicker?: DirectoryPickerApi | undefined }) {
+  const [loaded, setLoaded] = useState<Loaded>({ status: 'loading' })
+  const [archived, setArchived] = useState(false)
+  const [creating, setCreating] = useState(false)
+  const [tab, setTab] = useState<Tab>('files')
+  const focused = useSyncExternalStore(projectFocus.subscribe, projectFocus.get)
+  const revision = useProjectRevision()
+  const [selected, setSelected] = useState<string | undefined>(focused?.projectId)
+  // 取走焦点后清空：用户改选别的项目后，从同一任务头还能再跳回来。F013：焦点带 tab（设置「代码仓」页跳来落到设置 tab）。
+  useEffect(() => { if (focused !== undefined) { setSelected(focused.projectId); setTab(focused.tab ?? 'files'); projectFocus.set(undefined) } }, [focused])
+
+  const load = useCallback(async (): Promise<void> => {
+    if (projects === undefined) return
+    try {
+      const out = await projects.list({ includeArchived: true })
+      setLoaded(isRejection(out) ? { status: 'error', message: out.message } : { status: 'ready', projects: out })
+    } catch (e) {
+      setLoaded({ status: 'error', message: e instanceof Error ? e.message : String(e) })
+    }
+  }, [projects])
+  // F012-CODE-004：随刷新信号重读（本页写入、任务的项目锁定变化、窗口重新可见）。
+  useEffect(() => { void load() }, [load, revision])
+  // F042 FR-006：页头刷新重读文件与 git 信息（左栏副行逐个读、同时最多 2 个）。
+  const [refresh, setRefresh] = useState(0)
+  const all = loaded.status === 'ready' ? loaded.projects : []
+  const rows = all.filter(p => (p.state === 'archived') === archived)
+  const gitLines = useGitLines(projects, rows, `${String(revision)}:${String(refresh)}`)
+
+  // F012-CODE-006：项目服务不在（Core 行没起来等）时说明读不到，不一直显示「正在读取」。
+  if (projects === undefined) {
+    return (
+      <div data-project-surface="">
+        <style>{PROJECT_CSS}</style>
+        <p className="pj-state error" data-project-state="unavailable" role="alert">{PROJECT_COPY.unavailable}</p>
+      </div>
+    )
+  }
+  // 带着焦点进来的项目可能已归档：选中项不受列表视图限制，读不到才算没有。
+  const current = all.find(p => p.project_id === selected) ?? rows[0]
+  const notFound = loaded.status === 'ready' && selected !== undefined && !all.some(p => p.project_id === selected)
+  return (
+    <div data-project-surface="">
+      <style>{PROJECT_CSS}</style>
+      <aside className="sp-list" data-project-list="">
+        <div className="sp-head">
+          <p>{archived ? PROJECT_COPY.showArchived : PROJECT_COPY.title}<small>{PROJECT_COPY.countOf(rows.length)}</small></p>
+          <button type="button" data-project-archived-toggle="" aria-pressed={archived} aria-label={archived ? PROJECT_COPY.showActiveTitle : PROJECT_COPY.showArchivedTitle} title={archived ? PROJECT_COPY.showActiveTitle : PROJECT_COPY.showArchivedTitle}
+            onClick={() => { setArchived(v => !v); setSelected(undefined) }}><ArchiveIcon /></button>
+          <button type="button" data-project-new="" aria-label={PROJECT_COPY.newProject} title={PROJECT_COPY.newProject} onClick={() => { setCreating(true) }}>＋</button>
+        </div>
+        {creating && <NewProjectDialog projects={projects} directoryPicker={directoryPicker} known={loaded.status === 'ready' ? all : undefined} onCancel={() => { setCreating(false) }} onCreated={p => { setCreating(false); setArchived(false); setSelected(p.project_id); projectRevision.bump() }} />}
+        <div className="sp-scroll">
+          {rows.map(p => (
+            <button key={p.project_id} type="button" className={p.project_id === current?.project_id ? 'sp-item active' : 'sp-item'} data-project-pick={p.project_id} aria-current={p.project_id === current?.project_id} onClick={() => { setSelected(p.project_id) }}>
+              <ProjectBadge project={p} />
+              <span><strong>{p.title}</strong><small data-project-path="" title={p.primary?.resolved_path}>{projectSubtitleOf(p)}</small>{gitSubline(gitLines.get(p.project_id))}</span>
+            </button>
+          ))}
+        </div>
+      </aside>
+      <section className="sp-main project-main">
+        {loaded.status === 'loading' && <p className="pj-state" data-project-state="loading">{PROJECT_COPY.loading}</p>}
+        {loaded.status === 'error' && <p className="pj-state error" data-project-state="error" role="alert">{loaded.message}</p>}
+        {loaded.status === 'ready' && notFound && <p className="pj-state error" data-project-state="not-found" role="alert">读不到这个项目，它的记录可能已损坏。</p>}
+        {loaded.status === 'ready' && !notFound && current === undefined && (
+          <div className="empty-feature" data-project-state="empty" data-project-empty="">
+            <h2>{PROJECT_COPY.empty}</h2><p>{PROJECT_COPY.emptyHint}</p>
+            <button type="button" data-project-empty-new="" onClick={() => { setCreating(true) }}>{PROJECT_COPY.newProject}</button>
+          </div>
+        )}
+        {loaded.status === 'ready' && !notFound && current !== undefined && (
+          <>
+            <div className="pane-bar project-bar" data-project-bar="" data-project-header="">
+              <nav className="pane-tabs" role="tablist" aria-label="项目视图" data-project-tabs="">
+                {TABS.map(({ key, label, real }) => real === undefined
+                  ? <button key={key} type="button" role="tab" data-project-tab={key} aria-disabled="true" aria-selected="false" title={`${label} · ${PROJECT_COPY.later}`}>{label}</button>
+                  : <button key={key} type="button" role="tab" data-project-tab={key} className={tab === real ? 'active' : undefined} aria-selected={tab === real} onClick={() => { setTab(real) }}>{label}</button>)}
+              </nav>
+              <p className="pane-task" data-project-identity=""><ProjectBadge project={current} /><strong data-project-name="">{current.title}</strong></p>
+              <button className="tt-icon" type="button" data-project-refresh="" aria-label={GIT_COPY.refresh} title={GIT_COPY.refreshTitle} onClick={() => { setRefresh(n => n + 1) }}><RefreshIcon /></button>
+            </div>
+            {tab === 'files' ? <ProjectFilesTab key={current.project_id} project={current} projects={projects} refresh={refresh} /> : <ProjectSettingsTab project={current} projects={projects} known={all} directoryPicker={directoryPicker} revision={revision} onChanged={() => { projectRevision.bump() }} />}
+          </>
+        )}
+      </section>
+    </div>
+  )
+}

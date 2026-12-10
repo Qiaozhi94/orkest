@@ -1,0 +1,65 @@
+{
+  "name": "@qiaozhi/orkest-core-service",
+  "version": "0.0.0",
+  "description": "Orkest Core services: orkestTasks / orkestRooms / orkestDispatch / orkestProjection and the execution binding (single canonical write owner per state)",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./lib/index.js"
+    },
+    "./logic": "./src/logic.ts",
+    "./types": {
+      "types": "./src/types.ts"
+    },
+    "./typert": {
+      "types": "./lib/typert.host.d.ts",
+      "default": "./lib/typert.host.js"
+    },
+    "./remote": {
+      "types": "./lib/typert.remote-client.d.ts",
+      "default": "./lib/typert.remote-client.js"
+    },
+    "./client": {
+      "default": "./lib/client.js"
+    }
+  },
+  "files": [
+    "src",
+    "lib/index.js",
+    "lib/build-info.json",
+    "lib/client.js",
+    "lib/typert.host.js",
+    "lib/typert.host.d.ts",
+    "lib/typert.remote-client.js",
+    "lib/typert.remote-client.d.ts",
+    "lib/typert.remote-client.d.ts.map"
+  ],
+  "dependencies": {
+    "@deepseek-ai/schemastery": "3.19.0",
+    "@qiaozhi/orkest-contracts": "workspace:^",
+    "@qiaozhi/orkest-core-domain": "workspace:^",
+    "@qiaozhi/orkest-session-log-reader": "workspace:^",
+    "@qiaozhi/orkest-workspace-snapshot": "workspace:^"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "4.1.0",
+    "@deepseek-ai/dsh-typert-protocol": "0.2.2-rc.5"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "4.1.0",
+    "@deepseek-ai/cordis-plugin-loader": "1.1.0",
+    "@deepseek-ai/dsh-subprocess-local": "0.2.2-rc.5",
+    "@qiaozhi/orkest-core-storage": "workspace:^"
+  },
+  "main": "lib/index.js",
+  "scripts": {
+    "build": "tsdown && tsdown -c tsdown.client.ts && node scripts/write-build-info.mjs"
+  },
+  "dsh": {
+    "client": {
+      "platform": "web"
+    }
+  }
+}

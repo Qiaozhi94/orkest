@@ -1,0 +1,21 @@
+{"type":"session","version":3,"id":"ses_f035_fixture_c","createdAt":1791381810631,"cwd":"/fixture/workspace","isSeeded":false,"delegationDepth":0}
+{"type":"user/message","seq":0,"time":1791381810633,"data":{"id":"ses_f035_fixture_c-user-1-1-1","role":"user","source":{"kind":"user","rpcId":"exec-c1"},"content":[{"type":"text","text":"看一下 git 状态"}]},"surfaceOp":"append"}
+{"type":"turn/start","seq":1,"time":1791381810633,"data":{"turn":1}}
+{"type":"step/start","seq":2,"time":1791381810633,"data":{"turn":1,"step":1}}
+{"type":"session/title","seq":3,"time":1791381810633,"data":{"title":"看一下 git 状态","messageSeqs":[0],"source":{"kind":"fallback"}}}
+{"type":"tool/call","seq":4,"time":1791381810633,"data":{"turn":1,"step":1,"callId":"c-c1","name":"Bash","arguments":"{\"command\":\"git status\"}"}}
+{"type":"tool/result","seq":5,"time":1791381810633,"data":{"turn":1,"step":1,"message":{"id":"ses_f035_fixture_c-tool-1-1-2","role":"user","source":{"kind":"tool","callId":"c-c1"},"content":[{"type":"tool-result","toolCallId":"c-c1","content":[{"type":"text","text":"clean"}]}]}},"surfaceOp":"append"}
+{"type":"assistant/message","seq":6,"time":1791381810633,"data":{"turn":1,"step":1,"message":{"id":"ses_f035_fixture_c-assistant-1-1-3","role":"assistant","source":{"kind":"model","provider":"claude-code","model":"claude-opus-fixture"},"content":[{"type":"text","text":"工作区干净。"}]},"stream":[]},"surfaceOp":"append"}
+{"type":"step/end","seq":7,"time":1791381810633,"data":{"turn":1,"step":1}}
+{"type":"turn/end","seq":8,"time":1791381810633,"data":{"turn":1,"reason":{"kind":"completed"}}}
+{"type":"workspace/changes","seq":9,"time":1791381810633,"data":{"turn":1}}
+{"type":"session/end-seed","seq":10,"time":1791381810645,"data":{}}
+{"type":"user/message","seq":11,"time":1791381810647,"data":{"id":"ses_f035_fixture_c-user-1-1-1","role":"user","source":{"kind":"user","rpcId":"exec-c2"},"content":[{"type":"text","text":"再看一下最近的提交"}]},"surfaceOp":"append"}
+{"type":"turn/start","seq":12,"time":1791381810647,"data":{"turn":1}}
+{"type":"step/start","seq":13,"time":1791381810647,"data":{"turn":1,"step":1}}
+{"type":"assistant/message","seq":14,"time":1791381810647,"data":{"turn":1,"step":1,"message":{"id":"ses_f035_fixture_c-assistant-1-1-2","role":"assistant","source":{"kind":"model","provider":"claude-code","model":"claude-opus-fixture"},"content":[{"type":"text","text":"看 log。"}]},"stream":[]},"surfaceOp":"append"}
+{"type":"tool/call","seq":15,"time":1791381810647,"data":{"turn":1,"step":1,"callId":"c-c2","name":"Bash","arguments":"{\"command\":\"git log -1\"}"}}
+{"type":"tool/result","seq":16,"time":1791381810647,"data":{"turn":1,"step":1,"message":{"id":"ses_f035_fixture_c-tool-1-1-3","role":"user","source":{"kind":"tool","callId":"c-c2"},"content":[{"type":"tool-result","toolCallId":"c-c2","content":[{"type":"text","text":"abc123"}]}]}},"surfaceOp":"append"}
+{"type":"step/end","seq":17,"time":1791381810647,"data":{"turn":1,"step":1}}
+{"type":"turn/end","seq":18,"time":1791381810647,"data":{"turn":1,"reason":{"kind":"completed"}}}
+{"type":"workspace/changes","seq":19,"time":1791381810647,"data":{"turn":1}}

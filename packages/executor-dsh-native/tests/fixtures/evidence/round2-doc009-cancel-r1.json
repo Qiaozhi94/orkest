@@ -1,0 +1,92 @@
+[
+ {
+  "initialize": {
+   "mcpCapabilities": {
+    "http": true
+   },
+   "promptCapabilities": {
+    "image": false,
+    "audio": false,
+    "embeddedContext": false
+   },
+   "sessionCapabilities": {
+    "close": {},
+    "list": {},
+    "resume": {}
+   }
+  }
+ },
+ {
+  "op": "new",
+  "sessionId": "4a10edd3-2546-4890-b192-b64a07f97be4"
+ },
+ {
+  "op": "prompt",
+  "text": "PLAIN SECRET_TOKEN_42 remember this",
+  "result": {
+   "stopReason": "end_turn"
+  },
+  "events": [
+   {
+    "text": "PONG"
+   },
+   {
+    "usage_update": {
+     "used": 3355,
+     "size": 65536
+    }
+   }
+  ]
+ },
+ {
+  "op": "prompt",
+  "text": "CALL ^bash$ {\"description\":\"long\",\"command\":\"echo started; sleep 20; echo finished\"}",
+  "result": {
+   "stopReason": "cancelled"
+  },
+  "events": [
+   {
+    "usage_update": {
+     "used": 3411,
+     "size": 65536
+    }
+   },
+   {
+    "tool_call": "bash",
+    "toolCallId": "call_1794281132657",
+    "status": "in_progress",
+    "rawInput": {
+     "description": "long",
+     "command": "echo started; sleep 20; echo finished"
+    }
+   },
+   {
+    "tool_call_update": "call_1794281132657",
+    "status": "failed",
+    "text": "Error: tool call aborted"
+   }
+  ]
+ },
+ {
+  "op": "prompt",
+  "text": "RECALL? same process after cancel",
+  "result": {
+   "stopReason": "end_turn"
+  },
+  "events": [
+   {
+    "text": "REMEMBERED"
+   },
+   {
+    "usage_update": {
+     "used": 3453,
+     "size": 65536
+    }
+   }
+  ]
+ },
+ {
+  "op": "save",
+  "file": "/tmp/claude-1000/-home-tester-projects-orkest/605d9395-8117-4f2a-acbc-580a3b9776b5/scratchpad/r2/resume-session.id"
+ }
+]

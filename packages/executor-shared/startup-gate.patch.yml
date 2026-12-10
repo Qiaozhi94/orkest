@@ -1,0 +1,18 @@
+# F036 启动门控（design §2 / §5）：凡装 `orkest-executor-shared` 行的启动入口，都在自己的补丁之后追加
+# `--patch <检出>/packages/executor-shared/startup-gate.patch.yml`，不各自手写门控行。
+#
+# 1. 门控行 `orkest-startup-gate`：独立一行、不声明 inject 的 Service `orkestStartupGate`，init 等启动 claim 结算。
+# 2. 覆盖 dsh `webserver` 行的 `inject`：Web 服务等门控打开才监听，开着的页面重连只能落在 claim 之后。
+#
+# 覆盖是**整键替换**：`inject` 必须写成上游原值 ∪ `orkestStartupGate`。上游原值取自同版本
+# `@deepseek-ai/dsh-web-app` 的 `cordis.patch.yml`（0.2.1-alpha.1：`[webStartup]`）；上游给该行加了依赖而这里没跟上，
+# 就会静默丢掉那个依赖——由组合契约测试兜住（T010，静默失效清单）。只改 `inject` 一个键，host / port 等照旧来自上游。
+
+- insert:
+    - id: orkest-startup-gate
+      name: '@qiaozhi/orkest-executor-shared/startup-gate'
+
+- id: webserver
+  inject:
+    - webStartup
+    - orkestStartupGate

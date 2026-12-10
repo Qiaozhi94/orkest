@@ -1,0 +1,3226 @@
+build (primary)
+  [
+  {
+    "permission": "*",
+    "action": "allow",
+    "pattern": "*"
+  },
+  {
+    "permission": "doom_loop",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "*",
+    "action": "ask"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.local/share/opencode/tool-output/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/tmp/opencode/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-03/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-01/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-05/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-02/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-04/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-07/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-06/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-08/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-09/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-10/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-12/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-11/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-16/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-13/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-14/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-15/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-17/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-18/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-19/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-25/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-23/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-20/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-24/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-22/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-26/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-27/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-28/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-29/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-31/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-30/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-33/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-32/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-34/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-38/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-35/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-36/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-37/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-39/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/finetuning/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-40/1790392237676-3083878-QQzfLb/computer-use/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/models/deploy-model/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/chrome-browser/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/deep-research/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/pptx/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/docs/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/computer-use/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/docx/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/morning/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/skill-creator/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/built-in-browser/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/import-memory/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/pdf/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/xlsx/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/models/deploy-model/customize/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/models/deploy-model/preset/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/models/deploy-model/capacity/*",
+    "action": "allow"
+  },
+  {
+    "permission": "question",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "plan_enter",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "plan_exit",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "read",
+    "pattern": "*",
+    "action": "allow"
+  },
+  {
+    "permission": "read",
+    "pattern": "*.env",
+    "action": "ask"
+  },
+  {
+    "permission": "read",
+    "pattern": "*.env.*",
+    "action": "ask"
+  },
+  {
+    "permission": "read",
+    "pattern": "*.env.example",
+    "action": "allow"
+  },
+  {
+    "permission": "question",
+    "action": "allow",
+    "pattern": "*"
+  },
+  {
+    "permission": "plan_enter",
+    "action": "allow",
+    "pattern": "*"
+  },
+  {
+    "permission": "bash",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "edit",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "webfetch",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "orkest_*",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "task",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "bash",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "edit",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "webfetch",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "orkest_*",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "task",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.local/share/opencode/tool-output/*",
+    "action": "allow"
+  }
+]
+compaction (primary)
+  [
+  {
+    "permission": "*",
+    "action": "allow",
+    "pattern": "*"
+  },
+  {
+    "permission": "doom_loop",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "*",
+    "action": "ask"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.local/share/opencode/tool-output/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/tmp/opencode/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-03/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-01/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-05/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-02/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-04/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-07/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-06/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-08/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-09/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-10/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-12/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-11/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-16/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-13/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-14/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-15/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-17/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-18/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-19/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-25/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-23/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-20/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-24/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-22/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-26/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-27/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-28/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-29/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-31/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-30/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-33/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-32/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-34/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-38/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-35/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-36/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-37/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-39/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/finetuning/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-40/1790392237676-3083878-QQzfLb/computer-use/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/models/deploy-model/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/chrome-browser/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/deep-research/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/pptx/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/docs/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/computer-use/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/docx/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/morning/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/skill-creator/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/built-in-browser/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/import-memory/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/pdf/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/xlsx/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/models/deploy-model/customize/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/models/deploy-model/preset/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/models/deploy-model/capacity/*",
+    "action": "allow"
+  },
+  {
+    "permission": "question",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "plan_enter",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "plan_exit",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "read",
+    "pattern": "*",
+    "action": "allow"
+  },
+  {
+    "permission": "read",
+    "pattern": "*.env",
+    "action": "ask"
+  },
+  {
+    "permission": "read",
+    "pattern": "*.env.*",
+    "action": "ask"
+  },
+  {
+    "permission": "read",
+    "pattern": "*.env.example",
+    "action": "allow"
+  },
+  {
+    "permission": "*",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "bash",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "edit",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "webfetch",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "orkest_*",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "task",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "bash",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "edit",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "webfetch",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "orkest_*",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "task",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.local/share/opencode/tool-output/*",
+    "action": "allow"
+  }
+]
+explore (subagent)
+  [
+  {
+    "permission": "*",
+    "action": "allow",
+    "pattern": "*"
+  },
+  {
+    "permission": "doom_loop",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "*",
+    "action": "ask"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.local/share/opencode/tool-output/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/tmp/opencode/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-03/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-01/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-05/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-02/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-04/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-07/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-06/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-08/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-09/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-10/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-12/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-11/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-16/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-13/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-14/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-15/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-17/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-18/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-19/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-25/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-23/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-20/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-24/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-22/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-26/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-27/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-28/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-29/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-31/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-30/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-33/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-32/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-34/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-38/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-35/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-36/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-37/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-39/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/finetuning/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-40/1790392237676-3083878-QQzfLb/computer-use/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/models/deploy-model/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/chrome-browser/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/deep-research/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/pptx/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/docs/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/computer-use/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/docx/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/morning/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/skill-creator/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/built-in-browser/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/import-memory/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/pdf/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/xlsx/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/models/deploy-model/customize/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/models/deploy-model/preset/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/models/deploy-model/capacity/*",
+    "action": "allow"
+  },
+  {
+    "permission": "question",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "plan_enter",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "plan_exit",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "read",
+    "pattern": "*",
+    "action": "allow"
+  },
+  {
+    "permission": "read",
+    "pattern": "*.env",
+    "action": "ask"
+  },
+  {
+    "permission": "read",
+    "pattern": "*.env.*",
+    "action": "ask"
+  },
+  {
+    "permission": "read",
+    "pattern": "*.env.example",
+    "action": "allow"
+  },
+  {
+    "permission": "*",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "grep",
+    "action": "allow",
+    "pattern": "*"
+  },
+  {
+    "permission": "glob",
+    "action": "allow",
+    "pattern": "*"
+  },
+  {
+    "permission": "list",
+    "action": "allow",
+    "pattern": "*"
+  },
+  {
+    "permission": "bash",
+    "action": "allow",
+    "pattern": "*"
+  },
+  {
+    "permission": "webfetch",
+    "action": "allow",
+    "pattern": "*"
+  },
+  {
+    "permission": "websearch",
+    "action": "allow",
+    "pattern": "*"
+  },
+  {
+    "permission": "read",
+    "action": "allow",
+    "pattern": "*"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "*",
+    "action": "ask"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.local/share/opencode/tool-output/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/tmp/opencode/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-03/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-01/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-05/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-02/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-04/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-07/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-06/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-08/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-09/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-10/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-12/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-11/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-16/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-13/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-14/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-15/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-17/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-18/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-19/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-25/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-23/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-20/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-24/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-22/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-26/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-27/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-28/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-29/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-31/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-30/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-33/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-32/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-34/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-38/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-35/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-36/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-37/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-39/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/finetuning/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-40/1790392237676-3083878-QQzfLb/computer-use/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/models/deploy-model/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/chrome-browser/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/deep-research/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/pptx/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/docs/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/computer-use/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/docx/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/morning/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/skill-creator/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/built-in-browser/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/import-memory/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/pdf/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/xlsx/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/models/deploy-model/customize/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/models/deploy-model/preset/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/models/deploy-model/capacity/*",
+    "action": "allow"
+  },
+  {
+    "permission": "bash",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "edit",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "webfetch",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "orkest_*",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "task",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "bash",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "edit",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "webfetch",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "orkest_*",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "task",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.local/share/opencode/tool-output/*",
+    "action": "allow"
+  }
+]
+general (subagent)
+  [
+  {
+    "permission": "*",
+    "action": "allow",
+    "pattern": "*"
+  },
+  {
+    "permission": "doom_loop",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "*",
+    "action": "ask"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.local/share/opencode/tool-output/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/tmp/opencode/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-03/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-01/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-05/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-02/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-04/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-07/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-06/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-08/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-09/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-10/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-12/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-11/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-16/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-13/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-14/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-15/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-17/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-18/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-19/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-25/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-23/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-20/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-24/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-22/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-26/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-27/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-28/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-29/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-31/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-30/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-33/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-32/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-34/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-38/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-35/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-36/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-37/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-39/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/finetuning/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-40/1790392237676-3083878-QQzfLb/computer-use/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/models/deploy-model/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/chrome-browser/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/deep-research/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/pptx/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/docs/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/computer-use/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/docx/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/morning/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/skill-creator/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/built-in-browser/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/import-memory/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/pdf/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/xlsx/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/models/deploy-model/customize/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/models/deploy-model/preset/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/models/deploy-model/capacity/*",
+    "action": "allow"
+  },
+  {
+    "permission": "question",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "plan_enter",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "plan_exit",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "read",
+    "pattern": "*",
+    "action": "allow"
+  },
+  {
+    "permission": "read",
+    "pattern": "*.env",
+    "action": "ask"
+  },
+  {
+    "permission": "read",
+    "pattern": "*.env.*",
+    "action": "ask"
+  },
+  {
+    "permission": "read",
+    "pattern": "*.env.example",
+    "action": "allow"
+  },
+  {
+    "permission": "todowrite",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "bash",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "edit",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "webfetch",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "orkest_*",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "task",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "bash",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "edit",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "webfetch",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "orkest_*",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "task",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.local/share/opencode/tool-output/*",
+    "action": "allow"
+  }
+]
+plan (primary)
+  [
+  {
+    "permission": "*",
+    "action": "allow",
+    "pattern": "*"
+  },
+  {
+    "permission": "doom_loop",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "*",
+    "action": "ask"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.local/share/opencode/tool-output/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/tmp/opencode/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-03/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-01/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-05/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-02/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-04/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-07/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-06/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-08/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-09/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-10/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-12/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-11/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-16/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-13/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-14/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-15/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-17/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-18/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-19/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-25/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-23/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-20/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-24/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-22/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-26/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-27/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-28/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-29/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-31/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-30/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-33/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-32/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-34/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-38/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-35/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-36/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-37/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-39/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/finetuning/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-40/1790392237676-3083878-QQzfLb/computer-use/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/models/deploy-model/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/chrome-browser/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/deep-research/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/pptx/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/docs/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/computer-use/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/docx/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/morning/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/skill-creator/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/built-in-browser/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/import-memory/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/pdf/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/xlsx/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/models/deploy-model/customize/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/models/deploy-model/preset/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/models/deploy-model/capacity/*",
+    "action": "allow"
+  },
+  {
+    "permission": "question",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "plan_enter",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "plan_exit",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "read",
+    "pattern": "*",
+    "action": "allow"
+  },
+  {
+    "permission": "read",
+    "pattern": "*.env",
+    "action": "ask"
+  },
+  {
+    "permission": "read",
+    "pattern": "*.env.*",
+    "action": "ask"
+  },
+  {
+    "permission": "read",
+    "pattern": "*.env.example",
+    "action": "allow"
+  },
+  {
+    "permission": "question",
+    "action": "allow",
+    "pattern": "*"
+  },
+  {
+    "permission": "plan_exit",
+    "action": "allow",
+    "pattern": "*"
+  },
+  {
+    "permission": "task",
+    "pattern": "general",
+    "action": "deny"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.local/share/opencode/plans/*",
+    "action": "allow"
+  },
+  {
+    "permission": "edit",
+    "pattern": "*",
+    "action": "deny"
+  },
+  {
+    "permission": "edit",
+    "pattern": ".opencode/plans/*.md",
+    "action": "allow"
+  },
+  {
+    "permission": "edit",
+    "pattern": "home/georg/.local/share/opencode/plans/*.md",
+    "action": "allow"
+  },
+  {
+    "permission": "bash",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "edit",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "webfetch",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "orkest_*",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "task",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "bash",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "edit",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "webfetch",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "orkest_*",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "task",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.local/share/opencode/tool-output/*",
+    "action": "allow"
+  }
+]
+summary (primary)
+  [
+  {
+    "permission": "*",
+    "action": "allow",
+    "pattern": "*"
+  },
+  {
+    "permission": "doom_loop",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "*",
+    "action": "ask"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.local/share/opencode/tool-output/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/tmp/opencode/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-03/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-01/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-05/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-02/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-04/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-07/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-06/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-08/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-09/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-10/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-12/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-11/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-16/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-13/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-14/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-15/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-17/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-18/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-19/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-25/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-23/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-20/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-24/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-22/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-26/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-27/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-28/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-29/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-31/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-30/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-33/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-32/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-34/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-38/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-35/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-36/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-37/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-39/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/finetuning/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-40/1790392237676-3083878-QQzfLb/computer-use/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/models/deploy-model/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/chrome-browser/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/deep-research/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/pptx/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/docs/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/computer-use/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/docx/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/morning/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/skill-creator/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/built-in-browser/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/import-memory/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/pdf/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/xlsx/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/models/deploy-model/customize/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/models/deploy-model/preset/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/models/deploy-model/capacity/*",
+    "action": "allow"
+  },
+  {
+    "permission": "question",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "plan_enter",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "plan_exit",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "read",
+    "pattern": "*",
+    "action": "allow"
+  },
+  {
+    "permission": "read",
+    "pattern": "*.env",
+    "action": "ask"
+  },
+  {
+    "permission": "read",
+    "pattern": "*.env.*",
+    "action": "ask"
+  },
+  {
+    "permission": "read",
+    "pattern": "*.env.example",
+    "action": "allow"
+  },
+  {
+    "permission": "*",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "bash",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "edit",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "webfetch",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "orkest_*",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "task",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "bash",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "edit",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "webfetch",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "orkest_*",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "task",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.local/share/opencode/tool-output/*",
+    "action": "allow"
+  }
+]
+title (primary)
+  [
+  {
+    "permission": "*",
+    "action": "allow",
+    "pattern": "*"
+  },
+  {
+    "permission": "doom_loop",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "*",
+    "action": "ask"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.local/share/opencode/tool-output/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/tmp/opencode/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-03/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-01/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-05/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-02/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-04/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-07/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-06/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-08/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-09/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-10/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-12/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-11/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-16/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-13/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-14/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-15/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-17/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-18/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-19/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-25/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-23/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-20/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-24/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-22/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-26/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-27/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-28/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-29/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-31/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-30/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-33/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-32/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-34/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-38/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-35/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-36/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-37/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-39/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/finetuning/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-40/1790392237676-3083878-QQzfLb/computer-use/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/models/deploy-model/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/chrome-browser/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/deep-research/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/pptx/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/docs/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/computer-use/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/docx/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/morning/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/skill-creator/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/built-in-browser/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/import-memory/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/pdf/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-41/7d2c1299-d12c-4439-95ac-a63ffa4dd701_b24b6c38-47fd-42db-90ca-99284244166c/xlsx/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/models/deploy-model/customize/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/models/deploy-model/preset/*",
+    "action": "allow"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.agents/skills/skill-21/models/deploy-model/capacity/*",
+    "action": "allow"
+  },
+  {
+    "permission": "question",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "plan_enter",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "plan_exit",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "read",
+    "pattern": "*",
+    "action": "allow"
+  },
+  {
+    "permission": "read",
+    "pattern": "*.env",
+    "action": "ask"
+  },
+  {
+    "permission": "read",
+    "pattern": "*.env.*",
+    "action": "ask"
+  },
+  {
+    "permission": "read",
+    "pattern": "*.env.example",
+    "action": "allow"
+  },
+  {
+    "permission": "*",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "bash",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "edit",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "webfetch",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "orkest_*",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "task",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "bash",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "edit",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "webfetch",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "orkest_*",
+    "action": "ask",
+    "pattern": "*"
+  },
+  {
+    "permission": "task",
+    "action": "deny",
+    "pattern": "*"
+  },
+  {
+    "permission": "external_directory",
+    "pattern": "/home/tester/.local/share/opencode/tool-output/*",
+    "action": "allow"
+  }
+]

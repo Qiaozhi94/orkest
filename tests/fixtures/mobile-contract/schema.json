@@ -1,0 +1,6242 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "AcceptanceReport": {
+      "title": "AcceptanceReport",
+      "type": "object",
+      "properties": {
+        "covered_dispatch_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "decided_at": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "owner_capability": {
+          "type": "string"
+        },
+        "reported_at": {
+          "type": "string"
+        },
+        "source_acceptance_id": {
+          "type": "string"
+        },
+        "task_id": {
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "accepted",
+            "rejected"
+          ]
+        }
+      },
+      "required": [
+        "covered_dispatch_ids",
+        "id",
+        "owner_capability",
+        "reported_at",
+        "source_acceptance_id",
+        "task_id",
+        "verdict"
+      ]
+    },
+    "ActionInboxApproval": {
+      "title": "ActionInboxApproval",
+      "type": "object",
+      "properties": {
+        "askReason": {
+          "type": "string"
+        },
+        "combo": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "dispatchId": {
+          "type": "string"
+        },
+        "executionId": {
+          "type": "string"
+        },
+        "redLineId": {
+          "type": "string"
+        },
+        "redLineLabel": {
+          "type": "string"
+        },
+        "requestId": {
+          "type": "string"
+        },
+        "subject": {
+          "type": "object",
+          "properties": {
+            "call_id": {
+              "type": "string"
+            },
+            "command": {
+              "type": "string"
+            },
+            "cwd": {
+              "type": "string"
+            },
+            "cwd_source": {
+              "enum": [
+                "per_command",
+                "reported",
+                "unknown"
+              ]
+            },
+            "domain": {
+              "type": "string"
+            },
+            "paths": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "tool": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "cwd_source",
+            "tool"
+          ]
+        }
+      },
+      "required": [
+        "dispatchId",
+        "executionId",
+        "requestId"
+      ]
+    },
+    "ActionInboxEntry": {
+      "title": "ActionInboxEntry",
+      "type": "object",
+      "properties": {
+        "approvals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ActionInboxApproval"
+          }
+        },
+        "at": {
+          "type": "string"
+        },
+        "code": {
+          "enum": [
+            "coordinator_failed",
+            "coordinator_nothing_next",
+            "execute_awaiting_check",
+            "failed",
+            "member_done_discussion",
+            "member_done_no_suggestion",
+            "member_done_nothing_next",
+            "recommendation_pending",
+            "schedule_due",
+            "schedule_postponed",
+            "suggestions_conflict",
+            "unknown",
+            "verify_needs_user",
+            "verify_no_verdict",
+            "waiting_approval",
+            "waiting_input"
+          ]
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ActionInboxInput"
+          }
+        },
+        "ref": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "coordinator_call",
+                "dispatch"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "kind"
+          ]
+        },
+        "roomId": {
+          "type": "string"
+        },
+        "roomTitle": {
+          "type": "string"
+        },
+        "sourceKey": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "taskId": {
+          "type": "string"
+        },
+        "taskTitle": {
+          "type": "string"
+        },
+        "weak": {
+          "const": true
+        }
+      },
+      "required": [
+        "at",
+        "code",
+        "ref",
+        "roomId",
+        "sourceKey",
+        "summary"
+      ]
+    },
+    "ActionInboxInput": {
+      "title": "ActionInboxInput",
+      "type": "object",
+      "properties": {
+        "answerable": {
+          "type": "boolean"
+        },
+        "executionId": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "origin": {
+          "type": "string"
+        },
+        "questionsJson": {
+          "type": "string"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "executionId",
+        "requestId"
+      ]
+    },
+    "ActivityFact": {
+      "title": "ActivityFact",
+      "type": "object",
+      "properties": {
+        "at": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "dispatch",
+            "execution",
+            "message",
+            "operation"
+          ]
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "execution_ref",
+              "participant",
+              "source_message"
+            ]
+          }
+        },
+        "recommendation": {
+          "type": "object",
+          "properties": {
+            "detail": {
+              "$ref": "#/$defs/DispatchRecommendation"
+            },
+            "notBefore": {
+              "type": "string"
+            },
+            "origin": {
+              "enum": [
+                "capability_recommended",
+                "coordinator_recommended",
+                "member_recommended",
+                "system_recommended"
+              ]
+            },
+            "outcome": {
+              "enum": [
+                "accepted_as_is",
+                "accepted_modified",
+                "expired",
+                "rejected"
+              ]
+            },
+            "postponedFrom": {
+              "type": "string"
+            },
+            "scheduleCheck": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "result": {
+                  "enum": [
+                    "postponed",
+                    "recovered",
+                    "unreadable"
+                  ]
+                }
+              },
+              "required": [
+                "at",
+                "result"
+              ]
+            }
+          },
+          "required": [
+            "detail",
+            "origin"
+          ]
+        },
+        "roomId": {
+          "type": "string"
+        },
+        "sourceKey": {
+          "type": "string"
+        },
+        "taskId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "at",
+        "kind",
+        "missing",
+        "sourceKey"
+      ]
+    },
+    "AnswerApprovalInput": {
+      "title": "AnswerApprovalInput",
+      "type": "object",
+      "properties": {
+        "action": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "grant_dispatch"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "once"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "remember"
+                },
+                "rules": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "pattern": {
+                        "type": "string"
+                      },
+                      "tool": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "pattern",
+                      "tool"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "kind",
+                "rules"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "upgrade_task_to_auto"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            }
+          ],
+          "x-discriminator": "kind"
+        },
+        "decision": {
+          "enum": [
+            "allow",
+            "deny"
+          ]
+        },
+        "executionId": {
+          "type": "string"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "decision",
+        "executionId",
+        "requestId"
+      ]
+    },
+    "AnswerInputInput": {
+      "title": "AnswerInputInput",
+      "type": "object",
+      "properties": {
+        "action": {
+          "enum": [
+            "accept",
+            "decline"
+          ]
+        },
+        "answers": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "executionId": {
+          "type": "string"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "executionId",
+        "requestId"
+      ]
+    },
+    "ApprovalAnswer": {
+      "title": "ApprovalAnswer",
+      "type": "object",
+      "properties": {
+        "decision": {
+          "enum": [
+            "allow",
+            "deny"
+          ]
+        },
+        "ok": {
+          "const": true
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "repeated": {
+          "type": "boolean"
+        },
+        "ruleIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "decision",
+        "ok",
+        "operationId",
+        "repeated"
+      ]
+    },
+    "ApprovalBatchInput": {
+      "title": "ApprovalBatchInput",
+      "type": "object",
+      "properties": {
+        "decision": {
+          "enum": [
+            "allow",
+            "deny"
+          ]
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "executionId": {
+                "type": "string"
+              },
+              "requestId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "executionId",
+              "requestId"
+            ]
+          }
+        },
+        "token": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "decision",
+        "items",
+        "token"
+      ]
+    },
+    "ApprovalBatchItem": {
+      "title": "ApprovalBatchItem",
+      "type": "object",
+      "properties": {
+        "askReason": {
+          "type": "string"
+        },
+        "combo": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "dispatchId": {
+          "type": "string"
+        },
+        "executionId": {
+          "type": "string"
+        },
+        "redLineId": {
+          "type": "string"
+        },
+        "redLineLabel": {
+          "type": "string"
+        },
+        "requestId": {
+          "type": "string"
+        },
+        "roomId": {
+          "type": "string"
+        },
+        "sessionId": {
+          "type": "string"
+        },
+        "subject": {
+          "type": "object",
+          "properties": {
+            "call_id": {
+              "type": "string"
+            },
+            "command": {
+              "type": "string"
+            },
+            "cwd": {
+              "type": "string"
+            },
+            "cwd_source": {
+              "enum": [
+                "per_command",
+                "reported",
+                "unknown"
+              ]
+            },
+            "domain": {
+              "type": "string"
+            },
+            "paths": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "tool": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "cwd_source",
+            "tool"
+          ]
+        },
+        "taskId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "dispatchId",
+        "executionId",
+        "requestId",
+        "roomId",
+        "sessionId"
+      ]
+    },
+    "ApprovalBatchItemResult": {
+      "title": "ApprovalBatchItemResult",
+      "type": "object",
+      "properties": {
+        "decision": {
+          "enum": [
+            "allow",
+            "deny"
+          ]
+        },
+        "executionId": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "outcome": {
+          "enum": [
+            "already_answered",
+            "answered",
+            "execution_changed",
+            "expired",
+            "not_in_snapshot",
+            "rejected"
+          ]
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "executionId",
+        "outcome",
+        "requestId"
+      ]
+    },
+    "ApprovalBatchPreview": {
+      "title": "ApprovalBatchPreview",
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ApprovalBatchItem"
+          }
+        },
+        "ok": {
+          "const": true
+        },
+        "token": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "items",
+        "ok",
+        "token"
+      ]
+    },
+    "ApprovalBatchResult": {
+      "title": "ApprovalBatchResult",
+      "type": "object",
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ApprovalBatchItemResult"
+          }
+        }
+      },
+      "required": [
+        "ok",
+        "results"
+      ]
+    },
+    "ApprovalBatchScope": {
+      "title": "ApprovalBatchScope",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "all": {
+              "const": true
+            }
+          },
+          "required": [
+            "all"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "roomId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "roomId"
+          ]
+        }
+      ]
+    },
+    "ApprovalCardInfo": {
+      "title": "ApprovalCardInfo",
+      "type": "object",
+      "properties": {
+        "askReason": {
+          "enum": [
+            "missing_subject",
+            "no_rule",
+            "red_line",
+            "strict",
+            "target_unknown",
+            "unknown",
+            "unparseable"
+          ]
+        },
+        "hideGrantDispatch": {
+          "type": "boolean"
+        },
+        "hideUpgrade": {
+          "type": "boolean"
+        },
+        "ok": {
+          "const": true
+        },
+        "redLineId": {
+          "type": "string"
+        },
+        "redLineLabel": {
+          "type": "string"
+        },
+        "rememberCandidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "pattern": {
+                "type": "string"
+              },
+              "tool": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "pattern",
+              "tool"
+            ]
+          }
+        },
+        "subject": {
+          "type": "object",
+          "properties": {
+            "call_id": {
+              "type": "string"
+            },
+            "command": {
+              "type": "string"
+            },
+            "cwd": {
+              "type": "string"
+            },
+            "cwd_source": {
+              "enum": [
+                "per_command",
+                "reported",
+                "unknown"
+              ]
+            },
+            "domain": {
+              "type": "string"
+            },
+            "paths": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "tool": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "cwd_source",
+            "tool"
+          ]
+        },
+        "tier": {
+          "enum": [
+            "auto",
+            "standard",
+            "strict"
+          ]
+        }
+      },
+      "required": [
+        "askReason",
+        "hideGrantDispatch",
+        "hideUpgrade",
+        "ok",
+        "rememberCandidates",
+        "tier"
+      ]
+    },
+    "ApprovalCardInfoInput": {
+      "title": "ApprovalCardInfoInput",
+      "type": "object",
+      "properties": {
+        "executionId": {
+          "type": "string"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "executionId",
+        "requestId"
+      ]
+    },
+    "ArtifactListView": {
+      "title": "ArtifactListView",
+      "type": "object",
+      "properties": {
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactView"
+          }
+        },
+        "unregistered": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UnregisteredView"
+          }
+        }
+      },
+      "required": [
+        "artifacts",
+        "unregistered"
+      ]
+    },
+    "ArtifactView": {
+      "title": "ArtifactView",
+      "type": "object",
+      "properties": {
+        "currentRevision": {
+          "type": "number"
+        },
+        "id": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "revisions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RevisionView"
+          }
+        },
+        "state": {
+          "enum": [
+            "active",
+            "retired"
+          ]
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "currentRevision",
+        "id",
+        "path",
+        "revisions",
+        "state",
+        "title"
+      ]
+    },
+    "AttentionItem": {
+      "title": "AttentionItem",
+      "type": "object",
+      "properties": {
+        "at": {
+          "type": "string"
+        },
+        "code": {
+          "enum": [
+            "coordinator_failed",
+            "coordinator_nothing_next",
+            "execute_awaiting_check",
+            "failed",
+            "member_done_discussion",
+            "member_done_no_suggestion",
+            "member_done_nothing_next",
+            "recommendation_pending",
+            "schedule_due",
+            "schedule_postponed",
+            "suggestions_conflict",
+            "unknown",
+            "verify_needs_user",
+            "verify_no_verdict",
+            "waiting_approval",
+            "waiting_input"
+          ]
+        },
+        "ref": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "coordinator_call",
+                "dispatch"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "kind"
+          ]
+        },
+        "roomId": {
+          "type": "string"
+        },
+        "sourceKey": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "taskId": {
+          "type": "string"
+        },
+        "weak": {
+          "const": true
+        }
+      },
+      "required": [
+        "at",
+        "code",
+        "ref",
+        "roomId",
+        "sourceKey",
+        "summary"
+      ]
+    },
+    "BehaviorView": {
+      "title": "BehaviorView",
+      "type": "object",
+      "properties": {
+        "adoption": {
+          "type": "boolean"
+        },
+        "available": {
+          "const": false
+        },
+        "label": {
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "discuss",
+            "execute",
+            "implement",
+            "plan",
+            "research",
+            "rework",
+            "verify"
+          ]
+        },
+        "promptNote": {
+          "type": "string"
+        },
+        "requiredRoles": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "collab_meta",
+              "command_plan",
+              "finding_brief",
+              "goal",
+              "history",
+              "instruction",
+              "plan",
+              "reference_repos",
+              "result",
+              "session_summary",
+              "verdict"
+            ]
+          }
+        },
+        "selectable": {
+          "type": "boolean"
+        },
+        "session": {
+          "enum": [
+            "continue",
+            "fresh"
+          ]
+        }
+      },
+      "required": [
+        "adoption",
+        "label",
+        "mode",
+        "promptNote",
+        "requiredRoles",
+        "selectable",
+        "session"
+      ]
+    },
+    "BuildInfo": {
+      "title": "BuildInfo",
+      "type": "object",
+      "properties": {
+        "commit": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "commit",
+        "version"
+      ]
+    },
+    "ComboInstanceView": {
+      "title": "ComboInstanceView",
+      "type": "object",
+      "properties": {
+        "comboId": {
+          "type": "string"
+        },
+        "comboLabel": {
+          "type": "string"
+        },
+        "currentNode": {
+          "type": "string"
+        },
+        "defVersion": {
+          "type": "string"
+        },
+        "dispatchIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ended": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string"
+        },
+        "lastActivityAt": {
+          "type": "string"
+        },
+        "lastVerdict": {
+          "enum": [
+            "fail",
+            "no_result",
+            "pass",
+            "undetermined"
+          ]
+        },
+        "nextAuthorComboRef": {
+          "type": "string"
+        },
+        "nextAuthorDefault": {
+          "const": true
+        },
+        "nextAuthorParticipantId": {
+          "type": "string"
+        },
+        "nextBehavior": {
+          "enum": [
+            "discuss",
+            "execute",
+            "implement",
+            "plan",
+            "research",
+            "rework",
+            "verify"
+          ]
+        },
+        "nextNodeId": {
+          "type": "string"
+        },
+        "nextNodeLabel": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "comboId",
+        "comboLabel",
+        "defVersion",
+        "dispatchIds",
+        "ended",
+        "id",
+        "lastActivityAt"
+      ]
+    },
+    "ComboOption": {
+      "title": "ComboOption",
+      "type": "object",
+      "properties": {
+        "availability": {
+          "enum": [
+            "available",
+            "unavailable",
+            "unknown"
+          ]
+        },
+        "catalogStale": {
+          "type": "boolean"
+        },
+        "cliDefault": {
+          "type": "boolean"
+        },
+        "comboLabel": {
+          "type": "string"
+        },
+        "comboRef": {
+          "type": "string"
+        },
+        "configId": {
+          "type": "string"
+        },
+        "defaultEffort": {
+          "type": "string"
+        },
+        "effort": {
+          "type": "string"
+        },
+        "effortsRefreshable": {
+          "const": true
+        },
+        "executorId": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "modelLabel": {
+          "type": "string"
+        },
+        "observedResetsAt": {
+          "type": "number"
+        },
+        "providerLabel": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "unsupportedTierReasons": {
+          "type": "object",
+          "properties": {
+            "auto": {
+              "type": "string"
+            },
+            "standard": {
+              "type": "string"
+            },
+            "strict": {
+              "type": "string"
+            }
+          },
+          "required": []
+        },
+        "unsupportedTiers": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "auto",
+              "standard",
+              "strict"
+            ]
+          }
+        }
+      },
+      "required": [
+        "comboLabel",
+        "comboRef",
+        "executorId",
+        "model"
+      ]
+    },
+    "CommandOutcomeDetail": {
+      "title": "CommandOutcomeDetail",
+      "type": "object",
+      "properties": {
+        "command": {
+          "type": "string"
+        },
+        "denied": {
+          "type": "boolean"
+        },
+        "exit_code": {
+          "type": "number"
+        },
+        "observed": {
+          "type": "string"
+        },
+        "result": {
+          "enum": [
+            "failed",
+            "missing",
+            "modified",
+            "passed",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "command",
+        "result"
+      ]
+    },
+    "ContextRefView": {
+      "title": "ContextRefView",
+      "type": "object",
+      "properties": {
+        "delivery": {
+          "enum": [
+            "in_session",
+            "omitted",
+            "rendered"
+          ]
+        },
+        "goal_echo": {
+          "const": true
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "answer",
+            "collab_meta",
+            "command_plan",
+            "file",
+            "finding_brief",
+            "instruction",
+            "message",
+            "reference_repos",
+            "task"
+          ]
+        },
+        "revision": {
+          "type": "number"
+        },
+        "role": {
+          "enum": [
+            "collab_meta",
+            "command_plan",
+            "finding_brief",
+            "goal",
+            "history",
+            "instruction",
+            "plan",
+            "reference_repos",
+            "result",
+            "session_summary",
+            "verdict"
+          ]
+        },
+        "sha256": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "delivery",
+        "id",
+        "kind",
+        "role"
+      ]
+    },
+    "CoordinatorCallView": {
+      "title": "CoordinatorCallView",
+      "type": "object",
+      "properties": {
+        "carrier_combo_ref": {
+          "type": "string"
+        },
+        "collab_meta_snapshot_id": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "duration_ms": {
+          "type": "number"
+        },
+        "failure_reason": {
+          "type": "string"
+        },
+        "group_id": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "initiated_by": {
+          "enum": [
+            "system",
+            "user"
+          ]
+        },
+        "input_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "outcome": {
+          "enum": [
+            "failed",
+            "no_next_step",
+            "pending",
+            "recommended"
+          ]
+        },
+        "recommendArgsJson": {
+          "type": "string"
+        },
+        "recommended_dispatch_id": {
+          "type": "string"
+        },
+        "room_id": {
+          "type": "string"
+        },
+        "sealed_session_ref": {
+          "type": "string"
+        },
+        "subject_dispatch_id": {
+          "type": "string"
+        },
+        "suggestion_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "task_id": {
+          "type": "string"
+        },
+        "trigger": {
+          "enum": [
+            "conflict",
+            "no_suggestion",
+            "quota_replan",
+            "user_asked"
+          ]
+        }
+      },
+      "required": [
+        "carrier_combo_ref",
+        "collab_meta_snapshot_id",
+        "created_at",
+        "id",
+        "initiated_by",
+        "input_fields",
+        "outcome",
+        "room_id",
+        "suggestion_ids",
+        "trigger"
+      ]
+    },
+    "CoreFacts": {
+      "title": "CoreFacts",
+      "type": "object",
+      "properties": {
+        "build": {
+          "$ref": "#/$defs/BuildInfo"
+        },
+        "dataRoot": {
+          "type": "string"
+        },
+        "defaultApprovalTier": {
+          "enum": [
+            "auto",
+            "standard",
+            "strict"
+          ]
+        },
+        "keyPrefix": {
+          "type": "string"
+        },
+        "lockPath": {
+          "type": "string"
+        },
+        "profileDir": {
+          "type": "string"
+        },
+        "workspace": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "build",
+        "defaultApprovalTier",
+        "keyPrefix",
+        "workspace"
+      ]
+    },
+    "Dispatch": {
+      "title": "Dispatch",
+      "type": "object",
+      "properties": {
+        "adoption": {
+          "enum": [
+            "adopted",
+            "pending",
+            "redirected",
+            "reworked"
+          ]
+        },
+        "approval_tier_snapshot": {
+          "enum": [
+            "auto",
+            "standard",
+            "strict"
+          ]
+        },
+        "behavior_bound_instance_id": {
+          "type": "string"
+        },
+        "behavior_combo_def_version": {
+          "type": "string"
+        },
+        "behavior_combo_instance_id": {
+          "type": "string"
+        },
+        "behavior_node_id": {
+          "type": "string"
+        },
+        "behavior_profile_id": {
+          "type": "string"
+        },
+        "collab_meta_snapshot_id": {
+          "type": "string"
+        },
+        "combo_snapshot": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "confirmed_at": {
+          "type": "string"
+        },
+        "context_manual": {
+          "type": "boolean"
+        },
+        "context_policy": {
+          "type": "object",
+          "properties": {
+            "direction": {
+              "enum": [
+                "both",
+                "expanded",
+                "narrowed"
+              ]
+            },
+            "mode": {
+              "enum": [
+                "discuss",
+                "execute",
+                "implement",
+                "plan",
+                "research",
+                "rework",
+                "verify"
+              ]
+            },
+            "mode_source": {
+              "enum": [
+                "default",
+                "user"
+              ]
+            },
+            "overridden": {
+              "type": "boolean"
+            },
+            "override": {
+              "type": "object",
+              "properties": {
+                "expanded": {
+                  "type": "boolean"
+                },
+                "removed": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/SourceKey"
+                  }
+                }
+              },
+              "required": [
+                "expanded",
+                "removed"
+              ]
+            }
+          },
+          "required": [
+            "mode",
+            "mode_source",
+            "overridden"
+          ]
+        },
+        "context_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ContextRefView"
+          }
+        },
+        "context_sources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "cross_track_same_combo": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "dispatch_id": {
+          "type": "string"
+        },
+        "failure_acknowledged_at": {
+          "type": "string"
+        },
+        "failure_code": {
+          "enum": [
+            "config_deleted",
+            "delivery_unknown",
+            "incompatible_version",
+            "interrupted",
+            "missing_binary",
+            "missing_source",
+            "not_deliverable",
+            "not_ready",
+            "not_signed_in",
+            "policy_denied",
+            "process_exit",
+            "protocol",
+            "rate_limited",
+            "scope_closing",
+            "scratch_unavailable",
+            "session_busy",
+            "session_unavailable",
+            "start_interrupted",
+            "tier_unsupported",
+            "track_violation",
+            "unknown_session",
+            "unreachable",
+            "unreadable_source",
+            "unsupported",
+            "user_stopped",
+            "verify_session_reuse",
+            "workspace_unavailable"
+          ]
+        },
+        "failure_detail": {
+          "type": "string"
+        },
+        "failure_limit_scope": {
+          "enum": [
+            "account",
+            "combo"
+          ]
+        },
+        "failure_resets_at": {
+          "type": "number"
+        },
+        "finding_brief": {
+          "type": "object",
+          "properties": {
+            "ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "ids",
+            "text"
+          ]
+        },
+        "idempotency_key": {
+          "type": "string"
+        },
+        "independence": {
+          "type": "object",
+          "properties": {
+            "expanded": {
+              "type": "boolean"
+            },
+            "newParticipant": {
+              "type": "boolean"
+            },
+            "newSession": {
+              "type": "boolean"
+            },
+            "sameCombo": {
+              "type": "boolean"
+            },
+            "subjectDispatchId": {
+              "type": "string"
+            },
+            "verdict": {
+              "enum": [
+                "correlated",
+                "degraded",
+                "independent"
+              ]
+            }
+          },
+          "required": [
+            "expanded",
+            "newParticipant",
+            "newSession",
+            "sameCombo",
+            "subjectDispatchId",
+            "verdict"
+          ]
+        },
+        "instruction": {
+          "type": "string"
+        },
+        "instruction_origin": {
+          "const": "member_draft"
+        },
+        "mode": {
+          "enum": [
+            "discuss",
+            "execute",
+            "implement",
+            "plan",
+            "research",
+            "rework",
+            "verify"
+          ]
+        },
+        "mode_source": {
+          "enum": [
+            "default",
+            "user"
+          ]
+        },
+        "node_outcome": {
+          "type": "object",
+          "properties": {
+            "check_ref": {
+              "type": "string"
+            },
+            "detail": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/CommandOutcomeDetail"
+              }
+            },
+            "outcome": {
+              "enum": [
+                "design_defect",
+                "done",
+                "env_error",
+                "evidence_incomplete",
+                "fail",
+                "handoff",
+                "impl_error",
+                "pass",
+                "test_error"
+              ]
+            },
+            "recorded_at": {
+              "type": "string"
+            },
+            "source": {
+              "const": "evidence_check"
+            }
+          },
+          "required": [
+            "check_ref",
+            "outcome",
+            "recorded_at",
+            "source"
+          ]
+        },
+        "not_before": {
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "capability_recommended",
+            "coordinator_recommended",
+            "member_recommended",
+            "system_recommended",
+            "user"
+          ]
+        },
+        "parent_dispatch_id": {
+          "type": "string"
+        },
+        "paste_marks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PasteMark"
+          }
+        },
+        "postponed_from": {
+          "type": "string"
+        },
+        "primitives_snapshot": {
+          "type": "object",
+          "properties": {
+            "adoption": {
+              "type": "boolean"
+            },
+            "required_roles": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "collab_meta",
+                  "command_plan",
+                  "finding_brief",
+                  "goal",
+                  "history",
+                  "instruction",
+                  "plan",
+                  "reference_repos",
+                  "result",
+                  "session_summary",
+                  "verdict"
+                ]
+              }
+            },
+            "session": {
+              "enum": [
+                "continue",
+                "fresh"
+              ]
+            }
+          },
+          "required": [
+            "adoption",
+            "required_roles",
+            "session"
+          ]
+        },
+        "purpose": {
+          "const": "session_summary"
+        },
+        "recommendation": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "enum": [
+                "next_member",
+                "pause_until_quota",
+                "suggest_downgrade"
+              ]
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "coordinator_call_id": {
+              "type": "string"
+            },
+            "excluded": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "combo_ref": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "combo_ref",
+                  "reason"
+                ]
+              }
+            },
+            "modified_from": {
+              "type": "object",
+              "properties": {
+                "combo_ref": {
+                  "type": "string"
+                },
+                "instruction": {
+                  "type": "string"
+                },
+                "mode": {
+                  "enum": [
+                    "discuss",
+                    "execute",
+                    "implement",
+                    "plan",
+                    "research",
+                    "rework",
+                    "verify"
+                  ]
+                }
+              },
+              "required": [
+                "combo_ref",
+                "instruction",
+                "mode"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            },
+            "rule": {
+              "enum": [
+                "arbitration_merge",
+                "capability_request",
+                "coordinator",
+                "member_handoff",
+                "system_edge"
+              ]
+            },
+            "source": {
+              "enum": [
+                "capability",
+                "coordinator",
+                "member",
+                "system"
+              ]
+            },
+            "suggestion_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "reason",
+            "rule",
+            "source"
+          ]
+        },
+        "recommendation_outcome": {
+          "enum": [
+            "accepted_as_is",
+            "accepted_modified",
+            "expired",
+            "rejected"
+          ]
+        },
+        "reference_repo_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "room_id": {
+          "type": "string"
+        },
+        "schedule_check": {
+          "type": "object",
+          "properties": {
+            "at": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            },
+            "result": {
+              "enum": [
+                "postponed",
+                "recovered",
+                "unreadable"
+              ]
+            }
+          },
+          "required": [
+            "at",
+            "result"
+          ]
+        },
+        "session_summary_of": {
+          "type": "string"
+        },
+        "settled_at": {
+          "type": "string"
+        },
+        "source_message_id": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "cancelled",
+            "failed",
+            "pending_start",
+            "proposed",
+            "settled",
+            "submitted"
+          ]
+        },
+        "subject_dispatch_id": {
+          "type": "string"
+        },
+        "subject_paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "submitted_at": {
+          "type": "string"
+        },
+        "target_defaulted": {
+          "const": true
+        },
+        "target_participant_id": {
+          "type": "string"
+        },
+        "task_id": {
+          "type": "string"
+        },
+        "track": {
+          "enum": [
+            "impl",
+            "test"
+          ]
+        },
+        "workspace_path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "adoption",
+        "combo_snapshot",
+        "context_sources",
+        "created_at",
+        "dispatch_id",
+        "idempotency_key",
+        "instruction",
+        "origin",
+        "room_id",
+        "state",
+        "target_participant_id"
+      ]
+    },
+    "DispatchRecommendation": {
+      "title": "DispatchRecommendation",
+      "type": "object",
+      "properties": {
+        "action": {
+          "enum": [
+            "next_member",
+            "pause_until_quota",
+            "suggest_downgrade"
+          ]
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "coordinator_call_id": {
+          "type": "string"
+        },
+        "excluded": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "combo_ref": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "combo_ref",
+              "reason"
+            ]
+          }
+        },
+        "modified_from": {
+          "type": "object",
+          "properties": {
+            "combo_ref": {
+              "type": "string"
+            },
+            "instruction": {
+              "type": "string"
+            },
+            "mode": {
+              "enum": [
+                "discuss",
+                "execute",
+                "implement",
+                "plan",
+                "research",
+                "rework",
+                "verify"
+              ]
+            }
+          },
+          "required": [
+            "combo_ref",
+            "instruction",
+            "mode"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "rule": {
+          "enum": [
+            "arbitration_merge",
+            "capability_request",
+            "coordinator",
+            "member_handoff",
+            "system_edge"
+          ]
+        },
+        "source": {
+          "enum": [
+            "capability",
+            "coordinator",
+            "member",
+            "system"
+          ]
+        },
+        "suggestion_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "reason",
+        "rule",
+        "source"
+      ]
+    },
+    "ExecutionAnswer": {
+      "title": "ExecutionAnswer",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "kind": {
+              "const": "failed"
+            },
+            "model": {
+              "type": "string"
+            },
+            "partial": {
+              "type": "string"
+            },
+            "sessionModel": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "kind",
+            "partial"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "handoffBlockRejected": {
+              "type": "string"
+            },
+            "kind": {
+              "const": "complete"
+            },
+            "model": {
+              "type": "string"
+            },
+            "sessionModel": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "text"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "in_progress"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "interrupted"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "stopped"
+            },
+            "model": {
+              "type": "string"
+            },
+            "partial": {
+              "type": "string"
+            },
+            "sessionModel": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "partial"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "unavailable"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "reason"
+          ]
+        }
+      ],
+      "x-discriminator": "kind"
+    },
+    "ExecutionRef": {
+      "title": "ExecutionRef",
+      "type": "object",
+      "properties": {
+        "answer_digest": {
+          "type": "string"
+        },
+        "cold_start": {
+          "type": "boolean"
+        },
+        "context_provenance": {
+          "enum": [
+            "complete",
+            "incomplete"
+          ]
+        },
+        "context_used": {
+          "type": "number"
+        },
+        "context_window": {
+          "type": "number"
+        },
+        "dispatch_id": {
+          "type": "string"
+        },
+        "ended_at": {
+          "type": "string"
+        },
+        "execution_id": {
+          "type": "string"
+        },
+        "executor_id": {
+          "type": "string"
+        },
+        "executor_session_id": {
+          "type": "string"
+        },
+        "first_visible_event_at": {
+          "type": "string"
+        },
+        "handoff_block_reason": {
+          "type": "string"
+        },
+        "handoff_block_verdict": {
+          "enum": [
+            "accepted",
+            "none",
+            "rejected"
+          ]
+        },
+        "host_tools_available": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "host_tools_channel": {
+          "const": "text_block"
+        },
+        "host_tools_unavailable_reason": {
+          "enum": [
+            "cli_rejected",
+            "session_predates",
+            "stub_unavailable"
+          ]
+        },
+        "last_observed_at": {
+          "type": "string"
+        },
+        "observed_state": {
+          "enum": [
+            "completed",
+            "failed",
+            "interrupted",
+            "running",
+            "starting",
+            "stopped",
+            "unknown",
+            "waiting_approval",
+            "waiting_input"
+          ]
+        },
+        "rotated_from_session_id": {
+          "type": "string"
+        },
+        "rotation_reason": {
+          "const": "scratch_rebuilt"
+        },
+        "runtime_id": {
+          "type": "string"
+        },
+        "saved_allow_rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string"
+              },
+              "resource": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "action",
+              "resource"
+            ]
+          }
+        },
+        "saved_allow_unknown": {
+          "type": "string"
+        },
+        "sequence": {
+          "type": "number"
+        },
+        "started_at": {
+          "type": "string"
+        },
+        "stop_cause": {
+          "const": "dsh_archive"
+        }
+      },
+      "required": [
+        "cold_start",
+        "dispatch_id",
+        "execution_id",
+        "executor_id",
+        "executor_session_id",
+        "last_observed_at",
+        "observed_state",
+        "runtime_id",
+        "sequence"
+      ]
+    },
+    "ExecutionStreamItem": {
+      "title": "ExecutionStreamItem",
+      "type": "object",
+      "properties": {
+        "answerable": {
+          "type": "boolean"
+        },
+        "approvalKind": {
+          "type": "string"
+        },
+        "callId": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        },
+        "delta": {
+          "type": "string"
+        },
+        "detailJson": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "optionsJson": {
+          "type": "string"
+        },
+        "origin": {
+          "type": "string"
+        },
+        "questionsJson": {
+          "type": "string"
+        },
+        "requestId": {
+          "type": "string"
+        },
+        "seq": {
+          "type": "number"
+        },
+        "state": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "FacetEnvelope": {
+      "title": "FacetEnvelope",
+      "type": "object",
+      "properties": {
+        "facet_kind": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "owner_capability": {
+          "type": "string"
+        },
+        "schema_version": {
+          "type": "number"
+        },
+        "state_ref": {
+          "type": "string"
+        },
+        "subject_id": {
+          "type": "string"
+        },
+        "subject_kind": {
+          "enum": [
+            "dispatch",
+            "output",
+            "room",
+            "task"
+          ]
+        },
+        "summary": {
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "facet_kind",
+        "id",
+        "owner_capability",
+        "schema_version",
+        "state_ref",
+        "subject_id",
+        "subject_kind",
+        "updated_at"
+      ]
+    },
+    "InFlightItem": {
+      "title": "InFlightItem",
+      "type": "object",
+      "properties": {
+        "combo": {
+          "type": "string"
+        },
+        "dispatchId": {
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "discuss",
+            "execute",
+            "implement",
+            "plan",
+            "research",
+            "rework",
+            "verify"
+          ]
+        },
+        "phase": {
+          "enum": [
+            "handing_off",
+            "pending_start",
+            "submitted"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "since": {
+          "type": "string"
+        },
+        "stoppable": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "combo",
+        "dispatchId",
+        "phase",
+        "since",
+        "stoppable"
+      ]
+    },
+    "InputAnswerResult": {
+      "title": "InputAnswerResult",
+      "type": "object",
+      "properties": {
+        "action": {
+          "enum": [
+            "accept",
+            "decline"
+          ]
+        },
+        "ok": {
+          "const": true
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "repeated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "action",
+        "ok",
+        "operationId",
+        "repeated"
+      ]
+    },
+    "LifecycleEvent": {
+      "title": "LifecycleEvent",
+      "type": "object",
+      "properties": {
+        "actor": {
+          "enum": [
+            "system",
+            "user"
+          ]
+        },
+        "at": {
+          "type": "string"
+        },
+        "detail": {
+          "$ref": "#/$defs/LifecycleEventDetail"
+        },
+        "event_id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "goal_changed",
+            "room_ended",
+            "room_linked",
+            "room_reopened",
+            "task_archived",
+            "task_closed",
+            "task_reopened",
+            "task_restored"
+          ]
+        },
+        "room_id": {
+          "type": "string"
+        },
+        "task_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "actor",
+        "at",
+        "detail",
+        "event_id",
+        "kind"
+      ]
+    },
+    "LifecycleEventDetail": {
+      "title": "LifecycleEventDetail",
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "number"
+        },
+        "lifecycle": {
+          "enum": [
+            "closed",
+            "open"
+          ]
+        },
+        "reason": {
+          "enum": [
+            "task_lifecycle",
+            "user"
+          ]
+        },
+        "room_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "stopped": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "task_id": {
+          "type": "string"
+        },
+        "to": {
+          "type": "number"
+        },
+        "voided": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": []
+    },
+    "LifecycleScope": {
+      "title": "LifecycleScope",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "roomId": {
+              "anyOf": []
+            },
+            "taskId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "taskId"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "roomId": {
+              "type": "string"
+            },
+            "taskId": {
+              "anyOf": []
+            }
+          },
+          "required": [
+            "roomId"
+          ]
+        }
+      ]
+    },
+    "MemberSessionIds": {
+      "title": "MemberSessionIds",
+      "type": "object",
+      "properties": {
+        "ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "ids"
+      ]
+    },
+    "Mention": {
+      "title": "Mention",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "comboRef": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "comboRef"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "participantId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "participantId"
+          ]
+        }
+      ]
+    },
+    "OutputRef": {
+      "title": "OutputRef",
+      "type": "object",
+      "properties": {
+        "created_at": {
+          "type": "string"
+        },
+        "dispatch_id": {
+          "type": "string"
+        },
+        "execution_id": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "owner_capability": {
+          "type": "string"
+        },
+        "room_id": {
+          "type": "string"
+        },
+        "source_path": {
+          "type": "string"
+        },
+        "target_ref": {
+          "type": "string"
+        },
+        "task_id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "created_at",
+        "id",
+        "kind",
+        "owner_capability",
+        "target_ref",
+        "task_id",
+        "title"
+      ]
+    },
+    "PasteMark": {
+      "title": "PasteMark",
+      "type": "object",
+      "properties": {
+        "end": {
+          "type": "number"
+        },
+        "start": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "end",
+        "start"
+      ]
+    },
+    "ProjectDirEntry": {
+      "title": "ProjectDirEntry",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "directory",
+            "file",
+            "other",
+            "symlink"
+          ]
+        },
+        "link": {
+          "enum": [
+            "broken",
+            "directory",
+            "file",
+            "outside"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "name",
+        "path"
+      ]
+    },
+    "ProjectDirListing": {
+      "title": "ProjectDirListing",
+      "type": "object",
+      "properties": {
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ProjectDirEntry"
+          }
+        },
+        "path": {
+          "type": "string"
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "entries",
+        "path",
+        "truncated"
+      ]
+    },
+    "ProjectFileContent": {
+      "title": "ProjectFileContent",
+      "type": "object",
+      "properties": {
+        "content": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "size": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "content",
+        "path",
+        "size"
+      ]
+    },
+    "ProjectFileDiffInput": {
+      "title": "ProjectFileDiffInput",
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "repoId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "projectId",
+        "repoId"
+      ]
+    },
+    "ProjectFileDiffView": {
+      "title": "ProjectFileDiffView",
+      "type": "object",
+      "properties": {
+        "deletions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "afterLine": {
+                "type": "number"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "afterLine",
+              "text"
+            ]
+          }
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "before": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "const": "mod"
+                  },
+                  "line": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "before",
+                  "kind",
+                  "line"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "const": "add"
+                  },
+                  "line": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "line"
+                ]
+              }
+            ],
+            "x-discriminator": "kind"
+          }
+        }
+      },
+      "required": [
+        "deletions",
+        "lines"
+      ]
+    },
+    "ProjectFilesInput": {
+      "title": "ProjectFilesInput",
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "repoId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "projectId",
+        "repoId"
+      ]
+    },
+    "ProjectGitInput": {
+      "title": "ProjectGitInput",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string"
+        },
+        "repoId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "projectId",
+        "repoId"
+      ]
+    },
+    "ProjectGitStatus": {
+      "title": "ProjectGitStatus",
+      "type": "object",
+      "properties": {
+        "branch": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "changed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "added",
+                  "deleted",
+                  "modified",
+                  "untracked"
+                ]
+              },
+              "path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "path"
+            ]
+          }
+        },
+        "count": {
+          "type": "number"
+        },
+        "repoRootAbove": {
+          "type": "boolean"
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "unborn": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "branch",
+        "changed",
+        "count",
+        "repoRootAbove",
+        "truncated",
+        "unborn"
+      ]
+    },
+    "ProjectRepoView": {
+      "title": "ProjectRepoView",
+      "type": "object",
+      "properties": {
+        "created_at": {
+          "type": "string"
+        },
+        "display_name": {
+          "type": "string"
+        },
+        "primary_locked": {
+          "const": true
+        },
+        "project_id": {
+          "type": "string"
+        },
+        "project_state": {
+          "enum": [
+            "active",
+            "archived"
+          ]
+        },
+        "project_title": {
+          "type": "string"
+        },
+        "relinked_to": {
+          "type": "string"
+        },
+        "removed_at": {
+          "type": "string"
+        },
+        "repo_id": {
+          "type": "string"
+        },
+        "resolved_path": {
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "primary",
+            "reference"
+          ]
+        },
+        "status": {
+          "enum": [
+            "available",
+            "missing"
+          ]
+        },
+        "updated_at": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "created_at",
+        "display_name",
+        "project_id",
+        "project_state",
+        "project_title",
+        "repo_id",
+        "resolved_path",
+        "role",
+        "status",
+        "updated_at"
+      ]
+    },
+    "ProjectView": {
+      "title": "ProjectView",
+      "type": "object",
+      "properties": {
+        "created_at": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "primary": {
+          "type": "object",
+          "properties": {
+            "created_at": {
+              "type": "string"
+            },
+            "display_name": {
+              "type": "string"
+            },
+            "project_id": {
+              "type": "string"
+            },
+            "removed_at": {
+              "type": "string"
+            },
+            "repo_id": {
+              "type": "string"
+            },
+            "resolved_path": {
+              "type": "string"
+            },
+            "role": {
+              "enum": [
+                "primary",
+                "reference"
+              ]
+            },
+            "updated_at": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "created_at",
+            "display_name",
+            "project_id",
+            "repo_id",
+            "resolved_path",
+            "role",
+            "updated_at"
+          ]
+        },
+        "project_id": {
+          "type": "string"
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RepoRef"
+          }
+        },
+        "state": {
+          "enum": [
+            "active",
+            "archived"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "created_at",
+        "project_id",
+        "references",
+        "state",
+        "title",
+        "updated_at"
+      ]
+    },
+    "RateLimitWindow": {
+      "title": "RateLimitWindow",
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "resetsAt": {
+          "type": "number"
+        },
+        "usedPercent": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "label"
+      ]
+    },
+    "RedLine": {
+      "title": "RedLine",
+      "type": "object",
+      "properties": {
+        "builtin": {
+          "const": true
+        },
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "pattern": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "pattern"
+      ]
+    },
+    "ReferenceRepoView": {
+      "title": "ReferenceRepoView",
+      "type": "object",
+      "properties": {
+        "display_name": {
+          "type": "string"
+        },
+        "removed": {
+          "type": "boolean"
+        },
+        "repo_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "display_name",
+        "removed",
+        "repo_id"
+      ]
+    },
+    "Rejection": {
+      "title": "Rejection",
+      "type": "object",
+      "properties": {
+        "code": {
+          "enum": [
+            "approval_batch_expired",
+            "approval_not_pending",
+            "approval_not_settled",
+            "approval_rejected",
+            "approval_settled",
+            "behavior_unavailable",
+            "binary",
+            "capability_unsupported",
+            "combo_instance_mismatch",
+            "dangerous_root",
+            "dispatch_not_found",
+            "execution_unknown",
+            "executor_unavailable",
+            "git_unavailable",
+            "goal_conflict",
+            "idempotency_conflict",
+            "in_flight",
+            "input_not_pending",
+            "input_rejected",
+            "instance_locked",
+            "invalid_input",
+            "invalid_transition",
+            "member_in_flight",
+            "no_available_target",
+            "no_mention",
+            "no_session",
+            "not_a_repo",
+            "not_failed",
+            "not_proposed",
+            "not_ready",
+            "participant_busy",
+            "participant_not_found",
+            "path_not_directory",
+            "path_not_found",
+            "path_not_readable",
+            "path_outside_root",
+            "policy_denied",
+            "precondition_changed",
+            "primary_in_use",
+            "project_archived",
+            "project_not_found",
+            "project_workspace_locked",
+            "repo_duplicate",
+            "repo_is_primary",
+            "repo_is_reference",
+            "repo_not_found",
+            "resume_unsupported",
+            "room_ended",
+            "room_not_found",
+            "room_not_independent",
+            "root_unavailable",
+            "rule_not_found",
+            "scope_changed",
+            "scope_closing",
+            "start_failed",
+            "stop_failed",
+            "stop_rejected",
+            "task_archived",
+            "task_closed",
+            "task_not_found",
+            "task_project_locked",
+            "tier_unsupported",
+            "timeout",
+            "too_large",
+            "unc_unsupported",
+            "unknown_carrier",
+            "unknown_target",
+            "windows_drive_path",
+            "wsl_distro_unknown",
+            "wsl_other_distro"
+          ]
+        },
+        "dispatchId": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "ok": {
+          "const": false
+        },
+        "reason": {
+          "type": "string"
+        },
+        "rule": {
+          "type": "string"
+        },
+        "taskId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "ok"
+      ]
+    },
+    "RepoRef": {
+      "title": "RepoRef",
+      "type": "object",
+      "properties": {
+        "created_at": {
+          "type": "string"
+        },
+        "display_name": {
+          "type": "string"
+        },
+        "project_id": {
+          "type": "string"
+        },
+        "removed_at": {
+          "type": "string"
+        },
+        "repo_id": {
+          "type": "string"
+        },
+        "resolved_path": {
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "primary",
+            "reference"
+          ]
+        },
+        "updated_at": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "created_at",
+        "display_name",
+        "project_id",
+        "repo_id",
+        "resolved_path",
+        "role",
+        "updated_at"
+      ]
+    },
+    "RevisionContentView": {
+      "title": "RevisionContentView",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "bytes": {
+              "type": "number"
+            },
+            "kind": {
+              "const": "binary"
+            },
+            "ref": {
+              "type": "string"
+            },
+            "status": {
+              "const": "ready"
+            }
+          },
+          "required": [
+            "bytes",
+            "kind",
+            "ref",
+            "status"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "bytes": {
+              "type": "number"
+            },
+            "kind": {
+              "enum": [
+                "markdown",
+                "text"
+              ]
+            },
+            "ref": {
+              "type": "string"
+            },
+            "status": {
+              "const": "ready"
+            },
+            "text": {
+              "type": "string"
+            },
+            "truncated": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "bytes",
+            "kind",
+            "ref",
+            "status",
+            "text",
+            "truncated"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "message": {
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "floating_rejected",
+                "hash_mismatch",
+                "missing",
+                "not_found",
+                "out_of_scope",
+                "retired"
+              ]
+            }
+          },
+          "required": [
+            "message",
+            "status"
+          ]
+        }
+      ]
+    },
+    "RevisionDownloadView": {
+      "title": "RevisionDownloadView",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "base64": {
+              "type": "string"
+            },
+            "bytes": {
+              "type": "number"
+            },
+            "name": {
+              "type": "string"
+            },
+            "ref": {
+              "type": "string"
+            },
+            "status": {
+              "const": "ready"
+            }
+          },
+          "required": [
+            "base64",
+            "bytes",
+            "name",
+            "ref",
+            "status"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "message": {
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "floating_rejected",
+                "hash_mismatch",
+                "missing",
+                "not_found",
+                "out_of_scope",
+                "retired",
+                "too_large"
+              ]
+            }
+          },
+          "required": [
+            "message",
+            "status"
+          ]
+        }
+      ]
+    },
+    "RevisionView": {
+      "title": "RevisionView",
+      "type": "object",
+      "properties": {
+        "artifactId": {
+          "type": "string"
+        },
+        "bytes": {
+          "type": "number"
+        },
+        "contentOrigin": {
+          "enum": [
+            "capture",
+            "snapshot"
+          ]
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "dispatchId": {
+          "type": "string"
+        },
+        "executionId": {
+          "type": "string"
+        },
+        "outputRefId": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "ref": {
+          "type": "string"
+        },
+        "rev": {
+          "type": "number"
+        },
+        "sameAsRev": {
+          "type": "number"
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "snapshotQuality": {
+          "enum": [
+            "failed",
+            "late",
+            "none",
+            "ok",
+            "overlap"
+          ]
+        },
+        "source": {
+          "enum": [
+            "member_declared",
+            "user_registered"
+          ]
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifactId",
+        "bytes",
+        "contentOrigin",
+        "createdAt",
+        "dispatchId",
+        "executionId",
+        "outputRefId",
+        "path",
+        "ref",
+        "rev",
+        "sha256",
+        "snapshotQuality",
+        "source",
+        "title"
+      ]
+    },
+    "Room": {
+      "title": "Room",
+      "type": "object",
+      "properties": {
+        "approval_tier": {
+          "enum": [
+            "auto",
+            "standard",
+            "strict"
+          ]
+        },
+        "archived_at": {
+          "type": "string"
+        },
+        "coordinator_combo_ref": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "end_reason": {
+          "enum": [
+            "task_lifecycle",
+            "user"
+          ]
+        },
+        "ended_at": {
+          "type": "string"
+        },
+        "linked_at": {
+          "type": "string"
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "project_id": {
+          "type": "string"
+        },
+        "room_id": {
+          "type": "string"
+        },
+        "scratch_path": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "active",
+            "ended"
+          ]
+        },
+        "task_id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "created_at",
+        "room_id",
+        "state",
+        "title"
+      ]
+    },
+    "RoomListRow": {
+      "title": "RoomListRow",
+      "type": "object",
+      "properties": {
+        "approvalTier": {
+          "enum": [
+            "auto",
+            "standard",
+            "strict"
+          ]
+        },
+        "archivedAt": {
+          "type": "string"
+        },
+        "closing": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action"
+          ]
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "endReason": {
+          "enum": [
+            "task_lifecycle",
+            "user"
+          ]
+        },
+        "inFlight": {
+          "type": "boolean"
+        },
+        "lastActivityAt": {
+          "type": "string"
+        },
+        "lastCombo": {
+          "type": "object",
+          "properties": {
+            "comboRef": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "comboRef",
+            "label"
+          ]
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "projectTitle": {
+          "type": "string"
+        },
+        "roomId": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "active",
+            "ended"
+          ]
+        },
+        "taskApprovalTier": {
+          "enum": [
+            "auto",
+            "standard",
+            "strict"
+          ]
+        },
+        "taskId": {
+          "type": "string"
+        },
+        "taskLifecycle": {
+          "enum": [
+            "archived",
+            "closed",
+            "open"
+          ]
+        },
+        "taskTitle": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "createdAt",
+        "inFlight",
+        "lastActivityAt",
+        "pinned",
+        "roomId",
+        "state",
+        "title"
+      ]
+    },
+    "RoomMessage": {
+      "title": "RoomMessage",
+      "type": "object",
+      "properties": {
+        "author_participant_id": {
+          "type": "string"
+        },
+        "body": {
+          "type": "string"
+        },
+        "body_digest": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "mentions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "message_id": {
+          "type": "string"
+        },
+        "room_id": {
+          "type": "string"
+        },
+        "seq": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "author_participant_id",
+        "body",
+        "body_digest",
+        "created_at",
+        "mentions",
+        "message_id",
+        "room_id",
+        "seq"
+      ]
+    },
+    "RoomParticipant": {
+      "title": "RoomParticipant",
+      "type": "object",
+      "properties": {
+        "combo_ref": {
+          "type": "string"
+        },
+        "joined_at": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "agent",
+            "user"
+          ]
+        },
+        "left_at": {
+          "type": "string"
+        },
+        "participant_id": {
+          "type": "string"
+        },
+        "room_id": {
+          "type": "string"
+        },
+        "session_rotation": {
+          "type": "object",
+          "properties": {
+            "requested_at": {
+              "type": "number"
+            },
+            "summary_dispatch_id": {
+              "type": "string"
+            },
+            "voided_at": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "requested_at",
+            "summary_dispatch_id"
+          ]
+        },
+        "state": {
+          "enum": [
+            "active",
+            "left"
+          ]
+        }
+      },
+      "required": [
+        "joined_at",
+        "kind",
+        "participant_id",
+        "room_id",
+        "state"
+      ]
+    },
+    "RoomView": {
+      "title": "RoomView",
+      "type": "object",
+      "properties": {
+        "acceptanceReports": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AcceptanceReport"
+          }
+        },
+        "approvalTier": {
+          "enum": [
+            "auto",
+            "standard",
+            "strict"
+          ]
+        },
+        "attention": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AttentionItem"
+          }
+        },
+        "behaviors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BehaviorView"
+          }
+        },
+        "claimFailures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StartupClaimFailureHint"
+          }
+        },
+        "closing": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action"
+          ]
+        },
+        "comboInstances": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ComboInstanceView"
+          }
+        },
+        "coordinatorCalls": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CoordinatorCallView"
+          }
+        },
+        "defaultBehavior": {
+          "enum": [
+            "discuss",
+            "execute",
+            "implement",
+            "plan",
+            "research",
+            "rework",
+            "verify"
+          ]
+        },
+        "dispatches": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Dispatch"
+          }
+        },
+        "executions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExecutionRef"
+          }
+        },
+        "facets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FacetEnvelope"
+          }
+        },
+        "lifecycleEvents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LifecycleEvent"
+          }
+        },
+        "messages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RoomMessage"
+          }
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OutputRef"
+          }
+        },
+        "participants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RoomParticipant"
+          }
+        },
+        "referenceRepos": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReferenceRepoView"
+          }
+        },
+        "room": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "approval_tier": {
+                  "enum": [
+                    "auto",
+                    "standard",
+                    "strict"
+                  ]
+                },
+                "archived_at": {
+                  "type": "string"
+                },
+                "coordinator_combo_ref": {
+                  "type": "string"
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "end_reason": {
+                  "enum": [
+                    "task_lifecycle",
+                    "user"
+                  ]
+                },
+                "ended_at": {
+                  "type": "string"
+                },
+                "linked_at": {
+                  "type": "string"
+                },
+                "pinned": {
+                  "type": "boolean"
+                },
+                "project_id": {
+                  "type": "string"
+                },
+                "room_id": {
+                  "type": "string"
+                },
+                "scratch_path": {
+                  "type": "string"
+                },
+                "state": {
+                  "enum": [
+                    "active",
+                    "ended"
+                  ]
+                },
+                "task_id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "created_at",
+                "room_id",
+                "state",
+                "title"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "staleApprovalProcesses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StaleApprovalProcess"
+          }
+        },
+        "taskLifecycle": {
+          "type": "object",
+          "properties": {
+            "archivedAt": {
+              "type": "string"
+            },
+            "archivedFrom": {
+              "enum": [
+                "closed",
+                "open"
+              ]
+            },
+            "closedAt": {
+              "type": "string"
+            },
+            "goalRevision": {
+              "type": "number"
+            },
+            "lifecycle": {
+              "enum": [
+                "archived",
+                "closed",
+                "open"
+              ]
+            }
+          },
+          "required": [
+            "goalRevision",
+            "lifecycle"
+          ]
+        },
+        "taskRooms": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TaskRoomRow"
+          }
+        },
+        "timeline": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ActivityFact"
+          }
+        },
+        "workspace": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "global",
+                "scratch",
+                "scratch_pending",
+                "scratch_unavailable"
+              ]
+            },
+            "path": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        }
+      },
+      "required": [
+        "attention",
+        "coordinatorCalls",
+        "dispatches",
+        "executions",
+        "messages",
+        "participants",
+        "room",
+        "timeline"
+      ]
+    },
+    "RuntimeCapability": {
+      "title": "RuntimeCapability",
+      "type": "object",
+      "properties": {
+        "id": {
+          "enum": [
+            "approvals",
+            "approvals_active",
+            "per_turn_effort",
+            "per_turn_model",
+            "queue_followup",
+            "rate_limits",
+            "resume",
+            "steer_followup",
+            "stop",
+            "stream_events",
+            "structured_output"
+          ]
+        },
+        "mismatch": {
+          "const": true
+        },
+        "reason": {
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "declared",
+            "probed",
+            "unknown"
+          ]
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "enum": [
+                "unknown"
+              ]
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "source",
+        "value"
+      ]
+    },
+    "RuntimeCombo": {
+      "title": "RuntimeCombo",
+      "type": "object",
+      "properties": {
+        "availability": {
+          "enum": [
+            "available",
+            "unavailable",
+            "unknown"
+          ]
+        },
+        "comboRef": {
+          "type": "string"
+        },
+        "effort": {
+          "type": "string"
+        },
+        "executorId": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "rateLimits": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "tier": {
+          "type": "object",
+          "properties": {
+            "basis": {
+              "type": "string"
+            },
+            "source": {
+              "enum": [
+                "auto",
+                "import",
+                "user"
+              ]
+            },
+            "value": {
+              "enum": [
+                "economy",
+                "standard",
+                "strong"
+              ]
+            }
+          },
+          "required": [
+            "basis",
+            "source",
+            "value"
+          ]
+        },
+        "windows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RateLimitWindow"
+          }
+        }
+      },
+      "required": [
+        "availability",
+        "comboRef",
+        "label",
+        "rateLimits"
+      ]
+    },
+    "RuntimeExecutorView": {
+      "title": "RuntimeExecutorView",
+      "type": "object",
+      "properties": {
+        "approvalSurface": {
+          "type": "object",
+          "properties": {
+            "injected": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "locallyAllowed": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "injected"
+          ]
+        },
+        "auth": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "enum": [
+                "api_key",
+                "cli_login"
+              ]
+            },
+            "state": {
+              "enum": [
+                "signed_in",
+                "signed_out",
+                "unknown"
+              ]
+            }
+          },
+          "required": [
+            "mode",
+            "state"
+          ]
+        },
+        "capabilities": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "capabilityReasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "capabilityTable": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RuntimeCapability"
+          }
+        },
+        "cliPath": {
+          "type": "string"
+        },
+        "combos": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RuntimeCombo"
+          }
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "effectiveConfig": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "label",
+              "value"
+            ]
+          }
+        },
+        "executorId": {
+          "type": "string"
+        },
+        "executorNotes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "idleRecycleMinutes": {
+          "type": "number"
+        },
+        "inflight": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RuntimeInflight"
+          }
+        },
+        "localUsage": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "sessions": {
+              "type": "number"
+            },
+            "totalTokens": {
+              "type": "number"
+            },
+            "turns": {
+              "type": "number"
+            },
+            "window": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "label",
+            "window"
+          ]
+        },
+        "memberProcesses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RuntimeMemberProcess"
+          }
+        },
+        "memberUsage": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "sessions": {
+              "type": "number"
+            },
+            "totalTokens": {
+              "type": "number"
+            },
+            "turns": {
+              "type": "number"
+            },
+            "unreadable": {
+              "type": "number"
+            },
+            "window": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "label",
+            "sessions",
+            "totalTokens",
+            "turns",
+            "window"
+          ]
+        },
+        "observedAt": {
+          "type": "number"
+        },
+        "observedTools": {
+          "type": "object",
+          "properties": {
+            "builtin": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "completeness": {
+              "enum": [
+                "called",
+                "full"
+              ]
+            },
+            "mcp": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "observedAt": {
+              "type": "number"
+            },
+            "sessionId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "builtin",
+            "completeness",
+            "mcp",
+            "observedAt"
+          ]
+        },
+        "observedToolsSource": {
+          "type": "object",
+          "properties": {
+            "comboLabel": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "comboLabel",
+            "title"
+          ]
+        },
+        "online": {
+          "type": "boolean"
+        },
+        "protocolFamily": {
+          "type": "string"
+        },
+        "rateLimits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "resetsAt": {
+                "type": "number"
+              },
+              "usedPercent": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "label"
+            ]
+          }
+        },
+        "rateLimitsNote": {
+          "type": "string"
+        },
+        "rateLimitsUnavailable": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "stateUnknown": {
+          "const": true
+        },
+        "subscriptionTier": {
+          "type": "string"
+        },
+        "tierExceptions": {
+          "type": "object",
+          "properties": {
+            "auto": {
+              "type": "string"
+            },
+            "standard": {
+              "type": "string"
+            },
+            "strict": {
+              "type": "string"
+            }
+          },
+          "required": []
+        },
+        "unpromptedToolClasses": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "userMcpNote": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "versionWarning": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "capabilities",
+        "capabilityReasons",
+        "capabilityTable",
+        "combos",
+        "displayName",
+        "executorId",
+        "inflight",
+        "observedAt",
+        "online",
+        "protocolFamily"
+      ]
+    },
+    "RuntimeInflight": {
+      "title": "RuntimeInflight",
+      "type": "object",
+      "properties": {
+        "comboLabel": {
+          "type": "string"
+        },
+        "dispatchId": {
+          "type": "string"
+        },
+        "executionId": {
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "discuss",
+            "execute",
+            "implement",
+            "plan",
+            "research",
+            "rework",
+            "verify"
+          ]
+        },
+        "observedState": {
+          "enum": [
+            "completed",
+            "failed",
+            "interrupted",
+            "running",
+            "starting",
+            "stopped",
+            "unknown",
+            "waiting_approval",
+            "waiting_input"
+          ]
+        },
+        "participantId": {
+          "type": "string"
+        },
+        "roomId": {
+          "type": "string"
+        },
+        "startedAt": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "comboLabel",
+        "dispatchId",
+        "executionId",
+        "observedState",
+        "participantId",
+        "roomId",
+        "title"
+      ]
+    },
+    "RuntimeMemberProcess": {
+      "title": "RuntimeMemberProcess",
+      "type": "object",
+      "properties": {
+        "comboLabel": {
+          "type": "string"
+        },
+        "contextUsed": {
+          "type": "number"
+        },
+        "contextWindow": {
+          "type": "number"
+        },
+        "idleSince": {
+          "type": "number"
+        },
+        "participantId": {
+          "type": "string"
+        },
+        "recyclable": {
+          "type": "boolean"
+        },
+        "roomId": {
+          "type": "string"
+        },
+        "rotationPending": {
+          "const": true
+        },
+        "rssBytes": {
+          "type": "number"
+        },
+        "sessionId": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "idle",
+            "recycled",
+            "recycling",
+            "running"
+          ]
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "recyclable",
+        "sessionId",
+        "state"
+      ]
+    },
+    "RuntimeNativeView": {
+      "title": "RuntimeNativeView",
+      "type": "object",
+      "properties": {
+        "available": {
+          "type": "boolean"
+        },
+        "defaultRoute": {
+          "type": "string"
+        },
+        "defaultRouteSource": {
+          "enum": [
+            "dsh",
+            "orkest"
+          ]
+        },
+        "routes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "comboRef": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "tier": {
+                "type": "object",
+                "properties": {
+                  "basis": {
+                    "type": "string"
+                  },
+                  "source": {
+                    "enum": [
+                      "auto",
+                      "import",
+                      "user"
+                    ]
+                  },
+                  "value": {
+                    "enum": [
+                      "economy",
+                      "standard",
+                      "strong"
+                    ]
+                  }
+                },
+                "required": [
+                  "basis",
+                  "source",
+                  "value"
+                ]
+              }
+            },
+            "required": [
+              "comboRef",
+              "label"
+            ]
+          }
+        },
+        "unlisted": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "available",
+        "routes",
+        "unlisted"
+      ]
+    },
+    "RuntimeSnapshotStore": {
+      "title": "RuntimeSnapshotStore",
+      "type": "object",
+      "properties": {
+        "bytes": {
+          "type": "number"
+        },
+        "measuring": {
+          "const": true
+        },
+        "root": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "root"
+      ]
+    },
+    "RuntimeView": {
+      "title": "RuntimeView",
+      "type": "object",
+      "properties": {
+        "executors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RuntimeExecutorView"
+          }
+        },
+        "machine": {
+          "type": "object",
+          "properties": {
+            "hostname": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "local",
+                "remote"
+              ]
+            },
+            "processCount": {
+              "type": "number"
+            },
+            "recycledCount": {
+              "type": "number"
+            },
+            "snapshotStore": {
+              "$ref": "#/$defs/RuntimeSnapshotStore"
+            },
+            "state": {
+              "enum": [
+                "offline",
+                "online"
+              ]
+            }
+          },
+          "required": [
+            "hostname",
+            "kind",
+            "processCount",
+            "recycledCount",
+            "snapshotStore",
+            "state"
+          ]
+        },
+        "native": {
+          "$ref": "#/$defs/RuntimeNativeView"
+        },
+        "observedAt": {
+          "type": "number"
+        },
+        "probing": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "executors",
+        "machine",
+        "native",
+        "observedAt",
+        "probing"
+      ]
+    },
+    "SendInput": {
+      "title": "SendInput",
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string"
+        },
+        "clientMessageId": {
+          "type": "string"
+        },
+        "comboInstanceId": {
+          "type": "string"
+        },
+        "dropFindingBrief": {
+          "type": "boolean"
+        },
+        "mentions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Mention"
+          }
+        },
+        "mode": {
+          "enum": [
+            "discuss",
+            "execute",
+            "implement",
+            "plan",
+            "research",
+            "rework",
+            "verify"
+          ]
+        },
+        "modeSource": {
+          "enum": [
+            "default",
+            "user"
+          ]
+        },
+        "override": {
+          "type": "object",
+          "properties": {
+            "expanded": {
+              "type": "boolean"
+            },
+            "removed": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/SourceKey"
+              }
+            }
+          },
+          "required": []
+        },
+        "pasteMarks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PasteMark"
+          }
+        },
+        "recommendationId": {
+          "type": "string"
+        },
+        "roomId": {
+          "type": "string"
+        },
+        "subjectDispatchId": {
+          "type": "string"
+        },
+        "subjectPaths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "body",
+        "clientMessageId",
+        "mentions",
+        "roomId"
+      ]
+    },
+    "SendResult": {
+      "title": "SendResult",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Rejection"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "dispatches": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Dispatch"
+              }
+            },
+            "message": {
+              "$ref": "#/$defs/RoomMessage"
+            },
+            "ok": {
+              "const": true
+            },
+            "steers": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/SteerRegistration"
+              }
+            }
+          },
+          "required": [
+            "dispatches",
+            "message",
+            "ok",
+            "steers"
+          ]
+        }
+      ],
+      "x-discriminator": "ok"
+    },
+    "SourceKey": {
+      "title": "SourceKey",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "answer",
+            "collab_meta",
+            "command_plan",
+            "file",
+            "finding_brief",
+            "instruction",
+            "message",
+            "reference_repos",
+            "task"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ]
+    },
+    "StaleApprovalProcess": {
+      "title": "StaleApprovalProcess",
+      "type": "object",
+      "properties": {
+        "currentTier": {
+          "enum": [
+            "auto",
+            "standard",
+            "strict"
+          ]
+        },
+        "executionId": {
+          "type": "string"
+        },
+        "launchTier": {
+          "enum": [
+            "auto",
+            "standard",
+            "strict"
+          ]
+        }
+      },
+      "required": [
+        "currentTier",
+        "executionId",
+        "launchTier"
+      ]
+    },
+    "StartOptions": {
+      "title": "StartOptions",
+      "type": "object",
+      "properties": {
+        "executors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "displayName": {
+                "type": "string"
+              },
+              "executorId": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "state": {
+                "enum": [
+                  "offline",
+                  "online",
+                  "unknown"
+                ]
+              }
+            },
+            "required": [
+              "displayName",
+              "executorId",
+              "state"
+            ]
+          }
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ComboOption"
+          }
+        }
+      },
+      "required": [
+        "executors",
+        "options"
+      ]
+    },
+    "StartRoomInput": {
+      "title": "StartRoomInput",
+      "type": "object",
+      "properties": {
+        "approvalTier": {
+          "enum": [
+            "auto",
+            "standard",
+            "strict"
+          ]
+        },
+        "body": {
+          "type": "string"
+        },
+        "clientMessageId": {
+          "type": "string"
+        },
+        "comboInstanceId": {
+          "type": "string"
+        },
+        "idempotencyKey": {
+          "type": "string"
+        },
+        "mentions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Mention"
+          }
+        },
+        "mode": {
+          "enum": [
+            "discuss",
+            "execute",
+            "implement",
+            "plan",
+            "research",
+            "rework",
+            "verify"
+          ]
+        },
+        "override": {
+          "type": "object",
+          "properties": {
+            "expanded": {
+              "type": "boolean"
+            },
+            "removed": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/SourceKey"
+              }
+            }
+          },
+          "required": []
+        },
+        "pasteMarks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PasteMark"
+          }
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "subjectDispatchId": {
+          "type": "string"
+        },
+        "subjectPaths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "taskId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "body",
+        "clientMessageId",
+        "idempotencyKey",
+        "mentions"
+      ]
+    },
+    "StartRoomResult": {
+      "title": "StartRoomResult",
+      "type": "object",
+      "properties": {
+        "room": {
+          "$ref": "#/$defs/Room"
+        },
+        "send": {
+          "$ref": "#/$defs/SendResult"
+        }
+      },
+      "required": [
+        "room",
+        "send"
+      ]
+    },
+    "StartTaskInput": {
+      "title": "StartTaskInput",
+      "type": "object",
+      "properties": {
+        "approvalTier": {
+          "enum": [
+            "auto",
+            "standard",
+            "strict"
+          ]
+        },
+        "behavior": {
+          "enum": [
+            "discuss",
+            "implement"
+          ]
+        },
+        "comboRef": {
+          "type": "string"
+        },
+        "goal": {
+          "type": "string"
+        },
+        "idempotencyKey": {
+          "type": "string"
+        },
+        "instruction": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "comboRef",
+        "goal",
+        "idempotencyKey"
+      ]
+    },
+    "StartTaskResult": {
+      "title": "StartTaskResult",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Rejection"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "dispatches": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Dispatch"
+              }
+            },
+            "message": {
+              "$ref": "#/$defs/RoomMessage"
+            },
+            "ok": {
+              "const": true
+            },
+            "room": {
+              "$ref": "#/$defs/Room"
+            },
+            "task": {
+              "$ref": "#/$defs/Task"
+            }
+          },
+          "required": [
+            "dispatches",
+            "message",
+            "ok",
+            "room",
+            "task"
+          ]
+        }
+      ],
+      "x-discriminator": "ok"
+    },
+    "StartupClaimFailureHint": {
+      "title": "StartupClaimFailureHint",
+      "type": "object",
+      "properties": {
+        "executionId": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "executionId",
+        "reason"
+      ]
+    },
+    "SteerRegistration": {
+      "title": "SteerRegistration",
+      "type": "object",
+      "properties": {
+        "operationId": {
+          "type": "string"
+        },
+        "participantId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "operationId",
+        "participantId"
+      ]
+    },
+    "Task": {
+      "title": "Task",
+      "type": "object",
+      "properties": {
+        "approval_tier": {
+          "enum": [
+            "auto",
+            "standard",
+            "strict"
+          ]
+        },
+        "archived_at": {
+          "type": "string"
+        },
+        "archived_from": {
+          "enum": [
+            "closed",
+            "open"
+          ]
+        },
+        "closed_at": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "goal": {
+          "type": "string"
+        },
+        "goal_revision": {
+          "type": "number"
+        },
+        "key": {
+          "type": "string"
+        },
+        "lifecycle": {
+          "enum": [
+            "archived",
+            "closed",
+            "open"
+          ]
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "project_id": {
+          "type": "string"
+        },
+        "red_lines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RedLine"
+          }
+        },
+        "scratch_path": {
+          "type": "string"
+        },
+        "starred": {
+          "type": "boolean"
+        },
+        "task_id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string"
+        },
+        "work_state": {
+          "enum": [
+            "active",
+            "blocked",
+            "failed",
+            "idle",
+            "queued",
+            "waiting"
+          ]
+        }
+      },
+      "required": [
+        "created_at",
+        "goal",
+        "lifecycle",
+        "pinned",
+        "starred",
+        "task_id",
+        "updated_at",
+        "work_state"
+      ]
+    },
+    "TaskListRow": {
+      "title": "TaskListRow",
+      "type": "object",
+      "properties": {
+        "attentionCount": {
+          "type": "number"
+        },
+        "attentionDispatchId": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "goal": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "lastActivityAt": {
+          "type": "string"
+        },
+        "lifecycle": {
+          "enum": [
+            "archived",
+            "closed",
+            "open"
+          ]
+        },
+        "needsAttention": {
+          "type": "boolean"
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "projectLocked": {
+          "const": true
+        },
+        "projectTitle": {
+          "type": "string"
+        },
+        "roomId": {
+          "type": "string"
+        },
+        "starred": {
+          "type": "boolean"
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "failed",
+            "not_dispatched",
+            "running",
+            "unknown",
+            "waiting_approval",
+            "waiting_input"
+          ]
+        },
+        "taskId": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "workspace": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "global",
+                "scratch",
+                "scratch_pending",
+                "scratch_unavailable"
+              ]
+            },
+            "path": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        }
+      },
+      "required": [
+        "attentionCount",
+        "createdAt",
+        "goal",
+        "lastActivityAt",
+        "lifecycle",
+        "needsAttention",
+        "pinned",
+        "starred",
+        "status",
+        "taskId",
+        "title"
+      ]
+    },
+    "TaskRoomRow": {
+      "title": "TaskRoomRow",
+      "type": "object",
+      "properties": {
+        "createdAt": {
+          "type": "string"
+        },
+        "endReason": {
+          "enum": [
+            "task_lifecycle",
+            "user"
+          ]
+        },
+        "roomId": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "active",
+            "ended"
+          ]
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "createdAt",
+        "roomId",
+        "state",
+        "title"
+      ]
+    },
+    "UnregisteredView": {
+      "title": "UnregisteredView",
+      "type": "object",
+      "properties": {
+        "createdAt": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "dispatchId": {
+          "type": "string"
+        },
+        "executionId": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "reason": {
+          "enum": [
+            "content_mismatch",
+            "not_readable",
+            "store_corrupt"
+          ]
+        }
+      },
+      "required": [
+        "createdAt",
+        "dispatchId",
+        "executionId",
+        "path",
+        "reason"
+      ]
+    },
+    "WindDownPreview": {
+      "title": "WindDownPreview",
+      "type": "object",
+      "properties": {
+        "fingerprint": {
+          "type": "string"
+        },
+        "inFlight": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/InFlightItem"
+          }
+        },
+        "proposals": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "schedules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "fingerprint",
+        "inFlight",
+        "proposals",
+        "schedules"
+      ]
+    },
+    "params.orkestArtifacts.download": {
+      "title": "params.orkestArtifacts.download",
+      "type": "object",
+      "properties": {
+        "ref": {
+          "type": "string"
+        },
+        "taskId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "ref",
+        "taskId"
+      ]
+    },
+    "params.orkestArtifacts.list": {
+      "title": "params.orkestArtifacts.list",
+      "type": "object",
+      "properties": {
+        "taskId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "taskId"
+      ]
+    },
+    "params.orkestArtifacts.revision": {
+      "title": "params.orkestArtifacts.revision",
+      "type": "object",
+      "properties": {
+        "ref": {
+          "type": "string"
+        },
+        "taskId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "ref",
+        "taskId"
+      ]
+    },
+    "params.orkestCoordinator.confirm": {
+      "title": "params.orkestCoordinator.confirm",
+      "type": "object",
+      "properties": {
+        "dispatchId": {
+          "type": "string"
+        },
+        "idempotencyKey": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "dispatchId",
+        "idempotencyKey"
+      ]
+    },
+    "params.orkestCoordinator.reject": {
+      "title": "params.orkestCoordinator.reject",
+      "type": "object",
+      "properties": {
+        "dispatchId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "dispatchId"
+      ]
+    },
+    "params.orkestDispatch.acknowledgeFailure": {
+      "title": "params.orkestDispatch.acknowledgeFailure",
+      "type": "object",
+      "properties": {
+        "dispatchId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "dispatchId"
+      ]
+    },
+    "params.orkestDispatch.answerApproval": {
+      "title": "params.orkestDispatch.answerApproval",
+      "$ref": "#/$defs/AnswerApprovalInput"
+    },
+    "params.orkestDispatch.answerApprovalsBatch": {
+      "title": "params.orkestDispatch.answerApprovalsBatch",
+      "$ref": "#/$defs/ApprovalBatchInput"
+    },
+    "params.orkestDispatch.answerInput": {
+      "title": "params.orkestDispatch.answerInput",
+      "$ref": "#/$defs/AnswerInputInput"
+    },
+    "params.orkestDispatch.approvalCardInfo": {
+      "title": "params.orkestDispatch.approvalCardInfo",
+      "$ref": "#/$defs/ApprovalCardInfoInput"
+    },
+    "params.orkestDispatch.cancelPendingStart": {
+      "title": "params.orkestDispatch.cancelPendingStart",
+      "type": "object",
+      "properties": {
+        "dispatchId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "dispatchId"
+      ]
+    },
+    "params.orkestDispatch.previewApprovalBatch": {
+      "title": "params.orkestDispatch.previewApprovalBatch",
+      "$ref": "#/$defs/ApprovalBatchScope"
+    },
+    "params.orkestDispatch.send": {
+      "title": "params.orkestDispatch.send",
+      "$ref": "#/$defs/SendInput"
+    },
+    "params.orkestDispatch.startTask": {
+      "title": "params.orkestDispatch.startTask",
+      "$ref": "#/$defs/StartTaskInput"
+    },
+    "params.orkestProjection.actionInbox": {
+      "title": "params.orkestProjection.actionInbox",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "params.orkestProjection.coreFacts": {
+      "title": "params.orkestProjection.coreFacts",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "params.orkestProjection.executionAnswer": {
+      "title": "params.orkestProjection.executionAnswer",
+      "type": "object",
+      "properties": {
+        "executionId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "executionId"
+      ]
+    },
+    "params.orkestProjection.executionEvents": {
+      "title": "params.orkestProjection.executionEvents",
+      "type": "object",
+      "properties": {
+        "executionId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "executionId"
+      ]
+    },
+    "params.orkestProjection.memberSessionIds": {
+      "title": "params.orkestProjection.memberSessionIds",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "params.orkestProjection.nativeCreatedAt": {
+      "title": "params.orkestProjection.nativeCreatedAt",
+      "type": "object",
+      "properties": {
+        "sessionIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "sessionIds"
+      ]
+    },
+    "params.orkestProjection.runtimeView": {
+      "title": "params.orkestProjection.runtimeView",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "params.orkestProjection.startOptions": {
+      "title": "params.orkestProjection.startOptions",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "params.orkestProjection.watchActionInbox": {
+      "title": "params.orkestProjection.watchActionInbox",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "params.orkestProjection.watchRoom": {
+      "title": "params.orkestProjection.watchRoom",
+      "type": "object",
+      "properties": {
+        "roomId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "roomId"
+      ]
+    },
+    "params.orkestProjection.watchRoomList": {
+      "title": "params.orkestProjection.watchRoomList",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "params.orkestProjection.watchRuntime": {
+      "title": "params.orkestProjection.watchRuntime",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "params.orkestProjection.watchTaskList": {
+      "title": "params.orkestProjection.watchTaskList",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "params.orkestProjects.listProjectDir": {
+      "title": "params.orkestProjects.listProjectDir",
+      "$ref": "#/$defs/ProjectFilesInput"
+    },
+    "params.orkestProjects.listProjects": {
+      "title": "params.orkestProjects.listProjects",
+      "type": "object",
+      "properties": {
+        "includeArchived": {
+          "type": "boolean"
+        }
+      },
+      "required": []
+    },
+    "params.orkestProjects.listRepos": {
+      "title": "params.orkestProjects.listRepos",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string"
+        }
+      },
+      "required": []
+    },
+    "params.orkestProjects.projectFileDiff": {
+      "title": "params.orkestProjects.projectFileDiff",
+      "$ref": "#/$defs/ProjectFileDiffInput"
+    },
+    "params.orkestProjects.projectGitStatus": {
+      "title": "params.orkestProjects.projectGitStatus",
+      "$ref": "#/$defs/ProjectGitInput"
+    },
+    "params.orkestProjects.readProjectFile": {
+      "title": "params.orkestProjects.readProjectFile",
+      "$ref": "#/$defs/ProjectFilesInput"
+    },
+    "params.orkestRooms.archiveRoom": {
+      "title": "params.orkestRooms.archiveRoom",
+      "type": "object",
+      "properties": {
+        "roomId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "roomId"
+      ]
+    },
+    "params.orkestRooms.previewWindDown": {
+      "title": "params.orkestRooms.previewWindDown",
+      "type": "object",
+      "properties": {
+        "action": {
+          "enum": [
+            "archive",
+            "close",
+            "end_room"
+          ]
+        },
+        "scope": {
+          "$ref": "#/$defs/LifecycleScope"
+        }
+      },
+      "required": [
+        "action",
+        "scope"
+      ]
+    },
+    "params.orkestRooms.renameRoom": {
+      "title": "params.orkestRooms.renameRoom",
+      "type": "object",
+      "properties": {
+        "roomId": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "roomId",
+        "title"
+      ]
+    },
+    "params.orkestRooms.restoreRoom": {
+      "title": "params.orkestRooms.restoreRoom",
+      "type": "object",
+      "properties": {
+        "roomId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "roomId"
+      ]
+    },
+    "params.orkestRooms.setPinned": {
+      "title": "params.orkestRooms.setPinned",
+      "type": "object",
+      "properties": {
+        "pinned": {
+          "type": "boolean"
+        },
+        "roomId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "pinned",
+        "roomId"
+      ]
+    },
+    "params.orkestRooms.startRoom": {
+      "title": "params.orkestRooms.startRoom",
+      "$ref": "#/$defs/StartRoomInput"
+    },
+    "params.orkestTasks.archiveTask": {
+      "title": "params.orkestTasks.archiveTask",
+      "type": "object",
+      "properties": {
+        "fingerprint": {
+          "type": "string"
+        },
+        "idempotencyKey": {
+          "type": "string"
+        },
+        "taskId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "fingerprint",
+        "idempotencyKey",
+        "taskId"
+      ]
+    },
+    "params.orkestTasks.restoreTask": {
+      "title": "params.orkestTasks.restoreTask",
+      "type": "object",
+      "properties": {
+        "idempotencyKey": {
+          "type": "string"
+        },
+        "taskId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "idempotencyKey",
+        "taskId"
+      ]
+    },
+    "params.orkestTasks.setFlags": {
+      "title": "params.orkestTasks.setFlags",
+      "type": "object",
+      "properties": {
+        "pinned": {
+          "type": "boolean"
+        },
+        "starred": {
+          "type": "boolean"
+        },
+        "taskId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "taskId"
+      ]
+    },
+    "params.orkestTasks.setTitle": {
+      "title": "params.orkestTasks.setTitle",
+      "type": "object",
+      "properties": {
+        "taskId": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "taskId",
+        "title"
+      ]
+    },
+    "returns.orkestArtifacts.download": {
+      "title": "returns.orkestArtifacts.download",
+      "$ref": "#/$defs/RevisionDownloadView"
+    },
+    "returns.orkestArtifacts.list": {
+      "title": "returns.orkestArtifacts.list",
+      "$ref": "#/$defs/ArtifactListView"
+    },
+    "returns.orkestArtifacts.revision": {
+      "title": "returns.orkestArtifacts.revision",
+      "$ref": "#/$defs/RevisionContentView"
+    },
+    "returns.orkestCoordinator.confirm": {
+      "title": "returns.orkestCoordinator.confirm",
+      "$ref": "#/$defs/Dispatch"
+    },
+    "returns.orkestCoordinator.reject": {
+      "title": "returns.orkestCoordinator.reject",
+      "$ref": "#/$defs/Dispatch"
+    },
+    "returns.orkestDispatch.acknowledgeFailure": {
+      "title": "returns.orkestDispatch.acknowledgeFailure",
+      "$ref": "#/$defs/Dispatch"
+    },
+    "returns.orkestDispatch.answerApproval": {
+      "title": "returns.orkestDispatch.answerApproval",
+      "$ref": "#/$defs/ApprovalAnswer"
+    },
+    "returns.orkestDispatch.answerApprovalsBatch": {
+      "title": "returns.orkestDispatch.answerApprovalsBatch",
+      "$ref": "#/$defs/ApprovalBatchResult"
+    },
+    "returns.orkestDispatch.answerInput": {
+      "title": "returns.orkestDispatch.answerInput",
+      "$ref": "#/$defs/InputAnswerResult"
+    },
+    "returns.orkestDispatch.approvalCardInfo": {
+      "title": "returns.orkestDispatch.approvalCardInfo",
+      "$ref": "#/$defs/ApprovalCardInfo"
+    },
+    "returns.orkestDispatch.cancelPendingStart": {
+      "title": "returns.orkestDispatch.cancelPendingStart",
+      "$ref": "#/$defs/Dispatch"
+    },
+    "returns.orkestDispatch.previewApprovalBatch": {
+      "title": "returns.orkestDispatch.previewApprovalBatch",
+      "$ref": "#/$defs/ApprovalBatchPreview"
+    },
+    "returns.orkestDispatch.send": {
+      "title": "returns.orkestDispatch.send",
+      "type": "object",
+      "properties": {
+        "dispatches": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Dispatch"
+          }
+        },
+        "message": {
+          "$ref": "#/$defs/RoomMessage"
+        },
+        "ok": {
+          "const": true
+        },
+        "steers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SteerRegistration"
+          }
+        }
+      },
+      "required": [
+        "dispatches",
+        "message",
+        "ok",
+        "steers"
+      ]
+    },
+    "returns.orkestDispatch.startTask": {
+      "title": "returns.orkestDispatch.startTask",
+      "type": "object",
+      "properties": {
+        "dispatches": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Dispatch"
+          }
+        },
+        "message": {
+          "$ref": "#/$defs/RoomMessage"
+        },
+        "ok": {
+          "const": true
+        },
+        "room": {
+          "$ref": "#/$defs/Room"
+        },
+        "task": {
+          "$ref": "#/$defs/Task"
+        }
+      },
+      "required": [
+        "dispatches",
+        "message",
+        "ok",
+        "room",
+        "task"
+      ]
+    },
+    "returns.orkestProjection.actionInbox": {
+      "title": "returns.orkestProjection.actionInbox",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ActionInboxEntry"
+      }
+    },
+    "returns.orkestProjection.coreFacts": {
+      "title": "returns.orkestProjection.coreFacts",
+      "$ref": "#/$defs/CoreFacts"
+    },
+    "returns.orkestProjection.executionAnswer": {
+      "title": "returns.orkestProjection.executionAnswer",
+      "$ref": "#/$defs/ExecutionAnswer"
+    },
+    "returns.orkestProjection.executionEvents": {
+      "title": "returns.orkestProjection.executionEvents",
+      "$ref": "#/$defs/ExecutionStreamItem"
+    },
+    "returns.orkestProjection.memberSessionIds": {
+      "title": "returns.orkestProjection.memberSessionIds",
+      "type": "object",
+      "properties": {
+        "ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "ids"
+      ]
+    },
+    "returns.orkestProjection.nativeCreatedAt": {
+      "title": "returns.orkestProjection.nativeCreatedAt",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "createdAt": {
+            "type": "number"
+          },
+          "sessionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId"
+        ]
+      }
+    },
+    "returns.orkestProjection.runtimeView": {
+      "title": "returns.orkestProjection.runtimeView",
+      "$ref": "#/$defs/RuntimeView"
+    },
+    "returns.orkestProjection.startOptions": {
+      "title": "returns.orkestProjection.startOptions",
+      "$ref": "#/$defs/StartOptions"
+    },
+    "returns.orkestProjection.watchActionInbox": {
+      "title": "returns.orkestProjection.watchActionInbox",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ActionInboxEntry"
+      }
+    },
+    "returns.orkestProjection.watchRoom": {
+      "title": "returns.orkestProjection.watchRoom",
+      "$ref": "#/$defs/RoomView"
+    },
+    "returns.orkestProjection.watchRoomList": {
+      "title": "returns.orkestProjection.watchRoomList",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RoomListRow"
+      }
+    },
+    "returns.orkestProjection.watchRuntime": {
+      "title": "returns.orkestProjection.watchRuntime",
+      "$ref": "#/$defs/RuntimeView"
+    },
+    "returns.orkestProjection.watchTaskList": {
+      "title": "returns.orkestProjection.watchTaskList",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/TaskListRow"
+      }
+    },
+    "returns.orkestProjects.listProjectDir": {
+      "title": "returns.orkestProjects.listProjectDir",
+      "$ref": "#/$defs/ProjectDirListing"
+    },
+    "returns.orkestProjects.listProjects": {
+      "title": "returns.orkestProjects.listProjects",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ProjectView"
+      }
+    },
+    "returns.orkestProjects.listRepos": {
+      "title": "returns.orkestProjects.listRepos",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ProjectRepoView"
+      }
+    },
+    "returns.orkestProjects.projectFileDiff": {
+      "title": "returns.orkestProjects.projectFileDiff",
+      "$ref": "#/$defs/ProjectFileDiffView"
+    },
+    "returns.orkestProjects.projectGitStatus": {
+      "title": "returns.orkestProjects.projectGitStatus",
+      "$ref": "#/$defs/ProjectGitStatus"
+    },
+    "returns.orkestProjects.readProjectFile": {
+      "title": "returns.orkestProjects.readProjectFile",
+      "$ref": "#/$defs/ProjectFileContent"
+    },
+    "returns.orkestRooms.archiveRoom": {
+      "title": "returns.orkestRooms.archiveRoom",
+      "$ref": "#/$defs/Room"
+    },
+    "returns.orkestRooms.previewWindDown": {
+      "title": "returns.orkestRooms.previewWindDown",
+      "$ref": "#/$defs/WindDownPreview"
+    },
+    "returns.orkestRooms.renameRoom": {
+      "title": "returns.orkestRooms.renameRoom",
+      "$ref": "#/$defs/Room"
+    },
+    "returns.orkestRooms.restoreRoom": {
+      "title": "returns.orkestRooms.restoreRoom",
+      "$ref": "#/$defs/Room"
+    },
+    "returns.orkestRooms.setPinned": {
+      "title": "returns.orkestRooms.setPinned",
+      "$ref": "#/$defs/Room"
+    },
+    "returns.orkestRooms.startRoom": {
+      "title": "returns.orkestRooms.startRoom",
+      "type": "object",
+      "properties": {
+        "room": {
+          "$ref": "#/$defs/Room"
+        },
+        "send": {
+          "$ref": "#/$defs/SendResult"
+        }
+      },
+      "required": [
+        "room",
+        "send"
+      ]
+    },
+    "returns.orkestTasks.archiveTask": {
+      "title": "returns.orkestTasks.archiveTask",
+      "$ref": "#/$defs/Task"
+    },
+    "returns.orkestTasks.restoreTask": {
+      "title": "returns.orkestTasks.restoreTask",
+      "$ref": "#/$defs/Task"
+    },
+    "returns.orkestTasks.setFlags": {
+      "title": "returns.orkestTasks.setFlags",
+      "$ref": "#/$defs/Task"
+    },
+    "returns.orkestTasks.setTitle": {
+      "title": "returns.orkestTasks.setTitle",
+      "$ref": "#/$defs/Task"
+    }
+  }
+}

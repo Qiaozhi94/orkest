@@ -1,0 +1,7 @@
+# F047 FR-001：@qiaozhi/orkest-executor-agy 的 bundle 层——以 bundle 层装入后，这一行在 dsh 插件面板里按包列出、可整包启停，
+# 配置可经 dsh 设置写进 profile 用户层（同 executor-opencode）。清单与行以 bundle/optional-bundles.json 为准
+# （executor-shared/tests/bundle-manifest.test.ts 锁定）。
+
+- insert:
+    - id: orkest-executor-agy
+      name: '@qiaozhi/orkest-executor-agy'

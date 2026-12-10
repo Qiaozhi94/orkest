@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "types": ["node"],
+    "lib": ["ES2023", "DOM"],
+    "paths": { "@deepseek-ai/dsh-typert-protocol": ["../typert-protocol-types/src/index.ts"] }
+  },
+  "include": ["src/**/*.ts"],
+  // 浏览器半边（含本包生成的 ./remote）不进 Typert 生成器的分析：干净检出里 ./remote 还不存在；根 typecheck 在构建后检查它。
+  "exclude": ["src/client/**"]
+}

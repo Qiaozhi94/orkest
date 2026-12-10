@@ -1,0 +1,49 @@
+{
+  "contract": "ApprovalCardInfo",
+  "schema": "../schema.json#/$defs/ApprovalCardInfo",
+  "producer": "orkestDispatch.approvalCardInfo",
+  "samples": [
+    {
+      "label": "rA1",
+      "value": {
+        "ok": true,
+        "askReason": "no_rule",
+        "subject": {
+          "tool": "Bash",
+          "call_id": "call-test",
+          "command": "npm test",
+          "cwd": "/fixture/demo-repo",
+          "cwd_source": "reported"
+        },
+        "rememberCandidates": [
+          {
+            "tool": "Bash",
+            "pattern": "npm test *"
+          }
+        ],
+        "tier": "standard",
+        "hideGrantDispatch": false,
+        "hideUpgrade": false
+      },
+      "mutations": {
+        "dropRequired": [
+          "/ok",
+          "/askReason",
+          "/subject/tool",
+          "/subject/cwd_source",
+          "/rememberCandidates",
+          "/rememberCandidates/0/tool",
+          "/rememberCandidates/0/pattern",
+          "/tier",
+          "/hideGrantDispatch",
+          "/hideUpgrade"
+        ],
+        "unknownEnum": [
+          "/askReason",
+          "/subject/cwd_source",
+          "/tier"
+        ]
+      }
+    }
+  ]
+}

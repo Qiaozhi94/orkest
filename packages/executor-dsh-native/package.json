@@ -1,0 +1,25 @@
+{
+  "name": "@qiaozhi/orkest-executor-dsh-native",
+  "version": "0.0.0",
+  "description": "Orkest executor plugin for dsh-native members (F041): drives `dsh --profile orkest-member-<owner>` (the dsh ACP app in an Orkest-owned private profile) through executor-acp — dsh entry discovery, private profile, model catalog from the ACP config options, launch plan; process only via ctx.subprocess",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src",
+    "expected-rows.json"
+  ],
+  "dependencies": {
+    "@deepseek-ai/schemastery": "3.19.0",
+    "@qiaozhi/orkest-cli-detection": "workspace:^",
+    "@qiaozhi/orkest-contracts": "workspace:^",
+    "@qiaozhi/orkest-executor-acp": "workspace:^",
+    "@qiaozhi/orkest-runner-local": "workspace:^",
+    "yaml": "2.9.1"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "4.1.0"
+  }
+}

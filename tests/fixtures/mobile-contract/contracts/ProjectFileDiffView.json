@@ -1,0 +1,55 @@
+{
+  "contract": "ProjectFileDiffView",
+  "schema": "../schema.json#/$defs/ProjectFileDiffView",
+  "producer": "orkestProjects.projectFileDiff",
+  "samples": [
+    {
+      "label": "README.md 修改",
+      "value": {
+        "lines": [
+          {
+            "kind": "mod",
+            "line": 3,
+            "before": "安装："
+          }
+        ],
+        "deletions": []
+      },
+      "mutations": {
+        "dropRequired": [
+          "/lines",
+          "/lines/0/kind",
+          "/lines/0/line",
+          "/lines/0/before",
+          "/deletions"
+        ],
+        "unknownEnum": [
+          "/lines/0/kind"
+        ]
+      }
+    },
+    {
+      "label": "notes.md 未跟踪",
+      "value": {
+        "lines": [
+          {
+            "kind": "add",
+            "line": 1
+          }
+        ],
+        "deletions": []
+      },
+      "mutations": {
+        "dropRequired": [
+          "/lines",
+          "/lines/0/kind",
+          "/lines/0/line",
+          "/deletions"
+        ],
+        "unknownEnum": [
+          "/lines/0/kind"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+[
+ {
+  "initialize": {
+   "mcpCapabilities": {
+    "http": true
+   },
+   "promptCapabilities": {
+    "image": false,
+    "audio": false,
+    "embeddedContext": false
+   },
+   "sessionCapabilities": {
+    "close": {},
+    "list": {},
+    "resume": {}
+   }
+  }
+ },
+ {
+  "op": "resume",
+  "sessionId": "4a10edd3-2546-4890-b192-b64a07f97be4",
+  "ok": true
+ },
+ {
+  "op": "prompt",
+  "text": "RECALL? after resume in a new process",
+  "result": {
+   "stopReason": "end_turn"
+  },
+  "events": [
+   {
+    "text": "REMEMBERED"
+   },
+   {
+    "usage_update": {
+     "used": 3482,
+     "size": 65536
+    }
+   }
+  ]
+ },
+ {
+  "op": "prompt",
+  "text": "CALL ^bash$ {\"description\":\"tier check\",\"command\":\"echo tier-check\"}",
+  "result": {
+   "stopReason": "end_turn"
+  },
+  "events": [
+   {
+    "usage_update": {
+     "used": 3530,
+     "size": 65536
+    }
+   },
+   {
+    "tool_call": "bash",
+    "toolCallId": "call_1794281139738",
+    "status": "in_progress",
+    "rawInput": {
+     "description": "tier check",
+     "command": "echo tier-check"
+    }
+   },
+   {
+    "permission": "(no title)",
+    "toolCallId": "call_1794281139738",
+    "options": [
+     "allow_once",
+     "reject_once"
+    ]
+   },
+   {
+    "tool_call_update": "call_1794281139738",
+    "status": "completed",
+    "text": "tier-check\n"
+   },
+   {
+    "text": "DONE_AFTER_TOOL"
+   },
+   {
+    "usage_update": {
+     "used": 3553,
+     "size": 65536
+    }
+   }
+  ]
+ },
+ {
+  "op": "close",
+  "r": "ok"
+ }
+]

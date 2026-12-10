@@ -1,0 +1,30 @@
+{
+  "name": "@qiaozhi/orkest-executor-agy",
+  "version": "0.0.0",
+  "description": "Orkest executor plugin for agy (Google Antigravity CLI, ACP family): the agy profile — private --gemini-dir launch with content verification, read-only sign-in / subscription / model-effort probing, mode = default approvals with forbidden sub-agent and scheduled tools and a strict-tier runtime gate — on top of executor-acp",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  },
+  "files": [
+    "src",
+    "cordis.patch.yml"
+  ],
+  "dependencies": {
+    "@deepseek-ai/schemastery": "3.19.0",
+    "@qiaozhi/orkest-cli-detection": "workspace:^",
+    "@qiaozhi/orkest-contracts": "workspace:^",
+    "@qiaozhi/orkest-executor-acp": "workspace:^",
+    "@qiaozhi/orkest-runner-local": "workspace:^"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "4.1.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

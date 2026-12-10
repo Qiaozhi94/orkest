@@ -1,0 +1,58 @@
+# The @qiaozhi/orkest-core bundle patch: the Orkest Core set applied as ONE
+# insert layer over a base-backed profile.
+#
+# Core is a non-splittable minimum (ADR-0006), so its rows ship as one layer
+# rather than as separately installable plugins. Since F041 (design §2.4) the
+# executor shared layer (runner-local + executor-shared) and the dsh-native
+# member executor are part of Core: installing Core alone can dispatch work to
+# dsh-native members, and core-service's `orkestExecutors` / `orkestRuntimes`
+# come from this layer. The other executors (Codex / Claude Code / OpenCode /
+# zcode) stay optional bundles (bundle/optional-bundles.json).
+#
+# Row order carries no load semantics (activation is service-availability
+# driven); the grouping below is for readers.
+#
+# Only rows whose package exists AND is built are listed here — an entry for an
+# unbuilt package would fail profile boot (F001 T014).
+#
+# Entries that run executor-shared rows must also append
+# packages/executor-shared/startup-gate.patch.yml (silent-failure #29); they
+# detect it by the `orkest-executor-shared` row in `--dump-config`, not by a
+# node_modules path (the package is reachable only through this bundle).
+
+- insert:
+    # Core storage: the `orkest_core` storage domain (orkestCoreStorage).
+    # `core-domain` is a library, not a row.
+    - id: orkest-core-storage
+      name: '@qiaozhi/orkest-core-storage'
+    # Core services: Task / Room / Dispatch / projection + the Typert Remote
+    # facades the workbench talks to (browser half mounts them).
+    - id: orkest-core-service
+      name: '@qiaozhi/orkest-core-service'
+    # Core UI: the browser half takes over the layout `sidebar` slot and
+    # registers the Orkest `main` keyed panel; the host half emits the
+    # activation log line.
+    - id: orkest-core-ui
+      name: '@qiaozhi/orkest-core-ui'
+    # Executor shared layer (F002; joined Core in F041): the local runner
+    # (`orkestRunner`, processes only via ctx.subprocess) and the executor
+    # service / registry / takeover (`orkestExecutors`, `orkestRuntimes`).
+    - id: orkest-runner-local
+      name: '@qiaozhi/orkest-runner-local'
+    - id: orkest-executor-shared
+      name: '@qiaozhi/orkest-executor-shared'
+    # dsh-native member executor (F041): `dsh --profile orkest-member-<owner>`
+    # as an ACP child process; unavailable (with a reason) until its private
+    # profile passes the isolation check.
+    - id: orkest-executor-dsh-native
+      name: '@qiaozhi/orkest-executor-dsh-native'
+
+# Remove the shipped sidebar shell (dsh-web-app row `ui-sidebar`). Orkest's
+# Core UI row occupies the layout `sidebar` single slot and re-declares the
+# seats it renders (`sidebar.settings`, `sidebar.workspaces`); leaving the
+# shipped occupant mounted would both contend for the single slot and keep
+# those seats declared by ui-sidebar, so the later bundle layer disables it.
+# `disabled: true` is the patch dialect's removal mechanism: the loader skips
+# disabled rows and reads child slots as undeclared.
+- id: ui-sidebar
+  disabled: true

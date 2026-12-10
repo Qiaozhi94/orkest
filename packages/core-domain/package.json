@@ -1,0 +1,16 @@
+{
+  "name": "@qiaozhi/orkest-core-domain",
+  "version": "0.0.0",
+  "description": "Orkest Core domain: Task / Room / Dispatch / ExecutionRef types, state machines and projection rules (pure functions, no host dependency, no IO)",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "dependencies": {
+    "@qiaozhi/orkest-contracts": "workspace:^"
+  }
+}

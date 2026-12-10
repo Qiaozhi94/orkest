@@ -1,0 +1,79 @@
+{
+  "contract": "Rejection",
+  "schema": "../schema.json#/$defs/Rejection",
+  "producer": "各方法的结构化拒绝",
+  "samples": [
+    {
+      "label": "listProjectDir：项目不存在",
+      "value": {
+        "ok": false,
+        "code": "project_not_found",
+        "message": "项目不存在"
+      },
+      "mutations": {
+        "dropRequired": [
+          "/ok",
+          "/code",
+          "/message"
+        ],
+        "unknownEnum": [
+          "/code"
+        ]
+      }
+    },
+    {
+      "label": "approvalCardInfo：执行不存在",
+      "value": {
+        "ok": false,
+        "code": "execution_unknown",
+        "message": "执行不存在：exe_missing"
+      },
+      "mutations": {
+        "dropRequired": [
+          "/ok",
+          "/code",
+          "/message"
+        ],
+        "unknownEnum": [
+          "/code"
+        ]
+      }
+    },
+    {
+      "label": "answerApproval：不在待答",
+      "value": {
+        "ok": false,
+        "code": "approval_not_pending",
+        "message": "该请求已过期或已被应答：这次执行没有这条待应答的审批"
+      },
+      "mutations": {
+        "dropRequired": [
+          "/ok",
+          "/code",
+          "/message"
+        ],
+        "unknownEnum": [
+          "/code"
+        ]
+      }
+    },
+    {
+      "label": "readProjectFile：越出项目根",
+      "value": {
+        "ok": false,
+        "code": "path_outside_root",
+        "message": "这个路径不在项目目录内，或不提供查看"
+      },
+      "mutations": {
+        "dropRequired": [
+          "/ok",
+          "/code",
+          "/message"
+        ],
+        "unknownEnum": [
+          "/code"
+        ]
+      }
+    }
+  ]
+}

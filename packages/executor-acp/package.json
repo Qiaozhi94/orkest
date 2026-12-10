@@ -1,0 +1,19 @@
+{
+  "name": "@qiaozhi/orkest-executor-acp",
+  "version": "0.0.0",
+  "description": "Orkest ACP protocol-family layer (library, no apply): stdio JSON-RPC via @agentclientprotocol/sdk, session/update → ExecutorEvent mapping, approvals, host-tool callbacks, takeover and redaction; agent specifics live in executor plugins' profiles",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "dependencies": {
+    "@agentclientprotocol/sdk": "1.4.0",
+    "@qiaozhi/orkest-contracts": "workspace:^",
+    "@qiaozhi/orkest-host-tools-stub": "workspace:^",
+    "zod": "^4.4.3"
+  }
+}

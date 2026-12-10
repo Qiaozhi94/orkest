@@ -1,0 +1,213 @@
+[
+  {
+    "file": "sessions/--tmp-orkest-e2e-VVE2z3-workspace--/ses_692ca4d40ecaabccede61a89c3aa13fd579237158ff7acb6e71f5740b7a5a31b/session.v4.jsonl.zstd",
+    "header": {
+      "type": "session",
+      "version": 4,
+      "id": "ses_692ca4d40ecaabccede61a89c3aa13fd579237158ff7acb6e71f5740b7a5a31b",
+      "createdAt": 1791557044755,
+      "cwd": "/tmp/orkest-e2e-VVE2z3/workspace",
+      "isSeeded": false,
+      "delegationDepth": 0
+    },
+    "eventTypes": [
+      "session",
+      "permission/preset",
+      "sandbox/mode",
+      "approval/policy",
+      "user/message",
+      "turn/start",
+      "step/start",
+      "session/title",
+      "assistant/message",
+      "tool/call",
+      "tool/result",
+      "step/end",
+      "turn/end"
+    ],
+    "rpcIds": [
+      "exe_3556a9cd75715e7a172ce33c99c1c2f8b3e981ee26753fa6f9eb001a8ddf6ed2"
+    ],
+    "toolEvents": [
+      {
+        "seq": 8,
+        "type": "tool/call",
+        "data": {
+          "turn": 1,
+          "step": 1,
+          "callId": "exec-8d7d4a50-00a3-43c7-803a-f78b0adf3b9a",
+          "name": "exec_command",
+          "arguments": "{\"command\":\"/bin/bash -lc 'echo probe-ok-7f3a'\",\"cwd\":\"/tmp/orkest-e2e-VVE2z3/workspace\",\"actions\":[\"echo probe-ok-7f3a\"]}"
+        }
+      },
+      {
+        "seq": 9,
+        "type": "tool/result",
+        "data": {
+          "turn": 1,
+          "step": 1,
+          "message": {
+            "id": "ses_692ca4d40ecaabccede61a89c3aa13fd579237158ff7acb6e71f5740b7a5a31b-tool-1-1-3",
+            "role": "tool",
+            "source": {
+              "kind": "tool",
+              "callId": "exec-8d7d4a50-00a3-43c7-803a-f78b0adf3b9a"
+            },
+            "toolCallId": "exec-8d7d4a50-00a3-43c7-803a-f78b0adf3b9a",
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"aggregatedOutput\":\"probe-ok-7f3a\\n\",\"exitCode\":0,\"status\":\"completed\"}"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "seq": 11,
+        "type": "tool/call",
+        "data": {
+          "turn": 1,
+          "step": 1,
+          "callId": "exec-9eb56c3d-3266-4531-b86a-af9fe95de9b5",
+          "name": "exec_command",
+          "arguments": "{\"command\":\"/bin/bash -lc \\\"sh -c 'echo probe-fail-7f3a >&2; exit 3'\\\"\",\"cwd\":\"/tmp/orkest-e2e-VVE2z3/workspace\",\"actions\":[\"sh -c 'echo probe-fail-7f3a >&2; exit 3'\"]}"
+        }
+      },
+      {
+        "seq": 12,
+        "type": "tool/result",
+        "data": {
+          "turn": 1,
+          "step": 1,
+          "message": {
+            "id": "ses_692ca4d40ecaabccede61a89c3aa13fd579237158ff7acb6e71f5740b7a5a31b-tool-1-1-5",
+            "role": "tool",
+            "source": {
+              "kind": "tool",
+              "callId": "exec-9eb56c3d-3266-4531-b86a-af9fe95de9b5"
+            },
+            "toolCallId": "exec-9eb56c3d-3266-4531-b86a-af9fe95de9b5",
+            "isError": true,
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"aggregatedOutput\":\"probe-fail-7f3a\\n\",\"exitCode\":3,\"status\":\"failed\"}"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "seq": 14,
+        "type": "tool/call",
+        "data": {
+          "turn": 1,
+          "step": 1,
+          "callId": "exec-7ccf1287-6b3e-4ebf-b174-46960bb3254c",
+          "name": "exec_command",
+          "arguments": "{\"command\":\"/bin/bash -lc 'touch probe-denied-7f3a.txt'\",\"cwd\":\"/tmp/orkest-e2e-VVE2z3/workspace\",\"actions\":[\"touch probe-denied-7f3a.txt\"]}"
+        }
+      },
+      {
+        "seq": 15,
+        "type": "tool/result",
+        "data": {
+          "turn": 1,
+          "step": 1,
+          "message": {
+            "id": "ses_692ca4d40ecaabccede61a89c3aa13fd579237158ff7acb6e71f5740b7a5a31b-tool-1-1-7",
+            "role": "tool",
+            "source": {
+              "kind": "tool",
+              "callId": "exec-7ccf1287-6b3e-4ebf-b174-46960bb3254c"
+            },
+            "toolCallId": "exec-7ccf1287-6b3e-4ebf-b174-46960bb3254c",
+            "isError": true,
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"aggregatedOutput\":null,\"exitCode\":null,\"status\":\"declined\"}"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "seq": 17,
+        "type": "tool/call",
+        "data": {
+          "turn": 1,
+          "step": 1,
+          "callId": "exec-7a9a2721-768e-492a-897c-05188e03b37d",
+          "name": "handoff",
+          "arguments": "{\"action\":\"done\",\"reason\":\"Three commands attempted in order: first exited 0, second exited 3 as expected, third was denied. No retry or alternative attempted.\"}"
+        }
+      },
+      {
+        "seq": 18,
+        "type": "tool/result",
+        "data": {
+          "turn": 1,
+          "step": 1,
+          "message": {
+            "id": "ses_692ca4d40ecaabccede61a89c3aa13fd579237158ff7acb6e71f5740b7a5a31b-tool-1-1-9",
+            "role": "tool",
+            "source": {
+              "kind": "tool",
+              "callId": "exec-7a9a2721-768e-492a-897c-05188e03b37d"
+            },
+            "toolCallId": "exec-7a9a2721-768e-492a-897c-05188e03b37d",
+            "isError": true,
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"status\":\"failed\"}"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "derived": [
+      {
+        "rpcId": "exe_3556a9cd75715e7a172ce33c99c1c2f8b3e981ee26753fa6f9eb001a8ddf6ed2",
+        "found": true,
+        "calls": [
+          {
+            "callId": "exec-8d7d4a50-00a3-43c7-803a-f78b0adf3b9a",
+            "name": "exec_command",
+            "argumentsText": "{\"command\":\"/bin/bash -lc 'echo probe-ok-7f3a'\",\"cwd\":\"/tmp/orkest-e2e-VVE2z3/workspace\",\"actions\":[\"echo probe-ok-7f3a\"]}",
+            "hasSupplement": false,
+            "result": "executed",
+            "resultText": "{\"aggregatedOutput\":\"probe-ok-7f3a\\n\",\"exitCode\":0,\"status\":\"completed\"}"
+          },
+          {
+            "callId": "exec-9eb56c3d-3266-4531-b86a-af9fe95de9b5",
+            "name": "exec_command",
+            "argumentsText": "{\"command\":\"/bin/bash -lc \\\"sh -c 'echo probe-fail-7f3a >&2; exit 3'\\\"\",\"cwd\":\"/tmp/orkest-e2e-VVE2z3/workspace\",\"actions\":[\"sh -c 'echo probe-fail-7f3a >&2; exit 3'\"]}",
+            "hasSupplement": false,
+            "result": "unsuccessful",
+            "resultText": "{\"aggregatedOutput\":\"probe-fail-7f3a\\n\",\"exitCode\":3,\"status\":\"failed\"}"
+          },
+          {
+            "callId": "exec-7ccf1287-6b3e-4ebf-b174-46960bb3254c",
+            "name": "exec_command",
+            "argumentsText": "{\"command\":\"/bin/bash -lc 'touch probe-denied-7f3a.txt'\",\"cwd\":\"/tmp/orkest-e2e-VVE2z3/workspace\",\"actions\":[\"touch probe-denied-7f3a.txt\"]}",
+            "hasSupplement": false,
+            "result": "unsuccessful",
+            "resultText": "{\"aggregatedOutput\":null,\"exitCode\":null,\"status\":\"declined\"}"
+          },
+          {
+            "callId": "exec-7a9a2721-768e-492a-897c-05188e03b37d",
+            "name": "handoff",
+            "argumentsText": "{\"action\":\"done\",\"reason\":\"Three commands attempted in order: first exited 0, second exited 3 as expected, third was denied. No retry or alternative attempted.\"}",
+            "hasSupplement": false,
+            "result": "unsuccessful",
+            "resultText": "{\"status\":\"failed\"}"
+          }
+        ]
+      }
+    ]
+  }
+]

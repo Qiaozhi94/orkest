@@ -1,0 +1,17 @@
+{
+  "name": "@qiaozhi/orkest-contracts",
+  "version": "0.0.0",
+  "description": "Orkest executor contracts: unified ExecutorEvent stream, ExecutorDescriptor & capability vocabulary, failure classes, combo ref/label (pure types and functions only)",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./client": "./src/client.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "devDependencies": {
+    "@deepseek-ai/dsh-client-ui-slots": "0.2.2-rc.5"
+  }
+}

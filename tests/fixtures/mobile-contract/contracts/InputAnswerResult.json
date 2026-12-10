@@ -1,0 +1,47 @@
+{
+  "contract": "InputAnswerResult",
+  "schema": "../schema.json#/$defs/InputAnswerResult",
+  "producer": "orkestDispatch.answerInput",
+  "samples": [
+    {
+      "label": "作答",
+      "value": {
+        "ok": true,
+        "operationId": "opi_a614ca03b510678b341a837395b679c033ae0b7f91c0515234d5dc5ee0391cbd",
+        "action": "accept",
+        "repeated": false
+      },
+      "mutations": {
+        "dropRequired": [
+          "/ok",
+          "/operationId",
+          "/action",
+          "/repeated"
+        ],
+        "unknownEnum": [
+          "/action"
+        ]
+      }
+    },
+    {
+      "label": "重复作答（本次未生效）",
+      "value": {
+        "ok": true,
+        "operationId": "opi_a614ca03b510678b341a837395b679c033ae0b7f91c0515234d5dc5ee0391cbd",
+        "action": "accept",
+        "repeated": true
+      },
+      "mutations": {
+        "dropRequired": [
+          "/ok",
+          "/operationId",
+          "/action",
+          "/repeated"
+        ],
+        "unknownEnum": [
+          "/action"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "contract": "RoomListRow",
+  "schema": "../schema.json#/$defs/RoomListRow",
+  "producer": "orkestProjection.watchRoomList（数组元素）",
+  "samples": [
+    {
+      "label": "@Claude 帮我看看这个报错",
+      "value": {
+        "roomId": "rom_edb70e5aad0b65d48ad564ea6883ec0e24a70b546d536845db76524f31fc8dac",
+        "title": "@Claude 帮我看看这个报错",
+        "state": "active",
+        "createdAt": "2026-09-23T10:04:01.000Z",
+        "lastActivityAt": "2026-09-23T10:04:01.000Z",
+        "lastCombo": {
+          "comboRef": "claude-code//m1/",
+          "label": "Claude Code · m1"
+        },
+        "inFlight": true,
+        "pinned": true,
+        "approvalTier": "strict"
+      },
+      "mutations": {
+        "dropRequired": [
+          "/roomId",
+          "/title",
+          "/state",
+          "/createdAt",
+          "/lastActivityAt",
+          "/lastCombo/comboRef",
+          "/lastCombo/label",
+          "/inFlight",
+          "/pinned"
+        ],
+        "unknownEnum": [
+          "/state",
+          "/approvalTier"
+        ]
+      }
+    },
+    {
+      "label": "旧的调研",
+      "value": {
+        "roomId": "rom_8b536aa3e90b3ff626ebdb0c240268345e8cbb6fb0efcaf9bffacbbd58303f7f",
+        "title": "旧的调研",
+        "state": "ended",
+        "endReason": "task_lifecycle",
+        "createdAt": "2026-09-23T10:03:01.000Z",
+        "lastActivityAt": "2026-09-23T10:03:01.000Z",
+        "inFlight": false,
+        "taskId": "tsk_d660039987266f9713d168bb4c80807510b7d73e4d6aa87de5b4e2bb00d65444",
+        "taskTitle": "旧的调研",
+        "taskLifecycle": "archived",
+        "taskApprovalTier": "standard",
+        "pinned": false
+      },
+      "mutations": {
+        "dropRequired": [
+          "/roomId",
+          "/title",
+          "/state",
+          "/createdAt",
+          "/lastActivityAt",
+          "/inFlight",
+          "/pinned"
+        ],
+        "unknownEnum": [
+          "/state",
+          "/endReason",
+          "/taskLifecycle",
+          "/taskApprovalTier"
+        ]
+      }
+    },
+    {
+      "label": "整理发布清单",
+      "value": {
+        "roomId": "rom_e3d8beaff968cef37abb12eb33571a019dfa9c2b3ad46545e8f8059adf838186",
+        "title": "整理发布清单",
+        "state": "active",
+        "createdAt": "2026-09-23T10:02:01.000Z",
+        "lastActivityAt": "2026-09-23T10:02:01.000Z",
+        "inFlight": false,
+        "taskId": "tsk_e325b2d22c4f9cf0e7a8edd1d4c2d66848b48539f36b9a29bb784231e0b38898",
+        "taskTitle": "整理发布清单",
+        "taskLifecycle": "open",
+        "taskApprovalTier": "standard",
+        "pinned": false
+      },
+      "mutations": {
+        "dropRequired": [
+          "/roomId",
+          "/title",
+          "/state",
+          "/createdAt",
+          "/lastActivityAt",
+          "/inFlight",
+          "/pinned"
+        ],
+        "unknownEnum": [
+          "/state",
+          "/taskLifecycle",
+          "/taskApprovalTier"
+        ]
+      }
+    },
+    {
+      "label": "给缓存层补单测",
+      "value": {
+        "roomId": "rom_7398a1a17d3f855d4c15d54fc5594d41670a5ee4543a1750f01e7fcdea2cb570",
+        "title": "给缓存层补单测",
+        "state": "active",
+        "createdAt": "2026-09-23T10:01:00.000Z",
+        "lastActivityAt": "2026-09-23T10:01:01.000Z",
+        "lastCombo": {
+          "comboRef": "claude-code//m1/",
+          "label": "Claude Code · m1"
+        },
+        "inFlight": true,
+        "taskId": "tsk_fd17e9e6e5e74a4afd11f616ac2ad278961552640de00e01ceb876fcfb7c0711",
+        "taskTitle": "给缓存层补单测",
+        "taskLifecycle": "open",
+        "taskApprovalTier": "standard",
+        "projectId": "prj_1aaba93411fde68e495b29838e36ccd0a64a5da2560fa3557dd6718c3af65803",
+        "projectTitle": "示例项目",
+        "pinned": false
+      },
+      "mutations": {
+        "dropRequired": [
+          "/roomId",
+          "/title",
+          "/state",
+          "/createdAt",
+          "/lastActivityAt",
+          "/lastCombo/comboRef",
+          "/lastCombo/label",
+          "/inFlight",
+          "/pinned"
+        ],
+        "unknownEnum": [
+          "/state",
+          "/taskLifecycle",
+          "/taskApprovalTier"
+        ]
+      }
+    }
+  ]
+}

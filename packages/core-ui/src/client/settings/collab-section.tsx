@@ -11,7 +11,7 @@ import type { ApprovalTier, ComboOption } from '@qiaozhi/orkest-core-service/typ
 
 import type { CoreConnection } from '../connection.ts'
 import { muted, stateBox } from '../views/styles.ts'
-import { COLLAB_COPY, COLLAB_NS, carrierOptionsOf, carrierWriteOf, collabValuesOf, prefixWriteOf, tierOptionsOf, tierWriteOf } from './collab-model.ts'
+import { COLLAB_COPY, COLLAB_NS, carrierOptionsOf, carrierWriteOf, collabValuesOf, prefixWriteOf, showTaskKeyOf, tierOptionsOf, tierWriteOf } from './collab-model.ts'
 import { FieldRow, selectStyle, useFieldWrite } from './field-row.tsx'
 import type { ConfigFormsLike, SettingsWriteDeps } from './settings-host.ts'
 
@@ -45,6 +45,7 @@ export function collabSectionOf(deps: CollabSectionDeps): (props: { close?: () =
     latest.current = values.keyPrefix
     useEffect(() => { setPrefix(values.keyPrefix) }, [values.keyPrefix])
     const prefixWrite = useFieldWrite(deps.write)
+    const showKeyWrite = useFieldWrite(deps.write)
     const tierWrite = useFieldWrite(deps.write)
     const carrierWrite = useFieldWrite(deps.write)
     // 下拉框改动后先显示新值，写入结束交回生效值（成功由镜像接住，失败已重读）。
@@ -61,6 +62,10 @@ export function collabSectionOf(deps: CollabSectionDeps): (props: { close?: () =
     }
     return (
       <div data-settings-collab="ready" style={{ display: 'flex', flexDirection: 'column', padding: '0 4px' }}>
+        <FieldRow id="show-key" label={COLLAB_COPY.showKeyLabel} effect="控制任务列表和标题中的编号显示" status={showKeyWrite.status}>
+          <input type="checkbox" id="orkest-settings-show-key" data-settings-input="show-key" checked={showTaskKeyOf(snap.value)} disabled={disabled}
+            onChange={e => { void showKeyWrite.run({ ns: COLLAB_NS, path: ['tasks', 'showKey'], value: e.target.checked, revision: snap.revision }) }} />
+        </FieldRow>
         <FieldRow id="key-prefix" label={COLLAB_COPY.prefixLabel} effect={COLLAB_COPY.prefixEffect} status={prefixWrite.status}>
           <Input id="orkest-settings-key-prefix" data-settings-input="key-prefix" value={prefix} disabled={disabled} maxLength={10} spellCheck={false}
             onChange={e => { setPrefix(e.target.value) }} onBlur={onPrefixBlur} onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }} />

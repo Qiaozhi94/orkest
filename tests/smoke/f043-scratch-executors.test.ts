@@ -22,6 +22,7 @@ import { e2eBuildMissing, startDsh } from '../../e2e/support/dsh.ts'
 import type { Dsh } from '../../e2e/support/dsh.ts'
 import { callRemote } from '../../e2e/support/remote.ts'
 import { realClaudeSkip } from '../../e2e/support/real-claude.ts'
+import { smokeCliSkip } from '../../e2e/support/smoke-cli-selection.ts'
 import { SMOKE_DISABLED_REASON, SMOKE_ENABLED } from './f002-harness.ts'
 import { comboOf, runDispatch } from './support/f018-smoke.ts'
 
@@ -93,7 +94,7 @@ before(async () => {
   if (SKIP !== undefined) return
   for (const rel of USER_CONFIGS) shaBefore.set(rel, sha(rel))
   claudeProjectsBefore = new Set(claudeProjectKeys())
-  pluginlessOpencodeConfig()
+  if (smokeCliSkip('opencode') === undefined) pluginlessOpencodeConfig()
   dsh = await startDsh({ executors: 'real', opencode: true, zcode: true })
   browser = await chromium.launch()
   page = await browser.newPage()
@@ -111,7 +112,7 @@ after(async () => {
 }, { timeout: 120_000 })
 
 for (const { id, preferred, resumes } of EXECUTORS) {
-  test(`${id}：无项目任务在自己的草稿目录（非 git、初始为空）首派写文件、续派读回；启动目录不出现文件（AC-009）`, { skip: realClaudeSkip(id) ?? SKIP, timeout: 900_000 }, async (t: TestContext) => {
+  test(`${id}：无项目任务在自己的草稿目录（非 git、初始为空）首派写文件、续派读回；启动目录不出现文件（AC-009）`, { skip: realClaudeSkip(id) ?? smokeCliSkip(id) ?? SKIP, timeout: 900_000 }, async (t: TestContext) => {
     const pg = page as Page
     const comboRef = await comboOf(pg, id, preferred)
     if (comboRef === undefined) { t.skip(`${id} 没有可用组合（未安装 / 未登录 / 隔离预检不过）：跳过，不计为通过`); return }

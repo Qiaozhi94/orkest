@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 
 import type { Page } from 'playwright'
 
-import { lastDispatch, newTask, send, SKIP, useEnv, openThreadMenu } from './support/orkest.ts'
+import { fillRecommendation, lastDispatch, newTask, pickMode, send, SKIP, useEnv, openThreadMenu } from './support/orkest.ts'
 import { callRemote } from './support/remote.ts'
 
 const env = useEnv()
@@ -217,19 +217,20 @@ test('BUG-20261012006：会话面里两条待确认推荐，点第二条「放�
   await lastDispatch(page).locator('[data-answer="complete"]').waitFor({ timeout: 30_000 })
   // 两条单独的派工先后发出，各自 `[slow]`（3 秒后才交 handoff）：两条推荐都落在最后一次提交之后，不会被「新提交即过期」冲掉；
   // 不放进同一条消息——同一条消息里的多条建议走并行组仲裁，不会并列成两条成员推荐。
-  // 第二轮起缺省是「实现」，出边只允许交给检视；两位互相推荐（检视推荐给自己会被独立性规则滤掉）。
+  // 显式切为「实现」后两位互相推荐，出边允许交给检视。
+  await pickMode(page, 'implement')
   await send(page, '[slow] 建议一 [handoff:e2e-limited:verify]', ['p:'])
   await page.waitForFunction(() => document.querySelectorAll('[data-dispatch-row]').length === 2, undefined, { timeout: 10_000 })
   await send(page, '[slow] 建议二 [handoff:e2e-full:verify]', ['c:e2e-limited'])
   await page.waitForFunction(() => document.querySelectorAll('[data-recommendation-row][data-state="pending"]').length === 2, undefined, { timeout: 30_000 })
-  const inDraft = page.locator('[data-recommendation-row][data-state="pending"][data-in-draft="true"]')
-  await inDraft.waitFor({ timeout: 10_000 })
-  const first = await inDraft.getAttribute('data-recommendation-row')
-  const other = page.locator('[data-recommendation-row][data-state="pending"]:not([data-in-draft])')
-  const second = await other.getAttribute('data-recommendation-row')
-  assert.ok(first !== null && second !== null && first !== second, '一条在输入框里、另一条不在')
+  const pending = page.locator('[data-recommendation-row][data-state="pending"]')
+  const first = await pending.nth(0).getAttribute('data-recommendation-row')
+  const second = await pending.nth(1).getAttribute('data-recommendation-row')
+  assert.ok(first !== null && second !== null && first !== second)
+  assert.equal(await page.locator('[data-draft-note]').count(), 0, '建议不自动填入')
+  await fillRecommendation(page, first)
   await page.locator(`[data-draft-note="${first}"]`).waitFor({ timeout: 10_000 })
-  await other.locator('button', { hasText: '放进输入框' }).click()
+  await fillRecommendation(page, second)
   // 修复前会话面的 Composer 收不到「放进输入框」请求：草稿关联与行上的「在输入框里」都不变
   await page.locator(`[data-draft-note="${second}"]`).waitFor({ timeout: 10_000 })
   assert.equal(await page.locator(`[data-recommendation-row="${second}"]`).getAttribute('data-in-draft'), 'true', '第二条成为输入框草稿')

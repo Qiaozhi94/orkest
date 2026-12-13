@@ -16,16 +16,19 @@ export function focusComposer(): void {
 
 const ICON: Readonly<Record<string, string>> = { scheduled: '⏱', schedule_postponed: '⏱', schedule_due: '❗' }
 
-export function AttentionRowView({ row, runner }: { row: AttentionRow; runner: ActionRunner | undefined }) {
+export function AttentionRowView({ row, runner, compact = false }: { row: AttentionRow; runner: ActionRunner | undefined; compact?: boolean }) {
   const actions: BarAction[] = row.actions.map(a => (a.action.kind === 'compose'
     ? { label: a.label, local: focusComposer }
     : { label: a.label, action: a.action, primary: a.action.kind === 'confirm' }))
   const scheduleLike = row.code === 'scheduled' || row.code === 'schedule_postponed'
+  const border = row.code === 'scheduled' || row.weak === true || row.completion === true ? T.border2 : T.warn
+  const icon = row.completion === true ? '✓' : row.weak === true ? 'ⓘ' : ICON[row.code] ?? '❗'
   return (
-    <div data-attention-row={row.code} data-source-key={row.sourceKey} data-attention-weak={row.weak === true ? '' : undefined} style={{ border: `1px solid ${T.border}`, borderLeft: `3px solid ${row.code === 'scheduled' || row.weak === true ? T.border2 : T.warn}`, borderRadius: 6, padding: '6px 10px', fontSize: 13 }}>
-      <span>{row.weak === true ? 'ⓘ' : ICON[row.code] ?? '❗'} {row.text}</span>
-      {row.note !== undefined && <span data-attention-note="" style={{ ...muted, marginLeft: 6 }}>{row.note}</span>}
-      <ActionBar intent={`row:${row.sourceKey}`} actions={actions} runner={runner} />
+    <div data-attention-row={row.code} data-source-key={row.sourceKey} data-attention-weak={row.weak === true ? '' : undefined} style={{ border: `1px solid ${T.border}`, borderLeft: `3px solid ${border}`, borderRadius: 6, padding: '6px 10px', fontSize: 13, ...(compact ? { display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' } : {}) }}>
+      <span><span aria-hidden="true">{icon}</span> {row.text}
+        {row.note !== undefined && <span data-attention-note="" style={{ ...muted, marginLeft: 6 }}>{row.note}</span>}
+      </span>
+      <ActionBar intent={`row:${row.sourceKey}`} actions={actions} runner={runner} compact={compact} />
       {scheduleLike && <span data-reserved-slot="" aria-hidden="true" style={{ display: 'none' }} />}
     </div>
   )

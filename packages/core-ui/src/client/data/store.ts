@@ -127,7 +127,10 @@ export function createWorkbenchStore(api: CoreApi, options: StoreOptions = {}): 
     const known = new Set(view.dispatches.map(d => d.dispatch_id))
     set({ room: { status: 'ready', value: view }, optimistic: state.optimistic.filter(d => !known.has(d.dispatch_id)) })
     for (const exec of view.executions) {
-      if (TERMINAL.has(exec.observed_state)) requestAnswer(exec.execution_id)
+      if (TERMINAL.has(exec.observed_state)) {
+        requestAnswer(exec.execution_id)
+        subscribeLive(exec.execution_id, 0, true)
+      }
       else if (exec.observed_state !== 'unknown') subscribeLive(exec.execution_id)
     }
   }
@@ -144,11 +147,12 @@ export function createWorkbenchStore(api: CoreApi, options: StoreOptions = {}): 
   }
 
   /**
-   * 订阅在飞执行的实时事件。流在轮次结束事件之后结束 → `ended`；在那之前结束（断开）→ 放开订阅、退避后按最新投影重订阅，
+   * 订阅在飞执行的实时事件或终态执行的历史工具过程。历史回放正常结束、或实时流收到轮次结束事件 → `ended`；
+   * 实时流提前断开 → 放开订阅、退避后按最新投影重订阅，
    * 不置 `ended`——否则还在等应答的审批卡会被判成「已失效」且同一页面永不恢复（BUG-20261004004）。
    * 重订阅时服务端从本轮开头有界回放，首条到达即整体替换旧条目，不重复；本页的应答记录保留。
    */
-  function subscribeLive(executionId: string, attempt = 0): void {
+  function subscribeLive(executionId: string, attempt = 0, history = false): void {
     if (liveSubscribed.has(executionId)) return
     liveSubscribed.add(executionId)
     const patch = (fn: (prev: ExecutionLive) => ExecutionLive): void => {
@@ -164,20 +168,24 @@ export function createWorkbenchStore(api: CoreApi, options: StoreOptions = {}): 
       last = item
       patch(prev => ({ ...prev, items: fresh ? [item] : [...prev.items, item] }))
     })
-      .catch(() => undefined)
-      .finally(() => {
+      .then(() => true, () => false)
+      .then(completed => {
         if (disposed) return
-        if (last !== undefined && isTurnEnd(last)) { patch(prev => ({ ...prev, ended: true })); return }
+        if ((history && completed) || (last !== undefined && isTurnEnd(last))) {
+          patch(prev => ({ ...prev, ended: true }))
+          return
+        }
         liveSubscribed.delete(executionId)
+        if (history && attempt >= 2) return
         // 本次订阅收到过事件说明连接曾经正常，退避从头算；一条没收到就继续翻倍。
-        const next = last === undefined ? attempt + 1 : 1
+        const next = history || last === undefined ? attempt + 1 : 1
         setTimeout(() => {
           if (disposed || liveSubscribed.has(executionId)) return
           const room = state.room
           const exec = room?.status === 'ready' ? room.value.executions.find(e => e.execution_id === executionId) : undefined
-          // 投影里已终态（回答走 executionAnswer）、unknown（等重新探测）或已不在当前 Room：不再订阅。
-          if (exec === undefined || TERMINAL.has(exec.observed_state) || exec.observed_state === 'unknown') return
-          subscribeLive(executionId, next)
+          if (exec === undefined || exec.observed_state === 'unknown') return
+          const terminal = TERMINAL.has(exec.observed_state)
+          subscribeLive(executionId, terminal && !history ? 0 : next, terminal)
         }, Math.min(liveRetryMs * 2 ** (next - 1), LIVE_RETRY_MAX_MS))
       })
   }
@@ -220,7 +228,7 @@ export function createWorkbenchStore(api: CoreApi, options: StoreOptions = {}): 
     select(selection) {
       const sameRoom = state.selection?.roomId === selection.roomId
       const sameTask = state.selection?.taskId === selection.taskId
-      set({ selection })
+      set({ selection, ...(sameRoom ? {} : { draftRequest: undefined }) })
       // F011：独立会话没有任务——清掉上一个任务的记录（递增 taskRun 让在途读取作废），不读任务。
       if (!sameTask) { taskSync.reset(); if (selection.taskId === undefined) taskSync.clear(); else taskSync.load(selection.taskId) }
       if (!sameRoom) { watchRoom(selection.roomId); void this.refreshExecutors() }

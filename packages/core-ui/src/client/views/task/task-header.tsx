@@ -3,6 +3,7 @@
  * F018 T030（`UX-003`）：审批档徽标「审批 · 标准档 · 红线 2」，点开任务内「审批规则」面板（改档、规则、红线、放行记录）。
  * @module @qiaozhi/orkest-core-ui/client/views/task/task-header
  */
+import { useTaskKeyDisplay } from '../../settings/task-key-display.ts'
 import type { TaskActionView } from '@qiaozhi/orkest-contracts/client'
 import type { Room, Task, TaskListRow } from '@qiaozhi/orkest-core-service/types'
 
@@ -21,12 +22,13 @@ export function TaskHeader({ row, room, task, onOpenRules, actions = [], onActio
   /** F016 T009：能力登记的任务头动作（只做导航）。 */
   actions?: readonly TaskActionView[]; onAction?: (action: TaskActionView) => void
 }) {
+  const showKey = useTaskKeyDisplay()
   if (row === undefined) return null
   const h = taskHeaderOf(row, room)
   return (
     <div data-task-header="" style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
       <div style={{ display: 'flex', gap: 8, alignItems: 'baseline' }}>
-        {h.key !== undefined && <span data-task-key="" style={{ color: T.secondary }}>{h.key}</span>}
+        {showKey && h.key !== undefined && <span data-task-key="" style={{ color: T.secondary }}>{h.key}</span>}
         <span data-task-title="" style={{ fontWeight: 600 }}>{h.title}</span>
         {actions.map(a => (
           <button key={`${a.capabilityId}:${a.id}`} type="button" data-task-action={a.id} onClick={() => { onAction?.(a) }}

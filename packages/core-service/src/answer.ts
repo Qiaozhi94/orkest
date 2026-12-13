@@ -16,6 +16,7 @@ import type { ExecutionRef, ObservedState } from '@qiaozhi/orkest-core-domain'
 import type { CoreStore } from '@qiaozhi/orkest-core-storage'
 import { HOST_TOOL_MCP_PREFIX, stripTrailingHandoffBlock } from '@qiaozhi/orkest-contracts'
 
+import { blockedToolDetail } from './binding-transition.ts'
 import { HANDOFF_TOOL } from './handoff-intake.ts'
 
 export interface AnchorTurn {
@@ -23,6 +24,7 @@ export interface AnchorTurn {
   /** 锚点轮次的结束方式；`missing` = 没有 turn/end（在飞中崩溃或尚未结束）。 */
   readonly end?: 'completed' | 'error' | 'stopped' | 'interrupted' | 'missing'
   readonly errorCode?: string
+  readonly errorDetail?: string
   /** 最后一次**工作**工具调用之后的文本：Room 展示的「最终回答」（宿主工具如 handoff、工具加载如 ToolSearch 不算，见 isWorkToolCall）。 */
   readonly finalText: string
   /** 本轮全部文本块。 */
@@ -44,7 +46,7 @@ export interface AnswerModels {
 export type ExecutionAnswer =
   | ({ readonly kind: 'complete'; readonly text: string; /** F040 T032：文本通道里成员给了交接块但不合格（含不在末尾），未采纳的原因。 */ readonly handoffBlockRejected?: string } & AnswerModels)
   | ({ readonly kind: 'stopped'; readonly partial: string } & AnswerModels)
-  | ({ readonly kind: 'failed'; readonly code: string; readonly partial: string } & AnswerModels)
+  | ({ readonly kind: 'failed'; readonly code: string; readonly partial: string; readonly detail?: string } & AnswerModels)
   | { readonly kind: 'in_progress' }
   | { readonly kind: 'interrupted' }
   | { readonly kind: 'unavailable'; readonly reason: string }
@@ -54,16 +56,19 @@ interface LogEvent {
   readonly data?: {
     readonly turn?: number
     readonly source?: { readonly rpcId?: string }
-    readonly reason?: { readonly kind?: string; readonly reason?: { readonly kind?: string }; readonly error?: { readonly code?: string } }
+    readonly reason?: { readonly kind?: string; readonly reason?: { readonly kind?: string }; readonly error?: { readonly code?: string; readonly message?: string } }
     readonly name?: string
     readonly message?: { readonly source?: { readonly model?: unknown }; readonly content?: readonly { readonly type?: string; readonly text?: string; readonly toolName?: string; readonly name?: string }[] }
   }
 }
 
-function endOf(reason: NonNullable<LogEvent['data']>['reason']): Pick<AnchorTurn, 'end' | 'errorCode'> {
+function endOf(reason: NonNullable<LogEvent['data']>['reason']): Pick<AnchorTurn, 'end' | 'errorCode' | 'errorDetail'> {
   switch (reason?.kind) {
     case 'completed': return { end: 'completed' }
-    case 'error': return { end: 'error', ...(reason.error?.code === undefined ? {} : { errorCode: reason.error.code }) }
+    case 'error': {
+      const errorDetail = blockedToolDetail(reason.error?.message)
+      return { end: 'error', ...(reason.error?.code === undefined ? {} : { errorCode: reason.error.code }), ...(errorDetail === undefined ? {} : { errorDetail }) }
+    }
     // 映射器：用户停止 → aborted/user；CLI 进程退出 → aborted/disposed（运行时记 failed(process_exit)，对账同口径）。
     case 'aborted': return reason.reason?.kind === 'user' ? { end: 'stopped' } : { end: 'error', errorCode: 'process_exit' }
     default: return { end: 'interrupted' } // 接管补闭合（reason interrupted）及未知原因：不假装正常结束
@@ -105,7 +110,7 @@ export function locateAnchorTurn(events: readonly unknown[], executionId: string
   const turn = list[start]?.data?.turn
   const all: string[] = []
   let final: string[] = []
-  let ending: Pick<AnchorTurn, 'end' | 'errorCode'> = { end: 'missing' }
+  let ending: Pick<AnchorTurn, 'end' | 'errorCode' | 'errorDetail'> = { end: 'missing' }
   let model: string | undefined
   for (let i = start + 1; i < list.length; i++) {
     const e = list[i]
@@ -176,7 +181,7 @@ export async function readExecutionAnswer(deps: AnswerDeps, executionId: string)
   switch (turn.end) {
     case 'completed': return { kind: 'complete', ...textBlockAnswer(turn.finalText, exec), ...models }
     case 'stopped': return { kind: 'stopped', partial: turn.fullText, ...models }
-    case 'error': return { kind: 'failed', code: turn.errorCode ?? 'protocol', partial: turn.fullText, ...models }
+    case 'error': return { kind: 'failed', code: turn.errorCode ?? 'protocol', partial: turn.fullText, ...(turn.errorDetail === undefined ? {} : { detail: turn.errorDetail }), ...models }
     default: return active && turn.end === 'missing' ? { kind: 'in_progress' } : { kind: 'interrupted' }
   }
 }

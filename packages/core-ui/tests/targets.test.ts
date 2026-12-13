@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 
 import type { ComboOption, Dispatch, RoomParticipant, RoomView } from '@qiaozhi/orkest-core-service/types'
 
-import { targetsOf } from '../src/client/targets.ts'
+import { roomLeadOf, targetsOf } from '../src/client/targets.ts'
 
 const T = (s: number) => new Date(Date.UTC(2026, 8, 25, 10, 0, s)).toISOString()
 const X = 'codex/cli/gpt/high'
@@ -26,9 +26,20 @@ test('组合只有编号成员（验证派工建的）时，仍能按组合 @ �
   assert.deepEqual(keys, [['p:par_v', 'gpt high #2'], [`c:${X}`, 'Codex · gpt high']])
 })
 
-test('编号成员已 left：组合照样可 @（默认成员入口），left 成员不在列表里', () => {
-  const keys = targetsOf(view([par('par_v', 'left')], [{ dispatch_id: 'd1', target_participant_id: 'par_v', mode: 'verify', state: 'cancelled' }]), combos).map(t => t.key)
-  assert.deepEqual(keys, [`c:${X}`])
+test('编号成员已退出：解释不可选原因，仍可通过组合找到默认成员', () => {
+  const choices = targetsOf(view([par('par_v', 'left')], [{ dispatch_id: 'd1', target_participant_id: 'par_v', mode: 'verify', state: 'cancelled' }]), combos)
+  assert.deepEqual(choices.map(t => [t.key, t.disabledReason]), [['p:par_v', '成员已退出此会话'], [`c:${X}`, undefined]])
+})
+
+test('BUG-20261211010：主理人默认是首位收件人，可显式改为其他在场成员', () => {
+  const first = par('par_z')
+  const second = par('par_a')
+  const initial = { ...view([second, first], []), messages: [{ message_id: 'm', room_id: 'r', seq: 1, author_participant_id: 'u', body: '开始', mentions: [first.participant_id], body_digest: 'd', created_at: T(0) }] }
+  const room = { room_id: 'r', title: '会话', state: 'active' as const, created_at: T(0), lead_participant_id: second.participant_id }
+  assert.equal(roomLeadOf(initial, targetsOf(initial, combos))?.key, 'p:par_z')
+  assert.equal(roomLeadOf({ ...initial, room }, targetsOf(initial, combos))?.key, 'p:par_a')
+  const departed = { ...initial, room, participants: [{ ...second, state: 'left' as const }, first] }
+  assert.equal(roomLeadOf(departed, targetsOf(departed, combos))?.key, 'p:par_z')
 })
 
 test('组合已有 active 的默认成员：不再作为新组合出现（再次 @ 走成员）', () => {

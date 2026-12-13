@@ -379,3 +379,23 @@ test('F042：path_not_readable 从 path_not_found 拆出（上级不可进入）
     assert.equal(code(await projects.createProject({ path: join(parent, 'repo'), idempotencyKey: 'k1' })), 'path_not_readable')
   } finally { chmodSync(parent, 0o755) }
 }))
+
+
+test('BUG-20261211012：软删不移除目录，释放路径，已有任务或会话只能归档', () => withCtx(async ({ f, projects, dir }) => {
+  const path = dir('empty')
+  writeFileSync(join(path, 'keep.txt'), 'keep')
+  const empty = ok(await projects.createProject({ path, idempotencyKey: 'old' }))
+  const deleted = ok(await projects.deleteProject({ projectId: empty.project_id }))
+  assert.ok(deleted.deleted_at)
+  assert.equal(realpathSync(join(path, 'keep.txt')), join(path, 'keep.txt'))
+  assert.equal((await projects.listProjects({ includeArchived: true })).some(p => p.project_id === empty.project_id), false)
+  assert.equal((await projects.listRepos({ projectId: empty.project_id })).length, 0)
+  assert.equal(code(await projects.setProjectArchived({ projectId: empty.project_id, archived: false })), 'project_not_found')
+  const replacement = ok(await projects.createProject({ path, idempotencyKey: 'new' }))
+  assert.notEqual(replacement.project_id, empty.project_id)
+  await seedDispatch(f, replacement.project_id)
+  assert.equal(code(await projects.deleteProject({ projectId: replacement.project_id })), 'invalid_input')
+  const roomProject = ok(await projects.createProject({ path: dir('room'), idempotencyKey: 'room' }))
+  await f.store.put('rooms', { room_id: 'rom_solo', project_id: roomProject.project_id, title: '历史会话', state: 'ended', created_at: AT })
+  assert.equal(code(await projects.deleteProject({ projectId: roomProject.project_id })), 'invalid_input')
+}))

@@ -94,6 +94,7 @@ export async function mentionKeysOf(page: Page, keyPrefix: string, minimum = 0):
 
 /** 在 @ 选择里点一个目标：`c:<executorId>` 前缀选组合（模型的默认深度），`p:` 前缀选已有成员。 */
 export async function mention(page: Page, keyPrefix: string): Promise<void> {
+  if (await page.locator(`[data-mention-chip^="${keyPrefix}"]`).count() > 0) return
   await page.click('[data-mention-picker]')
   // BUG-20261017004：有深度子菜单的模型先点模型行展开，再点子菜单里的「默认」（= 该模型的默认变体）。
   const first = page.locator(mentionDefaults(keyPrefix)).first()
@@ -119,11 +120,8 @@ export async function send(page: Page, body: string, targets: readonly string[])
   return before
 }
 
-/**
- * 已就绪的待审批卡：卡片先以「审批请求 · 正在核对…」占位渲染（`data-approval-deciding`，状态同为 pending），
- * Core 登记好卡片信息后才换成完整内容——只等 pending 就读文字会读到占位（F035、BUG-20261121005）。要读卡片内容或点选项一律用它。
- */
-export const PENDING_APPROVAL_CARD = '[data-approval-card][data-approval-status="pending"]:not([data-approval-deciding])'
+/** 有待处理动作时才显示卡片，后台核对不占正文行。 */
+export const PENDING_APPROVAL_CARD = '[data-approval-card][data-approval-status="pending"]'
 
 /**
  * 打开 dsh 设置弹窗（已开着就不动），返回弹窗。点竖栏底部的设置入口（`[data-rail-settings]` 里渲染的 `sidebar.settings`）：
@@ -146,10 +144,14 @@ export function lastDispatch(page: Page) {
   return page.locator('[data-dispatch-row]').last()
 }
 
-/** F004：在派工弹窗里选一个工作模式（弹窗没开就先打开）。任务首派按 Q-004 默认「规划」，要验证 / 返工得先显式实现一版。 */
+/** 通过输入框的轻量行为菜单切换。检视自动展开高级上下文设置。 */
 export async function pickMode(page: Page, mode: 'discuss' | 'plan' | 'implement' | 'verify' | 'rework' | 'research'): Promise<void> {
-  if (await page.locator('[data-dispatch-panel]').count() === 0) await page.click('[data-mode-button]')
-  await page.click(`[data-mode-option="${mode}"] input`)
+  if (await page.locator('[data-mode-menu]').count() === 0) await page.click('[data-mode-button]')
+  await page.click(`[data-mode-choice="${mode}"]`)
+}
+
+export async function fillRecommendation(page: Page, dispatchId: string): Promise<void> {
+  await page.locator(`[data-recommendation-row="${dispatchId}"]`).getByRole('button', { name: /^(填入草稿|放进输入框)$/u }).click()
 }
 
 /**
@@ -158,14 +160,12 @@ export async function pickMode(page: Page, mode: 'discuss' | 'plan' | 'implement
  */
 export async function stopViaComposer(page: Page, nth = 0): Promise<void> {
   await page.fill('[data-orkest-composer-input]', '')
+  while (await page.locator('[data-mention-chip] button').count() > 0) await page.locator('[data-mention-chip] button').first().click()
   await page.locator('[data-send-key="stop_menu"]').click()
   await page.locator('[data-stop-option]').nth(nth).click()
 }
 
-/**
- * F033 T043：清空输入框（正文与全部 @）。成员交 handoff 后推荐草稿会自动填进空输入框；要另发一条时先清掉它，
- * 否则新 @ 的成员会和草稿目标叠在一起。
- */
+/** 清空正文和全部显式收件人。会话若有主理人，空白输入仍以主理人为默认接话者。 */
 export async function clearComposer(page: Page): Promise<void> {
   while (await page.locator('[data-mention-chip] button').count() > 0) await page.locator('[data-mention-chip] button').first().click()
   await page.fill('[data-orkest-composer-input]', '')

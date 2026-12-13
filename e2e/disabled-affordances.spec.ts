@@ -8,7 +8,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { newTask, send, SKIP, useEnv } from './support/orkest.ts'
+import { clearComposer, newTask, send, SKIP, useEnv } from './support/orkest.ts'
 
 const env = useEnv()
 
@@ -39,6 +39,7 @@ test('执行器不支持停止：两位在跑时停止列表里 e2e-limited 置�
   await page.locator('[data-dispatch-row][data-observed="running"]').nth(1).waitFor({ timeout: 20_000 })
   const limitedStop = 'e2e-limited 不支持停止：停止请求被接受，但轮次只能跑到自然结束'
   assert.equal(await page.locator('[data-inflight-action], [data-inflight-panel]').count(), 0, '时间线上方没有在飞区，也没有排队入口')
+  await clearComposer(page)
   await page.locator('[data-send-key="stop_menu"]').click()
   const options = page.locator('[data-stop-option]')
   await options.first().waitFor({ timeout: 5_000 })
@@ -61,7 +62,7 @@ test('启动窗口内（pending_start）：发送键不显示停止——在跑�
   await newTask(page, '置灰：启动窗口内')
   await send(page, '[hold] 先挂着', ['c:e2e-full'])
   await page.locator('[data-dispatch-row] [data-pending-row]').waitFor({ timeout: 2_500 })
-  assert.equal(await page.locator('[data-send-key]').getAttribute('data-send-key'), 'send', '启动窗口内还谈不上停止')
+  assert.equal(await page.locator('[data-send-key]').getAttribute('data-send-key'), 'undo', '保留了收件人，启动窗口内提供撤销')
   assert.equal(await page.locator('[data-dispatch-row] [data-pending-row] [data-undo]').count(), 1)
   await page.close()
 })

@@ -101,12 +101,15 @@ test('CODE-015：对可引导的在飞成员同一刻连按两次 Enter——只
   await newTask(page, '输入框：连按 Enter')
   await send(page, '[hold] 先做着', ['c:e2e-full'])
   await page.locator('[data-dispatch-row][data-observed="running"]').waitFor({ timeout: 20_000 })
+  // 替身先报 running，稍后才安装引导接收器。等它的首个正文事件再连按。
+  await lastDispatch(page).getByText('处理中……', { exact: true }).waitFor({ timeout: 20_000 })
   const before = await page.locator('[data-message]').count()
   await mention(page, 'p:')
-  await page.fill('[data-orkest-composer-input]', '只引导一次')
-  await page.evaluate(() => {
-    const input = document.querySelector('[data-orkest-composer-input]') as HTMLTextAreaElement
-    for (let i = 0; i < 2; i++) input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))
+  const input = page.locator('[data-orkest-composer-input]')
+  await input.fill('只引导一次')
+  await page.locator('[data-send-key="send"]:enabled').waitFor()
+  await input.evaluate(el => {
+    for (let i = 0; i < 2; i++) el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))
   })
   await lastDispatch(page).locator('[data-answer="complete"]').waitFor({ timeout: 20_000 })
   await page.waitForTimeout(800)
@@ -116,7 +119,7 @@ test('CODE-015：对可引导的在飞成员同一刻连按两次 Enter——只
   await page.close()
 })
 
-test('BUG-20261017004：@ 列表两级菜单——按执行器分组，有深度的模型向右展开「默认（= CLI 值）」与各档；选 high 派出去的成员名带深度', { skip: SKIP }, async () => {
+test('BUG-20261017004：@ 成员面板——有深度的模型在底部显示「跟随 CLI」与各档；选 high 派出去的成员名带深度', { skip: SKIP }, async () => {
   const page = await env.current.open()
   await newTask(page, '输入框：思考深度')
   await page.click('[data-mention-picker]')
@@ -128,9 +131,8 @@ test('BUG-20261017004：@ 列表两级菜单——按执行器分组，有深度
   const defaultKey = await model.getAttribute('data-mention-model')
   const submenu = page.locator(`[data-mention-option="${defaultKey}"]`)
   await submenu.waitFor({ timeout: 5_000 })
-  assert.equal(await submenu.innerText(), '默认（= low）')
+  assert.equal(await submenu.innerText(), '跟随 CLI（低）')
   assert.deepEqual(await page.locator('[data-effort]').evaluateAll(els => els.map(e => e.getAttribute('data-effort'))), ['low', 'high'])
-  assert.equal(await page.locator('[data-effort-hint]').innerText(), '换深度会新开会话')
   await page.locator('[data-effort="high"]').click()
   assert.match(await page.locator('[data-mention-chip]').innerText(), /limited-model · high/)
   await page.fill('[data-orkest-composer-input]', '按 high 深度做')

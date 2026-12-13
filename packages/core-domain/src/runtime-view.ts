@@ -19,6 +19,7 @@ export interface ExecutorStatus {
   readonly executorId: string
   readonly displayName: string
   readonly online: boolean
+  readonly auth?: AuthState
   /** F033-CODE-019：不在线是因为这次探测没拿到结论（超时等），不是确定性离线；界面写「状态未知」而不是「离线」。 */
   readonly stateUnknown?: true
   readonly reason?: string
@@ -112,7 +113,6 @@ export interface RuntimeExecutorView extends ExecutorStatus {
   readonly version?: string
   readonly versionWarning?: string
   readonly cliPath?: string
-  readonly auth?: AuthState
   readonly capabilityTable: readonly RuntimeCapability[]
   readonly combos: readonly RuntimeCombo[]
   readonly inflight: readonly RuntimeInflight[]
@@ -215,6 +215,7 @@ export function executorStatusOf(listing: ExecutorListing, info: AdapterRuntimeI
     executorId: listing.descriptor.id,
     displayName,
     online,
+    ...(info?.auth === undefined ? {} : { auth: info.auth }),
     ...(online || info?.stateUnknown !== true ? {} : { stateUnknown: true as const }),
     ...(online || info?.reason === undefined ? {} : { reason: info.reason }),
     capabilities: { ...listing.capabilities.bits },
@@ -311,7 +312,6 @@ export function runtimeViewOf(input: RuntimeViewInput): RuntimeView {
       ...(info?.cliVersion === undefined ? {} : { version: info.cliVersion }),
       ...(info?.versionWarning === undefined ? {} : { versionWarning: info.versionWarning }),
       ...(info?.cliPath === undefined ? {} : { cliPath: info.cliPath }),
-      ...(info?.auth === undefined ? {} : { auth: info.auth }),
       capabilityTable: capabilityTableOf(l, info),
       combos: combos.map((c): RuntimeCombo => ({ ...c, availability: c.availability ?? 'available', ...tierOf(tiers, c.comboRef) })),
       inflight: inflightOf(id, input, dispatchOf, roomOf),

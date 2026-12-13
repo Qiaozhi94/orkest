@@ -6,6 +6,7 @@
  * - 当前状态不允许（启动窗口内 / 状态未知 / 引导需要正在运行）。
  * @module @qiaozhi/orkest-core-ui/client/inflight-model
  */
+import { codexAccountOfExecutor } from '@qiaozhi/orkest-contracts'
 import type { ExecutorStatus } from '@qiaozhi/orkest-core-service/types'
 
 import { capabilityReasonOf, capable, GREYOUT_COPY } from './copy.ts'
@@ -20,11 +21,12 @@ export interface InflightWhyInput {
 }
 
 /**
- * 「本机不经审批」说明（F003 FR-010 / F007 UX-003）：只在协议支持审批（`approvals`）而本机没启用（`approvals_active`）时出现；
- * 条件只看两个位，不看原因文本（Claude / Codex 的原因恒非空，按文本判断会波及所有成员）。`approvals = false` 走置灰，不走这里。
+ * 「本机不经审批」说明（F003 FR-010 / F007 UX-003）。Codex 的探测按缺省档评估，
+ * `on-request` 无法预判是否来问时也会报告 false。这份诊断留在运行时能力表。
  */
 export function approvalsNoteOf(executor: ExecutorStatus | undefined): string | undefined {
   if (executor === undefined || !capable(executor, 'approvals') || capable(executor, 'approvals_active')) return undefined
+  if (codexAccountOfExecutor(executor.executorId) !== undefined) return undefined
   return `本机不经审批：${capabilityReasonOf(executor.capabilityReasons, 'approvals_active')}`
 }
 

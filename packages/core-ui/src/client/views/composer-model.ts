@@ -5,6 +5,21 @@
  * @module @qiaozhi/orkest-core-ui/client/views/composer-model
  */
 import { COMBO_PICK_DIVERGENT_TEXT } from '@qiaozhi/orkest-core-domain'
+import { MODES } from '../dispatch-model.ts'
+import type { WorkMode } from '../dispatch-model.ts'
+
+const modeKey = (roomId: string): string => `orkest.room.behavior.${roomId}`
+
+export function readComposerMode(roomId: string): WorkMode | undefined {
+  try {
+    const value = globalThis.localStorage?.getItem(modeKey(roomId))
+    return MODES.find(option => option.mode === value)?.mode
+  } catch { return undefined }
+}
+
+export function rememberComposerMode(roomId: string, mode: WorkMode): void {
+  try { globalThis.localStorage?.setItem(modeKey(roomId), mode) } catch { /* 当前会话状态仍由输入框维持 */ }
+}
 
 const WRITE_BEHAVIORS = new Set(['implement', 'plan', 'rework'])
 

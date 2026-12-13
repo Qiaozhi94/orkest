@@ -14,7 +14,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { SKIP, useEnv } from './support/orkest.ts'
+import { fillRecommendation, SKIP, useEnv } from './support/orkest.ts'
 import { createClaim, FULL, LIMITED, openTask, sendVia, waitTerminal } from './support/evidence.ts'
 import { callRemote, createTaskDirect } from './support/remote.ts'
 
@@ -41,7 +41,7 @@ test('输入框「归入」：两个开发实例都在等检视时直接派检�
   await openTask(page, task.task_id)
   const before = (await callRemote<{ dispatches: readonly DispatchWire[] }>(page, 'orkestProjection/roomView', { input: { roomId: room.room_id } })).dispatches.length
   await page.fill('[data-orkest-composer-input]', '检视一下')
-  await page.click('[data-mode-button]')
+  await page.click('[data-context-settings]')
   await page.click('[data-mode-option="verify"] input')
   await page.click('[data-dispatch-panel-close]')
   await page.click('[data-mention-picker]')
@@ -92,6 +92,7 @@ test('「发起检视」的待复检勾选：过期勾选不计数、不进载�
   }
   assert.ok(rec !== undefined, '整批交回落下带 finding_brief 的推荐')
   await page.locator('[data-tab="room"]').click()
+  await fillRecommendation(page, rec.dispatch_id)
   await page.locator(`[data-draft-note="${rec.dispatch_id}"] [data-draft-finding-brief="2"]`).waitFor({ timeout: 10_000 })
   await page.click('[data-send-key="send"]')
   for (let i = 0; i < 100; i++) {
@@ -188,6 +189,7 @@ test('验收主路径：动作打开视图 → 主张与检视证据 → 概览 
       if (rec === undefined) await new Promise(resolve => setTimeout(resolve, 200))
     }
     assert.ok(rec !== undefined, '整批交回落下带 finding_brief 的推荐')
+    await fillRecommendation(page, rec.dispatch_id)
     const note = page.locator(`[data-draft-note="${rec.dispatch_id}"]`)
     await note.locator('[data-draft-finding-brief="1"]').waitFor({ timeout: 10_000 })
     await note.locator('[data-draft-finding-brief-toggle]').click()

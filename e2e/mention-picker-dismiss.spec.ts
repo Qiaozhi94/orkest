@@ -12,8 +12,8 @@ const env = useEnv()
 test('BUG-20261017011：@ 列表 Esc / 点外面 / 切 tab 关闭，选人照常', { skip: SKIP }, async () => {
   const page = await env.current.open()
   await newTask(page, `列表关闭 ${String(Date.now())}`)
-  // BUG-20261017004：列表改为 dsh `Menu`（portal 到 body），以含 @ 选项的那张菜单为准；关闭规则沿用 Menu 自带的。
-  const list = page.locator('[role="menu"]').filter({ has: page.locator('[data-mention-option], [data-mention-model]') })
+  // 用视口边缘做外部点击，避开可随触发位置调整的面板。
+  const list = page.locator('[data-combo-panel]')
 
   await page.click('[data-mention-picker]')
   await list.waitFor({ timeout: 5_000 })
@@ -22,7 +22,7 @@ test('BUG-20261017011：@ 列表 Esc / 点外面 / 切 tab 关闭，选人照常
 
   await page.click('[data-mention-picker]')
   await list.waitFor({ timeout: 5_000 })
-  await page.mouse.click(700, 200)
+  await page.mouse.click(2, 2)
   await list.waitFor({ state: 'detached', timeout: 3_000 })
 
   await page.click('[data-mention-picker]')

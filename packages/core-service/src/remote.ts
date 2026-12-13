@@ -15,7 +15,7 @@ import type {
   AnswerApprovalInput, AnswerInputInput, InputAnswerResult, ApprovalBatchInput, ApprovalBatchPreview, ApprovalBatchResult, ApprovalBatchScope, ApprovalCardInfo, ApprovalCardInfoInput, ApprovalSettlement, ApprovalSettlementInput,
 } from './types.ts'
 import type { CoreGate } from './gate.ts'
-import { startTask } from './start-task.ts'
+import { startRoomWithTitle, startTaskWithTitle } from './auto-title-entry.ts'
 import { abortable } from './abortable.ts'
 import type { CoreFacts } from './types.ts'
 import { reject } from './rejection.ts'
@@ -84,14 +84,15 @@ export class OrkestRoomsRemote extends TypertRemoteService {
   @Remote('listParticipants')
   async listParticipants(input: { roomId: string }): Promise<readonly RoomParticipant[] | Rejection> { return this.gate.call(core => core.rooms.listParticipants(input.roomId)) }
 
-  // ---- F011（design §4）：新会话、重命名、先停再关预览、结束会话、转成任务。
   @Remote('startRoom')
-  async startRoom(input: StartRoomInput): Promise<{ room: Room; send: SendResult } | Rejection> { return this.gate.call(core => core.lifecycle.startRoom(input)) }
+  async startRoom(input: StartRoomInput): Promise<{ room: Room; send: SendResult } | Rejection> { return this.gate.call(core => startRoomWithTitle(core, input)) }
 
   @Remote('renameRoom')
   async renameRoom(input: { roomId: string; title: string }): Promise<Room | Rejection> { return this.gate.call(core => core.lifecycle.renameRoom(input)) }
 
-  /** BUG-20261012008：归档 / 恢复已结束的会话。 */
+  @Remote('setRoomLead')
+  async setRoomLead(input: { roomId: string; participantId: string }): Promise<Room | Rejection> { return this.gate.call(core => core.lifecycle.setRoomLead(input)) }
+
   @Remote('archiveRoom')
   async archiveRoom(input: { roomId: string }): Promise<Room | Rejection> { return this.gate.call(core => core.lifecycle.archiveRoom(input)) }
 
@@ -127,7 +128,7 @@ export class OrkestDispatchRemote extends TypertRemoteService {
 
   /** F033 FR-006：新建任务「确认并开始」——预检 → 建任务 → 首派，一次完成。 */
   @Remote('startTask')
-  async startTask(input: StartTaskInput): Promise<StartTaskResult> { return this.gate.call(core => startTask({ tasks: core.tasks, dispatch: core.dispatch }, input)) }
+  async startTask(input: StartTaskInput): Promise<StartTaskResult> { return this.gate.call(core => startTaskWithTitle(core, input)) }
 
   /** F004 T032：派工弹窗的「会给它什么」与缺项预检（只读）。 */
   @Remote('previewContext')

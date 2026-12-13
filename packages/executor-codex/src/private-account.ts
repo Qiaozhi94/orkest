@@ -186,7 +186,11 @@ export async function preparePrivateLaunch(input: {
     const env = { ...Object.fromEntries(inherited), CODEX_HOME: home, CODEX_SQLITE_HOME: home }
     const unsetEnv = [...CREDENTIAL_ENV]
     const overrides = { cli_auth_credentials_store: 'file', forced_login_method: 'chatgpt', model_provider: 'openai', sqlite_home: home, log_dir: join(home, 'log') }
-    const argv = [cliPath, 'app-server', ...Object.entries(overrides).flatMap(([key, value]) => ['-c', `${key}=${JSON.stringify(value)}`])]
+    // Keep the host's stricter bits while preventing new private files from failing the next launch check.
+    const argv = [
+      '/bin/sh', '-c', 'umask go-w && exec "$@"', 'orkest-codex', cliPath, 'app-server',
+      ...Object.entries(overrides).flatMap(([key, value]) => ['-c', `${key}=${JSON.stringify(value)}`]),
+    ]
     checkCurrent(account)
     const result = await runner.run({ argv: [...argv, '--print-startup-config'], cwd, env, unsetEnv, timeoutMs: 3_000, maxLines: 8 })
     if (result.code !== 0 || result.timedOut || result.truncated) throw new Error('Codex 启动配置无法核验')

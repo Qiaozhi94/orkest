@@ -36,7 +36,7 @@ export class ProjectTargetError extends Error {
 export function projectTargetRejection(store: Pick<CoreStore, 'get'>, projectId: string | undefined): Rejection | undefined {
   if (projectId === undefined) return undefined
   const project = store.get('projects', projectId)
-  if (project === undefined) return reject('project_not_found', '项目不存在')
+  if (project === undefined || project.deleted_at !== undefined) return reject('project_not_found', '项目不存在或已删除')
   return project.state === 'archived' ? reject('project_archived', `项目「${project.title}」已归档，不能接收新任务`) : undefined
 }
 
@@ -197,7 +197,11 @@ async function createOnce(deps: CoreDeps, input: { goal: string; projectId?: str
     task_id: ids.task_id, goal: input.goal, lifecycle: 'open', work_state: 'idle',
     pinned: false, starred: false, created_at: at, updated_at: at, ...project,
     approval_tier: tier, red_lines: DEFAULT_RED_LINES.map(r => ({ ...r })),
-  }, deps.keyPrefix)
+  }, deps.keyPrefix, () => {
+    // 项目软删也在编号链内判关联，防止建任务与删除并发时留下不可见项目。
+    const refused = projectTargetRejection(store, input.projectId)
+    if (refused !== undefined) throw new ProjectTargetError(refused)
+  })
   const room = await putIfAbsent(store, 'rooms', ids.room_id, {
     room_id: ids.room_id, task_id: ids.task_id, title: firstLine(input.goal), state: 'active', created_at: at, // F012 DR-006：Room 不再写 project_id，归属只读有效任务
   })
@@ -267,7 +271,7 @@ async function writeTitle(deps: CoreDeps, taskId: string, title: string): Promis
   const current = store.get('tasks', taskId)
   if (current === undefined) return { ok: false, code: 'task_not_found', message: `任务不存在：${taskId}` }
   const { title: _old, ...rest } = current
-  const next: Task = { ...rest, ...(title === '' ? {} : { title }), updated_at: now() }
+  const next: Task = { ...rest, ...(title === '' ? {} : { title }), title_source: 'manual', updated_at: now() }
   await store.put('tasks', next)
   return next
 }

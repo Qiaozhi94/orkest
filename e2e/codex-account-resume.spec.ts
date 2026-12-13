@@ -1,6 +1,6 @@
 /** F054 T011 / AC-003: two Codex turns overlap and both keep their threads across a dsh restart. */
 import assert from 'node:assert/strict'
-import { mkdirSync, chmodSync, writeFileSync } from 'node:fs'
+import { mkdirSync, chmodSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { after, test } from 'node:test'
@@ -8,6 +8,7 @@ import type { Page } from 'playwright'
 import { SKIP, useEnv } from './support/orkest.ts'
 import { fakeCodexAccounts } from './support/fake-codex-accounts.ts'
 import { callRemote, createTaskDirect, workspaceProjectId } from './support/remote.ts'
+import { openTask } from './support/evidence.ts'
 
 const fixture = SKIP === undefined ? fakeCodexAccounts() : undefined
 const env = useEnv({ executors: 'real', ...(fixture === undefined ? {} : { processEnv: fixture.env }) })
@@ -42,7 +43,7 @@ test('F054: overlapping Codex accounts resume their own original threads and con
   writeFileSync(join(extraHome, 'approved-for-test'), '')
   let page = await env.current.open()
   const projectId = await workspaceProjectId(page, join(dsh.root, 'workspace'))
-  const { room } = await createTaskDirect(page, 'F054 双账号原 thread 续接', projectId)
+  const { task, room } = await createTaskDirect(page, 'F054 双账号原 thread 续接', projectId)
   const roomId = room.room_id
   await callRemote(page, 'orkestProjection/recheckRuntime', { input: { executorId: 'codex-gpt-5x' } })
   const comboOptions = await waitFor(
@@ -50,6 +51,8 @@ test('F054: overlapping Codex accounts resume their own original threads and con
     data => ['codex', 'codex-gpt-5x'].every(id => data.options.some(o => o.executorId === id && o.availability === 'available')),
     '两个登录账号的同一模型都可派工',
   )
+  await openTask(page, task.task_id)
+  await page.locator('[data-tab="room"]').click()
   const mentions = ['codex', 'codex-gpt-5x'].map(id => ({ comboRef: comboOptions.options.find(o => o.executorId === id && o.availability === 'available')!.comboRef }))
   fixture.holdTurns()
   let overlaps
@@ -58,12 +61,36 @@ test('F054: overlapping Codex accounts resume their own original threads and con
     assert.ok(response.ok, response.message)
     overlaps = await waitFor(() => fixture.events().filter(e => e.method === 'turn-started'), events => events.length === 2, '两个 Codex turn 同时在飞')
     assert.equal(fixture.events().filter(e => e.method === 'turn-completed').length, 0)
+    const running = page.locator('[data-dispatch-row][data-observed="running"]')
+    await running.nth(1).waitFor()
+    for (const card of await running.all()) {
+      const paragraphs = card.locator('[data-answer-text] p')
+      await paragraphs.nth(1).waitFor()
+      assert.deepEqual(await paragraphs.allTextContents(), ['第 1 步。正在核对。', '第 2 步。继续执行。'])
+      assert.equal(await card.locator('[data-member-header] [data-approvals-note]').count(), 0)
+    }
+    const hostLog = dsh.log()
+    for (const executorId of ['codex', 'codex-gpt-5x']) {
+      assert.ok(hostLog.split('\n').some(line => line.includes(`[codex.approval] {"executorId":"${executorId}","method":"thread/start"`)
+        && line.includes('"reportedApprovalPolicy":"on-request","reportedSandbox":"workspaceWrite"')))
+    }
   } finally {
     fixture.releaseTurns()
   }
   assert.deepEqual(new Set(overlaps.map(e => e.home)), new Set([fixture.defaultHome, extraHome]))
   await waitFor(() => fixture.events().filter(e => e.method === 'turn-completed'), events => events.length === 2, '两个轮次都返回原账号上下文')
   const roomBefore = await waitFor(() => readRoom(page, roomId), value => value.dispatches.length === 2 && value.dispatches.every(d => d.state === 'settled'), '派工已结算')
+  const answers = page.locator('[data-dispatch-row] [data-answer="complete"]')
+  await answers.nth(1).waitFor()
+  for (const answer of await answers.all()) {
+    const paragraphs = await answer.locator('[data-answer-text] p').allTextContents()
+    assert.deepEqual(paragraphs.slice(0, 2), ['第 1 步。正在核对。', '第 2 步。继续执行。'])
+  }
+  const privateTurn = overlaps.find(turn => turn.home === extraHome)
+  assert.ok(privateTurn?.threadId)
+  for (const path of [join(extraHome, 'sessions', privateTurn.threadId + '.jsonl'), join(extraHome, 'log', '.sqlite-maintenance.lock')]) {
+    assert.equal(statSync(path).mode & 0o022, 0, 'BUG-20261211001：新文件不可被组或其他用户写入')
+  }
   const participantIds = roomBefore.dispatches.map(d => d.target_participant_id)
   assert.equal(new Set(participantIds).size, 2)
   const ownerOf = new Map(roomBefore.dispatches.map(d => [d.target_participant_id, d.combo_snapshot.executor_id]))

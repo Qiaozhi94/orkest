@@ -53,10 +53,10 @@ test('j1 首帧：列出全部强提醒（含独立会话）、弱提醒不在�
     const solo = await soloMember(h, '独立会话的成员')
     await ask(h, solo, 'rS1', 'cS1')
 
-    // 前提：提醒派生有 5 条强提醒 + 1 条弱提醒；批量预览有 3 条待批准。
+    // 讨论完成不派生提醒。其他会话共 5 条强提醒，批量预览有 3 条待批准。
     const all = attention(h)
     const strong = all.filter(i => i.weak !== true)
-    assert.deepEqual(all.filter(i => i.weak === true).map(i => [i.code, i.ref.id]), [['member_done_discussion', chat.dispatchId]], '前提：讨论结束只出一条弱提醒')
+    assert.equal(all.some(i => i.ref.id === chat.dispatchId), false)
     assert.deepEqual(strong.map(i => `${i.code}:${i.ref.id}`).sort(), [
       `failed:${failing.dispatchId}`, `waiting_approval:${a.dispatchId}`, `waiting_approval:${b.dispatchId}`, `waiting_approval:${solo.dispatchId}`, `waiting_input:${asker.dispatchId}`,
     ].sort(), '前提：五条强提醒')

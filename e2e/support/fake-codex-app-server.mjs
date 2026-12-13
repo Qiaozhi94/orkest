@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { createInterface } from 'node:readline'
 
@@ -61,6 +61,11 @@ function request(method, params) {
       if (!existsSync(marker)) throw new Error('Account must be signed in before thread/start')
       const id = randomUUID()
       writeFileSync(threadsOf(id), JSON.stringify({ id, context: 'memo-' + basename(home) + '-' + id.slice(0, 6) }))
+      // Match the real CLI's checked session and log paths (BUG-20261211001).
+      mkdirSync(join(home, 'sessions'), { recursive: true })
+      mkdirSync(join(home, 'log'), { recursive: true })
+      writeFileSync(join(home, 'sessions', id + '.jsonl'), '')
+      writeFileSync(join(home, 'log', '.sqlite-maintenance.lock'), '')
       log('thread-created', { threadId: id })
       return { thread: { id }, approvalPolicy: 'on-request', sandbox: { type: 'workspaceWrite' } }
     }
@@ -76,7 +81,12 @@ function request(method, params) {
       const id = randomUUID()
       const turn = { id, items: [], status: 'inProgress' }
       log('turn-started', { threadId: thread.id, context: thread.context })
-      queueMicrotask(() => { notify('turn/started', { threadId: thread.id, turn }) })
+      queueMicrotask(() => {
+        notify('turn/started', { threadId: thread.id, turn })
+        if (!existsSync(barrier)) return
+        notify('item/agentMessage/delta', { threadId: thread.id, turnId: id, itemId: 'progress-1-' + id, delta: '第 1 步。正在核对。' })
+        notify('item/agentMessage/delta', { threadId: thread.id, turnId: id, itemId: 'progress-2-' + id, delta: '第 2 步。继续执行。' })
+      })
       const timer = setInterval(() => {
         if (existsSync(barrier)) return
         clearInterval(timer)

@@ -13,6 +13,7 @@ export const projects = z.object({
   project_id: id, title: z.string().min(1), description: z.string().optional(), state: z.enum(PROJECT_STATES), created_at: at, updated_at: at,
   // F042 DR-002：optional（#2）；只要求非空，合法性在写入时判（RGI 集合随引擎的 Unicode 版本变，读时不再判）
   icon: z.string().min(1).optional(),
+  deleted_at: at.optional(),
 })
 
 export const repoRefs = z.object({

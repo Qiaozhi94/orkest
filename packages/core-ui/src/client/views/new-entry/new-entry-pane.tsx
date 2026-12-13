@@ -26,6 +26,7 @@ import { PROJECT_CHOICE_KEY, ROOM_PROJECT_CHOICE_KEY } from './project-choice-mo
 import { REPLACE_CONFIRM, fillQuickStart } from './quick-starts.ts'
 import type { QuickStart } from './quick-starts.ts'
 import { randomId } from '../../random-id.ts'
+import { rememberComposerMode } from '../composer-model.ts'
 
 /** 整组上提的距离：标题与项目行在卡片之上、快捷起手在卡片之下，上提后输入卡片大致落在中线（BUG-20261031003）。 */
 const NEW_ENTRY_LIFT_PX = 64
@@ -74,7 +75,7 @@ export function NewEntryPane({ context, store, api, projects, onDone }: { contex
   const [pickedTier, setTier] = useState<ApprovalTier | undefined>()
   const facts = useDefaultTier(api)
   const choice = tierChoiceOf(pickedTier, facts)
-  const [behavior, setBehavior] = useState<NewEntryBehavior>(context.kind === 'task' ? 'implement' : 'discuss')
+  const [behavior, setBehavior] = useState<NewEntryBehavior>('discuss')
   const [picked, setPicked] = useState<string | undefined>()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | undefined>()
@@ -105,6 +106,7 @@ export function NewEntryPane({ context, store, api, projects, onDone }: { contex
     try {
       if (action === 'create') {
         const { task, room } = await api.createTask(goal.trim(), key, choice.send, projectId)
+        rememberComposerMode(room.room_id, behaviorForContext(context, behavior))
         done({ roomId: room.room_id, taskId: task.task_id })
         return
       }
@@ -147,7 +149,7 @@ export function NewEntryPane({ context, store, api, projects, onDone }: { contex
       tierEditable={tierEditableOf(context)} tier={choice.shown} pickerTier={pickerTierOf(context, choice.shown, undefined)} onTier={setTier} behavior={behavior} behaviors={behaviorOptionsOf(context)} onBehavior={setBehavior}
       options={list} executors={executors} combosLoaded={options.status !== 'loading'} comboOptionsState={options.status} {...(options.status === 'error' ? { comboError: options.message } : {})}
       createDisabledReason={onlyCreateDisabledReason(attachments)} comboRef={comboRef} onCombo={setPicked}
-      effortRefresh={async (executorId, model) => { const result = await store.refreshModelEfforts(executorId, model); if (result.status === 'done') options.reload(); return result }} actions={actionsOf(context)} busy={busy} onRun={a => { void run(a) }} onQuick={applyQuick} error={error}
+      actions={actionsOf(context)} busy={busy} onRun={a => { void run(a) }} onQuick={applyQuick} error={error}
     />
   )
   // BUG-20261031003：照 dsh 新会话页（HeroShell）——标题 + 输入卡片 + 快捷起手整组在主区上下居中，再上提一点让输入卡片落在中线附近；

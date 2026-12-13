@@ -5,7 +5,8 @@
  * - `SideEffects`：提交 / 推送 / 删除这类命令在正文下单独一行。
  * @module @qiaozhi/orkest-core-ui/client/views/process-view
  */
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import { StateDot } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { ExecutionStreamItem } from '@qiaozhi/orkest-core-service/types'
 
@@ -31,15 +32,17 @@ export function CurrentStep({ items, now }: { items: readonly ExecutionStreamIte
   )
 }
 
-export function ProcessDetails({ items }: { items: readonly ExecutionStreamItem[] }) {
+export function ProcessDetails({ items, approvals }: { items: readonly ExecutionStreamItem[]; approvals: readonly ReactNode[] }) {
+  const [open, setOpen] = useState(false)
   const tools = items.filter(i => i.kind === 'tool_use')
-  if (tools.length === 0) return null
+  if (tools.length === 0 && approvals.length === 0) return null
   const lines = tools.map(t => ({ t, line: toolLineOf(t.name, t.detailJson), status: toolStatusOf(items, t.callId) }))
   const failed = lines.filter(l => l.status?.status === 'failed').length
+  const summary = [tools.length > 0 ? toolSummaryOf(lines.map(l => l.line), failed) : '', approvals.length > 0 ? `${approvals.length} 条审批记录` : ''].filter(Boolean).join(' · ')
   return (
-    <details data-tool-events={tools.length} style={{ marginTop: 6 }}>
-      <summary style={{ ...muted, cursor: 'pointer' }}>过程：{toolSummaryOf(lines.map(l => l.line), failed)}</summary>
-      <ul style={{ margin: '4px 0', paddingLeft: 18, fontSize: 12 }}>{lines.map(({ t, line, status }, i) => {
+    <details data-tool-events={tools.length} onToggle={event => { setOpen(event.currentTarget.open) }} style={{ marginTop: 6 }}>
+      <summary style={{ ...muted, cursor: 'pointer' }}>过程：{summary}</summary>
+      {lines.length > 0 && <ul style={{ margin: '4px 0', paddingLeft: 18, fontSize: 12 }}>{lines.map(({ t, line, status }, i) => {
         const raw = `${t.name ?? ''} ${toolInputTextOf(t.detailJson)}`
         return (
           <li key={i} data-tool-kind={line.kind} title={raw.length > TITLE_MAX ? `${raw.slice(0, TITLE_MAX)}…` : raw} {...(status === undefined ? {} : { 'data-tool-status': status.status })}
@@ -47,7 +50,8 @@ export function ProcessDetails({ items }: { items: readonly ExecutionStreamItem[
             {line.text}{status !== undefined && <span style={{ ...muted, marginLeft: 6 }}>（{status.copy}）</span>}
           </li>
         )
-      })}</ul>
+      })}</ul>}
+      {open && approvals}
     </details>
   )
 }

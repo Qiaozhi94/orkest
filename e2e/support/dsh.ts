@@ -12,14 +12,15 @@ import { createHash } from 'node:crypto'
 import type { ChildProcess } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
-import { createServer } from 'node:net'
 import { homedir, tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { assertDshVersion, dshBinOf } from '../../tools/dsh-pin.mjs'
+import { bootOnFreePort, freePort } from './boot-port.ts'
 import { normalizeProfileBundles, rowsOfBundles } from './bundles.ts'
 import { realClaudeSkip } from './real-claude.ts'
+import { smokeCliSkip } from './smoke-cli-selection.ts'
 import { dismissPreviewNotice } from './welcome-notice.ts'
 
 /**
@@ -139,16 +140,6 @@ export function ensureProfile(profile: string = E2E_PROFILE, keepBundles: readon
   // 缺省一律剔除；`keepBundles` 显式要求的（F013 旅程）才装回，排在 Core 之后。
   normalizeProfileBundles(join(DSH_HOME, 'profiles', profile, 'package.json'), keepBundles)
   profilesReady.add(ready)
-}
-
-async function freePort(): Promise<number> {
-  return new Promise((resolve, reject) => {
-    const server = createServer()
-    server.listen(0, '127.0.0.1', () => {
-      const address = server.address()
-      server.close(() => { if (typeof address === 'object' && address !== null) resolve(address.port); else reject(new Error('no port')) })
-    })
-  })
 }
 
 export interface StartOptions {
@@ -275,19 +266,16 @@ export interface StartOptions {
 }
 
 function executorRows(options: StartOptions): string {
-  return options.executors === 'real'
-    ? `    - id: orkest-executor-codex
-      name: '@qiaozhi/orkest-executor-codex'
-${realClaudeSkip('claude-code') === undefined ? `    - id: orkest-executor-claude-code
-      name: '@qiaozhi/orkest-executor-claude-code'
-` : ''}${options.opencode === true ? `    - id: orkest-executor-opencode
-      name: '@qiaozhi/orkest-executor-opencode'
-` : ''}${options.zcode === true ? `    - id: orkest-executor-zcode
-      name: '@qiaozhi/orkest-executor-zcode'
-` : ''}`
-    : `    - id: orkest-e2e-fake-executor
+  if (options.executors !== 'real') return `    - id: orkest-e2e-fake-executor
       name: '@qiaozhi/orkest-e2e-fake-executor'
 `
+  const requested = ['codex']
+  if (realClaudeSkip('claude-code') === undefined) requested.push('claude-code')
+  if (options.opencode === true) requested.push('opencode')
+  if (options.zcode === true) requested.push('zcode')
+  return requested.filter(id => smokeCliSkip(id) === undefined).map(id =>
+    `    - id: orkest-executor-${id}\n      name: '@qiaozhi/orkest-executor-${id}'\n`,
+  ).join('')
 }
 
 
@@ -559,8 +547,8 @@ export async function startDsh(options: StartOptions = {}): Promise<Dsh> {
   let url = ''
 
   let port = 0
-  const boot = async (reuse = false): Promise<void> => {
-    if (!reuse || port === 0) port = await freePort()
+  const bootOnPort = async (nextPort: number): Promise<void> => {
+    port = nextPort
     const trusted = (options.trustedHostNames ?? []).flatMap(name => ['--trusted-host', `${name}:${String(port)}`])
     const proc = spawn(process.execPath, [DSH_BIN, '--profile', profile, ...patchArgs, '--no-open', '--port', String(port), ...trusted], {
       // 不设 NO_PROXY：真实 CLI 要经本机代理出网（设了会让 codex 的额度查询超时、连带丢掉模型目录）。
@@ -599,9 +587,10 @@ export async function startDsh(options: StartOptions = {}): Promise<Dsh> {
       }
       proc.stdout?.on('data', onData)
       proc.stderr?.on('data', onData)
-      proc.once('exit', code => { clearTimeout(timer); reject(new Error(`dsh 提前退出（${code}）：\n${output.slice(-3000)}`)) })
+      proc.once('close', code => { clearTimeout(timer); reject(new Error(`dsh 提前退出（${code}）：\n${output.slice(from).slice(-3000)}`)) })
     })
   }
+  const boot = async (reuse = false): Promise<void> => bootOnPort(reuse && port !== 0 ? port : await freePort())
 
   /**
    * 停进程：SIGTERM 后 {@link HALT_BUDGET_MS} 内必须自己退出（F033 FR-012）。需要 SIGKILL 兜底即判失败——
@@ -622,7 +611,7 @@ export async function startDsh(options: StartOptions = {}): Promise<Dsh> {
     }
   }
 
-  await boot()
+  await bootOnFreePort(bootOnPort)
   try {
     await acknowledgeWelcome(url, profile)
   } catch (error) {

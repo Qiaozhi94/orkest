@@ -10,7 +10,7 @@ import assert from 'node:assert/strict'
 
 import type { Page } from 'playwright'
 
-import { lastDispatch, newTask, send, SKIP, useEnv } from './support/orkest.ts'
+import { lastDispatch, newTask, pickMode, send, SKIP, useEnv } from './support/orkest.ts'
 import { callRemote, endRoomDirect, startSoloRoom } from './support/remote.ts'
 
 const env = useEnv()
@@ -67,6 +67,7 @@ test('J5 新建任务页：标题「开始一个任务」、卡片底部五件�
   }
   assert.equal(await page.locator('[data-new-entry-chip="project"]').getAttribute('aria-disabled'), null)
   assert.match(await page.locator('[data-new-entry-chip="project"]').innerText(), /未归属项目/u)
+  assert.match(await page.locator('[data-new-entry-behavior-menu]').innerText(), /讨论/u)
   await page.close()
 })
 
@@ -108,6 +109,7 @@ test('J5 仅创建（发送旁 ▾）：只建任务、不派工（US-006 / AC-0
   await page.locator('[data-new-entry-more]').click()
   await page.locator('[data-new-entry-create]').click()
   await page.locator('[data-task-row]:has-text("仅创建")').first().waitFor({ timeout: 20_000 })
+  await page.locator('[data-mode-button="discuss"]').waitFor({ timeout: 20_000 })
   // 不派工：经 Core 读该任务的主会话，观察 1.5 秒内始终没有派工（不靠界面上「立即取一次计数」——那样在派工还没推送到时恒真）。
   const list = await callRemote<readonly { title: string; roomId?: string }[]>(page, 'orkestProjection/taskList', { _input: {} })
   const roomId = list.find(t => t.title.startsWith('仅创建'))?.roomId
@@ -401,7 +403,7 @@ test('AC-010 会话头设档：独立会话可改并落盘；任务里的会话�
   await page.locator(`[data-room-row="${created.roomId}"]`).click()
   const follow = page.locator('[data-room-tier-follow]')
   await follow.waitFor({ timeout: 10_000 })
-  assert.match(await follow.innerText(), /随任务 · 标准/u)
+  assert.match(await follow.innerText(), /随任务 · 自动/u)
   await follow.click()
   await page.locator(`[data-task-row="${created.taskId}"][aria-current="true"]`).waitFor({ timeout: 10_000 })
   await page.close()
@@ -507,7 +509,7 @@ test('AC-010 独立会话首派快照取会话档：严格档会话的首派 app
   await page.close()
 })
 
-test('J5 任务内新建页：打开「行为 ▾」面板读到同任务已有会话的上下文预览（借同任务会话做预览）', { skip: SKIP }, async () => {
+test('J5 任务内新建页：选检视后借同任务已有会话做上下文预览', { skip: SKIP }, async () => {
   const page = await env.current.open()
   await newTaskWithId(page, `任务内预览 ${String(Date.now())}`)
   await send(page, '主会话先聊一句', ['c:e2e-full'])
@@ -517,9 +519,10 @@ test('J5 任务内新建页：打开「行为 ▾」面板读到同任务已有�
   await page.click('[data-mention-picker]')
   await page.locator('[data-mention-option^="c:e2e-full"]:not([data-effort])').first().click()
   await page.fill('[data-orkest-composer-input]', '新会话里的第一句')
-  await page.click('[data-mode-button]')
+  assert.equal(await page.locator('[data-mode-button]').getAttribute('data-mode-button'), 'discuss')
+  await pickMode(page, 'verify')
   await page.locator('[data-dispatch-panel]').waitFor({ timeout: 5_000 })
-  // 新会话本身还没有任何派工，预览借同任务主会话：默认行为是检视，被检视对象就是主会话里那条回答。
+  // 新会话尚无派工，检视预览借同任务主会话的回答。
   await page.locator('[data-subject-select]').waitFor({ timeout: 10_000 })
   assert.match(await page.locator('[data-dispatch-panel]').innerText(), /检视对象[\s\S]*的回答/u, '检视对象取自同任务主会话的回答（借同任务会话做预览）')
   assert.equal(await page.locator('[data-dispatch-panel] [role="alert"]').count(), 0, '预览没有报错')

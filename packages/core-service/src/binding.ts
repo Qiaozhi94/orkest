@@ -288,7 +288,7 @@ export class ExecutionBinding {
     const settled = transitionDispatch(dispatch, { type: 'execution_settled', settlement })
     if (!settled.ok) return
     // F014 T009（DR-005）：额度失败的重置时刻与范围，与结算同一次写入。
-    const ended = { ...dispatch, ...settled.next, settled_at: at, ...limitFieldsOf(settled.next.failure_code, step?.limit) }
+    const ended = { ...dispatch, ...settled.next, settled_at: at, ...limitFieldsOf(settled.next.failure_code, step?.limit), ...(step?.detail === undefined ? {} : { failure_detail: step.detail }) }
     await store.put('dispatches', ended)
     this.deps.hooks?.terminal(ended)
   }

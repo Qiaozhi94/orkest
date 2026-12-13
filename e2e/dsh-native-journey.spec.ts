@@ -2,7 +2,7 @@
  * F041（用户 2026-11-10 追加）—— dsh 原生成员的浏览器旅程：真实 dsh（钉住版本，F052 起 0.2.2-rc.5；隔离 `DSH_HOME`、随机端口）+ 真实 Core / Evidence / Artifact +
  * **真实 dsh 原生成员执行器**（私有 profile 的 dsh ACP 子进程，经 `ctx.subprocess`），模型换成脚本化 provider（`support/fake-llm.ts`，
  * 按提示词里的 `[[llm:<场景>]]` 标记给出回答与工具调用；不调真实模型）。逐项覆盖：
- * 1. 新建页的组合菜单出现「dsh」分组，模型行「<provider> · <模型>」，深度子菜单可选；选中后显示名「dsh · <provider> · <模型>」；
+ * 1. 组合面板显示「DeepSeek Harness」及原生模型，深度区可选；选中后显示名「dsh · <provider> · <模型>」；
  * 2. 选原生组合发送：Room 里流式出回答，改动落在派工目录，资源 tab 的变更清单可见；
  * 3. 续派同一成员：回答证明记得上文（暗号）；
  * 4. 严格档任务（F052 FR-011：dsh 原生不支持严格档）：@ 菜单里 dsh 原生模型行置灰、写原因；直接派工被入口以 `tier_unsupported` 拒绝、不发给模型；
@@ -24,17 +24,19 @@
 import { after, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import type { Page } from 'playwright'
 
-import { clearComposer, lastDispatch, mention, pickMode, SKIP, stopViaComposer, useEnv } from './support/orkest.ts'
+import { fillRecommendation, clearComposer, lastDispatch, mention, pickMode, SKIP, stopViaComposer, useEnv } from './support/orkest.ts'
 import { DSH_HOME } from './support/dsh.ts'
 import { createClaim, openTask } from './support/evidence.ts'
 import { fakeRoute, llmMarker, startFakeLlm } from './support/fake-llm.ts'
 import { callRemote, createTaskDirect, workspaceProjectId } from './support/remote.ts'
+import type { CreatedTask } from './support/remote.ts'
 import { countOf, openDiagnostics, openRuntime, openTab, waitComboRow } from './support/runtime.ts'
 
 const SHOTS = process.env.ORKEST_E2E_SHOTS ?? join(tmpdir(), 'f041-journey')
@@ -62,6 +64,11 @@ function gitInit(dir: string): void {
 interface DispatchWire { readonly dispatch_id: string; readonly state: string; readonly mode?: string; readonly origin?: string; readonly target_participant_id?: string; readonly instruction?: string }
 const roomView = async (page: Page, roomId: string) => (await callRemote<{ dispatches: readonly DispatchWire[] }>(page, 'orkestProjection/roomView', { input: { roomId } })).dispatches
 
+async function closeDispatchPanel(page: Page): Promise<void> {
+  const close = page.locator('[data-dispatch-panel-close]')
+  if (await close.isVisible()) await close.click()
+}
+
 /** 发送后等新的派工行出现并到终态（回答 / 失败）。 */
 async function sendAndSettle(page: Page, body: string, before: number, timeout = 60_000) {
   await page.fill('[data-orkest-composer-input]', body)
@@ -83,17 +90,19 @@ test('dsh 原生成员旅程：菜单 → 派工 → 续派 → 标准档沙箱�
   gitInit(workspace)
   const page = await env.current.open()
   page.on('dialog', d => { void d.accept() })
-  const { task, room } = await createTaskDirect(page, 'F041 原生成员旅程', await workspaceProjectId(page, join(env.current.dsh.root, 'workspace')))
+  const { task, room } = await callRemote<CreatedTask>(page, 'orkestTasks/createTask', {
+    input: { goal: 'F041 原生成员旅程', projectId: await workspaceProjectId(page, workspace), approvalTier: 'standard', idempotencyKey: randomUUID() },
+  })
   await openTask(page, task.task_id)
   await page.locator('[data-tab="room"]').click()
 
-  await t.test('1. 组合菜单：「dsh」分组、模型行「<provider> · <模型>」、深度子菜单；选中后显示名「dsh · <provider> · <模型>」', async () => {
+  await t.test('1. 组合面板：「DeepSeek Harness」与原生模型、深度区；选中后显示名「dsh · <provider> · <模型>」', async () => {
     await page.click('[data-mention-picker]')
     const model = page.locator(`[data-mention-model="c:${IMPL}"]`)
     await model.waitFor({ timeout: 30_000 })
-    const groups = await page.locator('[role="menu"] [role="presentation"]').allInnerTexts()
-    assert.ok(groups.some(g => g.trim() === 'dsh'), `组合菜单有「dsh」分组：${groups.join(' | ')}`)
-    assert.match(await model.innerText(), /^Fake E2E · Fake Model/u)
+    assert.equal(await page.locator('[data-combo-account="dsh-native"] strong').textContent(), 'DeepSeek Harness')
+    assert.match(await model.locator('strong').innerText(), /Fake Model$/u)
+    assert.equal(await model.locator('small').innerText(), 'dsh · DeepSeek Harness')
     await model.click()
     for (const effort of ['low', 'high']) await page.locator(`[data-mention-option="c:${IMPL}${effort}"]`).waitFor({ timeout: 5_000 })
     assert.equal(await page.locator(`[data-mention-option="c:${IMPL}"]`).count(), 1, '子菜单里有「默认」那档')
@@ -112,7 +121,7 @@ test('dsh 原生成员旅程：菜单 → 派工 → 续派 → 标准档沙箱�
     ])
     await mention(page, `c:${IMPL}`)
     await pickMode(page, 'implement')
-    await page.click('[data-dispatch-panel-close]').catch(() => undefined)
+    await closeDispatchPanel(page)
     const before = await page.locator('[data-dispatch-row]').count()
     await page.fill('[data-orkest-composer-input]', `${llmMarker('impl1')} 写 hello.txt。暗号是 ${SECRET}，记住它。`)
     await page.click('[data-send]')
@@ -149,7 +158,7 @@ test('dsh 原生成员旅程：菜单 → 派工 → 续派 → 标准档沙箱�
     await page.click('[data-mention-picker]')
     await page.locator('[data-mention-option^="p:"]:not([data-effort])').first().click()
     await pickMode(page, 'discuss')
-    await page.click('[data-dispatch-panel-close]').catch(() => undefined)
+    await closeDispatchPanel(page)
     const row = await sendAndSettle(page, `${llmMarker('recall1')} 我们约定的暗号是什么？`, await page.locator('[data-dispatch-row]').count())
     assert.match(await row.locator('[data-answer-text]').innerText(), new RegExp(`记得：${SECRET}`, 'u'))
     assert.equal(await row.locator('[data-session-rotated]').count(), 0)
@@ -179,13 +188,14 @@ test('dsh 原生成员旅程：菜单 → 派工 → 续派 → 标准档沙箱�
     await page.click('[data-mention-picker]')
     await page.locator('[data-mention-option^="p:"]:not([data-effort])').first().click()
     await pickMode(page, 'implement')
-    await page.click('[data-dispatch-panel-close]').catch(() => undefined)
+    await closeDispatchPanel(page)
     const implRow = await sendAndSettle(page, `${llmMarker('impl2')} 把 hello.txt 改成 hello world，然后交给检视`, await page.locator('[data-dispatch-row]').count())
     await implRow.locator('[data-answer="complete"]').waitFor({ timeout: 10_000 })
     const rec = page.locator('[data-recommendation-row][data-form="member"][data-state="pending"]')
     await rec.waitFor({ timeout: 30_000 })
     assert.equal(await page.locator('[data-approval-card]').count(), 0, 'handoff 是宿主工具：不出审批卡（#26）')
     const recId = await rec.getAttribute('data-recommendation-row') ?? ''
+    await fillRecommendation(page, recId)
     await page.locator(`[data-draft-note="${recId}"]`).waitFor({ timeout: 10_000 })
     assert.match(await page.locator('[data-mode-button]').innerText(), /检视/u)
     assert.match(await page.locator('[data-mention-chip]').innerText(), /dsh · fake-e2e · fake-model · high/u)
@@ -202,6 +212,7 @@ test('dsh 原生成员旅程：菜单 → 派工 → 续派 → 标准档沙箱�
     const rework = page.locator('[data-recommendation-row][data-form="member"][data-state="pending"]')
     await rework.waitFor({ timeout: 30_000 })
     const reworkId = await rework.getAttribute('data-recommendation-row') ?? ''
+    await fillRecommendation(page, reworkId)
     await page.locator(`[data-draft-note="${reworkId}"]`).waitFor({ timeout: 10_000 })
     await shot(page, '05-rework-recommendation')
     await page.click('[data-send-key="send"]')
@@ -225,7 +236,7 @@ test('dsh 原生成员旅程：菜单 → 派工 → 续派 → 标准档沙箱�
     await page.click('[data-mention-picker]')
     await page.locator('[data-mention-option^="p:"]:not([data-effort])').first().click()
     await pickMode(page, 'discuss')
-    await page.click('[data-dispatch-panel-close]').catch(() => undefined)
+    await closeDispatchPanel(page)
     const before = await page.locator('[data-dispatch-row]').count()
     await page.fill('[data-orkest-composer-input]', `${llmMarker('slow1')} 慢慢写一段长文`)
     await page.click('[data-send]')
@@ -260,7 +271,7 @@ test('dsh 原生成员旅程：菜单 → 派工 → 续派 → 标准档沙箱�
     await page.click('[data-mention-picker]')
     await page.locator('[data-mention-option^="p:"]:not([data-effort])').first().click()
     await pickMode(page, 'implement')
-    await page.click('[data-dispatch-panel-close]').catch(() => undefined)
+    await closeDispatchPanel(page)
     await page.fill('[data-orkest-composer-input]', `${llmMarker('escalate1')} 先写工作区外的 denied.txt，再写 allowed.txt`)
     await page.click('[data-send]')
     const pending = page.locator('[data-approval-card][data-approval-status="pending"]:not([data-approval-deciding])')
@@ -308,7 +319,7 @@ test('dsh 原生成员旅程：菜单 → 派工 → 续派 → 标准档沙箱�
     const row = page.locator(`[data-mention-model="c:${IMPL}"], [data-mention-option="c:${IMPL}"]`).first()
     await row.waitFor({ timeout: 30_000 })
     assert.equal(await row.getAttribute('data-availability'), 'unavailable', 'dsh 原生模型行置灰')
-    assert.match(await row.innerText(), /严格档不可用：严格档依赖的 hook 插件已被 dsh 挪进 experimental/u)
+    assert.match(await row.getAttribute('aria-description') ?? '', /严格档不可用：严格档依赖的 hook 插件已被 dsh 挪进 experimental/u)
     await shot(page, '04-strict-greyed')
     await page.keyboard.press('Escape')
     const before = llm.requests().length

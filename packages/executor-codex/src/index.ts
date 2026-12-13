@@ -148,8 +148,9 @@ async function disposeWithinBudget(dispose: () => Promise<void>): Promise<void> 
 export function apply(ctx: CodexPluginContext, config: Config = {}): void {
   const cliPath = (): string | undefined => configValue<string>(config.cliPath)
   const verifiedRange = (): string | undefined => configValue<string>(config.verifiedRange)
+  const logApproval = (line: string): void => { process.stdout.write(`${line}\n`) }
   // F013 T010：取值时现读（不展开这个对象，展开会把 getter 定格）。
-  const options: CodexAdapterOptions = withLive({ runner: ctx.orkestRunner }, {
+  const options: CodexAdapterOptions = withLive({ runner: ctx.orkestRunner, logApproval }, {
     cliPath, verifiedRange, stopEscalationMs: () => configValue<number>(config.stopEscalationMs),
   })
   const adapter: CodexAdapter = createCodexAdapter(options)
@@ -181,7 +182,7 @@ export function apply(ctx: CodexPluginContext, config: Config = {}): void {
       const home = profileDir === undefined ? undefined : codexPrivateHomeOf(profileDir, id)
       let current = true
       const handle = createCodexAdapter(withLive({
-        runner: ctx.orkestRunner, executorId: codexExecutorIdOf(id), privateAccount: { accountId: id, profileDir, isCurrent: () => current },
+        runner: ctx.orkestRunner, logApproval, executorId: codexExecutorIdOf(id), privateAccount: { accountId: id, profileDir, isCurrent: () => current },
         onAccountChanged: () => { ctx.orkestExecutors.accountChanged?.(codexExecutorIdOf(id)) },
       }, { cliPath, verifiedRange, stopEscalationMs: () => configValue<number>(config.stopEscalationMs) }))
       const unregisterExtra = ctx.orkestExecutors.register(Object.assign(handle, {

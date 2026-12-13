@@ -29,6 +29,8 @@ export interface AttentionRow {
   readonly actions: readonly { readonly label: string; readonly action: RowAction }[]
   /** F033：弱提醒（讨论结束）——行首用中性图标、不计数、不参与需要介入。 */
   readonly weak?: boolean
+  /** 成员或协调者明确表示无需下一步时，展示完成结论。 */
+  readonly completion?: true
 }
 
 export interface RowContext {
@@ -85,7 +87,7 @@ export function attentionRowOf(item: AttentionItem, ctx: RowContext): AttentionR
         actions: [COMPOSE, { label: '请协调者分析', action: { kind: 'ask', roomId: item.roomId, reason: 'no_suggestion', about: item.ref.id } }],
       }
     case 'member_done_nothing_next':
-      return { ...base, ...onDispatch, placement: 'row', text: item.summary, actions: [COMPOSE] }
+      return { ...base, ...onDispatch, placement: 'row', text: item.summary, actions: [], completion: true }
     // F033：讨论结束是弱提醒（中性行首、不计数）；检视没给结论是强提醒——两者都保留「派工」「请协调者分析」。
     case 'member_done_discussion':
     case 'verify_no_verdict':
@@ -94,7 +96,7 @@ export function attentionRowOf(item: AttentionItem, ctx: RowContext): AttentionR
         actions: [COMPOSE, { label: '请协调者分析', action: { kind: 'ask', roomId: item.roomId, reason: 'no_suggestion', about: item.ref.id } }],
       }
     case 'coordinator_nothing_next':
-      return { ...base, placement: 'row', text: `协调 · 由 ${call === undefined ? '协调者' : comboLabelOfRef(call.carrier_combo_ref, ctx.combos ?? [])} 分析：无需下一步`, actions: [COMPOSE] }
+      return { ...base, placement: 'row', text: `协调 · 由 ${call === undefined ? '协调者' : comboLabelOfRef(call.carrier_combo_ref, ctx.combos ?? [])} 分析：无需下一步`, actions: [], completion: true }
     case 'suggestions_conflict':
       return { ...base, placement: 'row', text: item.summary, actions: [{ label: '请协调者分析', action: { kind: 'ask', roomId: item.roomId, reason: 'user_asked', ...(call?.subject_dispatch_id === undefined ? {} : { about: call.subject_dispatch_id }) } }] }
     case 'coordinator_failed':

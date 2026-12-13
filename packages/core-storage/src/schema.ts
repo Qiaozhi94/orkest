@@ -64,7 +64,10 @@ const ids = z.array(id).readonly()
 /** F018（DR-001）：任务红线。v0.1 不设 `kind`。 */
 const redLine = z.object({ id, pattern: z.string().min(1), label: z.string().min(1), builtin: z.literal(true).optional() })
 
+const titleSource = z.enum(['manual', 'automatic', 'fallback']).optional()
+
 const tasks = z.object({
+  title_source: titleSource,
   task_id: id, key: z.string().optional(), project_id: id.optional(), title: z.string().optional(), goal: z.string(),
   lifecycle: z.enum(['open', 'closed', 'archived']),
   work_state: z.enum(['idle', 'queued', 'active', 'waiting', 'blocked', 'failed']),
@@ -78,8 +81,9 @@ const tasks = z.object({
 })
 
 const rooms = z.object({
+  title_source: titleSource,
   room_id: id, task_id: id.optional(), project_id: id.optional(), title: z.string(), state: z.enum(['active', 'ended']),
-  coordinator_combo_ref: z.string().optional(), created_at: at, ended_at: at.optional(),
+  coordinator_combo_ref: z.string().optional(), lead_participant_id: id.optional(), created_at: at, ended_at: at.optional(),
   // F011（DR-002）：optional、不回填
   linked_at: at.optional(), end_reason: z.enum(ROOM_END_REASONS).optional(),
   // BUG-20261012008 / F038（DR-002 / DR-004）：optional、不回填（静默失效 #2 / #11）——归档时刻；会话置顶；独立会话审批档

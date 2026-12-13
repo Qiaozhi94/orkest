@@ -30,6 +30,7 @@ import { createCodexAdapter } from '@qiaozhi/orkest-executor-codex'
 import type { AdapterHostToolCall, ExecutorAdapter } from '@qiaozhi/orkest-executor-shared'
 
 import { realClaudeSkip } from '../../e2e/support/real-claude.ts'
+import { smokeCliSkip } from '../../e2e/support/smoke-cli-selection.ts'
 import { SMOKE_DISABLED_REASON, SMOKE_ENABLED, environmentBlocked, evidenceOf, makeRunner } from './f002-harness.ts'
 import type { SmokeEnv } from './f002-harness.ts'
 import { drain, leaked, makeCanary, openRun, persistedSessions, rawCount, runOf, sealedRun } from './support/handoff-smoke.ts'
@@ -38,7 +39,7 @@ import type { Canary, HandoffRun } from './support/handoff-smoke.ts'
 const TEST_MS = 1_200_000
 const ONLY = process.env.ORKEST_SMOKE_ONLY_EXECUTOR
 if (ONLY !== undefined && ONLY !== 'codex' && ONLY !== 'claude') throw new Error(`ORKEST_SMOKE_ONLY_EXECUTOR 只能是 codex 或 claude：${ONLY}`)
-const wanted = (id: 'codex' | 'claude'): boolean => realClaudeSkip(id) === undefined && (ONLY === undefined || ONLY === id)
+const wanted = (id: 'codex' | 'claude'): boolean => realClaudeSkip(id) === undefined && smokeCliSkip(id) === undefined && (ONLY === undefined || ONLY === id)
 const BOGUS = 'nope/x/y/z'
 
 let env: SmokeEnv | undefined
@@ -80,6 +81,8 @@ after(async () => {
 function skipFor(id: 'codex' | 'claude'): string | undefined {
   const paused = realClaudeSkip(id)
   if (paused !== undefined) return paused
+  const disabled = smokeCliSkip(id)
+  if (disabled !== undefined) return disabled
   if (!SMOKE_ENABLED) return SMOKE_DISABLED_REASON
   if (!wanted(id)) return `本次只跑 ${String(ONLY)}（冒烟分道，${id} 的用例在另一道跑）`
   const probe = probes.get(id)

@@ -12,7 +12,7 @@ import { Button, MarkdownText, StateDot } from '@deepseek-ai/dsh-client-ui-primi
 import type { MarkdownLabels } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { ApprovalTier, Dispatch, ExecutionAnswer, ExecutionRef, ExecutorStatus, RoomView } from '@qiaozhi/orkest-core-service/types'
 
-import { ARCHIVE_STOPPED_COPY, badgeOf, claimFailureCopyOf, clockText, elapsedText, FAILURE_COPY, failureResetCopyOf, memberNameOf, modelChangedCopyOf, observedCopyOf } from '../copy.ts'
+import { ARCHIVE_STOPPED_COPY, badgeOf, claimFailureCopyOf, clockText, elapsedText, dispatchFailureReasonOf, failureResetCopyOf, memberNameOf, modelChangedCopyOf, observedCopyOf } from '../copy.ts'
 import { isRejection } from '../data/api.ts'
 import type { CoreApi } from '../data/api.ts'
 import type { ExecutionLive, Loadable, WorkbenchStore } from '../data/store.ts'
@@ -81,7 +81,7 @@ function AnswerText({ text, streaming = false }: { text: string; streaming?: boo
   )
 }
 
-function AnswerBody({ answer, liveText, onRetry, archived = false, failureResetsAt }: { answer: Loadable<ExecutionAnswer> | undefined; liveText: string; onRetry?: () => void; archived?: boolean; failureResetsAt?: number }) {
+function AnswerBody({ answer, liveText, onRetry, archived = false, failureResetsAt, failureDetail }: { answer: Loadable<ExecutionAnswer> | undefined; liveText: string; onRetry?: () => void; archived?: boolean; failureResetsAt?: number; failureDetail?: string }) {
   if (answer === undefined || answer.status === 'loading') return liveText.length > 0 ? <AnswerText text={liveText} streaming /> : <span style={muted}>正在读取回答…</span>
   if (answer.status === 'error') {
     return (
@@ -99,7 +99,7 @@ function AnswerBody({ answer, liveText, onRetry, archived = false, failureResets
       </div>
     )
     case 'stopped': return <div data-answer="stopped">{a.partial.length > 0 && <AnswerText text={a.partial} />}<span style={muted}>{archived ? `（${ARCHIVE_STOPPED_COPY}，回答不完整）` : '（已停止，回答不完整）'}</span></div>
-    case 'failed': return <div data-answer="failed">{a.partial.length > 0 && <AnswerText text={a.partial} />}<span style={{ color: T.error }}>执行失败：{FAILURE_COPY[a.code] ?? a.code}{failureResetsAt === undefined ? null : <span data-failure-resets-at={failureResetsAt}> · {failureResetCopyOf(failureResetsAt)}</span>}</span></div>
+    case 'failed': return <div data-answer="failed">{a.partial.length > 0 && <AnswerText text={a.partial} />}<span style={{ color: T.error }}>执行失败：{dispatchFailureReasonOf(a.code, failureDetail ?? a.detail)}{failureResetsAt === undefined ? null : <span data-failure-resets-at={failureResetsAt}> · {failureResetCopyOf(failureResetsAt)}</span>}</span></div>
     case 'interrupted': return <span data-answer="interrupted" style={{ color: T.warnLabel }}>执行被中断，没有完整回答</span>
     case 'in_progress': return liveText.length > 0 ? <AnswerText text={liveText} streaming /> : <span style={muted}>思考中…</span>
     case 'unavailable': return <span data-answer="unavailable" role="note" style={{ color: T.warnLabel }}>⚠ 回答正本不可达：{a.reason}</span>
@@ -133,18 +133,23 @@ function AgentMessage(props: {
   const [inputAnswers, setInputAnswers] = useState<Readonly<Record<string, Answered>>>({})
   const currentStep = currentStepOf(items)
   const cardIndexes = items.flatMap((item, index) => (item.kind === 'approval_request' || item.kind === 'input_request' ? [index] : []))
+  const approvalStatuses = new Map(live === undefined ? [] : cardIndexes.filter(index => items[index]?.kind === 'approval_request')
+    .map(index => [index, approvalStatusOf(live, index, execution.observed_state)] as const))
   const questionStatus = (index: number) => {
     const id = items[index]?.requestId
     return questionStatusOf(items, index, execution.observed_state, id !== undefined && inputAnswers[id] !== undefined)
   }
-  const isPendingCard = (index: number): boolean => live !== undefined && (items[index]?.kind === 'approval_request'
-    ? approvalStatusOf(live, index, execution.observed_state) === 'pending'
-    : questionStatus(index) === 'pending')
+  const isPendingCard = (index: number): boolean => (approvalStatuses.get(index) ?? questionStatus(index)) === 'pending'
+  const isApprovalRecord = (index: number): boolean => {
+    const status = approvalStatuses.get(index)
+    return status === 'answered' || status === 'expired'
+  }
   const renderCard = (index: number): ReactNode => {
     const item = items[index]
     if (live === undefined || item === undefined) return null
-    return item.kind === 'approval_request'
-      ? <ApprovalCard key={`a${index}`} item={item} status={approvalStatusOf(live, index, execution.observed_state)} executorName={executorName}
+    const status = approvalStatuses.get(index)
+    return status !== undefined
+      ? <ApprovalCard key={`a${index}`} item={item} status={status} executorName={executorName}
           executionId={execution.execution_id} api={props.api} store={props.store} {...(props.approvalTier === undefined ? {} : { taskTier: props.approvalTier })} {...(item.requestId === undefined || live.answerNotes?.[item.requestId] === undefined ? {} : { note: live.answerNotes[item.requestId] })} />
       : <QuestionCard key={`q${index}`} item={item} memberName={memberLabelOf(dispatch, props.view)} executionId={execution.execution_id} api={props.api}
           status={questionStatus(index)}
@@ -199,14 +204,14 @@ function AgentMessage(props: {
       )}
       <span />
       <div data-bubble="" style={{ background: T.tint, borderRadius: '4px 14px 14px 14px', padding: '8px 13px 9px', minWidth: 0 }}>
-        {/* BUG-20261017002：待处理的卡片置顶；已处理的排在正文之后，按发生顺序读。 */}
+        {/* 待处理的卡片置顶；本页应答反馈排在正文之后，其余审批收进「过程」。 */}
         {live !== undefined && cardIndexes.filter(isPendingCard).map(renderCard)}
-        {abandoned ? <span data-answer="abandoned" style={{ color: T.warnLabel }}>已放弃：执行不可达，这次执行不再跟踪（回答不可读）</span> : terminal ? <AnswerBody answer={props.answer} liveText={liveText} archived={execution.stop_cause === 'dsh_archive'} {...(dispatch.failure_resets_at === undefined ? {} : { failureResetsAt: dispatch.failure_resets_at })} onRetry={() => { props.store.retryAnswer(execution.execution_id) }} /> : (liveText.length > 0 ? <AnswerText text={liveText} streaming /> : currentStep === undefined ? <span style={muted}>{execution.observed_state === 'unknown' ? '状态未知：执行可能仍在进行' : '思考中…'}</span> : null)}
         {/* 等审批 / 回答时不写「正在运行」——命令还没开始，待处理的卡片就是当前步骤。 */}
         {!terminal && !abandoned && !cardIndexes.some(isPendingCard) && <CurrentStep items={items} now={now} />}
-        {live !== undefined && cardIndexes.filter(i => !isPendingCard(i)).map(renderCard)}
         <SideEffects items={items} />
-        <ProcessDetails items={items} />
+        <ProcessDetails items={items} approvals={cardIndexes.filter(isApprovalRecord).map(renderCard)} />
+        {abandoned ? <span data-answer="abandoned" style={{ color: T.warnLabel }}>已放弃：执行不可达，这次执行不再跟踪（回答不可读）</span> : terminal ? <AnswerBody answer={props.answer} liveText={liveText} archived={execution.stop_cause === 'dsh_archive'} {...(dispatch.failure_detail === undefined ? {} : { failureDetail: dispatch.failure_detail })} {...(dispatch.failure_resets_at === undefined ? {} : { failureResetsAt: dispatch.failure_resets_at })} onRetry={() => { props.store.retryAnswer(execution.execution_id) }} /> : (liveText.length > 0 ? <AnswerText text={liveText} streaming /> : currentStep === undefined ? <span style={muted}>{execution.observed_state === 'unknown' ? '状态未知：执行可能仍在进行' : '思考中…'}</span> : null)}
+        {live !== undefined && cardIndexes.filter(i => !isPendingCard(i) && !isApprovalRecord(i)).map(renderCard)}
       </div>
       {savedAllowNote !== undefined && <><span /><small data-saved-allow-rules="" role="note" style={{ ...muted, color: T.warnLabel }}>⚠ {savedAllowNote}</small></>}
     </div>

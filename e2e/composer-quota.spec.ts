@@ -6,7 +6,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
 import { lastDispatch, mention, newTask, send, SKIP, useEnv } from './support/orkest.ts'
-import { backToTasks, openRuntime, recheckAll } from './support/runtime.ts'
+import { backToTasks, openRuntime, recheckAll, waitText } from './support/runtime.ts'
 
 const env = useEnv()
 
@@ -53,7 +53,7 @@ test('unknown：执行器不提供读数时只显示「—」，口径说明只�
   await page.close()
 })
 
-test('离线：菜单里的已有成员不可选并显示原因', { skip: SKIP }, async () => {
+test('离线：运行时继续标明状态，模型下拉隐藏该 CLI 的已有成员', { skip: SKIP }, async () => {
   const page = await env.current.open()
   await newTask(page, '额度：离线')
   await send(page, '先派一次', ['c:e2e-full'])
@@ -62,13 +62,12 @@ test('离线：菜单里的已有成员不可选并显示原因', { skip: SKIP }
   try {
     await openRuntime(page)
     await recheckAll(page)
+    await waitText(page, '[data-runtime-adapter-row="e2e-full"] [data-rt-status]', /离线/u, 30_000)
     await backToTasks(page)
     await page.locator('[data-task-row]').filter({ hasText: '额度：离线' }).click()
     await page.click('[data-mention-picker]')
-    const row = page.getByRole('menuitem').filter({ has: page.locator('[data-mention-option^="p:"]') })
-    await row.waitFor({ timeout: 10_000 })
-    assert.equal(await row.isDisabled(), true, '离线成员不可选')
-    assert.match(await row.innerText(), /替身未登录/)
+    await page.locator('[data-combo-account="e2e-limited"]').waitFor({ timeout: 10_000 })
+    assert.equal(await page.locator('[data-combo-account="e2e-full"], [data-mention-option^="p:"]').count(), 0)
   } finally {
     await env.current.dsh.setOffline('e2e-full', undefined)
   }

@@ -26,6 +26,7 @@ export interface Task extends ScratchPathField {
   readonly key?: string
   readonly project_id?: string
   readonly title?: string
+  readonly title_source?: 'manual' | 'automatic' | 'fallback'
   readonly goal: string
   readonly lifecycle: TaskLifecycle
   readonly work_state: TaskWorkState
@@ -43,14 +44,15 @@ export interface Task extends ScratchPathField {
   readonly archived_from?: 'open' | 'closed'
   readonly archived_at?: string
 }
-
 export interface Room extends ScratchPathField {
   readonly room_id: string
   readonly task_id?: string
   readonly project_id?: string
   readonly title: string
+  readonly title_source?: 'manual' | 'automatic' | 'fallback'
   readonly state: 'active' | 'ended'
   readonly coordinator_combo_ref?: string
+  readonly lead_participant_id?: string // 用户指定的默认接话成员
   readonly created_at: string
   readonly ended_at?: string
   // ---- F011（DR-002；optional、不回填）：转成任务时写 `linked_at`；`end_reason` 缺省读作 user（不可恢复）。
@@ -58,14 +60,12 @@ export interface Room extends ScratchPathField {
   readonly end_reason?: RoomEndReason
   /** BUG-20261012008（optional、不回填）：归档时刻；只有用户结束的会话能归档，恢复即去掉。归档不删除任何记录。 */
   readonly archived_at?: string
-  // ---- F038（DR-002 / DR-004；optional、不回填）：会话置顶；独立会话的审批档（任务里的会话不写此字段，取任务档）。
-  readonly pinned?: boolean
-  readonly approval_tier?: ApprovalTier
+  readonly pinned?: boolean // F038 DR-002：会话置顶，旧记录无需回填
+  readonly approval_tier?: ApprovalTier // F038 DR-004：独立会话的档位，任务内取任务档
 }
 
 /** F011（DR-002）：`user` = 用户结束（永不恢复）；`task_lifecycle` = 随任务关闭 / 归档结束，任务回到 open 时恢复。 */
 export type RoomEndReason = 'user' | 'task_lifecycle'
-
 export interface RoomParticipant extends ParticipantF014Fields {
   readonly participant_id: string
   readonly room_id: string
@@ -76,7 +76,6 @@ export interface RoomParticipant extends ParticipantF014Fields {
   readonly joined_at: string
   readonly left_at?: string
 }
-
 export interface RoomMessage {
   readonly message_id: string
   readonly room_id: string

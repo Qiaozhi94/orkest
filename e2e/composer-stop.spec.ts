@@ -6,7 +6,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { newTask, send, SKIP, useEnv } from './support/orkest.ts'
+import { clearComposer, newTask, send, SKIP, useEnv } from './support/orkest.ts'
 
 const env = useEnv()
 
@@ -17,6 +17,7 @@ test('多人在跑未选人：停止弹出在跑成员列表，选中谁就停�
   await page.locator('[data-dispatch-row][data-observed="running"]').waitFor({ timeout: 20_000 })
   await send(page, '[hold] 乙也做着', ['c:e2e-limited'])
   await page.locator('[data-dispatch-row][data-observed="running"]').nth(1).waitFor({ timeout: 20_000 })
+  await clearComposer(page)
   const key = page.locator('[data-send-key]')
   assert.equal(await key.getAttribute('data-send-key'), 'stop_menu')
   assert.match(await key.innerText(), /■ 停止/)

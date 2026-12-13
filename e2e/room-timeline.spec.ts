@@ -172,7 +172,7 @@ test('BUG-20260927003 → F033 D-022：时间线上方没有在飞区；消息�
   await page.locator('[data-dispatch-row][data-observed="running"]').waitFor({ timeout: 20_000 })
   // F033 T059（用户 2026-10-04 裁决）：在飞区撤掉，停止在发送键位置；时间线之上不再有任何在飞操作区。
   assert.equal(await page.locator('[data-inflight-panel], [data-inflight-dispatch], [data-inflight-action]').count(), 0, '时间线上方没有在飞区')
-  assert.equal(await page.locator('[data-send-key]').getAttribute('data-send-key'), 'stop_menu', '有成员在跑、未 @ 且输入为空：发送键是停止')
+  assert.equal(await page.locator('[data-send-key]').getAttribute('data-send-key'), 'stop', '发送后沿用实际成员，清空正文后停止键指向该成员')
   const header = lastDispatch(page).locator('[data-member-header]')
   const order = await header.evaluate(el => [...el.querySelectorAll('[data-member-status], [data-member-name]')].map(n => (n.hasAttribute('data-member-status') ? 'status' : 'name')))
   assert.deepEqual(order, ['name', 'status'], '消息头：名字在前，状态在后')

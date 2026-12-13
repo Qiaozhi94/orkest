@@ -2,8 +2,7 @@
  * 唯一输入框（T025 / T040，spec UX-001 / FR-003 / FR-011 / FR-012）：
  * - @ 选择：Room 已有成员，或某个执行组合的默认成员；发送只调 `send`，成员在飞时由 Core 分流为引导；
  * - F033 T058：发送键随状态变化（停止 / 撤销 / 在跑成员列表 / 发送），见 `send-key-model.ts`；在飞区已撤掉（D-022）；
- * - F033 T043：排序第一的待确认推荐派生为草稿（`draft-model.ts`）——输入框空时直接填入，非空只提示替换；带推荐关联发出 = 确认；
- * - 没有 @ 时就地提示，不发请求；`send` 的 typed rejection 原样呈现（码 + 可读原因）；
+ * - 推荐由用户主动填入。日常追问沿用本轮收件人，未选目标时向会话主理人发送。
  * - 在 @ 选择旁只读显示所选成员执行器的额度三态；窗口打满写明后果，但**不拦派工、不换组合**；
  * - F004：「模式 ▾」打开派工弹窗（dispatch-panel.tsx）——模式、会给它什么、覆盖、缺项预检；发送时带上模式、覆盖、
  *   被验证对象（总是显式传入弹窗里显示的那一条，DOC-023）与粘贴标记。
@@ -23,31 +22,35 @@ import { withComboObserved } from '../copy.ts'
 import { instancePickOf } from '../instance-pick.ts'
 import { InstancePickRow } from './instance-pick-row.tsx'
 import { FindingBriefBar } from './finding-brief-bar.tsx'
-import { currentPreviewOf, defaultModeOf, draftFor, draftPrecheckOf, modeLabelOf, normalizePasted, pasteMarksOf, subjectPathsOf, verifySubjectOf } from '../dispatch-model.ts'
+import { behaviorOptionsOf, currentPreviewOf, defaultModeOf, draftFor, draftPrecheckOf, modeLabelOf, normalizePasted, pasteMarksOf, subjectPathsOf, verifySubjectOf } from '../dispatch-model.ts'
 import type { Draft, WorkMode } from '../dispatch-model.ts'
 import { expectFirstPaint } from '../metrics.ts'
-import { ACCEPT_SEND, DRAFT_REPLACE_HINT, draftOf, liveLinkOf, pendingRecommendationsOf, recommendationIdForSend } from '../draft-model.ts'
+import { ACCEPT_SEND, draftOf, liveLinkOf, pendingRecommendationsOf, recommendationIdForSend } from '../draft-model.ts'
 import type { Draft as RecommendationDraft } from '../draft-model.ts'
 import { isSendEnter, sendKeyOf } from '../send-key-model.ts'
 import type { InflightItem } from '../send-key-model.ts'
-import { targetsOf } from '../targets.ts'
-import type { Target } from '../targets.ts'
-import { DispatchPanel, NO_OVERRIDE } from './dispatch-panel.tsx'
+import { currentRecipientsOf, roomLeadOf, targetsOf } from '../targets.ts'
+import type { FollowedRecipients, Target } from '../targets.ts'
+import { DispatchPanel } from './dispatch-panel.tsx'
 import { SendKey } from './send-key.tsx'
 import { useAutoHeight } from './composer-autosize.ts'
 import { useElapsed, waitingCopy } from './use-elapsed.ts'
-import type { ContextOverrideDraft } from './dispatch-panel.tsx'
 import { T } from './styles.ts'
 import { Quota } from './composer-quota.tsx'
-import { briefDroppedOf, linkExtrasOf, previewBriefOf, previewDispatchKeyOf, sendBlockOf } from './composer-model.ts'
+import { briefDroppedOf, linkExtrasOf, previewBriefOf, previewDispatchKeyOf, readComposerMode, rememberComposerMode, sendBlockOf } from './composer-model.ts'
 import { ComposerWarnings } from './composer-warnings.tsx'
 import { MentionPicker } from './combo-picker/mention-picker.tsx'
 import { randomId } from '../random-id.ts'
+import { ComposerAdvice } from './composer-advice.tsx'
+import type { ActionRunner } from './task/action-model.ts'
+import { executeOptionOf } from '../execute-option.ts'
+import { useComposerScope } from './composer-scope.ts'
 
-export function Composer({ roomId, view, combos, executors, executorsLoaded, store, api, inflight, draftRequest, hero = false, leadingTools, seed, onDraftChange }: {
+export function Composer({ roomId, view, combos, executors, executorsLoaded, store, api, inflight, runner, draftRequest, hero = false, leadingTools, seed, onDraftChange }: {
   roomId: string; view: RoomView; combos: readonly ComboOption[]; executors: readonly ExecutorStatus[]; executorsLoaded: boolean; store: WorkbenchStore
   /** F033 T058：发送键的停止 / 撤销直调 Core；在飞派工（含乐观行）决定发送键形态。 */
   api: CoreApi | undefined; inflight: readonly InflightItem[]
+  runner?: ActionRunner | undefined
   /** F033 T043：推荐行「放进输入框」的请求。 */
   draftRequest?: { readonly dispatchId: string; readonly nonce: number }
   /** 新建会话的居中形态（room-hero）：不画顶边分隔线。 */
@@ -60,25 +63,35 @@ export function Composer({ roomId, view, combos, executors, executorsLoaded, sto
   onDraftChange?: (body: string) => void
 }) {
   const [body, setBody] = useState('')
-  const [picked, setPicked] = useState<readonly Target[]>([])
+  const [selection, setPicked] = useState<readonly Target[] | undefined>()
+  const [following, setFollowing] = useState<FollowedRecipients>()
   const [notice, setNotice] = useState<{ code: string; text: string } | undefined>()
   const [sending, setSending] = useState(false)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   useAutoHeight(inputRef, body)
   // 发送中闸门用 ref：同一刻的第二次按键拿不到已更新的 state（CODE-015）。
   const sendingRef = useRef(false)
+  const draftRevision = useRef(0)
+  const markEdited = (): void => { draftRevision.current += 1 }
   // 同一份草稿（正文 + 收件人）沿用同一个 clientMessageId：传输失败后重试走服务端幂等，不会发出第二条。
   const draftId = useRef<Draft | undefined>(undefined)
   const targets = targetsOf(view, combos)
+  const picked = selection ?? currentRecipientsOf(following, view, targets)
+  const lead = roomLeadOf(view, targets)
+  const recipients = picked.length === 0 && lead !== undefined ? [lead] : picked
   // F004 派工弹窗的状态：未选模式 = 按 Q-004 的默认（发送时不带 mode，Core 记 mode_source = default）。
   const [panelOpen, setPanelOpen] = useState(false)
-  const [chosenMode, setChosenMode] = useState<WorkMode | undefined>()
+  const [modeMenu, setModeMenu] = useState(false)
+  const [chosenMode, setChosenMode] = useState(() => view.room === null ? undefined : readComposerMode(roomId))
   // BUG-20261017014：行为是不是用户自己挑的（推荐草稿带进来的不算），决定「会新开成员」提示要不要出。
-  const [modeByUser, setModeByUser] = useState(false)
-  const [override, setOverride] = useState<ContextOverrideDraft>(NO_OVERRIDE)
-  const [subject, setSubject] = useState<string | undefined>()
-  // F033：检视对象为文件路径（原样文本）；只在检视时随预览与发送带上。
-  const [pathsText, setPathsText] = useState('')
+  const [draftMode, setDraftMode] = useState<WorkMode | undefined>()
+  const [linked, setLinked] = useState<string | undefined>()
+  const [hidden, setHidden] = useState<ReadonlySet<string>>(() => new Set())
+  const [settingLead, setSettingLead] = useState(false)
+  const now = Date.now()
+  const draft = linked === undefined ? undefined : draftOf(view, now, linked)
+  const pendingIds = pendingRecommendationsOf(view, now).map(d => d.dispatch_id)
+  const recommendationId = recommendationIdForSend(linked, picked.length, pendingIds)
   const [rawPreview, setPreview] = useState<Loadable<ContextPreview> | undefined>()
   /** 这份预览是按哪组入参算的（previewKey）；入参变了旧预览不再算数（F004-CODE-009）。 */
   const [previewFor, setPreviewFor] = useState<string | undefined>()
@@ -86,61 +99,52 @@ export function Composer({ roomId, view, combos, executors, executorsLoaded, sto
   // 默认模式以服务端（预览回传，与 send 同一个判定）为准；预览到达前用本地推断占位（F004-CODE-012）。
   const [serverDefault, setServerDefault] = useState<WorkMode | undefined>()
   const defaultMode = serverDefault ?? defaultModeOf(view)
-  const mode = chosenMode ?? defaultMode
+  const startedMode = view.dispatches.filter(d => d.origin === 'user' && d.mode_source === 'user').sort((a, b) => b.created_at.localeCompare(a.created_at))[0]?.mode
+  const normalMode = chosenMode ?? startedMode ?? (view.room === null ? 'discuss' : undefined)
+  const sendMode = recommendationId === undefined ? normalMode : draftMode
+  const mode = sendMode ?? defaultMode
+  const { scope: { override, subject, pathsText, instance, briefDroppedFor }, clear: clearScope, update: editScope } =
+    useComposerScope(JSON.stringify([recipients.map(t => t.key), mode, recommendationId]), markEdited)
   const subjectPaths = mode === 'verify' ? subjectPathsOf(pathsText) : []
-  const first = picked[0]
-  // F016 T042：须选归入哪个实例时（直接派工），未选不能发送。
-  const [instance, setInstance] = useState<string | undefined>()
-  // F016 T044：草稿上「附 N 条 Finding」被整条移除——记移除时那条推荐的 id，换了草稿不沿用（F016-CODE-046）。
-  const [briefDroppedFor, setBriefDroppedFor] = useState<string | undefined>()
+  const first = recipients[0]
   /** 仍留在正文里的粘贴片段：按片段重新定位（之后在前面补字也不丢），被改掉的不再算粘贴（F004-CODE-005）。 */
   const liveMarks = pasteMarksOf(body, pastes)
-  // 覆盖与被验证对象是针对「这个模式 + 这个目标」的预览勾出来的：换目标时一并清空（换模式在 onMode 里清，F004-CODE-004）。
-  useEffect(() => { setOverride(NO_OVERRIDE); setSubject(undefined) }, [first?.key])
   // F038（任务内新建页）：外部填入——快捷起手 / 本机草稿；正文变化回报给外部。
   useEffect(() => {
     if (seed === undefined) return
-    setBody(seed.body); setChosenMode(seed.mode); setModeByUser(seed.mode !== undefined); setNotice(undefined)
+    markEdited(); setBody(seed.body); setChosenMode(seed.mode); setNotice(undefined)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 只响应新的填入请求（nonce）
   }, [seed?.nonce])
   useEffect(() => { onDraftChange?.(body) }, [body])  // eslint-disable-line react-hooks/exhaustive-deps -- 只在正文变化时回报
-  const resetDispatch = (): void => { setInstance(undefined); setBriefDroppedFor(undefined); setChosenMode(undefined); setOverride(NO_OVERRIDE); setSubject(undefined); setPathsText(''); setPastes([]); setPanelOpen(false) }
+  const resetDispatch = (): void => { clearScope(); setDraftMode(undefined); setPastes([]); setPanelOpen(false); setModeMenu(false) }
+  const chooseMode = (m: WorkMode): void => {
+    markEdited()
+    if (recommendationId === undefined) { setChosenMode(m); if (view.room !== null) rememberComposerMode(roomId, m) }
+    else setDraftMode(m)
+    clearScope(); setModeMenu(false)
+    if (m === 'verify') setPanelOpen(true)
+  }
 
   // F033 T043：推荐即草稿。草稿不另存、由 proposed 推荐现算；关联只在「恰好 @ 一位成员」时随发送带上。
-  const now = Date.now()
-  const draft = draftOf(view, now, draftRequest?.dispatchId)
-  const pendingIds = pendingRecommendationsOf(view, now).map(d => d.dispatch_id)
-  const [linked, setLinked] = useState<string | undefined>()
-  const [offer, setOffer] = useState<RecommendationDraft | undefined>()
-  const applied = useRef<string | undefined>(undefined)
   /** 填入时的草稿原样（推荐被拒 / 过期 / 已确认后，用户没动过的草稿随之撤掉，不留残文）。 */
   const filled = useRef<{ body: string; target: string } | undefined>(undefined)
+  const handledDraft = useRef(draftRequest?.nonce)
   const applyDraft = (d: RecommendationDraft): void => {
-    setBody(d.body); setPicked([d.target]); setChosenMode(d.mode); setModeByUser(false); setLinked(d.recommendationId); setOffer(undefined); setNotice(undefined)
-    // 换上一份新草稿：上一份的归入选择与只读条移除不沿用（F016-CODE-046）。
-    setInstance(undefined); setBriefDroppedFor(undefined)
-    applied.current = d.recommendationId
+    if (sendingRef.current) return
+    if (body.trim() !== '' && !untouched() && !globalThis.confirm('用派工建议替换当前输入？')) return
+    markEdited(); resetDispatch()
+    setBody(d.body); setPicked([d.target]); setDraftMode(d.mode); setLinked(d.recommendationId); setNotice(undefined)
     filled.current = { body: d.body, target: d.target.key }
     draftId.current = undefined
+    inputRef.current?.focus()
   }
   const untouched = (): boolean => {
     const f = filled.current
     return f !== undefined && body === f.body && picked.length === 1 && picked[0]?.key === f.target
   }
   useEffect(() => {
-    if (draft === undefined) {
-      if (untouched()) { setBody(''); setPicked([]); setChosenMode(undefined) }
-      filled.current = undefined
-      setOffer(undefined); setLinked(undefined); applied.current = undefined
-      return
-    }
-    if (applied.current === draft.recommendationId) return
-    if ((body.trim() === '' && picked.length === 0) || untouched()) applyDraft(draft)
-    else setOffer(draft)
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- 只在草稿换了一条推荐时重算
-  }, [draft?.recommendationId])
-  useEffect(() => {
-    if (draftRequest === undefined) return
+    if (draftRequest === undefined || draftRequest.nonce === handledDraft.current) return
+    handledDraft.current = draftRequest.nonce
     const d = draftOf(view, Date.now(), draftRequest.dispatchId)
     if (d !== undefined) applyDraft(d)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 只响应新的「放进输入框」点击
@@ -150,10 +154,11 @@ export function Composer({ roomId, view, combos, executors, executorsLoaded, sto
   const linkedLive = liveLinkOf(linked, pendingIds)
   useEffect(() => {
     if (linked === undefined || linkedLive !== undefined) return
-    const stale = linked
-    setLinked(cur => (cur === stale ? undefined : cur))
+    if (untouched()) { setBody(''); setPicked(undefined) }
+    filled.current = undefined
+    setLinked(cur => cur === linked ? undefined : cur)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 只在关联失效时撤掉未编辑的草稿
   }, [linked, linkedLive])
-  const recommendationId = recommendationIdForSend(linked, picked.length, pendingIds)
   // F016-CODE-083：只读条的移除与 brief 的补附都要让预览重取（范围面板与实际发送一致）。
   const previewBrief = previewBriefOf(recommendationId, briefDroppedFor)
   const previewKey = JSON.stringify([roomId, first?.key, mode, override, subject, subjectPaths, recommendationId, previewBrief, previewDispatchKeyOf(view.dispatches)])
@@ -186,21 +191,22 @@ export function Composer({ roomId, view, combos, executors, executorsLoaded, sto
   const elapsed = useElapsed(sending && recommendationId !== undefined)
 
   const toggle = (t: Target): void => {
-    const next = picked.some(x => x.key === t.key) ? picked.filter(x => x.key !== t.key) : [...picked, t]
-    // FR-013：草稿里的 @ 被删光 → 不再关联推荐（之后再 @ 谁都按普通消息发出，推荐照旧过期）。
-    if (next.length === 0) { setLinked(undefined); filled.current = undefined }
+    markEdited()
+    const next = picked.some(x => x.key === t.key) ? picked.filter(x => x.key !== t.key) : [...(selection ?? []), t]
+    // 草稿只关联给单一成员的推荐，清空或改成多选即恢复普通派工。
+    if (next.length !== 1) { setLinked(undefined); filled.current = undefined }
     setPicked(next)
     setNotice(undefined)
     void store.refreshExecutors()
   }
 
-  const instancePick = recommendationId === undefined ? instancePickOf(view, mode, picked) : { required: false as const }
+  const instancePick = recommendationId === undefined ? instancePickOf(view, mode, recipients) : { required: false as const }
   // 换了行为 / 成员后原先的选择不在候选里了 → 视为未选。
   const pickedInstance = instancePick.required && instancePick.options.some(o => o.id === instance) ? instance : undefined
 
   const send = (): void => {
     if (body.trim().length === 0) return
-    if (picked.length === 0) { setNotice({ code: 'no_mention', text: '先 @ 一位成员' }); return }
+    if (recipients.length === 0) { setNotice({ code: 'no_mention', text: '此会话还没有可续聊的主理人，请先 @ 一位成员' }); return }
     if (sendingRef.current) return
     // 被验证对象总是显式传入弹窗里显示的那一条（默认值也传），窗口内新结算的实现不会顶替它（DOC-023）；
     // 预览未就绪就不发（F004-CODE-002）——在进入发送闸之前判定，不锁住输入框。
@@ -212,41 +218,64 @@ export function Composer({ roomId, view, combos, executors, executorsLoaded, sto
     const shownSubject = verifying.subject
     const marks = pasteMarks()
     sendingRef.current = true
+    const submittedRevision = draftRevision.current
     // 同一份草稿重试沿用首次的 id 与被验证对象（F004-CODE-016）：预览刷新出新的默认对象不算改草稿。
-    const draft = draftFor(draftId.current, { roomId, body, targets: picked.map(t => t.key), mode: chosenMode, override, chosenSubject: subject, marks, paths: subjectPaths }, shownSubject, randomId)
+    const draft = draftFor(draftId.current, { roomId, body, targets: recipients.map(t => t.key), mode: sendMode, override, chosenSubject: subject, marks, paths: subjectPaths }, shownSubject, randomId)
     draftId.current = draft
     const clientMessageId = draft.id
     const clickedAt = performance.now()
     setSending(true)
     setNotice(undefined)
     const extra = {
-      ...(chosenMode === undefined ? {} : { mode: chosenMode }),
+      ...(sendMode === undefined ? {} : { mode: sendMode }),
       ...(override.removed.length > 0 || override.expanded ? { override } : {}),
       ...(mode === 'verify' && draft.subject !== undefined ? { subjectDispatchId: draft.subject } : {}),
       ...(subjectPaths.length > 0 ? { subjectPaths } : {}),
       ...(marks.length > 0 ? { pasteMarks: marks } : {}),
       ...linkExtrasOf({ pickedInstance, recommendationId, briefDroppedFor }),
     }
-    store.send({ roomId, clientMessageId, body, mentions: picked.map(t => t.mention), ...extra, ...(recommendationId === undefined ? {} : { recommendationId }) }, ids => { expectFirstPaint(ids, clickedAt) })
+    store.send({ roomId, clientMessageId, body, mentions: recipients.map(t => t.mention), ...extra, ...(recommendationId === undefined ? {} : { recommendationId }) }, ids => { expectFirstPaint(ids, clickedAt) })
       .then(result => {
-        if (result.ok) { draftId.current = undefined; setBody(''); setPicked([]); setLinked(undefined); resetDispatch(); return }
-        setNotice({ code: result.code, text: result.message })
-      }, (e: unknown) => { setNotice({ code: 'transport', text: e instanceof Error ? e.message : String(e) }) })
+        if (result.ok) {
+          if (recommendationId === undefined) setHidden(prev => new Set([...prev, ...pendingIds]))
+          draftId.current = undefined
+          if (draftRevision.current !== submittedRevision) return
+          if (recommendationId === undefined) {
+            setFollowing({ messageId: result.message.message_id, targets: recipients.map((t, i) => {
+              const id = result.message.mentions[i]
+              return id === undefined ? t : { ...t, key: `p:${id}`, mention: { participantId: id } }
+            }) })
+          }
+          filled.current = undefined; setBody('')
+          setPicked(undefined); setLinked(undefined); resetDispatch(); return
+        }
+        if (draftRevision.current === submittedRevision) setNotice({ code: result.code, text: result.message })
+      }, (e: unknown) => { if (draftRevision.current === submittedRevision) setNotice({ code: 'transport', text: e instanceof Error ? e.message : String(e) }) })
       .finally(() => { sendingRef.current = false; setSending(false) })
   }
 
-  const quotaExecutor = picked.length === 1 ? withComboObserved(executors.find(e => e.executorId === picked[0]?.executorId), combos.find(c => c.comboRef === picked[0]?.comboRef)) : undefined
+  const members = targets.filter(t => t.key.startsWith('p:') && t.disabledReason === undefined)
+  const changeLead = (participantId: string): void => {
+    if (api === undefined) return
+    setSettingLead(true)
+    setNotice(undefined)
+    void api.setRoomLead(roomId, participantId).then(result => {
+      if (isRejection(result)) setNotice({ code: result.code, text: result.message })
+    }, (error: unknown) => { setNotice({ code: 'transport', text: error instanceof Error ? error.message : String(error) }) }).finally(() => { setSettingLead(false) })
+  }
+  const quotaExecutor = recipients.length === 1 ? withComboObserved(executors.find(e => e.executorId === first?.executorId), combos.find(c => c.comboRef === first?.comboRef)) : undefined
   return (
     <section aria-label="输入框" data-composer="" data-composer-hero={hero ? '' : undefined} style={{ borderTop: hero ? 'none' : `1px solid ${T.border}`, padding: '8px 12px', display: 'flex', flexDirection: 'column', gap: 6 }}>
-      <ComposerWarnings view={view} mode={mode} modeChosen={chosenMode !== undefined && modeByUser} picked={picked} onContinue={m => { setChosenMode(m); setModeByUser(true); setSubject(undefined); setOverride(NO_OVERRIDE) }} />
+      <ComposerWarnings view={view} mode={mode} modeChosen={draft === undefined && (chosenMode !== undefined || startedMode !== undefined)} picked={recipients} onContinue={chooseMode} />
       {panelOpen && (
         <DispatchPanel
           view={view} targetLabel={first?.label} targetComboRef={first?.comboRef} mode={mode} defaultMode={defaultMode}
-          onMode={m => { setChosenMode(m); setModeByUser(true); setSubject(undefined); setOverride(NO_OVERRIDE) }} preview={preview} override={override} onOverride={setOverride}
-          subjectDispatchId={subject} onSubject={setSubject} subjectPathsText={pathsText} onSubjectPaths={setPathsText} onClose={() => { setPanelOpen(false) }}
+          onMode={chooseMode} preview={preview} override={override} onOverride={value => { editScope({ override: value }) }}
+          subjectDispatchId={subject} onSubject={value => { editScope({ subject: value }) }} subjectPathsText={pathsText} onSubjectPaths={value => { editScope({ pathsText: value }) }} onClose={() => { setPanelOpen(false) }}
         />
       )}
-      <InstancePickRow pick={instancePick} value={pickedInstance} onPick={setInstance} />
+      <InstancePickRow pick={instancePick} value={pickedInstance} onPick={value => { editScope({ instance: value }) }} />
+      <ComposerAdvice view={view} combos={combos} runner={runner} hidden={hidden} linked={linked} onFill={id => { const next = draftOf(view, Date.now(), id); if (next !== undefined) applyDraft(next) }} />
       {/* 2026-10-12：照 dsh 原生输入框（ui-conversation InputBar）——一张圆角卡片：已选成员在上、编辑区居中、工具行收进卡片底部，发送键在右下角。 */}
       <div data-composer-card="" style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '8px 10px', borderRadius: 12, border: `1px solid ${T.border2}`, background: T.bg }}>
         {picked.length > 0 && (
@@ -259,22 +288,37 @@ export function Composer({ roomId, view, combos, executors, executorsLoaded, sto
           </div>
         )}
         <textarea
-          ref={inputRef} rows={2} aria-label="消息" data-orkest-composer-input="" value={body} placeholder="@ 一位成员，写下要它做的事"
-          onChange={e => { setBody(e.target.value) }}
+          ref={inputRef} rows={2} aria-label="消息" data-orkest-composer-input="" value={body} placeholder={picked.length > 0 ? '写下你的消息' : lead === undefined ? '@ 一位成员，写下你的消息' : `发送给主理人 ${lead.label}，或 @ 其他成员`}
+          onChange={e => { markEdited(); setBody(e.target.value) }}
           onPaste={e => {
             const text = normalizePasted(e.clipboardData.getData('text'))
             const start = e.currentTarget.selectionStart
-            if (text.length > 0) setPastes(prev => [...prev, { start, text }])
+            if (text.length > 0) { markEdited(); setPastes(prev => [...prev, { start, text }]) }
           }}
           onKeyDown={e => { if (isSendEnter({ key: e.key, shiftKey: e.shiftKey, isComposing: e.nativeEvent.isComposing, keyCode: e.nativeEvent.keyCode })) { e.preventDefault(); send() } }}
           style={{ display: 'block', width: '100%', boxSizing: 'border-box', resize: 'none', font: 'inherit', lineHeight: 1.5, padding: '2px 4px', border: 'none', outline: 'none', background: 'transparent', color: T.label }}
         />
         <div data-composer-toolbar="" style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', position: 'relative' }}>
           {leadingTools}
-          <Button size="sm" variant="outline" data-mode-button={mode} aria-expanded={panelOpen} onClick={() => { setPanelOpen(o => !o) }}>行为：{modeLabelOf(mode, view)} ▾</Button>
-          <MentionPicker combos={combos} targets={targets} executors={executors} executorsLoaded={executorsLoaded} picked={picked} tier={view.approvalTier}
-            onOpen={() => { void store.refreshExecutors() }} onPick={toggle} effortRefresh={(executorId, model) => store.refreshModelEfforts(executorId, model)} />
-          {picked.length === 1 && <Quota executor={quotaExecutor} />}
+          <Button size="sm" variant="outline" data-mode-button={mode} aria-expanded={modeMenu} onClick={() => { setModeMenu(o => !o); setPanelOpen(false) }}>行为：{modeLabelOf(mode, view)} ▾</Button>
+          {modeMenu && (
+            <div data-mode-menu="" style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }} onKeyDown={event => { if (event.key === 'Escape') setModeMenu(false) }}>
+              {behaviorOptionsOf(view).map(item => {
+                const gate = item.mode === 'execute' ? executeOptionOf(view, first?.comboRef) : undefined
+                return <Button key={item.mode} size="sm" variant={item.mode === mode ? 'primary' : 'outline'} data-mode-choice={item.mode} disabled={gate?.disabled === true} title={gate?.disabled === true ? gate.reason : undefined} onClick={() => { chooseMode(item.mode) }}>{item.label}</Button>
+              })}
+            </div>
+          )}
+          <Button size="sm" variant="ghost" data-context-settings="" aria-expanded={panelOpen} onClick={() => { setPanelOpen(o => !o); setModeMenu(false) }}>高级上下文设置</Button>
+          <MentionPicker combos={combos} targets={targets} executors={executors} picked={picked} leadId={lead?.key} tier={view.approvalTier}
+            onOpen={() => { void store.refreshExecutors() }} onPick={toggle} />
+          {recipients.length === 1 && <Quota executor={quotaExecutor} />}
+          {lead !== undefined && members.length > 1 && api !== undefined && (
+            <select aria-label="会话主理人" data-room-lead="" value={lead.key.slice(2)} disabled={settingLead} onChange={e => { changeLead(e.currentTarget.value) }}
+              style={{ maxWidth: 180, font: 'inherit', fontSize: 12, color: T.secondary, background: T.bg, border: `1px solid ${T.border2}`, borderRadius: 6 }}>
+              {members.map(t => <option key={t.key} value={t.key.slice(2)}>主理人 · {t.label}</option>)}
+            </select>
+          )}
           <span style={{ flex: '1 1 auto' }} />
           <SendKey
             model={sendKeyOf({ body, pickedCount: picked.length, pickedParticipantIds: picked.flatMap(t => (t.key.startsWith('p:') ? [t.key.slice(2)] : [])), inflight, executors, executorsLoaded })}
@@ -289,16 +333,10 @@ export function Composer({ roomId, view, combos, executors, executorsLoaded, sto
           {linkedDraft.warning !== undefined && <div data-draft-warning="" style={{ color: T.warnLabel }}>⚠ {linkedDraft.warning}</div>}
           {linkedDraft.targetHint !== undefined && <div data-draft-target-defaulted="" style={{ color: T.warnLabel }}>⚠ {linkedDraft.targetHint}</div>}
           <FindingBriefBar count={linkedDraft.findingCount} dropped={briefDroppedOf(briefDroppedFor, linkedDraft.recommendationId)}
-            onDrop={on => { setBriefDroppedFor(on ? linkedDraft.recommendationId : undefined) }} />
+            onDrop={on => { editScope({ briefDroppedFor: on ? linkedDraft.recommendationId : undefined }) }} />
           {draftMissing.map(m => (
             <div key={m.text} data-draft-precheck="" style={{ color: T.warnLabel }}>⚠ {m.text}<span data-precheck-remedy="" style={{ marginLeft: 8 }}>补救：{m.remedy}；或改行为（如讨论）</span></div>
           ))}
-        </div>
-      )}
-      {offer !== undefined && offer.recommendationId !== linked && (
-        <div data-draft-offer={offer.recommendationId} role="note" style={{ fontSize: 12, color: T.secondary, display: 'flex', gap: 6, alignItems: 'center' }}>
-          ⓘ {DRAFT_REPLACE_HINT}（{offer.note}）
-          <Button size="sm" variant="outline" data-draft-replace="" onClick={() => { applyDraft(offer) }}>替换</Button>
         </div>
       )}
       {notice !== undefined && <div role="alert" data-rejection={notice.code} style={{ color: notice.code === 'no_mention' ? T.warnLabel : T.error, fontSize: 12 }}>{notice.text}</div>}

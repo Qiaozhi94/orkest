@@ -49,7 +49,7 @@ export interface WorkbenchState {
   /** 推送断开、正在自动重连（BUG-20261004005）：期间保留上一次的内容，界面标「正在重新连接…」。 */
   readonly reconnecting: { readonly taskList: boolean; readonly room: boolean }
   /** F033 FR-013：推荐行「放进输入框」的请求（composer 据此替换草稿；nonce 区分同一推荐的再次点击）。 */
-  readonly draftRequest?: { readonly dispatchId: string; readonly nonce: number }
+  readonly draftRequest?: { readonly dispatchId: string; readonly nonce: number } | undefined
 }
 
 export interface WorkbenchStore {

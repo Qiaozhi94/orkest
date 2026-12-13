@@ -21,7 +21,7 @@ test('竖栏九项顺序与 VS-05 一致；范围外 4 项「暂未开放」；�
   assert.deepEqual(await titlesOf('future_version'), ['自动化 · 暂未开放', '记忆 · 暂未开放', '能力 · 暂未开放', '统计 · 暂未开放'])
   assert.equal(await page.locator('[data-rail-item="project"]').getAttribute('aria-disabled'), null, '项目已开放')
   // 分隔在「自动化」之后（基线 .rail-gap）。
-  const order = await page.locator('[data-orkest-rail] > *').evaluateAll(els => els.map(e => e.getAttribute('data-rail-item') ?? (e.hasAttribute('data-rail-gap') ? 'gap' : '')))
+  const order = await page.locator('[data-rail-main] > *').evaluateAll(els => els.map(e => e.getAttribute('data-rail-item') ?? (e.hasAttribute('data-rail-gap') ? 'gap' : '')))
   assert.equal(order[order.indexOf('automation') + 1], 'gap')
   await page.click('[data-rail-item="automation"]', { force: true }) // aria-disabled：Playwright 视为不可点，用户仍能点到并看到提示
   assert.match(await page.locator('[data-rail-hint]').innerText(), /自动化 · 暂未开放/)

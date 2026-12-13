@@ -14,7 +14,7 @@
  */
 import type { Volatile } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
-import { APPROVAL_TIERS, DEFAULT_APPROVAL_TIER } from '@qiaozhi/orkest-contracts'
+import { APPROVAL_TIERS, DEFAULT_NEW_APPROVAL_TIER } from '@qiaozhi/orkest-contracts'
 import type { ApprovalTier } from '@qiaozhi/orkest-contracts'
 
 export interface Config {
@@ -24,7 +24,7 @@ export interface Config {
   scratchRoot?: string
   coordinator?: CoordinatorConfig
   /** F013：任务编号。 */
-  tasks?: { keyPrefix?: Volatile<string | undefined> }
+  tasks?: { keyPrefix?: Volatile<string | undefined>; showKey?: Volatile<boolean | undefined> }
   /** F013：新建默认审批档（只用于新建，#49）。 */
   approval?: { defaultTier?: Volatile<ApprovalTier | undefined> }
 }
@@ -70,13 +70,14 @@ const coordinator = z.object({
 })
 
 const tasks = z.object({
+  showKey: z.boolean().default(false).description('在任务列表和任务标题中显示任务编号').volatile(),
   keyPrefix: z.string().pattern(KEY_PREFIX_PATTERN).default(DEFAULT_KEY_PREFIX)
     .description('任务编号前缀：新建任务按「前缀-序号」编号（字母开头，字母或数字，最多 10 个字符）；改了只影响之后新建的任务')
     .volatile(),
 })
 
 const approval = z.object({
-  defaultTier: z.union(APPROVAL_TIERS.map(t => z.const(t))).default(DEFAULT_APPROVAL_TIER)
+  defaultTier: z.union(APPROVAL_TIERS.map(t => z.const(t))).default(DEFAULT_NEW_APPROVAL_TIER)
     .description('新建任务 / 新会话的默认审批档；只影响之后新建的，已有任务与会话的档位不变')
     .volatile(),
 })
@@ -119,5 +120,5 @@ export function keyPrefixOf(config: Config, warn?: (message: string) => void): s
  */
 export function defaultTierOf(config: Config): ApprovalTier {
   const value = config.approval?.defaultTier?.get()
-  return value !== undefined && (APPROVAL_TIERS as readonly string[]).includes(value) ? value : DEFAULT_APPROVAL_TIER
+  return value !== undefined && (APPROVAL_TIERS as readonly string[]).includes(value) ? value : DEFAULT_NEW_APPROVAL_TIER
 }

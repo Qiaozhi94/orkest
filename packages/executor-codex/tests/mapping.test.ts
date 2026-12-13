@@ -30,6 +30,19 @@ import { CodexEventMapper, apply, createCodexAdapter, inject, name } from '../sr
 import type { CodexAdapter, CodexPluginContext } from '../src/index.ts'
 import { asRecord, EventCollector, FakeRunner, waitUntil } from './support.ts'
 
+test('BUG-20261211003：同轮的独立 Codex 文本消息换段，同消息的增量连续拼接', () => {
+  const mapper = new CodexEventMapper()
+  const emit = (itemId: string, delta: string, turnId = 'turn-1') => mapper.notification('item/agentMessage/delta', { itemId, delta, turnId })
+  const completed = (id: string, text: string) => mapper.notification('item/completed', { turnId: 'turn-1', item: { type: 'agentMessage', id, text } })
+  assert.deepEqual(emit('step-1', '第 1 步。'), [{ kind: 'text', delta: '第 1 步。' }])
+  assert.deepEqual(emit('step-1', '先改审批档。'), [{ kind: 'text', delta: '先改审批档。' }])
+  assert.deepEqual(completed('step-1', '第 1 步。先改审批档。'), [])
+  assert.deepEqual(emit('step-2', '第 2 步。'), [{ kind: 'text', delta: '\n\n第 2 步。' }])
+  assert.deepEqual(completed('step-3', '第 3 步。'), [{ kind: 'text', delta: '\n\n第 3 步。' }])
+  assert.deepEqual(emit('step-4', '\n\n第 4 步。'), [{ kind: 'text', delta: '\n\n第 4 步。' }])
+  assert.deepEqual(emit('step-1', '下一轮。', 'turn-2'), [{ kind: 'text', delta: '下一轮。' }])
+})
+
 test('T016：帧构造——initialize / initialized、thread/start|resume、turn/start 文本项带 text_elements', () => {
   const initialize = initializeRequest(1)
   assert.equal(initialize.jsonrpc, '2.0')

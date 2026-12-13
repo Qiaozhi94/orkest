@@ -13,8 +13,11 @@ export type ApprovalTier = 'strict' | 'standard' | 'auto'
 /** {@link ApprovalTier} 的全集（顺序固定：从严到宽）。 */
 export const APPROVAL_TIERS = ['strict', 'standard', 'auto'] as const satisfies readonly ApprovalTier[]
 
-/** 缺省档：旧任务、独立 Room 与不带档位的请求都按它解读（DR-001；design §4 服务接口一行）。 */
+/** 旧任务、旧会话及执行器请求缺档时的回退（F018 DR-001）。 */
 export const DEFAULT_APPROVAL_TIER: ApprovalTier = 'standard'
+
+/** 未配置时，新建任务与独立会话写入的审批档。 */
+export const DEFAULT_NEW_APPROVAL_TIER: ApprovalTier = 'auto'
 
 /**
  * 调用时 cwd 的来源（design §4 表）：`reported` = 请求自带（Codex）；`per_command` = 每条命令都从工作区起跑、

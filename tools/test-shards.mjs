@@ -17,14 +17,17 @@ import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { smokeCliSkip } from "../e2e/support/smoke-cli-selection.ts";
 
 const args = process.argv.slice(2);
 const flags = args.filter((a) => a.startsWith("-"));
 const globs = args.filter((a) => !a.startsWith("-"));
 const shards = Math.max(1, Number.parseInt(process.env.ORKEST_TEST_SHARDS ?? "1", 10) || 1);
 const exclude = process.env.ORKEST_TEST_EXCLUDE_FILE;
+const lanesFile = process.env.ORKEST_TEST_LANES;
+const useSmokeSelection = lanesFile !== undefined && process.env.ORKEST_SMOKE === "1" && Boolean(process.env.ORKEST_SMOKE_DISABLED_EXECUTORS);
 
-if (shards === 1 && exclude === undefined) {
+if (shards === 1 && exclude === undefined && !useSmokeSelection) {
   const r = spawnSync(process.execPath, ["--test", ...args], { stdio: "inherit" });
   process.exit(r.status ?? 1);
 }
@@ -37,27 +40,31 @@ if (exclude !== undefined && (files.length === matched.length || files.length ==
   console.error(`独立运行的文件必须匹配测试集中的一个文件，且测试集仍需有其它文件：${exclude}`);
   process.exit(1);
 }
-if (shards === 1) {
+if (shards === 1 && !useSmokeSelection) {
   const r = spawnSync(process.execPath, ["--test", ...flags, ...files], { stdio: "inherit" });
   process.exit(r.status ?? 1);
 }
 const cacheFile = path.join(process.env.XDG_CACHE_HOME ?? path.join(os.homedir(), ".cache"), "orkest", "test-durations.json");
 const readCache = () => { try { return JSON.parse(fs.readFileSync(cacheFile, "utf8")); } catch { return {}; } };
 const cache = readCache();
-const lanesFile = process.env.ORKEST_TEST_LANES;
-const lanes = lanesFile === undefined ? undefined : JSON.parse(fs.readFileSync(lanesFile, "utf8")).lanes;
+const laneConfig = lanesFile === undefined ? undefined : JSON.parse(fs.readFileSync(lanesFile, "utf8"));
+const lanes = laneConfig?.lanes;
 /** 道里的一条：文件 + 额外环境变量（纯字符串条目没有额外环境变量）。 */
-const entryOf = (e) => (typeof e === "string" ? { file: e, env: {} } : { file: e.file, env: e.env ?? {} });
-const job = (file, env = {}) => ({ file, env, label: Object.keys(env).length === 0 ? file : `${file} [${Object.entries(env).map(([k, v]) => `${k}=${v}`).join(" ")}]` });
+const entryOf = (e) => (typeof e === "string" ? { file: e } : e);
+const job = (file, env = {}, executor) => ({
+  file, env, executor, label: Object.keys(env).length === 0 ? file : `${file} [${Object.entries(env).map(([k, v]) => `${k}=${v}`).join(" ")}]`,
+});
 const inLane = new Set(lanes === undefined ? [] : Object.values(lanes).flat().map((e) => norm(entryOf(e).file)));
 /** 分道：每道一个队列（道内按分道表顺序，只取本次参数里有的文件）；未分道：一个共享队列（先发最慢的）。 */
 const queues = lanes === undefined
   ? [[...files].sort((a, b) => (cache[b] ?? Infinity) - (cache[a] ?? Infinity) || a.localeCompare(b)).map((f) => job(f))]
-  : Object.values(lanes).map((list) => list.map(entryOf).filter((e) => files.some((f) => norm(f) === norm(e.file))).map((e) => job(e.file, e.env))).filter((q) => q.length > 0);
+  : Object.entries(lanes).map(([lane, list]) => list.map(entryOf).filter((e) => files.some((f) => norm(f) === norm(e.file)))
+    .map((e) => job(e.file, e.env, e.executor ?? laneConfig.laneExecutors?.[lane]))).filter((q) => q.length > 0);
 const serialAfter = lanes === undefined ? [] : files.filter((f) => !inLane.has(norm(f))).map((f) => job(f));
-const layout = lanes === undefined ? `${shards} 片` : `${queues.length} 道并行 + ${serialAfter.length} 个串行`; // worker 会取空队列，先记下
+const layout = lanes === undefined ? `${shards} 片` : `${queues.length} 道${shards === 1 ? "串行" : "并行"} + ${serialAfter.length} 个串行`;
 const profileBase = process.env.ORKEST_E2E_PROFILE ?? "orkest-e2e";
 const results = [];
+let skippedJobs = 0;
 const started = Date.now();
 
 /** 从 node:test 的汇总行里取计数（`ℹ pass 3` / `# pass 3`）。 */
@@ -86,6 +93,12 @@ async function worker(i, queue) {
   const env = { ...process.env, DSH_HOME: home, ORKEST_E2E_PROFILE: `${profileBase}-s${i}` };
   let failed = false;
   for (let item = queue.shift(); item !== undefined; item = queue.shift()) {
+    const skip = item.executor === undefined ? undefined : smokeCliSkip(item.executor);
+    if (skip !== undefined) {
+      skippedJobs++;
+      process.stdout.write(`\n== [shard ${i}] ${item.label} · SKIP（${skip}）\n`);
+      continue;
+    }
     const r = await runFile(item, env);
     const ok = r.code === 0;
     failed ||= !ok;
@@ -98,7 +111,9 @@ async function worker(i, queue) {
 
 if (lanes === undefined) await Promise.all(Array.from({ length: Math.min(shards, files.length) }, (_, i) => worker(i, queues[0])));
 else {
-  await Promise.all(queues.map((q, i) => worker(i, q)));
+  if (shards === 1) {
+    for (const [i, queue] of queues.entries()) await worker(i, queue);
+  } else await Promise.all(queues.map((q, i) => worker(i, q)));
   if (serialAfter.length > 0) await worker(queues.length, serialAfter);
 }
 
@@ -110,6 +125,7 @@ const total = { tests: 0, pass: 0, fail: 0, skipped: 0, todo: 0 };
 for (const r of results) for (const k of Object.keys(total)) total[k] += r.counts[k];
 const bad = results.filter((r) => !r.ok);
 process.stdout.write(`\n== test-shards：${files.length} 个文件 · ${layout} · 墙钟 ${((Date.now() - started) / 60000).toFixed(1)} 分钟\n`);
+if (skippedJobs > 0) process.stdout.write(`== 按日用开关跳过的文件或分道：${skippedJobs}\n`);
 for (const k of Object.keys(total)) process.stdout.write(`ℹ ${k} ${total[k]}\n`);
 if (bad.length > 0) {
   process.stdout.write(`== 失败文件（${bad.length}）：\n${bad.map((r) => `  ${r.label}`).join("\n")}\n`);

@@ -24,6 +24,7 @@ import { e2eBuildMissing, startDsh } from '../../e2e/support/dsh.ts'
 import type { Dsh } from '../../e2e/support/dsh.ts'
 import { callRemote } from '../../e2e/support/remote.ts'
 import { realClaudeSkip } from '../../e2e/support/real-claude.ts'
+import { smokeCliSkip } from '../../e2e/support/smoke-cli-selection.ts'
 import { SMOKE_DISABLED_REASON, SMOKE_ENABLED } from './f002-harness.ts'
 import { comboOf, runDispatch } from './support/f018-smoke.ts'
 
@@ -111,7 +112,7 @@ function assertSawOwn(facts: Facts, dir: string, own: string, other: string, at:
 before(async () => {
   if (SKIP !== undefined) return
   for (const rel of USER_CONFIGS) shaBefore.set(rel, sha(rel))
-  pluginlessOpencodeConfig()
+  if (smokeCliSkip('opencode') === undefined) pluginlessOpencodeConfig()
   dsh = await startDsh({ executors: 'real', opencode: true, zcode: true })
   browser = await chromium.launch()
   page = await browser.newPage()
@@ -130,7 +131,7 @@ after(async () => {
 }, { timeout: 120_000 })
 
 for (const { id, preferred, resumes } of EXECUTORS) {
-  test(`${id}：两个项目目录各首派，互不串；续派留在原会话原目录（AC-013）`, { skip: realClaudeSkip(id) ?? SKIP, timeout: 900_000 }, async (t: TestContext) => {
+  test(`${id}：两个项目目录各首派，互不串；续派留在原会话原目录（AC-013）`, { skip: realClaudeSkip(id) ?? smokeCliSkip(id) ?? SKIP, timeout: 900_000 }, async (t: TestContext) => {
     const pg = page as Page
     const comboRef = await comboOf(pg, id, preferred)
     if (comboRef === undefined) { t.skip(`${id} 没有可用组合（未安装 / 未登录 / 隔离预检不过）：跳过，不计为通过`); return }

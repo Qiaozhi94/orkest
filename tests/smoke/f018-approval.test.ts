@@ -31,6 +31,7 @@ import { e2eBuildMissing, startDsh } from '../../e2e/support/dsh.ts'
 import { callRemote } from '../../e2e/support/remote.ts'
 import type { Dsh } from '../../e2e/support/dsh.ts'
 import { realClaudeSkip } from '../../e2e/support/real-claude.ts'
+import { smokeCliSkip } from '../../e2e/support/smoke-cli-selection.ts'
 import { SMOKE_DISABLED_REASON, SMOKE_ENABLED } from './f002-harness.ts'
 import {
   HOST_TOOL, HOST_TOOL_PROTOCOL_ERROR, addedLines, bareHead, claudeMembers, comboOf, createTask, makeDivergedRepo, pendingRecommendations,
@@ -81,7 +82,7 @@ const pg = (): Page => page as Page
 
 /** 该执行器不在线 → 跳过原因。 */
 function offline(id: Exec): string | undefined {
-  return combos.has(id) ? undefined : `${id} 没有可用组合（未安装 / 未登录 / 探测离线）：跳过，不计为通过`
+  return smokeCliSkip(id) ?? (combos.has(id) ? undefined : `${id} 没有可用组合（未安装 / 未登录 / 探测离线）：跳过，不计为通过`)
 }
 
 /** 推荐给「另一个」执行器的组合（handoff 的目标）。 */

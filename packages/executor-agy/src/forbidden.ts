@@ -19,9 +19,9 @@ export const SUBAGENT_TOOLS: readonly string[] = Object.freeze(['define_subagent
 export const BACKGROUND_TOOLS: readonly string[] = Object.freeze(['schedule', 'manage_task', 'run_workflow'])
 /**
  * `kind: other` 的放行名单。未登记 = 禁用（宁可误拒，不静默放行）。T019（2026-11-23，lab）实测正常编码任务只出现 edit / execute、
- * 没有 `other` 类工具，名单保持为空（`spikes/agy-acp-probe/evidence/F047-T019-evidence.json`）。
+ * 没有 `other` 类工具。agy 1.5.25 的 `update_steps` 是内置进度清单工具（BUG-20261211008）。
  */
-export const OTHER_TOOL_ALLOWLIST: readonly string[] = Object.freeze([])
+export const OTHER_TOOL_ALLOWLIST: readonly string[] = Object.freeze(['update_steps'])
 
 /** 工具调用标题 `Run <工具名>[ 参数…]` 里的工具名；不是这个形状返回 undefined。 */
 export function toolNameOf(title: string | undefined): string | undefined {
@@ -34,7 +34,7 @@ export function isForbiddenToolCall(call: AcpToolCallFacts): string | undefined 
   const name = toolNameOf(call.title)
   if (name !== undefined && SUBAGENT_TOOLS.includes(name)) return `agy 成员调用了子代理工具 ${name}：子代理的审批不经 ACP 转交、在本轮之外运行，Orkest 禁用子代理`
   if (name !== undefined && BACKGROUND_TOOLS.includes(name)) return `agy 成员调用了定时 / 后台任务工具 ${name}：它会在派工之外自行起轮次，Orkest 禁用定时与后台任务`
-  if (call.kind === 'other' && (name === undefined || !OTHER_TOOL_ALLOWLIST.includes(name))) return `agy 成员调用了未登记的工具 ${name ?? call.title ?? '（无标题）'}（kind other）：未知工具默认禁用，防 agy 升级改名后静默放行`
+  if (call.kind === 'other' && (name === undefined || !OTHER_TOOL_ALLOWLIST.includes(name) || (call.locations?.length ?? 0) > 0)) return `agy 成员调用了未登记的工具 ${name ?? '（工具名无法识别）'}（kind other）：未登记行为或包含作用路径`
   return undefined
 }
 

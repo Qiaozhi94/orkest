@@ -18,7 +18,7 @@ import { join } from 'node:path'
 
 import type { Locator, Page } from 'playwright'
 
-import { clearComposer, lastDispatch, pickMode, SKIP as E2E_SKIP, stopViaComposer, useEnv } from './support/orkest.ts'
+import { fillRecommendation, clearComposer, lastDispatch, pickMode, SKIP as E2E_SKIP, stopViaComposer, useEnv } from './support/orkest.ts'
 import { openTask } from './support/evidence.ts'
 import { REAL_MODEL, REAL_PROVIDER, REAL_ROUTE, REAL_SKIP } from './support/fake-llm.ts'
 import { callRemote, createTaskDirect, workspaceProjectId } from './support/remote.ts'
@@ -77,11 +77,12 @@ test('真实 provider：菜单 → 派工改文件 → 续派记得暗号 → �
   await page.locator('[data-tab="room"]').click()
   const secret = `ORCHID-${String(Date.now() % 10_000)}`
 
-  await t.test('1. 组合菜单有「dsh 原生」分组与 opendesign-go · deepseek-v4.1-flash，深度子菜单有 max', async () => {
+  await t.test('1. 组合面板列出「DeepSeek Harness」与原生模型，深度区有 max', async () => {
     await page.click('[data-mention-picker]')
     const model = page.locator(`[data-mention-model="c:dsh-native//${REAL_PROVIDER}%2F${REAL_MODEL}/"]`)
     await model.waitFor({ timeout: 120_000 })
-    assert.match(await model.innerText(), new RegExp(`${REAL_PROVIDER} · ${REAL_MODEL.replace(/\./gu, '\\.')}`, 'u'))
+    assert.equal(await page.locator('[data-combo-account="dsh-native"] strong').textContent(), 'DeepSeek Harness')
+    assert.equal(await model.locator('small').innerText(), 'dsh · DeepSeek Harness')
     await model.click()
     await page.locator(`[data-mention-option="c:${MAX}"]`).waitFor({ timeout: 5_000 })
     await shot(page, '01-menu')
@@ -132,6 +133,7 @@ test('真实 provider：菜单 → 派工改文件 → 续派记得暗号 → �
     await shot(page, '05-recommendation')
     const rec = page.locator('[data-recommendation-row][data-form="member"][data-state="pending"]').first()
     const recId = await rec.getAttribute('data-recommendation-row') ?? ''
+    await fillRecommendation(page, recId)
     await page.locator(`[data-draft-note="${recId}"]`).waitFor({ timeout: 10_000 })
     await page.click('[data-send-key="send"]')
     const review = page.locator(`[data-dispatch-row="${recId}"]`)
@@ -172,7 +174,7 @@ test('真实 provider：菜单 → 派工改文件 → 续派记得暗号 → �
     const row = page.locator(`[data-mention-model^="c:dsh-native//${REAL_PROVIDER}%2F${REAL_MODEL}/"]`).first()
     await row.waitFor({ timeout: 30_000 })
     assert.equal(await row.getAttribute('data-availability'), 'unavailable')
-    assert.match(await row.innerText(), /严格档不可用：严格档依赖的 hook 插件已被 dsh 挪进 experimental/u)
+    assert.match(await row.getAttribute('aria-description') ?? '', /严格档不可用：严格档依赖的 hook 插件已被 dsh 挪进 experimental/u)
     await shot(page, '04-strict-greyed')
     await page.keyboard.press('Escape')
     const sent = await callRemote<{ code?: string }>(page, 'orkestDispatch/send', {

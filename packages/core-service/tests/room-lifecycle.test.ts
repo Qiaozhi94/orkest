@@ -22,7 +22,7 @@ test('重命名：只改标题（trim）；空标题 invalid_input；不存在 r
   try {
     const before = x.h.f.store.get('rooms', x.h.room.room_id)!
     const renamed = ok(await x.lifecycle.renameRoom({ roomId: x.h.room.room_id, title: '  调研会话  ' }))
-    assert.deepEqual(renamed, { ...before, title: '调研会话' })
+    assert.deepEqual(renamed, { ...before, title: '调研会话', title_source: 'manual' })
     assert.equal(refused(await x.lifecycle.renameRoom({ roomId: x.h.room.room_id, title: '   ' })).code, 'invalid_input')
     assert.equal(refused(await x.lifecycle.renameRoom({ roomId: 'rom_missing', title: 'x' })).code, 'room_not_found')
     await x.addRoom('S', {}, true)

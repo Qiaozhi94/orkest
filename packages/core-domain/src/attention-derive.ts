@@ -213,19 +213,18 @@ function doneItems(c: Ctx): AttentionItem[] {
       if (item !== undefined) out.push(item)
       continue
     }
-    // F033：讨论 → 结束只出弱提醒（done 或未给建议都是结束边）。
-    const discussion = (): AttentionItem => ({ ...base, code: 'member_done_discussion', summary: `${labelOf(p)} 讨论已结束`, weak: true })
+    // BUG-20261211011：讨论正常收尾无需用户介入。
+    if (p.mode === 'discuss') continue
     if (last !== undefined && last.args.action === 'done') {
       // F016 T043：检视通过应沿系统出边落「执行」推荐；没落下（没有能取证的执行组合）→ 交给用户。
       if (p.mode === 'verify' && systemPassTargetOf(p.behavior_combo_def_version, p.behavior_node_id) !== undefined) {
         out.push({ ...base, code: 'verify_needs_user', summary: `${labelOf(p)} 检视通过，但没有能取证的执行组合，需要你决定下一步` })
         continue
       }
-      out.push(p.mode === 'discuss' ? discussion() : { ...base, code: 'member_done_nothing_next', summary: `${labelOf(p)} 已完成，认为无需下一步` })
+      out.push({ ...base, code: 'member_done_nothing_next', summary: `${labelOf(p)} 已完成，认为无需下一步` })
       continue
     }
     if (last !== undefined || quotaOnly(list)) continue // 有合法建议（推荐按理已落）或情形 ④（由 coordinator_* 呈现）
-    if (p.mode === 'discuss') { out.push(discussion()); continue }
     const note = list.length === 0 ? unavailableNote(c.latestExec.get(p.dispatch_id)) : ''
     // BUG-20261017017：被停止的执行照实写「已停止」，不说成成员没给结论 / 已完成（提醒码不变，入口照旧）。
     const stopped = c.latestExec.get(p.dispatch_id)?.observed_state === 'stopped'

@@ -37,11 +37,11 @@ async function harness() {
 /** 去掉标题装饰，回到 AttentionItem（与按 Room 的投影对比）。 */
 const bare = ({ taskTitle: _t, roomTitle: _r, ...item }: AttentionView) => item
 
-test('current() 与按 Room 的 projection.attention 逐 Room 一致；含弱提醒且带 weak；带任务与会话标题', async () => {
+test('current() 与按 Room 的 projection.attention 逐 Room 一致，带任务与会话标题', async () => {
   const { h, projection } = await harness()
   try {
     const impl = await answered(h, 'm-1', 'implement', '写好了。')
-    const talk = await answered(h, 'm-2', 'discuss', '聊完了。', undefined, { roomId: R2 })
+    const solo = await answered(h, 'm-2', 'implement', '写好了。', undefined, { roomId: R2 })
     const views = projection.attentionViews()
     assert.ok(views.length >= 2, JSON.stringify(views))
     for (const roomId of [h.room.room_id, R2]) {
@@ -50,17 +50,17 @@ test('current() 与按 Room 的 projection.attention 逐 Room 一致；含弱提
     const strong = views.find(v => v.ref.id === impl.dispatch_id)
     assert.equal(strong?.weak, undefined)
     assert.deepEqual([strong?.taskId, strong?.taskTitle, strong?.roomTitle], [h.task.task_id, '把 README 的安装段补全', h.room.title])
-    const weak = views.find(v => v.ref.id === talk.dispatch_id)
-    assert.deepEqual([weak?.code, weak?.weak, weak?.roomTitle], ['member_done_discussion', true, '独立讨论'])
-    assert.equal(weak?.taskId, undefined, '独立会话没有任务')
-    assert.equal(weak !== undefined && 'taskTitle' in weak, false, '无任务不带任务标题')
+    const standalone = views.find(v => v.ref.id === solo.dispatch_id)
+    assert.deepEqual([standalone?.code, standalone?.roomTitle], ['member_done_no_suggestion', '独立讨论'])
+    assert.equal(standalone?.taskId, undefined, '独立会话没有任务')
+    assert.equal(standalone !== undefined && 'taskTitle' in standalone, false, '无任务不带任务标题')
   } finally { await h.f.close() }
 })
 
 test('#38：独立会话转成任务后，taskId 取 Room 现属任务（派工上的 task_id 快照仍为空）', async () => {
   const { h, projection } = await harness()
   try {
-    const talk = await answered(h, 'm-1', 'discuss', '聊完了。', undefined, { roomId: R2 })
+    const talk = await answered(h, 'm-1', 'implement', '写好了。', undefined, { roomId: R2 })
     assert.equal(talk.task_id, undefined, '独立期快照为空')
     const room = h.f.store.get('rooms', R2) as Room
     await h.f.store.put('rooms', { ...room, task_id: h.task.task_id, linked_at: h.f.now() })

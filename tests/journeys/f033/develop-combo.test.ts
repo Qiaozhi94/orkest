@@ -32,12 +32,12 @@ async function confirmed(h: JourneyHarness, parent: string, key: string): Promis
   return rec.dispatch_id
 }
 
-test('讨论完成不打扰：任务不标需要介入，时间线有一条弱提醒，排在末尾、不计数', async () => {
+test('讨论完成不打扰：不派生提醒，任务不标需要介入', async () => {
   const h = await createJourneyHarness()
   try {
     const { task, room } = await openTaskRoom(h, GOAL)
     await sendDeliverAndAnswer(h, { roomId: room.room_id, clientMessageId: 'm-1', body: '@codex 聊聊下一步', mentions: [CODEX], mode: 'discuss' }, '可以先改 spec。')
-    assert.deepEqual(attentionOf(h, room.room_id).map(a => a.code), ['member_done_discussion'])
+    assert.deepEqual(attentionOf(h, room.room_id), [])
     const row = h.projection.taskList().find(r => r.taskId === task.task_id)
     assert.deepEqual([row?.needsAttention, row?.attentionCount], [false, 0])
   } finally { await h.close() }

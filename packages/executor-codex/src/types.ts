@@ -128,6 +128,8 @@ export type CodexSandbox = 'read-only' | 'workspace-write' | 'danger-full-access
 /** 工厂配置（`createCodexAdapter`）。 */
 export interface CodexAdapterOptions {
   readonly onAccountChanged?: () => void
+  /** 普通成员新建或续接 thread 时输出一条审批配置诊断。 */
+  readonly logApproval?: (line: string) => void
   /** 本机运行时：**进程一律经它**（`runner-local` → `ctx.subprocess`），本包不 spawn。 */
   readonly runner: LocalRunner
   /** 执行器 id；缺省 `codex`。给第二个实例（测试 / 多配置）留口。 */

@@ -116,7 +116,7 @@ export function OrkestRoomPane({ row, api, store, runner, onConvert, onOpenTask,
         top={<RoomTimeline state={state} store={store} api={api} runner={runner} heroSubtitle={heroSubtitleOf(state.task?.status === 'ready' ? state.task.value : undefined, solo)} />}
         composer={readonly !== undefined
         ? <ReadonlyBar text={readonly} />
-        : view !== undefined && <Composer hero={hero} roomId={row.roomId} view={view} combos={state.combos} executors={state.executors} executorsLoaded={state.executorsLoaded} store={store} api={api} inflight={inFlightOf(view, state.optimistic)} {...(state.draftRequest === undefined ? {} : { draftRequest: state.draftRequest })} />} />
+        : view !== undefined && <Composer key={row.roomId} hero={hero} roomId={row.roomId} view={view} combos={state.combos} executors={state.executors} executorsLoaded={state.executorsLoaded} store={store} api={api} runner={runner} inflight={inFlightOf(view, state.optimistic)} {...(state.draftRequest === undefined ? {} : { draftRequest: state.draftRequest })} />} />
     </>
   )
 }

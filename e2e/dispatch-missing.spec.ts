@@ -36,7 +36,7 @@ test('检视一个读不出的文件：预检写明读不出与怎么补；硬�
 test('检视但还没有实现（也没选对象 / 文件）：预检提示先完成一次实现', { skip: SKIP }, async () => {
   const page = await env.current.open()
   await newTask(page, '派工弹窗：无可验证结果')
-  await page.click('[data-mode-button]')
+  await page.click('[data-context-settings]')
   await page.click('[data-mode-option="verify"] input')
   await mention(page, 'c:e2e-full')
   const precheck = page.locator('[data-dispatch-panel] [data-precheck]')

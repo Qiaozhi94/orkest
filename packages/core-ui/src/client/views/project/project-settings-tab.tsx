@@ -20,7 +20,7 @@ import { IconPicker, IconPreview } from './project-icon.tsx'
 import { ICON_COPY, iconUpdateOf } from './project-icon-model.ts'
 import type { RepoDirEntry } from './project-dir-dialog.tsx'
 
-export function ProjectSettingsTab({ project, projects, known, directoryPicker, revision, onChanged }: {
+export function ProjectSettingsTab({ project, projects, known, directoryPicker, revision, onChanged, onLifecycleChanged }: {
   project: ProjectView
   projects: ProjectsApi
   /** 已知的项目（含归档）：目录选择的最近目录按入口排除。 */
@@ -28,6 +28,7 @@ export function ProjectSettingsTab({ project, projects, known, directoryPicker, 
   directoryPicker: DirectoryPickerApi | undefined
   revision: number
   onChanged: () => void
+  onLifecycleChanged?: (archived: boolean) => void
 }) {
   const [title, setTitle] = useState(project.title)
   const [description, setDescription] = useState(project.description ?? '')
@@ -136,8 +137,8 @@ export function ProjectSettingsTab({ project, projects, known, directoryPicker, 
         <div className="fm-card fm-danger" data-project-danger="">
           <p><b>{project.state === 'active' ? PROJECT_COPY.archive : PROJECT_COPY.restore}</b><small className="fm-hint">{PROJECT_COPY.archiveNote}</small></p>
           {project.state === 'active'
-            ? <button className="danger-button" type="button" data-project-archive="" disabled={busy} onClick={() => { void run(() => projects.setArchived({ projectId: project.project_id, archived: true })) }}>{PROJECT_COPY.archive}</button>
-            : <button className="primary-button" type="button" data-project-restore="" disabled={busy} onClick={() => { void run(() => projects.setArchived({ projectId: project.project_id, archived: false })) }}>{PROJECT_COPY.restore}</button>}
+            ? <button className="danger-button" type="button" data-project-archive="" disabled={busy} onClick={() => { void run(() => projects.setArchived({ projectId: project.project_id, archived: true }), () => { onLifecycleChanged?.(true) }) }}>{PROJECT_COPY.archive}</button>
+            : <button className="primary-button" type="button" data-project-restore="" disabled={busy} onClick={() => { void run(() => projects.setArchived({ projectId: project.project_id, archived: false }), () => { onLifecycleChanged?.(false) }) }}>{PROJECT_COPY.restore}</button>}
         </div>
       </section>
     </div>

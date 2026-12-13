@@ -269,7 +269,7 @@ test('BUG-20261004004：收到轮次结束事件后流结束——判结束、�
   store.dispose()
 })
 
-test('BUG-20261004004：断开时投影已是终态——不重订阅（回答改走 executionAnswer）', async () => {
+test('断开时投影已是终态——下一次订阅读取历史过程', async () => {
   const streams: ReturnType<typeof channel<never>>[] = []
   const { api, roomStreams } = fakeApi({ executionEvents: () => { const c = channel<never>(); streams.push(c); return c.iterable } })
   const store = createWorkbenchStore(api, { liveRetryMs: 10 })
@@ -279,7 +279,13 @@ test('BUG-20261004004：断开时投影已是终态——不重订阅（回答�
   roomStreams[0]?.push(emptyView({ executions: [{ execution_id: 'e1', dispatch_id: 'd', sequence: 1, observed_state: 'completed' }] }))
   streams[0]?.fail(new Error('连接被回收'))
   await new Promise(r => setTimeout(r, 40))
-  assert.equal(streams.length, 1)
+  assert.equal(streams.length, 2)
+  const tool = { kind: 'tool_use', callId: 'history', name: 'read_file' }
+  streams[1]?.push(tool as never)
+  streams[1]?.end()
+  await tick()
+  assert.deepEqual(store.getState().live.e1?.items, [tool])
+  assert.equal(store.getState().live.e1?.ended, true)
   store.dispose()
 })
 

@@ -24,21 +24,13 @@ export function HeroHeadline({ title, subtitle, anchor }: { title?: string; subt
  * `top` 在两种形态下都放在同一个滚动容器里（BUG-20261012005：时间线在自己的区域里滚动）。
  */
 export function RoomStage({ hero, top, composer, scrollAnchor }: { hero: boolean; top: ReactNode; composer: ReactNode; scrollAnchor?: Record<string, string> }) {
-  if (!hero) {
-    return (
-      <>
-        <div {...scrollAnchor} style={{ ...column, flex: '1 1 0' }}>{top}</div>
-        {composer}
-      </>
-    )
-  }
   return (
     <>
-      <div {...scrollAnchor} data-room-hero="" style={{ ...column, flex: '1 1 0', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>{top}</div>
+      <div {...scrollAnchor} data-room-hero={hero ? '' : undefined} style={{ ...column, flex: '1 1 0', ...(hero ? { display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' } : {}) }}>{top}</div>
       {/* 不裁剪、叠在上段之上：@ 成员下拉、派工面板与 ? 卡片都从卡片往上弹，裁剪或被上段盖住就点不到（e2e 实测）。 */}
       {/* BUG-20261017015：下段不得矮于输入框卡片（min-height: fit-content）——长文撑高时上段（标题）让位，发送键留在屏幕内。 */}
-      <div data-room-hero-composer="" style={{ flex: '1 1 0', minHeight: 'fit-content', position: 'relative', zIndex: 1, display: 'flex', justifyContent: 'center', alignItems: 'flex-start', padding: '0 16px' }}>
-        <div style={{ width: `min(${String(HERO_MAX_WIDTH)}px, 100%)` }}>{composer}</div>
+      <div data-room-hero-composer={hero ? '' : undefined} style={hero ? { flex: '1 1 0', minHeight: 'fit-content', position: 'relative', zIndex: 1, display: 'flex', justifyContent: 'center', alignItems: 'flex-start', padding: '0 16px' } : { flex: '0 0 auto' }}>
+        <div style={{ width: hero ? `min(${String(HERO_MAX_WIDTH)}px, 100%)` : '100%' }}>{composer}</div>
       </div>
     </>
   )

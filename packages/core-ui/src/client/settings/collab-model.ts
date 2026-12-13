@@ -8,7 +8,7 @@
 import type { ApprovalTier, ComboOption } from '@qiaozhi/orkest-core-service/types'
 
 import { comboLabelOfRef } from '../views/task/recommendation-model.ts'
-import { normalizeNativeRef } from '@qiaozhi/orkest-contracts'
+import { DEFAULT_NEW_APPROVAL_TIER, normalizeNativeRef } from '@qiaozhi/orkest-contracts'
 import type { FieldWrite } from '@qiaozhi/orkest-contracts'
 
 export const COLLAB_NS = 'orkest-core-service'
@@ -20,6 +20,7 @@ export const DEFAULT_KEY_PREFIX = 'ATL'
 const TIERS: readonly ApprovalTier[] = ['strict', 'standard', 'auto']
 
 export const COLLAB_COPY = {
+  showKeyLabel: '显示任务编号',
   prefixLabel: '任务编号前缀',
   prefixEffect: '新建任务按「前缀-序号」编号；改了只影响之后新建的任务，已有任务的编号不变',
   prefixRule: '字母开头，只用字母或数字，最多 10 个字符',
@@ -52,7 +53,7 @@ export function collabValuesOf(value: unknown): CollabValues {
   const carrier = objectAt(value, 'coordinator')?.['defaultCarrier']
   return {
     keyPrefix: typeof prefix === 'string' && KEY_PREFIX_RULE.test(prefix) ? prefix : DEFAULT_KEY_PREFIX,
-    defaultTier: typeof tier === 'string' && (TIERS as readonly string[]).includes(tier) ? tier as ApprovalTier : 'standard',
+    defaultTier: typeof tier === 'string' && (TIERS as readonly string[]).includes(tier) ? tier as ApprovalTier : DEFAULT_NEW_APPROVAL_TIER,
     // F041 DQ-006 / DOC-021：旧原生引用读出即归一（与载体清单的新形态比较）；写回只在用户改选时发生。
     carrier: typeof carrier === 'string' ? normalizeNativeRef(carrier) : '',
   }
@@ -84,4 +85,8 @@ export function carrierOptionsOf(carriers: readonly string[], combos: readonly C
     { value: '', label: COLLAB_COPY.carrierNative },
     ...refs.map(ref => ({ value: ref, label: carriers.includes(ref) ? comboLabelOfRef(ref, combos) : `${comboLabelOfRef(ref, combos)}${COLLAB_COPY.carrierMissing}` })),
   ]
+}
+
+export function showTaskKeyOf(value: unknown): boolean {
+  return objectAt(value, 'tasks')?.['showKey'] === true
 }

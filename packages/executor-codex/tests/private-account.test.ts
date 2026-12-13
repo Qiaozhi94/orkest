@@ -1,12 +1,14 @@
 /** F054 T004 / AC-002: a private Codex launch cannot fall back to the default account. */
 import assert from 'node:assert/strict'
-import { chmod, mkdtemp, mkdir, rm, symlink, writeFile } from 'node:fs/promises'
+import { execFileSync } from 'node:child_process'
+import { chmod, mkdtemp, mkdir, rm, stat, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test, type TestContext } from 'node:test'
 
 import * as account from '../src/account.ts'
 import * as adapter from '../src/index.ts'
+import { preparePrivateLaunch } from '../src/private-account.ts'
 import { FakeRunner, offlineDetection, onlineDetection } from './support.ts'
 
 async function fixture(t: TestContext) {
@@ -51,6 +53,35 @@ test('F054: ordinary launch forces the isolated home and removes caller authenti
     assert.ok(runner.last.frames.findIndex(f => f.method === 'account/read') < runner.last.frames.findIndex(f => f.method === 'thread/start'))
   } finally {
     await session.dispose()
+  }
+})
+
+test('BUG-20261211001: private Codex writes pass the next launch check under a group-writable host umask', async t => {
+  const { home, normal, profileDir, root, runner } = await fixture(t)
+  const cliPath = join(root, 'test codex')
+  await writeFile(cliPath, [
+    '#!/bin/sh',
+    'set -eu',
+    'mkdir "$CODEX_HOME/log" "$CODEX_HOME/sessions"',
+    ': > "$CODEX_HOME/log/.sqlite-maintenance.lock"',
+    ': > "$CODEX_HOME/sessions/rollout.jsonl"',
+    '',
+  ].join('\n'), { mode: 0o700 })
+  const launch = () => preparePrivateLaunch({
+    account: { accountId: 'work', profileDir, readHost: async () => ({ home: root, codexHome: normal }) },
+    runner, cliPath, version: '0.174.0', cwd: root,
+  })
+
+  for (const [mask, dirMode, fileMode] of [['0002', 0o755, 0o644], ['0077', 0o700, 0o600]] as const) {
+    const { spec } = await launch()
+    execFileSync('/bin/sh', ['-c', 'umask "$1" && shift && exec "$@"', 'test', mask, ...spec.argv], {
+      cwd: spec.cwd, env: { ...process.env, ...spec.env },
+    })
+    await launch()
+    assert.equal((await stat(join(home, 'sessions'))).mode & 0o777, dirMode)
+    assert.equal((await stat(join(home, 'log', '.sqlite-maintenance.lock'))).mode & 0o777, fileMode)
+    await rm(join(home, 'log'), { recursive: true })
+    await rm(join(home, 'sessions'), { recursive: true })
   }
 })
 

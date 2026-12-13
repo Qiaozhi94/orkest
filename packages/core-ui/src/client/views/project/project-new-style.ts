@@ -152,8 +152,15 @@ function shellRules(): readonly string[] {
     `${M} [data-project-new-cancel]:hover:not(:disabled) { background: ${PANEL_3}; color: ${T.label}; }`,
     `${M} [data-project-new-submit] { border-color: ${T.label}; background: ${T.label}; color: ${T.bg}; }`,
     `${M} [data-project-new-submit]:hover:not(:disabled) { border-color: var(--dsw-alias-button-primary-hover); background: var(--dsw-alias-button-primary-hover); color: ${T.bg}; }`,
-    // BUG-20261201001：矮屏优先压缩间距，给目录列表保留两行的高度。
-    `@media (max-height: 760px) { ${S} { gap: 10px; } ${S} .dir-picker { gap: 8px; } ${M} > .orkest-modal-content > div:last-child { margin-top: 8px; } }`,
+    // BUG-20261201001：矮屏让长路径横向滚动，给目录列表留出空间。
+    `@media (max-height: 760px) {
+      ${S} { gap: 10px; }
+      ${S} .dir-picker { gap: 8px; }
+      ${S} .dir-crumbs { flex-wrap: nowrap; }
+      ${S} .dir-crumbs > * { flex: none; }
+      ${S} .dir-crumbs, ${S} .dir-selected code { overflow-x: auto; scrollbar-width: thin; white-space: nowrap; }
+      ${M} > .orkest-modal-content > div:last-child { margin-top: 8px; }
+    }`,
   ]
 }
 

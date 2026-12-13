@@ -15,6 +15,7 @@ import { TOOLS_OBSERVED_SOURCE_TYPE } from '@qiaozhi/orkest-contracts'
 import type { ExecutorEvent } from '@qiaozhi/orkest-contracts'
 
 import { realClaudeSkip } from '../../e2e/support/real-claude.ts'
+import { smokeCliSkip } from '../../e2e/support/smoke-cli-selection.ts'
 import { SMOKE_DISABLED_REASON, SMOKE_ENABLED, collect, makeRunner, turnFinished } from './f002-harness.ts'
 
 const SKIP = realClaudeSkip('claude-code') ?? (!SMOKE_ENABLED ? SMOKE_DISABLED_REASON : undefined)
@@ -74,7 +75,7 @@ test('F014-CODE-001：Claude 多步轮次的占用是当前上下文，不随 AP
   } finally { await steps.dispose() }
 })
 
-test('Codex：turn_completed 带上下文占用', { timeout: 300_000 }, async (t) => {
+test('Codex：turn_completed 带上下文占用', { skip: smokeCliSkip('codex'), timeout: 300_000 }, async (t) => {
   if (!SMOKE_ENABLED) return t.skip(SMOKE_DISABLED_REASON)
   const env = makeRunner('local-smoke-f014-codex')
   t.after(() => env.dispose())

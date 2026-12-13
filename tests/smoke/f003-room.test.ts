@@ -16,6 +16,7 @@ import { clearComposer, lastDispatch, mention, mentionDefaults, mentionKeysOf, n
 import { e2eBuildMissing, startDsh } from '../../e2e/support/dsh.ts'
 import type { Dsh } from '../../e2e/support/dsh.ts'
 import { realClaudeSkip } from '../../e2e/support/real-claude.ts'
+import { smokeCliSkip } from '../../e2e/support/smoke-cli-selection.ts'
 import { SMOKE_DISABLED_REASON, SMOKE_ENABLED } from './f002-harness.ts'
 import { missingCli } from './cli-presence.ts'
 
@@ -133,7 +134,7 @@ test('claude：Room 内审批放行后命令真的执行 → 同 Room 续派到�
   if (!appeared) t.skip('审批转交在本机未产生请求：不计为通过（续派已验证）')
 })
 
-test('codex：回答完整读回 → 同 Room 续派到同一成员；本机 approvals_active = false 时审批按 F002 口径跳过并写明原因', { skip: SKIP }, async t => {
+test('codex：回答完整读回 → 同 Room 续派到同一成员；本机 approvals_active = false 时审批按 F002 口径跳过并写明原因', { skip: smokeCliSkip('codex') ?? SKIP }, async t => {
   const missing = await missingCli('codex')
   if (missing !== undefined) return t.skip(missing)
   const page = await open()

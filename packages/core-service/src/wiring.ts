@@ -5,6 +5,7 @@
  * 不含装饰器、不依赖 Cordis Context：插件入口（index.ts）从 ctx 取依赖后调用 `createCoreFacade`，
  * 测试直接用替身构造。
  */
+import { autoTitleService } from './auto-title.ts'
 import { freezeCombo } from '@qiaozhi/orkest-contracts'
 import { attachEvidenceDeclared } from './evidence-declared.ts'
 import { capabilityReadsOf } from './capability-reads.ts'
@@ -12,6 +13,7 @@ import type { ComboSnapshot, ExecutorEvent } from '@qiaozhi/orkest-contracts'
 import { executorStatusOf, isStaleApprovalProcess, observedLimitsOf, TERMINAL_OBSERVED_STATES, withAccountObserved } from '@qiaozhi/orkest-core-domain'
 import type { ObservedState, WorkMode, WorkspaceView } from '@qiaozhi/orkest-core-domain'
 import type { CoreStore } from '@qiaozhi/orkest-core-storage'
+import { anchorTurnCalls } from '@qiaozhi/orkest-session-log-reader'
 
 import { ApprovalPolicyService } from './approval-policy.ts'
 import { tierOfScope } from './approval-effects.ts'
@@ -140,11 +142,13 @@ export async function createCoreFacade(host: CoreHost): Promise<CoreFacade> {
   const enders = new Set<() => void>()
 
   const taskService = new TaskService(deps)
+  const summarizeTitle = autoTitleService(host.store, host.llm, () => host.isClosed?.() === true)
   const projectFiles = new ProjectFiles({ store: host.store })
   // F044 IR-001：收件箱与 orkestAttention.current() / previewApprovalBatch({all:true}) 同源，只在这里合成。
   const actionInbox = () => actionInboxOf(projection.attentionViews(), dispatch.pending.approvals(), dispatch.pending.inputs())
   return {
     tasks: taskService,
+    ...(summarizeTitle === undefined ? {} : { summarizeTitle }),
     rooms: new RoomService(deps),
     dispatch,
     coordinator: started.coordinator,
@@ -240,8 +244,21 @@ export async function createCoreFacade(host: CoreHost): Promise<CoreFacade> {
     },
     async *executionEvents(executionId, signal) {
       const exec = host.store.get('executions', executionId)
-      // 已结束的执行不再有实时事件：完整回答走 executionAnswer（从日志读）。
-      if (exec === undefined || (TERMINAL_OBSERVED_STATES as readonly ObservedState[]).includes(exec.observed_state)) return
+      if (exec === undefined) return
+      if ((TERMINAL_OBSERVED_STATES as readonly ObservedState[]).includes(exec.observed_state)) {
+        // 历史只回放本轮的工具过程，审批、提问和完整回答沿用各自的读接口。
+        signal?.throwIfAborted()
+        const events = await host.readSessionEvents(exec.executor_session_id, signal)
+        signal?.throwIfAborted()
+        for (const call of anchorTurnCalls(events, executionId).calls) {
+          const detailJson = call.hasSupplement ? JSON.stringify(call.supplement) : call.argumentsText
+          yield { kind: 'tool_use', callId: call.callId, name: call.name, ...(detailJson === undefined ? {} : { detailJson }) }
+          if (call.result !== 'unknown') {
+            yield { kind: 'tool_result', callId: call.callId, status: call.result === 'executed' ? 'completed' : 'failed' }
+          }
+        }
+        return
+      }
       // 订阅先收到本进程内的有界回放：同一会话里上一轮的事件（含它的轮次结束）不属于本次执行。
       // 本轮的事件都晚于 W2（started_at = 调用 start / continue 的时刻），按事件时间戳过滤。
       const since = exec.started_at === undefined ? undefined : Date.parse(exec.started_at)

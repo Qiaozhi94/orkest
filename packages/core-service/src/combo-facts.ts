@@ -240,10 +240,15 @@ export class ComboFactsSource {
    * 有最近已验证结论立即返回、后台刷新；从没探测过才等一次探测。
    */
   async startOptions(options: ComboFactsOptions = { allowStale: 600_000 }): Promise<StartOptions> {
-    const r = await this.read(options)
+    const { probe } = await this.#choose(options)
+    const auth = new Map(probe.runtime.adapters.map(adapter => [adapter.executorId, adapter.auth]))
     return {
-      options: r.combos.map(c => optionOf(c)),
-      executors: r.executors.map(e => ({ executorId: e.executorId, displayName: this.#deps.displayNameOf(e.executorId), state: e.state, ...(e.reason === undefined ? {} : { reason: e.reason }) })),
+      options: this.#combosOf(probe).map(c => optionOf(c)),
+      executors: executorsOf(probe, this.#catalogs).map(e => {
+        const account = auth.get(e.executorId)
+        return { executorId: e.executorId, displayName: this.knownNameOf(e.executorId) ?? this.#deps.displayNameOf(e.executorId),
+          state: e.state, ...(e.reason === undefined ? {} : { reason: e.reason }), ...(account === undefined ? {} : { auth: account }) }
+      }),
     }
   }
 

@@ -16,10 +16,10 @@ import { COLLAB_COPY, COLLAB_NS, COLLAB_SECTION, KEY_PREFIX_RULE, carrierOptions
 import { installSettingsSections } from '../src/client/settings/install-settings.ts'
 import type { SettingsScope } from '../src/client/settings/install-settings.ts'
 
-test('生效值：读投影，缺字段与坏值按 schema 缺省（ATL / 标准 / 原生载体）', () => {
-  assert.deepEqual(collabValuesOf(undefined), { keyPrefix: 'ATL', defaultTier: 'standard', carrier: '' })
+test('生效值：读投影，缺字段与坏值按 schema 缺省（ATL / 自动 / 原生载体）', () => {
+  assert.deepEqual(collabValuesOf(undefined), { keyPrefix: 'ATL', defaultTier: 'auto', carrier: '' })
   assert.deepEqual(collabValuesOf({ tasks: { keyPrefix: 'WEB' }, approval: { defaultTier: 'strict' }, coordinator: { defaultCarrier: 'codex/gpt-5' } }), { keyPrefix: 'WEB', defaultTier: 'strict', carrier: 'codex/gpt-5' })
-  assert.deepEqual(collabValuesOf({ tasks: { keyPrefix: '1x' }, approval: { defaultTier: 'loose' } }), { keyPrefix: 'ATL', defaultTier: 'standard', carrier: '' })
+  assert.deepEqual(collabValuesOf({ tasks: { keyPrefix: '1x' }, approval: { defaultTier: 'loose' } }), { keyPrefix: 'ATL', defaultTier: 'auto', carrier: '' })
 })
 
 test('前缀规则与 core-domain / core-service 一致', () => {

@@ -47,10 +47,11 @@ export function serializeTaskKey<T>(store: object, write: () => Promise<T>): Pro
  * 编号链内：记录已存在（幂等命中）→ 原样返回、不取号；否则现读前缀、算编号、写记录。
  * @param keyPrefix - 现读的编号前缀（`Config.tasks.keyPrefix`）；缺省 `ATL`。
  */
-export function putNewTask(store: CoreStore, record: Omit<Task, 'key'>, keyPrefix: (() => string) | undefined): Promise<Task> {
+export function putNewTask(store: CoreStore, record: Omit<Task, 'key'>, keyPrefix: (() => string) | undefined, beforeCreate?: () => void): Promise<Task> {
   return serializeTaskKey(store, async () => {
     const found = store.get('tasks', record.task_id)
     if (found !== undefined) return found
+    beforeCreate?.()
     const task: Task = { ...record, key: nextTaskKey(keyPrefix?.() ?? DEFAULT_KEY_PREFIX, store.list('tasks')) }
     await store.put('tasks', task)
     return task

@@ -203,7 +203,7 @@ async function finish(page: Page, roomId: string, name: string, row: Locator, id
 async function confirmRecommendation(page: Page, roomId: string, name: string): Promise<Step> {
   const rec = page.locator(PENDING_REC).first()
   const recId = await rec.getAttribute('data-recommendation-row') ?? ''
-  if (await rec.getAttribute('data-in-draft') !== 'true') await rec.getByRole('button', { name: '放进输入框' }).click()
+  if (await rec.getAttribute('data-in-draft') !== 'true') await rec.getByRole('button', { name: /^(填入草稿|放进输入框)$/u }).click()
   await page.locator(`[data-draft-note="${recId}"]`).waitFor({ timeout: 15_000 })
   await shot(page, `${name}-draft`)
   await page.click('[data-send-key="send"]')

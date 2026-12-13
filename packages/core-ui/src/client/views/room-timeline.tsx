@@ -19,7 +19,7 @@ import { ApprovalBatchBar } from './approval-batch.tsx'
 import { muted, stateBox, T } from './styles.ts'
 import type { ActionRunner } from './task/action-model.ts'
 import { RecommendationRow } from './task/recommendation-row.tsx'
-import { draftOf } from '../draft-model.ts'
+import { dockedRecommendations, isDockedAttention } from './composer-advice.tsx'
 import type { CarrierSource } from './task/recommendation-row.tsx'
 import { sessionNoteOf, summaryOutcomeOf, SUMMARY_EVENT_TEXT, workspaceRotationNoteOf } from './session-note-model.ts'
 import { SessionNoteRow } from './session-note.tsx'
@@ -40,23 +40,23 @@ const asCard = (d: RoomView['dispatches'][number]): boolean => isRecommendation(
  * F009 T017：提醒行的落位。排期类替换它所属推荐的卡片；其余独立提醒行（未给建议 / 无需下一步 / 协调结果）排在关联派工之后，
  * 没有关联派工的（协调调用）排在时间线末尾。F003 三类与待确认推荐已由派工行 / 推荐卡呈现，不重复。
  */
-function placementOf(view: RoomView, combos: readonly ComboOption[]): { readonly schedule: ReadonlyMap<string, AttentionRow>; readonly after: ReadonlyMap<string, readonly AttentionRow[]>; readonly tail: readonly AttentionRow[] } {
+function placementOf(view: RoomView, combos: readonly ComboOption[]): { readonly after: ReadonlyMap<string, readonly AttentionRow[]>; readonly tail: readonly AttentionRow[] } {
   const rows = view.attention.map(i => attentionRowOf(i, { ...view, combos })).filter(r => r.placement === 'row')
-  const schedule = new Map<string, AttentionRow>()
   const after = new Map<string, AttentionRow[]>()
   const tail: AttentionRow[] = []
   for (const r of rows) {
-    if ((r.code === 'schedule_due' || r.code === 'schedule_postponed') && r.dispatchId !== undefined) schedule.set(r.dispatchId, r)
-    else if (r.dispatchId !== undefined && view.dispatches.some(d => d.dispatch_id === r.dispatchId)) after.set(r.dispatchId, [...(after.get(r.dispatchId) ?? []), r])
+    if (isDockedAttention(r)) continue
+    if (r.dispatchId !== undefined && view.dispatches.some(d => d.dispatch_id === r.dispatchId)) after.set(r.dispatchId, [...(after.get(r.dispatchId) ?? []), r])
     else tail.push(r)
   }
-  return { schedule, after, tail }
+  return { after, tail }
 }
 
 function Timeline({ view, state, store, api, runner, loadCarriers, heroSubtitle }: { view: RoomView; state: WorkbenchState; store: WorkbenchStore; api: CoreApi; runner: ActionRunner | undefined; loadCarriers: (() => Promise<readonly string[]>) | undefined; heroSubtitle: string | undefined }) {
   const entries = timelineOf(view, state.optimistic)
   const placed = placementOf(view, state.combos)
-  const draftId = draftOf(view, Date.now(), state.draftRequest?.dispatchId)?.recommendationId
+  const docked = new Set(dockedRecommendations(view, Date.now()).map(d => d.dispatch_id))
+  const dockedSchedules = new Set(view.attention.filter(a => a.code === 'schedule_due' || a.code === 'schedule_postponed').map(a => a.ref.id))
   const room = view.room
   const carrier: CarrierSource | undefined = room === null || loadCarriers === undefined ? undefined
     : { roomId: room.room_id, ...(room.coordinator_combo_ref === undefined ? {} : { override: room.coordinator_combo_ref }), load: loadCarriers }
@@ -101,11 +101,12 @@ function Timeline({ view, state, store, api, runner, loadCarriers, heroSubtitle 
               验收结论：{e.report.verdict === 'accepted' ? '通过' : '不通过'}{e.report.note === undefined ? '' : ` · ${e.report.note}`} · {clockText(e.report.reported_at)}
             </div>
           )
+        : docked.has(e.dispatch.dispatch_id) || dockedSchedules.has(e.dispatch.dispatch_id) ? null
         : asCard(e.dispatch)
           ? (e.dispatch.state === 'proposed' && e.dispatch.not_before !== undefined
-            ? <AttentionRowView key={e.dispatch.dispatch_id} row={placed.schedule.get(e.dispatch.dispatch_id) ?? scheduledRowOf(e.dispatch)} runner={runner} />
+            ? <AttentionRowView key={e.dispatch.dispatch_id} row={scheduledRowOf(e.dispatch)} runner={runner} />
             : <RecommendationRow key={e.dispatch.dispatch_id} model={recommendationCardOf(e.dispatch, view, state.combos, state.executors)} combos={state.combos} runner={runner} {...(carrier === undefined ? {} : { carrier })}
-                inDraft={e.dispatch.dispatch_id === draftId} onDraft={() => { store.requestDraft(e.dispatch.dispatch_id) }} />)
+                inDraft={false} onDraft={() => { store.requestDraft(e.dispatch.dispatch_id) }} />)
           : (
           <Fragment key={e.dispatch.dispatch_id}>
             {e.dispatch.purpose === 'session_summary' && <div data-session-event="" style={{ ...muted, alignSelf: 'center', textAlign: 'center' }}>{SUMMARY_EVENT_TEXT}</div>}

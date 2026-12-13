@@ -132,7 +132,7 @@ export function ApprovalCard(props: {
   const status: ApprovalStatus = props.status === 'pending' && info.status === 'gone' ? 'answered' : props.status
   const ready = info.status === 'ready' ? info.info : undefined
   // 本页没答过、但已不在待答：问 Core 是谁答的——Core 自动应答只记一行「放行 · 依据」，不画审批卡（BUG-20261007002）
-  const settlement = useSettlement(props.api, executionId, requestId, status === 'answered')
+  const settlement = useSettlement(props.api, executionId, requestId, props.status === 'answered')
   const answer = (decision: 'allow' | 'deny', action: ApprovalActionInput = { kind: 'once' }): void => {
     if (requestId === undefined) return
     setBusy(true)
@@ -162,9 +162,15 @@ export function ApprovalCard(props: {
       </div>
     )
   }
-  // 还没读到结算事实，或 Core 正在判定（待答卡的信息还没回来）：先不画整张卡，免得自动应答的请求闪出一张审批卡
-  if ((status === 'answered' && settlement === undefined && props.note === undefined) || (status === 'pending' && info.status === 'loading')) {
-    return <div data-approval-card={requestId ?? ''} data-approval-status={status} data-approval-deciding="" style={{ ...muted, margin: '4px 0' }}>审批请求 · 正在核对…</div>
+  // 核对只在后台进行。流仍显示待答但 Core 已处理的请求，随其余结算记录进入「过程」。
+  if ((props.status === 'pending' && info.status === 'gone') || (status === 'pending' && info.status === 'loading') || (status === 'answered' && settlement === undefined && props.note === undefined)) return null
+  if (status === 'allow' || status === 'deny') {
+    return (
+      <div data-approval-card={requestId ?? ''} data-approval-status={status} style={{ ...muted, margin: '4px 0' }}>
+        {status === 'allow' ? '✓ 已允许 · 执行继续' : '✕ 已拒绝 · 该操作不会执行'}
+        {props.note !== undefined && <span data-approval-note="" style={{ marginLeft: 6 }}>{props.note}</span>}
+      </div>
+    )
   }
   return (
     <section data-approval-card={requestId ?? ''} data-approval-status={status} data-approval-red-line={red ? '' : undefined}
@@ -205,8 +211,6 @@ export function ApprovalCard(props: {
           {info.status === 'unavailable' && <div data-approval-info-unavailable="" style={{ ...muted, marginTop: 4 }}>来问原因与 Orkest 的选项暂读不到：{info.message}</div>}
         </>
       )}
-      {status === 'allow' && <span style={muted}>✓ 已允许 · 执行继续</span>}
-      {status === 'deny' && <span style={muted}>✕ 已拒绝 · 该操作不会执行</span>}
       {status === 'answered' && <span style={muted}>已应答</span>}
       {status === 'expired' && <span style={muted}>已失效 · 执行已不再等待这次审批</span>}
       {status !== 'pending' && props.note !== undefined && <div data-approval-note="" style={{ ...muted, marginTop: 2 }}>{props.note}</div>}

@@ -221,7 +221,8 @@ test('BUG-20261201001：网页在别的电脑上打开（非回环主机名）�
   // 把假主机名解析到本机；去掉代理环境变量、不走代理（经本机代理时代理那头不认识这个名字，回 502）
   const direct = Object.fromEntries(Object.entries(process.env).filter(([k, v]) => !/_proxy$/iu.test(k) && v !== undefined)) as Record<string, string>
   const browser = await chromium.launch({ env: direct, args: [`--host-resolver-rules=MAP ${REMOTE_NAME} 127.0.0.1`, '--no-proxy-server'] })
-  const target = dir('picked-from-afar')
+  // 即使测试临时根很短，也覆盖长路径在 720px 窗口里的布局。
+  const target = dir(path.join('remote-workspace-with-a-long-directory-name', 'integration-test-fixtures-with-a-long-directory-name', 'picked-from-afar'))
   try {
     for (const remote of [true, false]) {
       const url = new URL(env.current.dsh.url)

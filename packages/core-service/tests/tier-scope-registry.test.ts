@@ -14,10 +14,9 @@ const sourceOf = (f: string) => readFileSync(new URL(f, SRC), 'utf8')
 const stripComments = (s: string): string => s.replace(/\/\*[\s\S]*?\*\//gu, '').replace(/(^|[^:])\/\/.*$/gmu, '$1')
 
 /**
- * 允许直接用 `DEFAULT_APPROVAL_TIER` 的文件：入口 + 创建时定档 + F013 的 `Config.approval.defaultTier` schema 缺省
- * （`config.ts`：配置项的缺省值，不解读任何已有记录的档；新建读默认档的登记见 `default-tier-registry.test.ts`，#49）。
+ * 历史回退的入口和记录定档处。新建配置缺省另经 `default-tier-registry.test.ts` 检查（#49）。
  */
-const ALLOWED_DEFAULT = ['approval-effects.ts', 'config.ts', 'room-lifecycle.ts', 'tasks.ts']
+const ALLOWED_DEFAULT = ['approval-effects.ts', 'room-lifecycle.ts', 'tasks.ts']
 
 /** 必须经共享入口解析当前档的消费方（`approval-effects.ts` 是入口本身，单独豁免兜底检查）。 */
 const CONSUMERS = ['approval-effects.ts', 'approval-intake.ts', 'approval-card-info.ts', 'delivery.ts', 'wiring.ts']

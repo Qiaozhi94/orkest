@@ -90,6 +90,7 @@ export interface CoreHost {
 }
 
 export interface CoreFacade {
+  readonly summarizeTitle?: (scope: 'task' | 'room', id: string, source: string) => Promise<void>
   readonly tasks: TaskService
   readonly rooms: RoomService
   readonly dispatch: DispatchService

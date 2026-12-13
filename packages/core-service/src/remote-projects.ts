@@ -35,6 +35,9 @@ export class OrkestProjectsRemote extends TypertRemoteService {
   @Remote('setProjectArchived')
   async setProjectArchived(input: { projectId: string; archived: boolean }): Promise<ProjectView | Rejection> { return this.gate.call(core => core.projects.setProjectArchived(input)) }
 
+  @Remote('deleteProject')
+  async deleteProject(input: { projectId: string }): Promise<ProjectView | Rejection> { return this.gate.call(core => core.projects.deleteProject(input)) }
+
   @Remote('addRepo')
   async addRepo(input: { projectId: string; path: string }): Promise<RepoRef | Rejection> { return this.gate.call(core => core.projects.addRepo(input)) }
 

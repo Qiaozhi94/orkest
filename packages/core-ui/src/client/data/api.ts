@@ -30,7 +30,7 @@ export const OPTIONAL_REMOTE_SERVICES = { coordinator: 'remote.orkestCoordinator
 /** 挂载后的四个命名空间（只声明用到的端点）。 */
 export interface RemoteNamespaces {
   readonly orkestTasks: Record<'createTask' | 'setTaskProject' | 'setFlags' | 'setTitle' | 'getTask' | 'setGoal' | 'closeTask' | 'archiveTask' | 'reopenTask' | 'restoreTask', Unary>
-  readonly orkestRooms: Record<'startRoom' | 'renameRoom' | 'previewWindDown' | 'endRoom' | 'linkToNewTask' | 'archiveRoom' | 'restoreRoom' | 'setPinned' | 'setApprovalTier', Unary>
+  readonly orkestRooms: Record<'startRoom' | 'renameRoom' | 'setRoomLead' | 'previewWindDown' | 'endRoom' | 'linkToNewTask' | 'archiveRoom' | 'restoreRoom' | 'setPinned' | 'setApprovalTier', Unary>
   readonly orkestDispatch: Record<'send' | 'startTask' | 'previewContext' | 'cancelPendingStart' | 'stop' | 'answerApproval' | 'reprobe' | 'abandon' | 'acknowledgeFailure'
     | 'approvalCardInfo' | 'approvalSettlement' | 'previewApprovalBatch' | 'answerApprovalsBatch' | 'answerInput' | 'rotateMemberSession' | 'cancelSessionRotation', Unary>
   readonly orkestProjection: Record<'taskList' | 'roomView' | 'executionAnswer' | 'executors' | 'combos' | 'runtimeView' | 'recheckRuntime' | 'startOptions' | 'coreFacts' | 'refreshModelEfforts' | 'memberSessionIds' | 'nativeCreatedAt' | 'goalText', Unary> & Record<'watchTaskList' | 'watchRoom' | 'executionEvents' | 'watchRoomList' | 'watchRuntime', Stream> & Partial<Record<'codexLogin', Unary>>
@@ -107,14 +107,13 @@ export interface CoreApi {
   watchRoomList(): AsyncIterable<readonly RoomListRow[]>
   /** F011 FR-008：某版目标的正文（「这次给了它什么」按版本显示）。 */
   goalText(taskId: string, revision: number): Promise<OrRejection<{ readonly goal: string; readonly setAt: string }>>
-  /** F011 IR-001：创建 Room 并发出首条消息（独立 / 任务内）。 */
-  startRoom(input: StartRoomInput): Promise<OrRejection<{ readonly room: Room; readonly send: SendResult }>>
+  startRoom(input: StartRoomInput): Promise<OrRejection<{ readonly room: Room; readonly send: SendResult }>> // F011 IR-001：创建 Room 并发送首条消息
   renameRoom(roomId: string, title: string): Promise<OrRejection<Room>>
+  setRoomLead(roomId: string, participantId: string): Promise<OrRejection<Room>>
   /** BUG-20261012008：归档已结束的会话（移出默认列表，不删记录）/ 恢复。 */
   archiveRoom(roomId: string): Promise<OrRejection<Room>>
   restoreRoom(roomId: string): Promise<OrRejection<Room>>
-  /** F038 IR-001：会话置顶 / 取消置顶（仅独立会话可写，Orkest 侧）。 */
-  setPinned(roomId: string, pinned: boolean): Promise<OrRejection<Room>>
+  setPinned(roomId: string, pinned: boolean): Promise<OrRejection<Room>> // F038 IR-001：仅独立会话可写
   /** F038 IR-002：独立会话设审批档（任务里的会话拒绝，改任务档）。 */
   setApprovalTier(roomId: string, tier: ApprovalTier): Promise<OrRejection<Room>>
   /** F011 IR-002：先停再关的预览（在飞执行、将作废项、指纹）。 */
@@ -195,6 +194,7 @@ export function coreApiOf(remote: RemoteNamespaces): CoreApi {
     goalText: (taskId, revision) => call('orkestProjection', 'goalText', { taskId, revision }),
     startRoom: input => call('orkestRooms', 'startRoom', input),
     renameRoom: (roomId, title) => call('orkestRooms', 'renameRoom', { roomId, title }),
+    setRoomLead: (roomId, participantId) => call('orkestRooms', 'setRoomLead', { roomId, participantId }),
     archiveRoom: roomId => call('orkestRooms', 'archiveRoom', { roomId }),
     restoreRoom: roomId => call('orkestRooms', 'restoreRoom', { roomId }),
     setPinned: (roomId, pinned) => call('orkestRooms', 'setPinned', { roomId, pinned }),
@@ -306,6 +306,7 @@ export interface ProjectsApi {
   /** F042 IR-004：`icon` 为字符串设置、`null` 清除、缺省不变。 */
   updateProject(input: { readonly projectId: string; readonly title?: string; readonly description?: string; readonly icon?: string | null }): Promise<OrRejection<ProjectView>>
   setArchived(input: { readonly projectId: string; readonly archived: boolean }): Promise<OrRejection<ProjectView>>
+  deleteProject(input: { readonly projectId: string }): Promise<OrRejection<ProjectView>>
   addRepo(input: { readonly projectId: string; readonly path: string }): Promise<OrRejection<RepoRef>>
   removeRepo(input: { readonly projectId: string; readonly repoId: string }): Promise<OrRejection<RepoRef>>
   setPrimaryRepo(input: { readonly projectId: string; readonly path: string }): Promise<OrRejection<RepoRef>>
@@ -317,7 +318,6 @@ export interface ProjectsApi {
   /** F042 IR-003：一个文件相对 `HEAD` 的行级差异。 */
   fileDiff(input: ProjectFileDiffInput, signal?: AbortSignal): Promise<OrRejection<ProjectFileDiffView>>
 }
-
 export function projectsApiOf(ns: Record<string, Unary>): ProjectsApi {
   const call = async <T>(name: string, input: unknown, signal?: AbortSignal): Promise<T> => {
     const fn = ns[name] as unknown as (i: unknown, s?: AbortSignal) => Promise<unknown>
@@ -330,6 +330,7 @@ export function projectsApiOf(ns: Record<string, Unary>): ProjectsApi {
     runtimeHost: () => call('runtimeHost', {}),
     updateProject: input => call('updateProject', input),
     setArchived: input => call('setProjectArchived', input),
+    deleteProject: input => call('deleteProject', input),
     addRepo: input => call('addRepo', input),
     removeRepo: input => call('removeRepo', input),
     setPrimaryRepo: input => call('setPrimaryRepo', input),
@@ -340,7 +341,6 @@ export function projectsApiOf(ns: Record<string, Unary>): ProjectsApi {
     fileDiff: (input, signal) => call('projectFileDiff', input, signal),
   }
 }
-
 export function capabilitiesApiOf(ns: Record<string, Unary>): CapabilitiesApi {
   return {
     list: async () => unwrap('orkestCapabilities.list', await (ns.list as Unary).call(ns, {} as never)),

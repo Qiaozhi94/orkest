@@ -290,6 +290,20 @@ test('BUG-20261206003：运行时信息的模型显示名 / provider 显示名�
   assert.equal(stale.combos[0]?.modelLabel, 'DeepSeek V4.1 Flash', '沿用上次已验证目录的显示名')
 })
 
+test('BUG-20261211006：新建页首份选项直接带已注册的账号名与登录状态', async () => {
+  const probes = new Probes()
+  const auth = { mode: 'cli_login', state: 'signed_in' } as const
+  probes.adapters = [verified('codex', ['gpt-x'], { auth })]
+  const list = probes.executors.list
+  probes.executors.list = async () => (await list()).map(entry => ({
+    ...entry, descriptor: { ...entry.descriptor, displayName: 'gpt-plus' },
+  }))
+  const result = await source(probes).startOptions()
+  assert.deepEqual(result.executors, [{ executorId: 'codex', displayName: 'gpt-plus', state: 'online', auth }])
+  assert.equal(result.options[0]?.comboLabel, 'gpt-plus · gpt-x')
+  assert.equal(probes.locals, 1)
+})
+
 test('BUG-20261206003：startOptions 的组合选项带上 modelLabel / providerLabel（只作展示，comboRef 不变）', async () => {
   const probes = new Probes()
   probes.adapters = [verified('dsh-native', ['opencode-go/ds'], { modelLabels: { 'opencode-go/ds': 'DeepSeek V4.1 Flash' }, modelProviders: { 'opencode-go/ds': 'OpenCode Go' } })]

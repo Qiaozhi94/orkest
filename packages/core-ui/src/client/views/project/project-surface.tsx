@@ -6,6 +6,7 @@
  * @module @qiaozhi/orkest-core-ui/client/views/project/project-surface
  */
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
+import { Menu } from '@deepseek-ai/dsh-client-ui-primitives'
 
 import type { ProjectView } from '@qiaozhi/orkest-core-service/types'
 
@@ -52,6 +53,9 @@ export function ProjectSurface({ projects, directoryPicker }: { projects: Projec
   const [loaded, setLoaded] = useState<Loaded>({ status: 'loading' })
   const [archived, setArchived] = useState(false)
   const [creating, setCreating] = useState(false)
+  const [menu, setMenu] = useState<string>()
+  const [projectError, setProjectError] = useState<string>()
+  const [busy, setBusy] = useState(false)
   const [tab, setTab] = useState<Tab>('files')
   const focused = useSyncExternalStore(projectFocus.subscribe, projectFocus.get)
   const revision = useProjectRevision()
@@ -87,6 +91,26 @@ export function ProjectSurface({ projects, directoryPicker }: { projects: Projec
   }
   // 带着焦点进来的项目可能已归档：选中项不受列表视图限制，读不到才算没有。
   const current = all.find(p => p.project_id === selected) ?? rows[0]
+  const afterProjectAction = (projectId: string, restored = false): void => {
+    if (restored) { setArchived(false); setSelected(projectId) }
+    else if (current?.project_id === projectId) { setSelected(undefined); setTab('files') }
+    projectRevision.bump()
+  }
+  const changeProject = async (project: ProjectView, action: string): Promise<void> => {
+    setMenu(undefined)
+    if (action === 'delete' && !window.confirm(`删除项目「${project.title}」？只移除 Orkest 中的项目记录，磁盘目录和文件会保留。`)) return
+    setBusy(true)
+    setProjectError(undefined)
+    try {
+      const result = action === 'delete'
+        ? await projects.deleteProject({ projectId: project.project_id })
+        : await projects.setArchived({ projectId: project.project_id, archived: action === 'archive' })
+      if (isRejection(result)) { setProjectError(result.message); return }
+      afterProjectAction(project.project_id, action === 'restore')
+    } catch (error) {
+      setProjectError(error instanceof Error ? error.message : String(error))
+    } finally { setBusy(false) }
+  }
   const notFound = loaded.status === 'ready' && selected !== undefined && !all.some(p => p.project_id === selected)
   return (
     <div data-project-surface="">
@@ -101,14 +125,26 @@ export function ProjectSurface({ projects, directoryPicker }: { projects: Projec
         {creating && <NewProjectDialog projects={projects} directoryPicker={directoryPicker} known={loaded.status === 'ready' ? all : undefined} onCancel={() => { setCreating(false) }} onCreated={p => { setCreating(false); setArchived(false); setSelected(p.project_id); projectRevision.bump() }} />}
         <div className="sp-scroll">
           {rows.map(p => (
-            <button key={p.project_id} type="button" className={p.project_id === current?.project_id ? 'sp-item active' : 'sp-item'} data-project-pick={p.project_id} aria-current={p.project_id === current?.project_id} onClick={() => { setSelected(p.project_id) }}>
+            <div key={p.project_id} style={{ display: 'flex', alignItems: 'center' }}>
+            <button type="button" style={{ flex: '1 1 auto', minWidth: 0 }} className={p.project_id === current?.project_id ? 'sp-item active' : 'sp-item'} data-project-pick={p.project_id} aria-current={p.project_id === current?.project_id} onClick={() => { setSelected(p.project_id) }}>
               <ProjectBadge project={p} />
               <span><strong>{p.title}</strong><small data-project-path="" title={p.primary?.resolved_path}>{projectSubtitleOf(p)}</small>{gitSubline(gitLines.get(p.project_id))}</span>
             </button>
+            <Menu open={menu === p.project_id} portal align="end" onClose={() => { setMenu(undefined) }}
+              onSelect={action => { void changeProject(p, action) }}
+              items={[
+                p.state === 'active' ? { id: 'archive', label: <span data-project-quick-archive="">归档</span> }
+                  : { id: 'restore', label: <span data-project-quick-restore="">恢复</span> },
+                { id: 'delete', label: <span data-project-quick-delete="">删除</span> },
+              ]}
+              anchor={<button type="button" className="tt-icon" aria-label={`操作项目 ${p.title}`} aria-expanded={menu === p.project_id} disabled={busy}
+                data-project-row-menu={p.project_id} onClick={() => { setMenu(menu === p.project_id ? undefined : p.project_id) }}>•••</button>} />
+            </div>
           ))}
         </div>
       </aside>
       <section className="sp-main project-main">
+        {projectError !== undefined && <p className="pj-state error" role="alert" data-project-action-error="">{projectError}</p>}
         {loaded.status === 'loading' && <p className="pj-state" data-project-state="loading">{PROJECT_COPY.loading}</p>}
         {loaded.status === 'error' && <p className="pj-state error" data-project-state="error" role="alert">{loaded.message}</p>}
         {loaded.status === 'ready' && notFound && <p className="pj-state error" data-project-state="not-found" role="alert">读不到这个项目，它的记录可能已损坏。</p>}
@@ -126,10 +162,10 @@ export function ProjectSurface({ projects, directoryPicker }: { projects: Projec
                   ? <button key={key} type="button" role="tab" data-project-tab={key} aria-disabled="true" aria-selected="false" title={`${label} · ${PROJECT_COPY.later}`}>{label}</button>
                   : <button key={key} type="button" role="tab" data-project-tab={key} className={tab === real ? 'active' : undefined} aria-selected={tab === real} onClick={() => { setTab(real) }}>{label}</button>)}
               </nav>
-              <p className="pane-task" data-project-identity=""><ProjectBadge project={current} /><strong data-project-name="">{current.title}</strong></p>
+              <p className="pane-task" data-project-identity=""><ProjectBadge project={current} /><strong data-project-name="">{current.title}</strong>{current.state === 'archived' && <small data-project-archived-badge="">已归档</small>}</p>
               <button className="tt-icon" type="button" data-project-refresh="" aria-label={GIT_COPY.refresh} title={GIT_COPY.refreshTitle} onClick={() => { setRefresh(n => n + 1) }}><RefreshIcon /></button>
             </div>
-            {tab === 'files' ? <ProjectFilesTab key={current.project_id} project={current} projects={projects} refresh={refresh} /> : <ProjectSettingsTab project={current} projects={projects} known={all} directoryPicker={directoryPicker} revision={revision} onChanged={() => { projectRevision.bump() }} />}
+            {tab === 'files' ? <ProjectFilesTab key={current.project_id} project={current} projects={projects} refresh={refresh} /> : <ProjectSettingsTab project={current} projects={projects} known={all} directoryPicker={directoryPicker} revision={revision} onLifecycleChanged={archived => { afterProjectAction(current.project_id, !archived) }} onChanged={() => { projectRevision.bump() }} />}
           </>
         )}
       </section>

@@ -1,7 +1,7 @@
 /**
  * F033 T043（`FR-013`，D-004）—— 推荐即输入框草稿：草稿不另存，由 proposed 推荐现算（切任务后可恢复）。
  *
- * - 只取排序第一的、已到点的 proposed 推荐（排期推荐 `not_before` 到点前不进草稿）；其余仍以推荐行呈现。
+ * - 用户从建议条或推荐行点选一条已到点的 proposed 推荐填入草稿。
  * - 草稿 = @ 目标成员 + 行为 + 给下一成员的信息（推荐的 `instruction`）+ 一行来源说明；目标是检视时附警示。
  * - 带推荐关联发送 = 确认那条推荐（服务端一律走修改后确认，指令以输入框为准）；@ 被删光或换成多位成员时不再关联，按普通消息发出。
  * @module @qiaozhi/orkest-core-ui/client/draft-model
@@ -11,7 +11,6 @@ import type { Dispatch, RoomView } from '@qiaozhi/orkest-core-service/types'
 import type { WorkMode } from './dispatch-model.ts'
 import type { Target } from './targets.ts'
 
-export const DRAFT_REPLACE_HINT = '有一条建议，替换？'
 /** BUG-20261012006：推荐草稿在输入框里时，推荐行与发送键说明「发送 = 接受」（F033 FR-013：行上只有「拒绝」）。 */
 export const IN_DRAFT_HINT = '在输入框里 · 点「接受并发送」即接受'
 export const ACCEPT_SEND = '接受并发送 ▸'
@@ -66,7 +65,7 @@ function noteOf(d: Dispatch, view: Pick<RoomView, 'dispatches'>): string {
 /** 当前该进草稿的推荐；没有返回 undefined。 */
 export function draftOf(view: Pick<RoomView, 'dispatches' | 'participants'>, now: number, pick?: string): Draft | undefined {
   const pending = pendingRecommendationsOf(view, now)
-  const d = (pick === undefined ? undefined : pending.find(x => x.dispatch_id === pick)) ?? pending[0]
+  const d = pick === undefined ? pending[0] : pending.find(x => x.dispatch_id === pick)
   if (d === undefined) return undefined
   return {
     recommendationId: d.dispatch_id, target: draftTargetOf(d, view), mode: d.mode, body: d.instruction, note: noteOf(d, view),

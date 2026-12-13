@@ -57,11 +57,14 @@ test('member_done_no_suggestion：退化行（沿用派生文案，含 handoff �
   assert.deepEqual([(row.actions[1]!.action as { reason: string }).reason, (row.actions[1]!.action as { about: string }).about], ['no_suggestion', 'D1'])
 })
 
-test('member_done_nothing_next / coordinator_nothing_next：只给「派工」；协调文案「协调 · 由 <载体> 分析：无需下一步」', () => {
-  assert.deepEqual(kinds(attentionRowOf(item('member_done_nothing_next'), ctx())), ['compose'])
+test('BUG-20261211005：成员与协调者的无需下一步是完成说明，不提供派工动作', () => {
+  const member = attentionRowOf(item('member_done_nothing_next'), ctx())
+  assert.equal(member.completion, true)
+  assert.deepEqual(kinds(member), [])
   const coord = attentionRowOf(item('coordinator_nothing_next', { ref: { kind: 'coordinator_call', id: 'C1' } }), ctx({ coordinatorCalls: [call({ outcome: 'no_next_step' })] }))
   assert.equal(coord.text, '协调 · 由 dsh · deepseek · deepseek-v4 分析：无需下一步')
-  assert.deepEqual(kinds(coord), ['compose'])
+  assert.equal(coord.completion, true)
+  assert.deepEqual(kinds(coord), [])
 })
 
 test('suggestions_conflict：协调入口 reason = user_asked；coordinator_failed：沿用失败那次的 trigger', () => {

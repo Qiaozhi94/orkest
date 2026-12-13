@@ -7,7 +7,7 @@ import { useRef } from 'react'
 import type { ComponentType, CSSProperties } from 'react'
 import { Button, IconChecklistOutlineRegular, IconCodeOutlineRegular, IconFolderOpenOutlineRegular, IconGaugeOutlineRegular, IconGlobeOutlineRegular, IconInspectOutlineRegular, IconLoadingOutlineRegular, IconPlusOutlineRegular, IconSendOutlineRegular, IconThinkOutlineRegular, IconWarningTriangleOutlineRegular, StateDot } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { MenuEntry } from '@deepseek-ai/dsh-client-ui-primitives'
-import type { ApprovalTier, ComboOption, ModelEffortsRefresh } from '@qiaozhi/orkest-core-service/types'
+import type { ApprovalTier, ComboOption } from '@qiaozhi/orkest-core-service/types'
 
 import { TIER_OPTIONS } from '../../approval-policy-model.ts'
 import { useAutoHeight } from '../composer-autosize.ts'
@@ -18,7 +18,8 @@ import type { NewEntryAction, NewEntryBehavior } from './new-entry-model.ts'
 import { NO_PROJECT_ITEM } from './project-choice-model.ts'
 import type { ProjectChip } from './project-choice-model.ts'
 import { ComboPicker } from '../combo-picker/combo-picker.tsx'
-import { pickerTreeOf, triggerLoadingOf, triggerTextOf } from '../combo-picker/combo-picker-model.ts'
+import { locateOf, pickerTreeOf, triggerLoadingOf } from '../combo-picker/combo-picker-model.ts'
+import { pickerDepth, pickerModelDetail, pickerModelName } from '../combo-picker/combo-picker-panel-data.ts'
 import type { PickerExecutor } from '../combo-picker/combo-picker-model.ts'
 import { quickStartsOf } from './quick-starts.ts'
 import type { QuickIcon, QuickStart, QuickStartKind } from './quick-starts.ts'
@@ -64,7 +65,6 @@ export interface NewEntryCardProps {
   readonly comboRef: string | undefined
   readonly onCombo: (ref: string) => void
   /** F040 UX-001：深度子菜单「不准？」里的重新读取。 */
-  readonly effortRefresh?: (executorId: string, model: string) => Promise<ModelEffortsRefresh>
   readonly actions: readonly NewEntryAction[]
   /** 「仅创建」置灰的原因（有附件时）；缺省可用。 */
   readonly createDisabledReason?: string | undefined
@@ -111,7 +111,10 @@ export function NewEntryCard(p: NewEntryCardProps) {
   const behaviorItems: MenuEntry[] = p.behaviors.map(b => ({ id: b.id, label: <span data-new-entry-behavior={b.id}>{b.label}</span> }))
   // F052 FR-011：按将要用的审批档置灰不支持它的执行器；用哪一档由 `pickerTierOf` 按上下文定（F052-CODE-001：不可改档时不按默认档）。
   const tree = pickerTreeOf(p.options.map(o => ({ id: o.comboRef, combo: o })), p.executors, [], Date.now(), p.pickerTier)
-  const triggerText = triggerTextOf(tree, p.comboRef, p.combosLoaded)
+  const hit = p.comboRef === undefined ? undefined : locateOf(tree, p.comboRef)
+  const triggerText = hit === undefined ? '选择模型' : [
+    pickerModelDetail(hit.model.executorId, p.executors), pickerModelName(hit.model, tree.groups.find(group => group.executorId === hit.model.executorId)?.models), ...(hit.model.submenu ? [pickerDepth(hit.leaf)] : []),
+  ].join(' · ')
   // BUG-20261109001：读取中只在选择框里转圈，不在卡片下方另起一行文字。
   const trigger = triggerLoadingOf(tree, p.comboRef, p.combosLoaded)
     ? <span data-new-entry-combo-loading="" role="status" aria-busy="true" aria-label={triggerText} title={triggerText} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><StateDot state="ongoing" size={12} /> ▾</span>
@@ -152,9 +155,8 @@ export function NewEntryCard(p: NewEntryCardProps) {
           <ChipMenu variant="ghost" attr="data-new-entry-behavior-menu" attrValue={p.behavior} text={`行为：${BEHAVIOR_LABEL[p.behavior]}`} items={behaviorItems} selectedId={p.behavior} onSelect={id => { p.onBehavior(id as NewEntryBehavior) }} />
           <span style={{ flex: '1 1 auto' }} />
           <span data-new-entry-options={p.comboOptionsState}>
-            <ComboPicker triggerVariant="ghost" attr="data-new-entry-combo-menu" attrValue={p.comboRef ?? ''} trigger={trigger} tree={tree} executors={p.executors}
-              selected={p.comboRef === undefined ? [] : [p.comboRef]} onPick={p.onCombo} optionAttr="data-new-entry-option" modelAttr="data-new-entry-model" align="end" disabled={p.options.length === 0}
-              {...(p.effortRefresh === undefined ? {} : { effortRefresh: p.effortRefresh })} />
+            <ComboPicker attr="data-new-entry-combo-menu" attrValue={p.comboRef ?? ''} trigger={trigger} tree={tree} executors={p.executors}
+              selected={p.comboRef === undefined ? [] : [p.comboRef]} onPick={p.onCombo} optionAttr="data-new-entry-option" modelAttr="data-new-entry-model" disabled={p.options.length === 0} />
           </span>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}>
             {p.actions.includes('create') && (

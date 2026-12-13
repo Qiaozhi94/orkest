@@ -10,7 +10,7 @@ export const VISIBLE: ReadonlySet<ExecutorEvent['kind']> = new Set(['text', 'thi
 
 /** F014 T009：额度失败时执行器报告的重置时刻与范围（随结算写进派工）。 */
 export type LimitReset = { readonly resetsAt: number; readonly limitScope?: 'account' | 'combo' }
-export type Step = { event: ExecutionEvent; failure?: FailureClass; limit?: LimitReset }
+export type Step = { event: ExecutionEvent; failure?: FailureClass; limit?: LimitReset; detail?: string }
 
 /**
  * 统一事件 → 领域转移事件（以及失败分类）；不引起转移的事件返回 undefined。审批请求不经这里（先登记、判定，见 `apply`）。
@@ -25,7 +25,8 @@ export function transitionFor(event: ExecutorEvent, current: ObservedState, pend
     case 'error': {
       const failure = isFailureClass(event.code) ? event.code : 'protocol'
       const limit = failure === 'rate_limited' && event.resetsAt !== undefined ? { resetsAt: event.resetsAt, ...(event.limitScope === undefined ? {} : { limitScope: event.limitScope }) } : undefined
-      return { event: { type: 'turn_failed' }, failure, ...(limit === undefined ? {} : { limit }) }
+      const detail = blockedToolDetail(event.message)
+      return { event: { type: 'turn_failed' }, failure, ...(detail === undefined ? {} : { detail }), ...(limit === undefined ? {} : { limit }) }
     }
     case 'status':
       if (event.state === 'running') {
@@ -47,4 +48,10 @@ export function transitionFor(event: ExecutorEvent, current: ObservedState, pend
 export function limitFieldsOf(code: string | undefined, limit: LimitReset | undefined): { failure_resets_at?: number; failure_limit_scope?: 'account' | 'combo' } {
   if (code !== 'rate_limited' || limit === undefined) return {}
   return { failure_resets_at: limit.resetsAt, ...(limit.limitScope === undefined ? {} : { failure_limit_scope: limit.limitScope }) }
+}
+
+/** Only forward the bounded name from known agy tool-block diagnostics. */
+export function blockedToolDetail(message: string | undefined): string | undefined {
+  const match = /^agy 成员调用了(子代理工具|定时 \/ 后台任务工具|未登记的工具) ([A-Za-z0-9_.-]{1,100})/u.exec(message ?? '')
+  return match === null ? undefined : `agy 已拦截${match[1]} ${match[2]}`
 }

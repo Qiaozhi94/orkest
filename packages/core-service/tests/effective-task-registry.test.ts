@@ -52,6 +52,7 @@ const REGISTRY: Readonly<Record<string, Entry>> = {
   'core-service/src/tasks.ts:${t.task_id}': { cls: 'T', why: 'Task 自身 id（F038 迁移失败日志）' },
   'core-service/src/tasks.ts:goalRevisionIdOf(current.task_id': { cls: 'T', why: 'Task 自身 id（续完中断的改目标）' },
   'core-service/src/tasks.ts:ensureGoalEvent(deps, current.task_id': { cls: 'T', why: 'Task 自身 id' },
+  'core-service/src/auto-title-entry.ts:result.task.task_id': { cls: 'T', why: '按建任务回执的任务自身 id 生成标题' },
   'core-service/src/start-task.ts:ids.task_id': { cls: 'T', why: '新建任务的派生 id' },
   'core-service/src/start-task.ts:created.task.task_id': { cls: 'T', why: 'Task 自身 id' },
   'core-service/src/projection.ts:store.get(\'rooms\', roomId)?.task_id': { cls: 'T', why: 'Room 现属任务' },

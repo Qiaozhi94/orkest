@@ -9,6 +9,30 @@ import { lastDispatch, newTask, send, SKIP, useEnv } from './support/orkest.ts'
 
 const env = useEnv()
 
+test('BUG-20261211009：重开历史任务仍显示默认折叠的过程，且位于最终回复上方', { skip: SKIP }, async () => {
+  const title = '历史过程重开'
+  const page = await env.current.open()
+  await newTask(page, title)
+  await send(page, '[tool-hold] 跑长命令', ['c:e2e-full'])
+  await lastDispatch(page).locator('[data-answer="complete"]').waitFor({ timeout: 30_000 })
+  await page.close()
+
+  const reopened = await env.current.open()
+  await reopened.locator('[data-task-row]').filter({ hasText: title }).click()
+  const row = lastDispatch(reopened)
+  await row.locator('[data-answer="complete"]').waitFor({ timeout: 20_000 })
+  const details = row.locator('[data-tool-events]')
+  await details.waitFor({ timeout: 20_000 })
+  assert.equal(await details.evaluate(el => (el as HTMLDetailsElement).open), false)
+  assert.ok(await details.evaluate(el => {
+    const answer = el.parentElement?.querySelector('[data-answer="complete"]')
+    return answer != null && (el.compareDocumentPosition(answer) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+  }))
+  await details.locator('summary').click()
+  assert.equal(await details.locator('li').first().innerText(), '运行 git commit -m wip && sleep 90 && echo done')
+  await reopened.close()
+})
+
 test('BUG-20261017002：当前步骤、过程摘要与副作用提示', { skip: SKIP }, async () => {
   const page = await env.current.open()
   await newTask(page, `过程视图 ${String(Date.now())}`)
@@ -19,6 +43,11 @@ test('BUG-20261017002：当前步骤、过程摘要与副作用提示', { skip: 
   await lastDispatch(page).locator('[data-answer="complete"]').waitFor({ timeout: 30_000 })
   assert.equal(await step.count(), 0, '结束后不再显示当前步骤')
   const details = lastDispatch(page).locator('[data-tool-events]')
+  assert.equal(await details.evaluate(el => el.hasAttribute('open')), false)
+  assert.equal(await details.evaluate(el => {
+    const answer = el.parentElement?.querySelector('[data-answer="complete"]')
+    return answer !== null && answer !== undefined && (el.compareDocumentPosition(answer) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+  }), true, '最终回复位于折叠过程之后')
   assert.match(await details.locator('summary').innerText(), /^过程：运行 1 条命令$/u)
   await details.locator('summary').click()
   assert.equal(await details.locator('li').first().innerText(), '运行 git commit -m wip && sleep 90 && echo done')

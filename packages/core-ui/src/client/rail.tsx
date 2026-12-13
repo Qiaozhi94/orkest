@@ -136,17 +136,19 @@ export function Rail({ collapsed, drawer, selectPanel: selectRaw, toggleSidebar,
       }}
     >
       <style>{RAIL_STYLE_CSS}</style>
-      <div title="Orkest" style={{ display: 'grid', placeItems: 'center', flexShrink: 0, height: 28 }}>
-        <OrkestMark />
-      </div>
-      {RAIL_ITEMS.slice(0, gapAt + 1).map(item)}
-      <span data-rail-gap="" style={{ flex: '1 1 0', minHeight: 8 }} />
-      {RAIL_ITEMS.slice(gapAt + 1).map(item)}
-      {panels.length > 0 && (
-        <div data-rail-plugins="" aria-label="插件入口" style={{ display: 'flex', flexDirection: 'column', gap: 2, flex: '0 1 auto', minHeight: 48, paddingTop: 6, overflowY: 'auto', borderTop: '1px solid var(--dsw-alias-border-l1, #2a2d34)' }}>
-          {panels.map(p => <PluginRow key={p.id} panel={p} usePanelInfo={usePanelInfo} selectPanel={selectPanel} renderSlot={renderSlot} />)}
+      <div data-rail-main="" style={{ display: 'flex', flexDirection: 'column', flex: '1 1 0', minHeight: 0, gap: 2, overflowY: 'auto', scrollbarWidth: 'none' }}>
+        <div title="Orkest" style={{ display: 'grid', placeItems: 'center', flexShrink: 0, height: 28 }}>
+          <OrkestMark />
         </div>
-      )}
+        {RAIL_ITEMS.slice(0, gapAt + 1).map(item)}
+        <span data-rail-gap="" style={{ flex: '1 1 0', minHeight: 8 }} />
+        {RAIL_ITEMS.slice(gapAt + 1).map(item)}
+        {panels.length > 0 && (
+          <div data-rail-plugins="" aria-label="插件入口" style={{ display: 'flex', flexDirection: 'column', gap: 2, flex: '0 1 auto', minHeight: 48, paddingTop: 6, overflowY: 'auto', borderTop: '1px solid var(--dsw-alias-border-l1, #2a2d34)' }}>
+            {panels.map(p => <PluginRow key={p.id} panel={p} usePanelInfo={usePanelInfo} selectPanel={selectPanel} renderSlot={renderSlot} />)}
+          </div>
+        )}
+      </div>
       <div data-rail-foot="" style={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 2, flexShrink: 0 }}>
         {renderSlot('sidebar.footer.action', { wide: false })}
         {/* BUG-20261025004：dsh 的竖栏形态设置行固定 36px 宽，要居中才与上面各项图标同一条中线。 */}

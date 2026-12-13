@@ -40,7 +40,7 @@ export type { WindDownAction } from './lifecycle-service.ts'
 
 import type { AcceptanceReport, ActivityFact, ApprovalTier, AttentionItem, CoordinatorCall, Dispatch, ExecutionRef, Room, RoomMessage, RoomParticipant, WorkspaceView } from '@qiaozhi/orkest-core-domain'
 import type { RoomLifecycleView } from './room-list.ts'
-import type { FacetEnvelope, OutputRef } from '@qiaozhi/orkest-contracts'
+import type { AuthState, FacetEnvelope, OutputRef } from '@qiaozhi/orkest-contracts'
 
 /** 协调调用的边界形状：`recommend_args`（模型给的原始入参）转成 JSON 串，Typert 边界不收无约束的 unknown。 */
 export type CoordinatorCallView = Omit<CoordinatorCall, 'recommend_args'> & { readonly recommendArgsJson?: string }
@@ -195,10 +195,10 @@ export interface ComboOption {
 /** F033 FR-006：新建任务弹窗的执行模型列表——组合三态 + 执行器级事实（从未验证过的离线执行器没有组合，靠它说明原因）。 */
 export interface StartOptions {
   readonly options: readonly ComboOption[]
-  readonly executors: readonly { readonly executorId: string; readonly displayName: string; readonly state: 'online' | 'offline' | 'unknown'; readonly reason?: string }[]
+  readonly executors: readonly { readonly executorId: string; readonly displayName: string; readonly state: 'online' | 'offline' | 'unknown'; readonly reason?: string; readonly auth?: AuthState }[]
 }
 
-/** 在飞执行的实时事件（Room 呈现过程与审批卡用；正文不落 Core storage）。 */
+/** Room 执行事件：在飞时含实时交互，历史回放只含工具过程。 */
 export interface ExecutionStreamItem {
   readonly kind: string
   readonly seq?: number

@@ -28,7 +28,7 @@ export interface PickerMember {
 }
 
 /** 执行器的显示名与额度来源；`ExecutorStatus` 的子集（新建页可能只有名字）。 */
-export type PickerExecutor = Pick<ExecutorStatus, 'executorId' | 'displayName'> & Partial<ExecutorStatus>
+export type PickerExecutor = Pick<ExecutorStatus, 'executorId' | 'displayName'> & Partial<ExecutorStatus> & { readonly state?: 'online' | 'offline' | 'unknown' }
 
 /** 一个可点的叶子：某个组合变体。 */
 export interface PickerLeaf {
@@ -48,6 +48,7 @@ export interface PickerModel {
   readonly executorId: string
   /** CLI 的模型 id（`provider/model`）。 */
   readonly model: string
+  readonly providerLabel?: string
   /** F040 UX-001：该执行器的深度目录可按需重读——深度子菜单末尾给「不准？」。 */
   readonly effortsRefreshable: boolean
   /** 组内的模型名（不带执行器前缀与深度），CLI 默认模型带「（CLI 默认）」。 */
@@ -122,13 +123,13 @@ const leafOf = (input: PickerInput, label: string, tier: ApprovalTier | undefine
  * @param tier - 作用域审批档（F052：执行器不支持它的组合置灰）；缺省不按档判（新建页默认档还没读回时）。
  */
 export function pickerTreeOf(inputs: readonly PickerInput[], executors: readonly PickerExecutor[], members: readonly PickerMember[] = [], now: number = Date.now(), tier?: ApprovalTier): PickerTree {
-  const groups = new Map<string, { sample: ComboOption; models: Map<string, { label: string; model: string; refreshable: boolean; defaultLeaf?: PickerInput; efforts: PickerInput[]; defaultEffort?: string; cliDefault?: true }> }>()
+  const groups = new Map<string, { sample: ComboOption; models: Map<string, { label: string; model: string; providerLabel?: string; refreshable: boolean; defaultLeaf?: PickerInput; efforts: PickerInput[]; defaultEffort?: string; cliDefault?: true }> }>()
   for (const input of inputs) {
     const c = input.combo
     const group = groups.get(c.executorId) ?? { sample: c, models: new Map() }
     groups.set(c.executorId, group)
     const key = `m:${c.executorId}/${c.configId ?? ''}/${c.model}`
-    const model = group.models.get(key) ?? { label: modelLabelOf(c), model: c.model, refreshable: false, efforts: [] }
+    const model = group.models.get(key) ?? { label: modelLabelOf(c), model: c.model, ...(c.providerLabel === undefined ? {} : { providerLabel: c.providerLabel }), refreshable: false, efforts: [] }
     group.models.set(key, model)
     if (c.effortsRefreshable === true) model.refreshable = true
     if (c.cliDefault === true && !model.label.endsWith('（CLI 默认）')) { model.label = `${model.label}（CLI 默认）`; model.cliDefault = true }
@@ -147,7 +148,7 @@ export function pickerTreeOf(inputs: readonly PickerInput[], executors: readonly
       for (const e of m.efforts) leaves.push(leafOf(e, e.combo.effort as string, tier))
       const lead = leaves[0] as PickerLeaf
       models.push({
-        key, executorId, model: m.model, effortsRefreshable: m.refreshable, label: m.label, submenu, leaves, disabled: leaves.every(l => l.disabled), ...(m.cliDefault === true ? { cliDefault: true as const } : {}),
+        key, executorId, model: m.model, ...(m.providerLabel === undefined ? {} : { providerLabel: m.providerLabel }), effortsRefreshable: m.refreshable, label: m.label, submenu, leaves, disabled: leaves.every(l => l.disabled), ...(m.cliDefault === true ? { cliDefault: true as const } : {}),
         ...(lead.note === undefined ? {} : { note: lead.note }), availability: lead.availability,
       })
     }
@@ -173,7 +174,7 @@ export function unavailableReasonOf(e: PickerExecutor): string | undefined {
 }
 
 /** 输入框的 target（`targetsOf` 的结果，结构子集）。 */
-export interface MentionTargetLike { readonly key: string; readonly label: string; readonly executorId: string | undefined; readonly comboRef: string | undefined }
+export interface MentionTargetLike { readonly key: string; readonly label: string; readonly executorId: string | undefined; readonly comboRef: string | undefined; readonly disabledReason?: string }
 
 /** 输入框：`p:` target 进成员组，`c:` target 按它的组合进模型树（id = target key）；找不到组合的 target 不列。 */
 export function mentionTreeOf(targets: readonly MentionTargetLike[], combos: readonly ComboOption[], executors: readonly PickerExecutor[], now: number = Date.now(), tier?: ApprovalTier): PickerTree {
@@ -183,7 +184,7 @@ export function mentionTreeOf(targets: readonly MentionTargetLike[], combos: rea
     const leaf = combo === undefined ? undefined : leafOf({ id: t.key, combo }, t.label, tier)
     const executor = executors.find(e => e.executorId === t.executorId)
     const offline = executor === undefined ? undefined : unavailableReasonOf(executor)
-    const reason = leaf?.disabled === true ? leaf.note ?? '当前不可用' : offline
+    const reason = t.disabledReason ?? (leaf?.disabled === true ? leaf.note ?? '当前不可用' : offline)
     return { id: t.key, label: t.label, executorId: t.executorId, ...(reason === undefined ? {} : { disabledReason: reason }) }
   })
   const inputs = targets.filter(t => t.key.startsWith('c:')).flatMap((t): PickerInput[] => {

@@ -21,7 +21,7 @@ const env = useEnv({ evidence: true })
 async function executeOption(page: import('playwright').Page): Promise<{ disabled: boolean; title: string }> {
   await page.fill('[data-orkest-composer-input]', '')
   await mention(page, 'c:e2e-full')
-  if (await page.locator('[data-dispatch-panel]').count() === 0) await page.click('[data-mode-button]')
+  if (await page.locator('[data-dispatch-panel]').count() === 0) await page.click('[data-context-settings]')
   const option = page.locator('[data-mode-option="execute"]')
   await option.waitFor({ timeout: 10_000 })
   return { disabled: await option.getAttribute('data-mode-disabled') !== null, title: await option.getAttribute('title') ?? '' }

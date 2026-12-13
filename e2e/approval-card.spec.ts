@@ -6,7 +6,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import type { WebSocketRoute } from 'playwright'
+import type { Page, WebSocketRoute } from 'playwright'
 
 import { lastDispatch, newTask, PENDING_APPROVAL_CARD, send, SKIP, useEnv } from './support/orkest.ts'
 import { assertModalFits } from './support/modal-fit.ts'
@@ -14,11 +14,16 @@ import { assertModalFits } from './support/modal-fit.ts'
 const env = useEnv()
 
 
-/**
- * 待审批卡（F035：dsh 0.2.1 下时序变化后暴露）：卡片先以「审批请求 · 正在核对…」占位渲染（`data-approval-deciding`，状态同为 pending），
- * Core 登记好卡片信息后才换成完整内容——等 pending 就读文字会读到占位。一律等「不在核对中」的 pending 卡。
- */
+/** 核对在后台进行，只有可处理的请求显示待审批卡（BUG-20261211004）。 */
 const PENDING_CARD = PENDING_APPROVAL_CARD
+
+async function selectStandardTier(page: Page): Promise<void> {
+  await page.locator('[data-task-tier-badge]').click()
+  await page.locator('[data-rules-tier-pick="standard"]').click()
+  await page.locator('[data-task-tier-badge="standard"]').waitFor({ timeout: 10_000 })
+  await page.locator('[data-rules-done]').click()
+}
+
 test('审批卡：显示执行器与参数摘要；允许后执行继续、卡片转「已允许」，回答表明命令执行了', { skip: SKIP }, async () => {
   const page = await env.current.open()
   await newTask(page, '审批：允许')
@@ -91,7 +96,11 @@ test('BUG-20260929010：同一轮串行两次审批——批完第一条、刷�
   const second = page.locator('[data-approval-card]', { hasText: 'git push' })
   await second.waitFor({ timeout: 20_000 })
   assert.equal(await second.getAttribute('data-approval-status'), 'pending')
-  assert.notEqual(await page.locator('[data-approval-card]', { hasText: 'git status' }).getAttribute('data-approval-status'), 'pending', '刷新后旧卡不回落成待批准')
+  const process = lastDispatch(page).locator('[data-tool-events]')
+  await process.locator('summary').click()
+  const prior = process.locator('[data-approval-card]', { hasText: 'git status' })
+  await prior.waitFor({ timeout: 10_000 })
+  assert.notEqual(await prior.getAttribute('data-approval-status'), 'pending', '刷新后旧卡进入过程记录')
   assert.equal(await pending.count(), 1, '同一时刻只有一张待批准')
   await second.locator('[data-approval-action="allow"]').click()
   await lastDispatch(page).locator('[data-answer="complete"]').waitFor({ timeout: 20_000 })
@@ -101,6 +110,7 @@ test('BUG-20260929010：同一轮串行两次审批——批完第一条、刷�
 test('F018 T029：摘要缺失卡写明来问原因、不给「切到自动档」、「记住」置灰；选「总是允许（本次派工）」后执行继续，卡上写明', { skip: SKIP }, async () => {
   const page = await env.current.open()
   await newTask(page, '审批：Orkest 选项')
+  await selectStandardTier(page)
   await send(page, '[approval] 清理构建产物', ['c:e2e-full'])
   const card = page.locator(PENDING_CARD)
   await card.locator('[data-approval-orkest]').waitFor({ timeout: 20_000 })
@@ -122,6 +132,7 @@ test('F018 T029：摘要缺失卡写明来问原因、不给「切到自动档�
 test('F018-CODE-007：待审批卡在任务改档后刷新——切到严格档，档名随之变、「总是允许（本次派工）」收起并写明严格档说明', { skip: SKIP }, async () => {
   const page = await env.current.open()
   await newTask(page, '审批：改档刷新')
+  await selectStandardTier(page)
   await send(page, '[approval] 清理构建产物', ['c:e2e-full'])
   const card = page.locator(PENDING_CARD)
   await card.locator('[data-approval-orkest]').waitFor({ timeout: 20_000 })
@@ -188,7 +199,7 @@ test('F018-CODE-005：两个任务各有待审批 → 任务列表顶部出现�
   await page.close()
 })
 
-test('BUG-20261007002：自动档下 Core 自动应答的请求不出现审批卡，只记一行「放行 · 依据：自动档」', { skip: SKIP }, async () => {
+test('BUG-20261211004：自动放行留在折叠的过程记录里，正文无核对占位', { skip: SKIP }, async () => {
   const page = await env.current.open()
   await newTask(page, '审批：自动应答只记一行')
   await page.locator('[data-task-tier-badge]').click()
@@ -197,7 +208,13 @@ test('BUG-20261007002：自动档下 Core 自动应答的请求不出现审批�
   await page.click('[data-rules-done]')
   await send(page, '[approval-auto] 复制一份 README', ['c:e2e-full'])
   await lastDispatch(page).locator('[data-answer="complete"]').waitFor({ timeout: 20_000 })
-  const line = lastDispatch(page).locator('[data-approval-card][data-approval-status="auto"][data-approval-auto="tier_auto"]')
+  const dispatch = lastDispatch(page)
+  const process = dispatch.locator('[data-tool-events]')
+  assert.match(await process.locator('summary').innerText(), /1 条审批/u)
+  assert.equal(await dispatch.locator('[data-approval-card]').count(), 0, '折叠时不挂载审批记录')
+  assert.doesNotMatch(await dispatch.innerText(), /审批请求 · 正在核对/u)
+  await process.locator('summary').click()
+  const line = process.locator('[data-approval-card][data-approval-status="auto"][data-approval-auto="tier_auto"]')
   await line.waitFor({ timeout: 10_000 })
   assert.match(await line.innerText(), /放行 · 依据：自动档 · Bash install -m 644 README\.md copy\.md/)
   assert.equal(await lastDispatch(page).locator('section[data-approval-card]').count(), 0, '不画审批卡')
@@ -211,7 +228,9 @@ test('F018 T029：本会话两张待审批 → 「全部拒绝」先弹确认框
   await send(page, '[approval-pair] 清理两处产物', ['c:e2e-full'])
   const bar = page.locator('[data-approval-batch="2"]')
   await bar.waitFor({ timeout: 20_000 })
-  assert.equal(await page.locator('[data-approval-card][data-approval-status="pending"]').count(), 2)
+  const pending = page.locator(PENDING_CARD)
+  await pending.nth(1).waitFor({ timeout: 10_000 })
+  assert.equal(await pending.count(), 2)
   await bar.locator('[data-approval-batch-pick="deny"]').click()
   const dialog = page.locator('[data-batch-confirm-dialog]')
   await dialog.waitFor({ timeout: 10_000 })
@@ -222,6 +241,7 @@ test('F018 T029：本会话两张待审批 → 「全部拒绝」先弹确认框
   await page.locator('[data-batch-results]').waitFor({ timeout: 10_000 })
   assert.equal(await page.locator('[data-batch-result][data-batch-result-ok="true"]').count(), 2, '逐项回显：两张都已拒绝')
   const denied = page.locator('[data-approval-card][data-approval-status="deny"]')
+  await denied.nth(1).waitFor({ timeout: 10_000 })
   assert.equal(await denied.count(), 2)
   assert.deepEqual(await denied.locator('[data-approval-note]').allInnerTexts(), ['拒绝（批量）', '拒绝（批量）'])
   await lastDispatch(page).locator('[data-answer="complete"]').waitFor({ timeout: 20_000 })

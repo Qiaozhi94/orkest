@@ -240,3 +240,11 @@ test('F047-CODE-022：悬空链接所在目录本身是符号链接、链接文�
     rmSync(root, { recursive: true, force: true })
   }
 })
+
+
+test('BUG-20261211008：仅通过无作用路径的内置进度清单', async () => {
+  const { isForbiddenToolCall } = await fb()
+  assert.equal(isForbiddenToolCall({ title: 'Run update_steps', kind: 'other' }), undefined)
+  assert.match(isForbiddenToolCall({ title: 'Run update_steps_v2', kind: 'other' }) ?? '', /update_steps_v2/u)
+  assert.match(isForbiddenToolCall({ title: 'Run update_steps', kind: 'other', locations: [{ path: '/workspace/file' }] }) ?? '', /update_steps/u)
+})

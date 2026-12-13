@@ -108,7 +108,8 @@ test('AC-002：概览展示机器、CLI 与账号，派工框可查看额度读�
   const exhausted = page.locator('[data-mention-option^="c:e2e-maxed"]')
   await exhausted.waitFor({ timeout: 15_000 })
   assert.equal(await exhausted.getAttribute('data-availability'), 'available')
-  await page.getByText(/额度.*5H:100%/u).waitFor({ timeout: 10_000 })
+  await exhausted.click()
+  await waitText(page, '[data-composer] [data-quota]', /5H:100%/u, 10_000)
   await page.close()
 })
 
@@ -206,8 +207,7 @@ test('AC-004：输入框停止键与引导被拒的置灰原因与能力位表�
   const greyedApproval = page.locator('[data-approvals-greyed]').first()
   await greyedApproval.waitFor({ timeout: 10_000 })
   assert.equal(await greyedApproval.getAttribute('title'), `e2e-limited 不支持审批转交：${approvalReason}`, '成员卡的审批说明与能力位表逐字一致')
-  await page.locator('[data-mention-picker]').click()
-  await page.locator('[data-mention-option^="p:"]', { hasText: 'limited' }).first().click()
+  await mention(page, 'p:')
   const key = page.locator('[data-send-key="stop"]')
   await key.waitFor({ timeout: 5_000 })
   assert.equal(await key.getAttribute('title'), `e2e-limited 不支持停止：${stopReason}`, '停止键的说明与能力位表逐字一致')
@@ -355,8 +355,8 @@ test('AC-014 / FR-017：首屏 1 秒内用已验证结论呈现；重新检查�
     await backToTasks(page)
     await newTask(page, '结论同步到派工弹窗')
     await page.click('[data-mention-picker]')
-    await page.locator('[data-executor-unavailable="e2e-limited"]').waitFor({ timeout: 10_000 })
-    assert.match(await page.locator('[data-executor-unavailable="e2e-limited"]').innerText(), /替身：CLI 不在了/)
+    await page.locator('[data-combo-account="e2e-full"]').waitFor({ timeout: 10_000 })
+    assert.equal(await page.locator('[data-combo-account="e2e-limited"], [data-mention-model^="c:e2e-limited/"]').count(), 0)
     await page.keyboard.press('Escape')
   } finally {
     // BUG-20261121001：失败也要复原替身，否则延时与离线漏进后续用例（J4 曾因此连带失败）。

@@ -1,3 +1,4 @@
+import { useTaskKeyDisplay } from '../settings/task-key-display.ts'
 import { useShortcutHint } from './use-shortcut.ts'
 /**
  * F038 T011（`FR-001` / `FR-002` / `FR-004` / `UX-001` / `UX-002`）—— 任务面左栏（`RailPane` 三段）：
@@ -32,7 +33,7 @@ function signalOf(row: TaskListRow): 'attention' | 'status' {
   return row.needsAttention && row.status !== 'failed' ? 'attention' : 'status'
 }
 
-function Row({ row, active, store, onArchive, error }: { row: TaskListRow; active: boolean; store: WorkbenchStore; onArchive: () => void; error?: string }) {
+function Row({ row, active, store, onArchive, error, showKey }: { showKey: boolean; row: TaskListRow; active: boolean; store: WorkbenchStore; onArchive: () => void; error?: string }) {
   const [renaming, setRenaming] = useState(false)
   const open = (): void => {
     if (row.roomId === undefined) return
@@ -51,7 +52,7 @@ function Row({ row, active, store, onArchive, error }: { row: TaskListRow; activ
       >
         <span data-signal={signalOf(row)} style={{ display: 'inline-flex' }}><StateDot state={signalOf(row) === 'attention' ? 'warning' : TASK_STATUS_DOT[row.status] ?? 'idle'} /></span>
         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-          {row.key !== undefined && <span data-task-key="" style={{ color: T.secondary, marginRight: 6 }}>{row.key}</span>}
+          {showKey && row.key !== undefined && <span data-task-key="" style={{ color: T.secondary, marginRight: 6 }}>{row.key}</span>}
           {row.title}
           {row.lifecycle === 'archived' && <small data-task-archived="" style={{ ...muted, marginLeft: 6 }}>已归档</small>}
         </span>
@@ -67,6 +68,7 @@ function Row({ row, active, store, onArchive, error }: { row: TaskListRow; activ
 }
 
 export function TaskList({ state, store, api, onSearch, onNewTask, narrow }: { state: WorkbenchState; store: WorkbenchStore; api?: CoreApi; onSearch?: () => void; onNewTask?: () => void; narrow?: boolean }) {
+  const showKey = useTaskKeyDisplay()
   const newHint = useShortcutHint('new'), searchHint = useShortcutHint('search')
   // F038：排序（更新时间 / 创建时间）按面记在本机；归档视图开关在本机不持久化。「新建任务」落到居中新建页（NewEntryPane，主区），不再有弹窗。
   const [sort, setSort] = useState<RailSort>(() => readRailSort('task'))
@@ -108,7 +110,7 @@ export function TaskList({ state, store, api, onSearch, onNewTask, narrow }: { s
         <Button size="sm" variant="ghost" aria-label="归档" aria-pressed={archived} data-rail-archive="" onClick={toggleArchive}>{archived ? <IconUnarchiveOutlineRegular size={16} /> : <IconArchiveOutlineRegular size={16} />}</Button>
       </div>
     )
-  const renderRow = (row: TaskListRow): ReactNode => <Row key={row.taskId} row={row} active={state.selection?.taskId === row.taskId} store={store} onArchive={() => { archiveOrRestore(row) }} {...(archiveError?.id === row.taskId ? { error: archiveError.message } : {})} />
+  const renderRow = (row: TaskListRow): ReactNode => <Row key={row.taskId} showKey={showKey} row={row} active={state.selection?.taskId === row.taskId} store={store} onArchive={() => { archiveOrRestore(row) }} {...(archiveError?.id === row.taskId ? { error: archiveError.message } : {})} />
 
   const stateNode: ReactNode = list.status === 'loading'
     ? (

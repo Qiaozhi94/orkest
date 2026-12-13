@@ -262,7 +262,7 @@ function Main({ store, api, coordinator, capabilities, policy, projects, surface
                 ? <ComposerLockBar lock={lock} />
                 : roomDraft && draftStore !== undefined && selected.taskId !== undefined
                 ? <TaskRoomComposer taskId={selected.taskId} taskTitle={taskNameOf(state.task?.status === 'ready' ? state.task.value : undefined)} view={draftViewOf(view)} combos={state.combos} executors={state.executors} executorsLoaded={state.executorsLoaded} store={draftStore} api={api} inflight={inFlightOf(draftViewOf(view), [])} />
-                : <Composer roomId={selected.roomId} view={view} combos={state.combos} executors={state.executors} executorsLoaded={state.executorsLoaded} store={store} api={api} inflight={inFlightOf(view, state.optimistic)} {...(state.draftRequest === undefined ? {} : { draftRequest: state.draftRequest })} hero={hero} />)} />
+                : <Composer key={selected.roomId} roomId={selected.roomId} view={view} combos={state.combos} executors={state.executors} executorsLoaded={state.executorsLoaded} store={store} api={api} runner={runner} inflight={inFlightOf(view, state.optimistic)} {...(state.draftRequest === undefined ? {} : { draftRequest: state.draftRequest })} hero={hero} />)} />
             </>
           )}
       </main>

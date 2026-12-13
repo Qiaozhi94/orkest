@@ -14,7 +14,7 @@
  */
 import { after, test } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { HANDOFF_BLOCK_CLOSE, HANDOFF_BLOCK_OPEN } from '@qiaozhi/orkest-contracts'
@@ -33,11 +33,11 @@ after(async () => { for (const d of disposers) await d().catch(() => undefined) 
 
 interface Member { readonly session: AcpSession; readonly reader: EventReader; readonly ws: string; dispose(): Promise<void> }
 
-async function member(options: { ws?: string; prompt?: string; tier?: ApprovalTier; resumeSessionId?: string; hostTools?: readonly HostToolSpec[]; onHostToolCall?: (call: AdapterHostToolCall) => Promise<{ ok: true; text: string }> } = {}): Promise<Member> {
+async function member(options: { ws?: string; prompt?: string; tier?: ApprovalTier; resumeSessionId?: string; model?: string; hostTools?: readonly HostToolSpec[]; onHostToolCall?: (call: AdapterHostToolCall) => Promise<{ ok: true; text: string }> } = {}): Promise<Member> {
   const { env, handle } = await agyAdapter(LOGGED_IN_PROFILE_DIR, HOME)
   const ws = options.ws ?? workspace()
   const session = await handle.adapter.open({
-    executionId: `agy-${String(Date.now())}`, workspace: ws, prompt: options.prompt ?? '', ...CHEAP,
+    executionId: `agy-${String(Date.now())}`, workspace: ws, prompt: options.prompt ?? '', ...CHEAP, ...(options.model === undefined ? {} : { model: options.model }),
     ...(options.tier === undefined ? {} : { approvalTier: options.tier }),
     ...(options.resumeSessionId === undefined ? {} : { resumeSessionId: options.resumeSessionId }),
     ...(options.hostTools === undefined ? {} : { hostTools: options.hostTools, expectedHostToolChannel: 'text_block' as const }),
@@ -146,4 +146,18 @@ test('AC-009（真实 agy）：成员以文本块调用 handoff → observed / t
   assert.ok(run.finished, run.errors.join('；'))
   assert.equal(calls.length, 1, `交接块被采纳：${run.text.slice(-300)}`)
   assert.deepEqual({ toolName: calls[0]!.toolName, via: calls[0]!.via, source: calls[0]!.source }, { toolName: 'handoff', via: 'observed', source: 'text_block' })
+})
+
+
+test('BUG-20261211008：真实 agy 更新内置清单后继续回答，工作区不变', TODO, async () => {
+  const m = await member({ tier: 'strict', model: 'gemini-4-neon' })
+  await ready(m)
+  const before = readdirSync(m.ws)
+  const run = await turn(m, 'Use the built-in update_steps tool to show a checklist with one completed step called Verify progress. Do not use any other tool or access files. After updating the checklist, reply with exactly PROGRESS_OK.')
+  assert.ok(run.events.some(e => e.kind === 'tool_use' && /^Run update_steps(?:\s|$)/u.test(e.name)), 'real CLI must emit update_steps')
+  assert.ok(run.finished, run.errors.join('；'))
+  assert.match(run.text, /PROGRESS_OK/u)
+  assert.deepEqual(run.errors, [])
+  assert.deepEqual(readdirSync(m.ws), before)
+  await m.dispose()
 })

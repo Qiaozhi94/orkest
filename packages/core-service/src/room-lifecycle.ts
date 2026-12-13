@@ -203,17 +203,30 @@ export class RoomLifecycle {
     return serializeRoomWrite(store, input.roomId, async () => {
       const room = store.get('rooms', input.roomId)
       if (room === undefined) return reject('room_not_found', `会话不存在：${input.roomId}`)
-      if (room.title === title) return room
-      const next: Room = { ...room, title }
+      if (room.title === title && room.title_source === 'manual') return room
+      const next: Room = { ...room, title, title_source: 'manual' }
       await store.put('rooms', next)
       return next
     })
   }
 
-  /**
-   * BUG-20261012008：归档会话——只写 `archived_at`，不改 state、不删记录。只有用户结束的会话能归档：活跃会话先结束；
-   * 随任务结束的会话（`task_lifecycle`）跟着任务走，任务重新打开会把它复活，单独归档会留下「活跃但已归档」的会话。
-   */
+  setRoomLead(input: { readonly roomId: string; readonly participantId: string }): Promise<Room | Rejection> {
+    const { store } = this.#deps
+    return serializeRoomWrite(store, input.roomId, async () => {
+      const room = store.get('rooms', input.roomId)
+      if (room === undefined) return reject('room_not_found', `会话不存在：${input.roomId}`)
+      const locked = scopeWritable(store, input.roomId)
+      if (locked !== undefined) return locked
+      const member = store.get('participants', input.participantId)
+      if (member?.room_id !== room.room_id || member.kind !== 'agent' || member.state !== 'active') return reject('invalid_input', '请选择此会话中可续聊的成员')
+      if (room.lead_participant_id === member.participant_id) return room
+      const next: Room = { ...room, lead_participant_id: member.participant_id }
+      await store.put('rooms', next)
+      return next
+    })
+  }
+
+  /** BUG-20261012008：只给用户已结束的会话写 `archived_at`。随任务结束的会话跟随任务恢复。 */
   archiveRoom(input: { readonly roomId: string }): Promise<Room | Rejection> {
     const { store, now } = this.#deps
     return serializeRoomWrite(store, input.roomId, async () => {

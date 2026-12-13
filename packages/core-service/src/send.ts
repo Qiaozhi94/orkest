@@ -158,6 +158,7 @@ function resolveTargets(deps: DispatchDeps, roomId: string, mentions: readonly M
     if (p === undefined || p.room_id !== roomId || p.kind !== 'agent' || combo === undefined) {
       return reject('unknown_target', `无法识别的成员：${m.participantId}`)
     }
+    if (p.state !== 'active') return reject('unknown_target', '成员已退出此会话，请选择其他成员')
     out.set(p.participant_id, { participantId: p.participant_id, combo })
   }
   return [...out.values()]

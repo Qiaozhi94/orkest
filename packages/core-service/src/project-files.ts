@@ -179,7 +179,8 @@ export class ProjectFiles {
 
   /** 根的真实路径：必须仍等于记录，否则（被移走、被换成指向别处的链接）不可用。 */
   async #rootOf(input: Pick<ProjectFilesInput, 'projectId' | 'repoId'>): Promise<string | Rejection> {
-    if (this.#store.get('projects', input.projectId) === undefined) return reject('project_not_found', '项目不存在')
+    const project = this.#store.get('projects', input.projectId)
+    if (project === undefined || project.deleted_at !== undefined) return reject('project_not_found', '项目不存在或已删除')
     const repo = this.#store.get('repo_refs', input.repoId)
     if (repo === undefined || repo.project_id !== input.projectId || repo.removed_at !== undefined) return reject('repo_not_found', '代码仓不存在')
     const real = await realpath(repo.resolved_path).catch(() => undefined)

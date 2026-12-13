@@ -94,6 +94,7 @@ export class LifecycleService {
   restoreTask(input: { readonly taskId: string; readonly idempotencyKey: string }): Promise<Task | Rejection> { return this.#tasks.restoreTask(input) }
   startRoom(input: StartRoomInput): Promise<{ readonly room: Room; readonly send: SendResult } | Rejection> { return this.#rooms.startRoom(input) }
   renameRoom(input: { readonly roomId: string; readonly title: string }): Promise<Room | Rejection> { return this.#rooms.renameRoom(input) }
+  setRoomLead(input: { readonly roomId: string; readonly participantId: string }): Promise<Room | Rejection> { return this.#rooms.setRoomLead(input) }
   archiveRoom(input: { readonly roomId: string }): Promise<Room | Rejection> { return this.#rooms.archiveRoom(input) }
   restoreRoom(input: { readonly roomId: string }): Promise<Room | Rejection> { return this.#rooms.restoreRoom(input) }
   /** F038（IR-001）：会话置顶 / 取消置顶。 */

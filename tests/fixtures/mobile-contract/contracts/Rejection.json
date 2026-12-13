@@ -8,7 +8,7 @@
       "value": {
         "ok": false,
         "code": "project_not_found",
-        "message": "项目不存在"
+        "message": "项目不存在或已删除"
       },
       "mutations": {
         "dropRequired": [

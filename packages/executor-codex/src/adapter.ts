@@ -17,7 +17,7 @@ import { checkPrivateAuthorization, readAccountSnapshot, requirePrivateAuth, typ
 import { codexDescriptor, codexProbe } from './capabilities.ts'
 import { detectCodex } from './detect.ts'
 import { serviceError } from './errors.ts'
-import { approvalPolicyFor } from './frames.ts'
+import { APPROVALS_REVIEWER, approvalPolicyFor } from './frames.ts'
 import { codexAccountUnavailable, preparePrivateLaunch, privateRunner, readCodexHost } from './private-account.ts'
 import { CodexPrivateLogin } from './private-login.ts'
 import { realpathSync } from 'node:fs'
@@ -228,6 +228,16 @@ export function createCodexAdapter(options: CodexAdapterOptions): CodexAdapter {
         now,
         ...(options.stopEscalationMs === undefined ? {} : { stopEscalationMs: options.stopEscalationMs }),
         onThreadStarted: evidence => {
+          options.logApproval?.(`[codex.approval] ${JSON.stringify({
+            executorId,
+            method: input.resumeSessionId === undefined ? 'thread/start' : 'thread/resume',
+            approvalTier: input.approvalTier ?? DEFAULT_APPROVAL_TIER,
+            requestedApprovalPolicy: evidence.requestedApprovalPolicy,
+            requestedReviewer: APPROVALS_REVIEWER,
+            requestedSandbox: sandbox,
+            reportedApprovalPolicy: ['untrusted', 'on-request', 'on-failure', 'never'].includes(evidence.approvalPolicy ?? '') ? evidence.approvalPolicy : null,
+            reportedSandbox: ['readOnly', 'workspaceWrite', 'dangerFullAccess', 'externalSandbox', 'read-only', 'workspace-write', 'danger-full-access'].includes(evidence.sandbox ?? '') ? evidence.sandbox : null,
+          })}`)
           // 严格档会话实报 untrusted 是本次下发的回显，不是本机证据：拿来评估会把标准档成员误报成「本机启用审批」。
           if (evidence.requestedApprovalPolicy !== defaultTierPolicy) return
           observed = {

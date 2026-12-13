@@ -166,6 +166,27 @@ test('executionEvents：F002 事件转成可序列化条目（审批详情为 JS
   } finally { x.core.close(); await x.f.close() }
 })
 
+test('BUG-20261211009：终态订阅只回放当前执行锚点轮的工具过程', async () => {
+  const x = await facade()
+  try {
+    const sessionId = 'same-session'
+    const tool = { name: 'shell', output: '输出', status: 'failed' as const }
+    x.executors.writeTurn(sessionId, 'before', 'completed', '上一轮', [{ ...tool, input: { command: 'before' } }])
+    x.executors.writeTurn(sessionId, 'history', 'completed', '这轮的完整回复', [{ ...tool, input: { command: 'current' } }])
+    x.executors.writeTurn(sessionId, 'after', 'completed', '下一轮', [{ ...tool, input: { command: 'after' } }])
+    await x.f.store.put('executions', {
+      execution_id: 'history', dispatch_id: 'dsp_1', sequence: 1, executor_id: 'codex', runtime_id: 'local', executor_session_id: sessionId,
+      observed_state: 'completed', cold_start: false, last_observed_at: x.f.now(),
+    })
+    const items: unknown[] = []
+    for await (const item of x.core.executionEvents('history')) items.push(item)
+    assert.deepEqual(items, [
+      { kind: 'tool_use', callId: 'call-history-0', name: 'shell', detailJson: '{"command":"current"}' },
+      { kind: 'tool_result', callId: 'call-history-0', status: 'failed' },
+    ])
+  } finally { x.core.close(); await x.f.close() }
+})
+
 test('F007 FR-011：组合事实带出执行器的 sealed，协调载体清单据此过滤（派工目标不过滤）', async () => {
   const x = await facade({ before: async (_f, executors) => { executors.register('opencode') } })
   try {

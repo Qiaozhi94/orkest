@@ -17,6 +17,7 @@ const sourceOf = (f: string) => readFileSync(new URL(f, SRC), 'utf8')
 const WRITERS: readonly (readonly [string, string])[] = [
   ['room-writer.ts', 'setCoordinatorCarrier'],
   ['room-lifecycle.ts', 'renameRoom'],
+  ['room-lifecycle.ts', 'setRoomLead'],
   // BUG-20261012008：归档 / 恢复只动 archived_at
   ['room-lifecycle.ts', 'archiveRoom'],
   ['room-lifecycle.ts', 'restoreRoom'],
@@ -26,6 +27,7 @@ const WRITERS: readonly (readonly [string, string])[] = [
   ['room-lifecycle.ts', 'setApprovalTier'],
   ['room-lifecycle.ts', 'commitRoom'],
   ['room-lifecycle.ts', 'linkRoom'],
+  ['auto-title.ts', 'autoTitleService'],
   ['task-lifecycle.ts', 'endRoom'],
   ['task-lifecycle.ts', 'reviveRoom'],
   // F043：独立会话的草稿目录记录只写一次（只动 scratch_path）

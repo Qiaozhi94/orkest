@@ -71,7 +71,7 @@ function stepFor(exec: ExecutionRef, turn: AnchorTurn, stopped: boolean): { even
 
 /** 把一个执行结算到终态，并按终态映射表结算仍为 submitted 的 Dispatch；pending 的 stop operation 一并结算。 */
 export async function settleExecution(
-  deps: DispatchDeps, exec: ExecutionRef, next: ObservedState, failure: FailureClass | undefined, finalText: string, opts: { readonly late?: boolean } = {},
+  deps: DispatchDeps, exec: ExecutionRef, next: ObservedState, failure: FailureClass | undefined, finalText: string, opts: { readonly late?: boolean; readonly failureDetail?: string } = {},
 ): Promise<void> {
   const { store, operations, now } = deps
   const at = now()
@@ -90,7 +90,7 @@ export async function settleExecution(
   if (d === undefined || settlement === null) return
   const settled = transitionDispatch(d, { type: 'execution_settled', settlement })
   if (!settled.ok) return
-  const ended = { ...d, ...settled.next, settled_at: at }
+  const ended = { ...d, ...settled.next, settled_at: at, ...(opts.failureDetail === undefined ? {} : { failure_detail: opts.failureDetail }) }
   await store.put('dispatches', ended)
   deps.hooks?.terminal(ended)
 }
@@ -120,7 +120,7 @@ export async function recoverExecution(deps: DispatchDeps, exec: ExecutionRef): 
   const step = stepFor(exec, turn, stopRequested(deps, exec.dispatch_id))
   const moved = transitionExecution(exec.observed_state, step.event)
   if (!moved.ok) return exec.observed_state
-  await settleExecution(deps, exec, moved.next, step.failure, turn.finalText, { late: true })
+  await settleExecution(deps, exec, moved.next, step.failure, turn.finalText, { late: true, ...(turn.errorDetail === undefined ? {} : { failureDetail: turn.errorDetail }) })
   return moved.next
 }
 

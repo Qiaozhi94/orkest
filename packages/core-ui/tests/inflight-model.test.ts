@@ -42,10 +42,15 @@ test('F007 UX-003：OpenCode approvals_active = false → 「本机不经审批�
   assert.equal(approvalsNoteOf(withApprovals('opencode', 'OpenCode', true, '全部 primary agent 的 bash / edit 为 ask、task 为 deny')), undefined, '为 true 时不按原因文本另加说明')
 })
 
-test('F007 UX-003：Claude / Codex 的说明行为不变（原因恒非空：true 不出现、false 出现；approvals=false 走置灰不走说明）', () => {
+test('F007 UX-003：能力已启用不附说明，协议不支持走独立的置灰提示', () => {
   assert.equal(approvalsNoteOf(withApprovals('claude-code', 'Claude Code', true, '启动参数已含 …')), undefined)
-  assert.equal(approvalsNoteOf(withApprovals('codex', 'Codex', false, 'approval_policy=never')), '本机不经审批：approval_policy=never')
   assert.equal(approvalsNoteOf({ executorId: 'zcode', displayName: 'zcode', online: true, capabilities: { approvals: false }, capabilityReasons: {} }), undefined)
   assert.equal(approvalsNoteOf(undefined), undefined)
-  assert.equal(approvalsNoteOf({ executorId: 'codex', displayName: 'Codex', online: true, capabilities: { approvals: true, approvals_active: false }, capabilityReasons: {} }), '本机不经审批：执行器未说明原因')
+})
+
+test('BUG-20261211002：Codex 默认和额外账号都不在成员卡显示缺省档探测说明', () => {
+  const reason = 'CLI 在缺省档会话的 thread/start 应答里实报（approvalPolicy=on-request、sandbox=workspaceWrite）：按需请求审批'
+  for (const executorId of ['codex', 'codex-gpt-5x']) {
+    assert.equal(approvalsNoteOf(withApprovals(executorId, 'Codex', false, reason)), undefined, executorId)
+  }
 })

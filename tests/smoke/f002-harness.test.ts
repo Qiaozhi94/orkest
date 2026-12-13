@@ -12,6 +12,7 @@ import type { ExecutorEvent } from '@qiaozhi/orkest-contracts'
 
 import { ensureProfile, patchOf } from '../../e2e/support/dsh.ts'
 import { realClaudeSkip } from '../../e2e/support/real-claude.ts'
+import { smokeCliSkip } from '../../e2e/support/smoke-cli-selection.ts'
 import { missingCli } from './cli-presence.ts'
 import { environmentBlocked, evidenceOf, segmentsAvailable, turnSettled, verdict } from './f002-harness.ts'
 
@@ -25,6 +26,30 @@ test('真实 Claude 暂停：混合 CLI 在探测前报告跳过，dsh 的真实
   assert.match(patch, /- id: orkest-executor-codex\n/u)
   assert.doesNotMatch(patch, /- id: orkest-executor-claude-code\n/u)
   assert.throws(() => ensureProfile('unused', ['@qiaozhi/orkest-executor-claude-code']), /等待用户明确开放/u)
+})
+
+test('真实冒烟不挂停用的执行器，普通 E2E 与替身不受日用快照影响', t => {
+  const original = process.env.ORKEST_SMOKE
+  const selection = process.env.ORKEST_SMOKE_DISABLED_EXECUTORS
+  t.after(() => {
+    if (original === undefined) delete process.env.ORKEST_SMOKE
+    else process.env.ORKEST_SMOKE = original
+    if (selection === undefined) delete process.env.ORKEST_SMOKE_DISABLED_EXECUTORS
+    else process.env.ORKEST_SMOKE_DISABLED_EXECUTORS = selection
+  })
+  process.env.ORKEST_SMOKE = '1'
+  process.env.ORKEST_SMOKE_DISABLED_EXECUTORS = 'claude-code,zcode'
+  const options = { executors: 'real', opencode: true, zcode: true } as const
+  const smoke = patchOf('/test-root', options)
+  assert.match(smoke, /- id: orkest-executor-codex\n/u)
+  assert.match(smoke, /- id: orkest-executor-opencode\n/u)
+  assert.doesNotMatch(smoke, /- id: orkest-executor-(zcode|claude-code)\n/u)
+  assert.match(smokeCliSkip('zcode') ?? '', /已停用/u)
+  assert.match(patchOf('/test-root', {}), /- id: orkest-e2e-fake-executor\n/u)
+
+  delete process.env.ORKEST_SMOKE
+  assert.match(patchOf('/test-root', options), /- id: orkest-executor-zcode\n/u)
+  assert.equal(smokeCliSkip('zcode'), undefined)
 })
 
 const stream: readonly ExecutorEvent[] = [

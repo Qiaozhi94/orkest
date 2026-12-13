@@ -38,6 +38,8 @@ const REGISTRY: Readonly<Record<string, string>> = {
   // ---- 写入路径读旧值
   "core-service/src/room-lifecycle.ts | const project = store.get('rooms', roomId)?.project_id": 'write：转成任务随迁（F053 FR-003），读的正是独立会话的项目',
   'core-service/src/room-lifecycle.ts | existing.project_id === input.projectId': 'write：startRoom 幂等比对原请求的项目（F053 DR-003）',
+  "core-service/src/project-service.ts | store.list('tasks').some(task => task.project_id === current.project_id)": 'write：软删前核对任何任务记录是否引用该项目，应守住历史引用',
+  "core-service/src/project-service.ts | store.list('rooms').some(room => room.project_id === current.project_id)": 'write：软删前核对会话落盘的项目引用；历史引用也保留',
   'core-service/src/tasks.ts | if (task.project_id === input.projectId) return task': 'write：setProject 设回同一项目是空操作',
   'core-service/src/tasks.ts | const { project_id: _old, ...rest } = task': 'write：setProject 去掉旧值',
   'core-service/src/tasks.ts | const originalProject = record !== undefined ? record.project_id : existing?.project_id': 'write：createTask 幂等比对创建时的项目（F012 DR-008）',

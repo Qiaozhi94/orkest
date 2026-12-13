@@ -14,6 +14,7 @@ export interface Project {
   readonly description?: string
   /** F042（`DR-002`）：可选 emoji 图标（`isProjectIcon` 判定）；没有时字段缺省，不存空串，旧记录不回填。 */
   readonly icon?: string
+  readonly deleted_at?: string
   readonly state: ProjectState
   readonly created_at: string
   readonly updated_at: string

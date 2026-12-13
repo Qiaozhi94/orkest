@@ -31,6 +31,7 @@ import { nextWallClock, parseClockText } from '@qiaozhi/orkest-contracts'
 
 import { approvalKindFor, classifyServerRequest } from './approvals.ts'
 import { asRecord, textOf } from './json.ts'
+import { CodexMessageText } from './message-text.ts'
 import { approvalSubjectFor, changedPaths, toolResultStatus } from './subject.ts'
 
 /** 只按需读字段的宽松视图。 */
@@ -175,13 +176,14 @@ export function inputRequestDraft(requestId: string, params: unknown, answerable
   }
 }
 
-/** 有状态的映射器：只有「哪些 item 已经流过 delta」与「本轮用量」两处记忆。 */
+/** 有状态的映射器：保留轮次、消息边界、增量去重和工具审批所需的证据。 */
 export class CodexEventMapper {
   /** 当前活动轮次（`turn/steer` / `turn/interrupt` 的前置条件）。 */
   activeTurnId: string | undefined
   #usage: TokenUsage | undefined
   #context: ContextUsage | undefined
   #deltaItems = new Set<string>()
+  readonly #messageText = new CodexMessageText()
   #endedTurns = new Set<string>()
   /** 进行中的 `fileChange` item 的文件列表（v2 的补丁审批请求不带改动，`subject.paths` 从这里取）。 */
   readonly #patchPaths = new Map<string, readonly string[]>()
@@ -230,8 +232,10 @@ export class CodexEventMapper {
         return [completed, this.#status(aborted ? 'stopped' : 'idle')]
       }
       case 'item/agentMessage/delta': {
+        const delta = String(data.delta ?? '')
+        if (delta.length === 0) return []
         this.#deltaItems.add(String(data.itemId ?? ''))
-        return [{ kind: 'text', delta: String(data.delta ?? '') }]
+        return [this.#messageText.append(textOf(data.turnId) ?? this.activeTurnId, data.itemId, delta)]
       }
       case 'item/reasoning/textDelta':
       case 'item/reasoning/summaryTextDelta': {
@@ -315,7 +319,7 @@ export class CodexEventMapper {
 
     if (!started && type === 'agentMessage') {
       const text = String(item.text ?? '')
-      return text.length > 0 && !this.#deltaItems.has(callId) ? [{ kind: 'text', delta: text }] : []
+      return text.length > 0 && !this.#deltaItems.has(callId) ? [this.#messageText.append(textOf(data.turnId) ?? this.activeTurnId, item.id, text)] : []
     }
     if (!started && type === 'reasoning' && !this.#deltaItems.has(callId)) {
       const text = reasoningText(item)

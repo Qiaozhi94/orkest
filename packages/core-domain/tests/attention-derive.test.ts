@@ -147,17 +147,17 @@ test('F005-CODE-022：组级提醒的其余形态——全员 done → nothing_n
   assert.equal(attentionItems(advancedLater, NOW).some(i => i.sourceKey === 'done:g'), false)
 })
 
-test('F033 T038：讨论派工完成未给建议 / 给了 done → 弱提醒 member_done_discussion，排在全部提醒末尾；任务不标需要介入、不计数', () => {
+test('BUG-20261211011：讨论正常结束不派生完成提醒，其他失败提醒照常', () => {
   const p = dispatch('p', { mode: 'discuss' })
   for (const handoffSuggestions of [[], [suggestion('p', 1, 'accepted', { action: 'done', reason: 'r' })]]) {
     const s = snapshot({ dispatches: [p], executions: [exec('p')], handoffSuggestions })
-    assert.deepEqual(codes(attentionItems(s, NOW)), ['member_done_discussion@done:p'])
+    assert.deepEqual(codes(attentionItems(s, NOW)), [])
     const row = taskList(s, NOW)[0]!
     assert.deepEqual([row.needsAttention, row.attentionCount, row.attentionDispatchId], [false, 0, undefined])
   }
   const failed = dispatch('fl', { state: 'failed', target_participant_id: 'par-fl', created_at: t(0), submitted_at: undefined, settled_at: undefined })
   const mixed = snapshot({ dispatches: [p, failed], executions: [exec('p')] })
-  assert.deepEqual(attentionItems(mixed, NOW).map(i => i.code), ['failed', 'member_done_discussion'], '弱提醒排末尾')
+  assert.deepEqual(attentionItems(mixed, NOW).map(i => i.code), ['failed'])
 })
 
 test('F033 T038：检视派工结束而没有结论（未调 handoff / 建议被拒）→ 强提醒 verify_no_verdict，计入需要介入', () => {

@@ -29,6 +29,7 @@ const WRITERS: Readonly<Record<string, string>> = {
   'tasks.ts:migrateTaskStarredToPinned': 'F038 迁移（链内）',
   'tasks.ts:writeGoal': '改目标（只经链内调用）',
   'tasks.ts:finishPendingGoal': '续完中断的改目标（只经链内调用）',
+  'auto-title.ts:autoTitleService': '首轮标题的认领与回写在任务链内现读现写',
   'tasks.ts:writeTitle': '改名（只经链内调用）',
   'tasks.ts:writeFlags': '置顶 / 收藏（只经链内调用）',
   'task-lifecycle.ts:windDownHandler': 'F011 关闭 / 归档的提交阶段（链内）',

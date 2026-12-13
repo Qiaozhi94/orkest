@@ -14,9 +14,10 @@ import { join } from 'node:path'
 import { smokeGate, smokePair, snapshot, keyringMetadata } from '../support/f050-smoke.ts'
 import { TODO, temp } from '../support/f050-harness.ts'
 import type { AcpSession } from '@qiaozhi/orkest-executor-acp'
+import { smokeCliSkip } from '../../e2e/support/smoke-cli-selection.ts'
 
 
-const options = { skip: smokeGate(), timeout: 600_000 }
+const options = { skip: smokeCliSkip('agy') ?? smokeGate(), timeout: 600_000 }
 // 第二例要求额外账号是 Google AI Pro：用户第二个账号充值前保留 todo（2026-11-25 lab 实测：交替复查订阅不串，仅此断言因 Starter Quota 失败）
 const afterRecharge = { ...TODO('T011', '第二个账号充值后断言 Google AI Pro'), ...options }
 test('AC-006：双账号并发完成，会话只落自己私有目录，目录外与钥匙串元数据不变', options, async t => {

@@ -28,7 +28,7 @@ export interface BarAction {
   readonly primary?: boolean
 }
 
-export function ActionBar({ intent, actions, runner }: { intent: string; actions: readonly BarAction[]; runner: ActionRunner | undefined }) {
+export function ActionBar({ intent, actions, runner, compact = false }: { intent: string; actions: readonly BarAction[]; runner: ActionRunner | undefined; compact?: boolean }) {
   const [busy, setBusy] = useState(false)
   const [probing, setProbing] = useState(false)
   const elapsed = useElapsed(busy && probing)
@@ -41,7 +41,7 @@ export function ActionBar({ intent, actions, runner }: { intent: string; actions
   if (actions.length === 0) return null
   const notice = coordinatorNoticeOf(actions, runner !== undefined)
   return (
-    <div data-action-bar={intent} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 6 }}>
+    <div data-action-bar={intent} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: compact ? 'flex-end' : undefined, gap: 6, marginTop: compact ? 0 : 6 }}>
       {actions.map(a => {
         const needsRunner = a.action !== undefined
         const st = actionStateOf(a, runner !== undefined, busy)

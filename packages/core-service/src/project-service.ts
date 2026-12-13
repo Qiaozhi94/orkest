@@ -16,6 +16,7 @@ import type { DirectoryFacts, PathEnv, RuntimeHost } from './project-paths.ts'
 import { SerialQueue } from './queue.ts'
 import { reject } from './rejection.ts'
 import { putIfAbsent } from './room-writer.ts'
+import { serializeTaskKey } from './task-writes.ts'
 
 export interface ProjectServiceDeps {
   readonly store: CoreStore
@@ -73,7 +74,7 @@ export class ProjectService {
   }
 
   listProjects(input: { readonly includeArchived?: boolean }): Promise<readonly ProjectView[]> {
-    const rows = this.#deps.store.list('projects').filter(p => input.includeArchived === true || p.state === 'active')
+    const rows = this.#deps.store.list('projects').filter(p => p.deleted_at === undefined && (input.includeArchived === true || p.state === 'active'))
     return Promise.resolve([...rows].sort((a, b) => a.created_at.localeCompare(b.created_at) || a.project_id.localeCompare(b.project_id)).map(p => this.#viewOf(p)))
   }
 
@@ -93,6 +94,7 @@ export class ProjectService {
       if (done !== undefined) {
         const existing = store.get('projects', done.object_id)
         if (done.object_id !== ids.project_id || existing === undefined) return reject('idempotency_conflict', '这个新建请求已用于另一个项目')
+        if (existing.deleted_at !== undefined) return reject('project_not_found', '该请求创建的项目已删除，请使用新的请求')
         return this.#viewOf(existing)
       }
       const taken = this.#activeOwnerOf(resolved.real, ids.project_id)
@@ -134,7 +136,7 @@ export class ProjectService {
   updateProject(input: { readonly projectId: string; readonly title?: string; readonly description?: string; readonly icon?: string | null }): Promise<ProjectView | Rejection> {
     return this.#queue.run(async () => {
       const current = this.#deps.store.get('projects', input.projectId)
-      if (current === undefined) return reject('project_not_found', '项目不存在')
+      if (current === undefined || current.deleted_at !== undefined) return reject('project_not_found', '项目不存在或已删除')
       if (input.title !== undefined && trimmedOrUndefined(input.title) === undefined) return reject('invalid_input', '项目名称不能为空')
       if (input.icon !== undefined && input.icon !== null && !isProjectIcon(input.icon)) return reject('invalid_input', ICON_INVALID)
       const title = trimmedOrUndefined(input.title) ?? current.title
@@ -151,7 +153,7 @@ export class ProjectService {
   setProjectArchived(input: { readonly projectId: string; readonly archived: boolean }): Promise<ProjectView | Rejection> {
     return this.#queue.run(async () => {
       const current = this.#deps.store.get('projects', input.projectId)
-      if (current === undefined) return reject('project_not_found', '项目不存在')
+      if (current === undefined || current.deleted_at !== undefined) return reject('project_not_found', '项目不存在或已删除')
       if (!input.archived) {
         const primary = this.#primaryOf(input.projectId)
         const taken = primary === undefined ? undefined : this.#activeOwnerOf(primary.resolved_path, input.projectId)
@@ -161,6 +163,24 @@ export class ProjectService {
       await this.#deps.store.put('projects', next)
       return this.#viewOf(next)
     })
+  }
+
+  /** 软删仅写项目记录。与项目归属、会话创建及任务编号写入排序。 */
+  deleteProject(input: { readonly projectId: string }): Promise<ProjectView | Rejection> {
+    const { store, now } = this.#deps
+    return this.#deps.inDispatchQueue(() => this.#queue.run(() => serializeTaskKey(store, async () => {
+      const current = store.get('projects', input.projectId)
+      if (current === undefined) return reject('project_not_found', '项目不存在')
+      if (current.deleted_at !== undefined) return this.#viewOf(current)
+      if (store.list('tasks').some(task => task.project_id === current.project_id)
+        || store.list('rooms').some(room => room.project_id === current.project_id)) {
+        return reject('invalid_input', '项目关联了任务或会话，请使用归档')
+      }
+      const at = now()
+      const next: Project = { ...current, state: 'archived', deleted_at: at, updated_at: at }
+      await store.put('projects', next)
+      return this.#viewOf(next)
+    })))
   }
 
   async addRepo(input: { readonly projectId: string; readonly path: string }): Promise<RepoRef | Rejection> {
@@ -183,6 +203,8 @@ export class ProjectService {
   /** 软删：`CoreStore` 没有删除，历史派工的「这次给了它什么」还要显示它。 */
   removeRepo(input: { readonly projectId: string; readonly repoId: string }): Promise<RepoRef | Rejection> {
     return this.#queue.run(async () => {
+      const project = this.#deps.store.get('projects', input.projectId)
+      if (project === undefined || project.deleted_at !== undefined) return reject('project_not_found', '项目不存在或已删除')
       const current = this.#deps.store.get('repo_refs', input.repoId)
       if (current?.project_id !== input.projectId) return reject('repo_not_found', '代码仓不存在')
       if (current.role === 'primary') return reject('repo_is_primary', '主目录不能移除')
@@ -223,7 +245,8 @@ export class ProjectService {
 
   /** 加参考仓的冲突判定（`addRepo` 在项目队列内调、`inspectProjectDir` 的 `add_repo` 只读调）：无冲突返回 undefined。 */
   #addRepoVerdict(projectId: string, real: string): Rejection | undefined {
-    if (this.#deps.store.get('projects', projectId) === undefined) return reject('project_not_found', '项目不存在')
+    const project = this.#deps.store.get('projects', projectId)
+    if (project === undefined || project.deleted_at !== undefined) return reject('project_not_found', '项目不存在或已删除')
     const live = this.#liveReposOf(projectId).find(r => r.resolved_path === real)
     if (live?.role === 'primary') return reject('repo_is_primary', '这个目录已是本项目的主目录')
     if (live !== undefined) return reject('repo_duplicate', '这个目录已在参考仓里')
@@ -247,7 +270,8 @@ export class ProjectService {
    */
   #setPrimaryVerdict(projectId: string, real: string, checked: PrimaryCheck): { readonly primary: RepoRef; readonly same: boolean } | Rejection {
     const { store } = this.#deps
-    if (store.get('projects', projectId) === undefined) return reject('project_not_found', '项目不存在')
+    const project = store.get('projects', projectId)
+    if (project === undefined || project.deleted_at !== undefined) return reject('project_not_found', '项目不存在或已删除')
     const primary = this.#primaryOf(projectId)
     if (primary === undefined) return reject('repo_not_found', '项目记录不完整：读不到主目录')
     if (primary.resolved_path === real) return { primary, same: true }
@@ -270,7 +294,7 @@ export class ProjectService {
     const facts = { tasks: store.list('tasks'), dispatches: store.list('dispatches'), rooms: store.list('rooms') }
     const views = await Promise.all(rows.map(async (r): Promise<ProjectRepoView | undefined> => {
       const project = store.get('projects', r.project_id)
-      if (project === undefined) return undefined // 崩溃在建项目中途留下的孤儿行
+      if (project === undefined || project.deleted_at !== undefined) return undefined
       const locked = r.role === 'primary' && projectWorkspaceLocked(facts, r.project_id)
       const relinkedTo = await relinkedTargetOf(r.resolved_path)
       return { ...r, status: await directoryAvailable(r.resolved_path) ? 'available' : 'missing', project_title: project.title, project_state: project.state, ...(locked ? { primary_locked: true as const } : {}), ...(relinkedTo === undefined ? {} : { relinked_to: relinkedTo }) }
@@ -292,7 +316,7 @@ export class ProjectService {
     for (const r of store.list('repo_refs')) {
       if (r.role !== 'primary' || r.removed_at !== undefined || r.resolved_path !== realPath || r.project_id === exceptId) continue
       const owner = store.get('projects', r.project_id)
-      if (owner?.state === 'active') return owner
+      if (owner?.state === 'active' && owner.deleted_at === undefined) return owner
     }
     return undefined
   }

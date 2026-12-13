@@ -16,6 +16,8 @@
           "label": "Claude Code · m1"
         },
         "inFlight": true,
+        "hasRunningExecution": false,
+        "latestDispatchId": "dsp_90c3b9c6715bdfe6bb5ccdd659468f4896e299bec54ad3d1e37f6dc0160afb1b",
         "pinned": true,
         "approvalTier": "strict"
       },
@@ -47,6 +49,7 @@
         "createdAt": "2026-09-23T10:03:01.000Z",
         "lastActivityAt": "2026-09-23T10:03:01.000Z",
         "inFlight": false,
+        "hasRunningExecution": false,
         "taskId": "tsk_d660039987266f9713d168bb4c80807510b7d73e4d6aa87de5b4e2bb00d65444",
         "taskTitle": "旧的调研",
         "taskLifecycle": "archived",
@@ -80,6 +83,7 @@
         "createdAt": "2026-09-23T10:02:01.000Z",
         "lastActivityAt": "2026-09-23T10:02:01.000Z",
         "inFlight": false,
+        "hasRunningExecution": false,
         "taskId": "tsk_e325b2d22c4f9cf0e7a8edd1d4c2d66848b48539f36b9a29bb784231e0b38898",
         "taskTitle": "整理发布清单",
         "taskLifecycle": "open",
@@ -116,6 +120,8 @@
           "label": "Claude Code · m1"
         },
         "inFlight": true,
+        "hasRunningExecution": false,
+        "latestDispatchId": "dsp_377d770e63f5b5347cf4e843173a6221fe958a88187f034675d3381d2f7596b9",
         "taskId": "tsk_fd17e9e6e5e74a4afd11f616ac2ad278961552640de00e01ceb876fcfb7c0711",
         "taskTitle": "给缓存层补单测",
         "taskLifecycle": "open",

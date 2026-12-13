@@ -3692,6 +3692,9 @@
             "user"
           ]
         },
+        "hasRunningExecution": {
+          "type": "boolean"
+        },
         "inFlight": {
           "type": "boolean"
         },
@@ -3712,6 +3715,9 @@
             "comboRef",
             "label"
           ]
+        },
+        "latestDispatchId": {
+          "type": "string"
         },
         "pinned": {
           "type": "boolean"
@@ -5731,6 +5737,18 @@
       "title": "params.orkestDispatch.startTask",
       "$ref": "#/$defs/StartTaskInput"
     },
+    "params.orkestDispatch.stop": {
+      "title": "params.orkestDispatch.stop",
+      "type": "object",
+      "properties": {
+        "dispatchId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "dispatchId"
+      ]
+    },
     "params.orkestProjection.actionInbox": {
       "title": "params.orkestProjection.actionInbox",
       "type": "object",
@@ -6121,6 +6139,10 @@
         "room",
         "task"
       ]
+    },
+    "returns.orkestDispatch.stop": {
+      "title": "returns.orkestDispatch.stop",
+      "$ref": "#/$defs/Dispatch"
     },
     "returns.orkestProjection.actionInbox": {
       "title": "returns.orkestProjection.actionInbox",

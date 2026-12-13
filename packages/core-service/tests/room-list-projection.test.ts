@@ -11,7 +11,7 @@ import assert from 'node:assert/strict'
 import { roomLifecycleViewOf, roomListOf } from '../src/room-list.ts'
 import { CLAUDE, CODEX } from './support/dispatch-harness.ts'
 import { lifecycleHarness, ok } from './support/lifecycle-harness.ts'
-import { answered, delivered } from './support/mode-harness.ts'
+import { answered, delivered, executionOf } from './support/mode-harness.ts'
 
 test('RoomListRow：独立 / 任务 / 已归档任务的会话都在；有效任务、标题、最近组合、在飞、状态；按最近活动降序', async () => {
   const x = await lifecycleHarness()
@@ -46,6 +46,28 @@ test('RoomListRow：转成任务的会话带有效任务；任务归档后行仍
     ok(await x.lifecycle.archiveTask({ taskId: x.h.task.task_id, fingerprint: fp, idempotencyKey: 'a' }))
     const archived = roomListOf(x.h.f.store).find(r => r.roomId === x.h.room.room_id)!
     assert.deepEqual([archived.taskLifecycle, archived.state, archived.endReason], ['archived', 'ended', 'task_lifecycle'])
+  } finally { await x.h.f.close() }
+})
+
+test('F044：实时活动只计入最近观测为 running 的已交付派工', async () => {
+  const x = await lifecycleHarness()
+  try {
+    const store = x.h.f.store
+    const roomId = x.h.room.room_id
+    const unknown = await delivered(x.h, 'unknown', 'implement', [CODEX.comboRef])
+    const unknownExecution = executionOf(x.h, unknown.dispatch_id)!
+    await store.put('executions', { ...unknownExecution, observed_state: 'unknown' })
+    const row = () => roomListOf(store).find(r => r.roomId === roomId)!
+    assert.equal(row().inFlight, true)
+    assert.equal(row().hasRunningExecution, false)
+    x.h.f.tick()
+    const running = await delivered(x.h, 'running', 'implement', [CLAUDE.comboRef])
+    const runningExecution = executionOf(x.h, running.dispatch_id)!
+    await store.put('executions', { ...runningExecution, observed_state: 'running' })
+    assert.equal(row().hasRunningExecution, true)
+    assert.equal(row().latestDispatchId, running.dispatch_id)
+    await store.put('executions', { ...runningExecution, observed_state: 'waiting_input' })
+    assert.equal(row().hasRunningExecution, false)
   } finally { await x.h.f.close() }
 })
 

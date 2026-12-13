@@ -63,6 +63,19 @@ test('schema.json：由源码类型导出，与入库快照逐字节一致', () 
   assert.deepEqual(compareSnapshot('schema.json', schema), [])
 })
 
+test('F044：外屏停止的参数和派工回执纳入移动契约', () => {
+  const input = defOf('params.orkestDispatch.stop')
+  const result = defOf('returns.orkestDispatch.stop')
+  assert.ok(input)
+  assert.ok(result)
+  assert.deepEqual(schemaErrors({ dispatchId: 'dsp_fixture' }, input, schema), [])
+  assert.notDeepEqual(schemaErrors({}, input, schema), [])
+  const room = samples.RoomView?.find(sample => sample.value !== undefined)?.value as { dispatches: Record<string, unknown>[] }
+  const dispatch = room.dispatches[0]!
+  assert.deepEqual(schemaErrors(dispatch, result, schema), [])
+  assert.notDeepEqual(schemaErrors({ ...dispatch, state: '__orkest_unknown__' }, result, schema), [])
+})
+
 test('每个契约至少一个样例，且样例能按 schema 严格解码（契约快照与投影类型一致，AC-012）', () => {
   for (const c of VALUE_CONTRACTS) {
     const list = samples[c.name] ?? []

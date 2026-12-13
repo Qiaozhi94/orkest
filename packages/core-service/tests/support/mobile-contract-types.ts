@@ -53,7 +53,7 @@ const CLIENT_METHODS: Readonly<Record<string, readonly string[]>> = {
     'coreFacts', 'actionInbox', 'watchActionInbox', 'watchTaskList', 'watchRoomList', 'watchRoom', 'memberSessionIds', 'nativeCreatedAt',
     'runtimeView', 'watchRuntime', 'executionEvents', 'executionAnswer', 'startOptions',
   ],
-  OrkestDispatchRemote: ['approvalCardInfo', 'answerApproval', 'previewApprovalBatch', 'answerApprovalsBatch', 'answerInput', 'send', 'acknowledgeFailure', 'cancelPendingStart', 'startTask'],
+  OrkestDispatchRemote: ['approvalCardInfo', 'answerApproval', 'previewApprovalBatch', 'answerApprovalsBatch', 'answerInput', 'send', 'acknowledgeFailure', 'cancelPendingStart', 'stop', 'startTask'],
   OrkestTasksRemote: ['setFlags', 'setTitle', 'archiveTask', 'restoreTask'],
   OrkestRoomsRemote: ['previewWindDown', 'setPinned', 'renameRoom', 'archiveRoom', 'restoreRoom', 'startRoom'],
   OrkestCoordinatorRemote: ['confirm', 'reject'],

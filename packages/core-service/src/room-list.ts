@@ -3,7 +3,7 @@
  * roomView 的生命周期扩展。只读存储、不写状态（system-design §5.4）；任务归属一律按有效任务（Room 现属任务，FR-013）。
  */
 import { currentGoalRevision, projectIdOfScope, roomTaskIndexOf, taskApprovalTier } from '@qiaozhi/orkest-core-domain'
-import type { ApprovalTier, Dispatch, LifecycleEvent, Room, Task } from '@qiaozhi/orkest-core-domain'
+import type { ApprovalTier, Dispatch, ExecutionRef, LifecycleEvent, Room, Task } from '@qiaozhi/orkest-core-domain'
 import type { CoreStore } from '@qiaozhi/orkest-core-storage'
 
 import { pendingLifecycleOn } from './scope-gate.ts'
@@ -22,6 +22,10 @@ export interface RoomListRow {
   readonly lastCombo?: { readonly comboRef: string; readonly label: string }
   /** 有 pending_start / submitted 的派工。 */
   readonly inFlight: boolean
+  /** 至少一个已交付派工的最新执行确实在运行。旧 Host 可省略。 */
+  readonly hasRunningExecution?: boolean
+  /** 最近一条实际派工的 ID。旧 Host 可省略。 */
+  readonly latestDispatchId?: string
   /** 有效任务（独立会话没有）。 */
   readonly taskId?: string
   readonly taskTitle?: string
@@ -87,6 +91,10 @@ function closingOf(store: Reader, roomId: string): { readonly action: string } |
 export function roomListOf(store: Reader): RoomListRow[] {
   const byRoom = new Map<string, Dispatch[]>()
   for (const d of store.list('dispatches')) if (ran(d)) byRoom.set(d.room_id, [...(byRoom.get(d.room_id) ?? []), d])
+  const executions = new Map<string, ExecutionRef>()
+  for (const e of store.list('executions')) {
+    if ((executions.get(e.dispatch_id)?.sequence ?? -1) < e.sequence) executions.set(e.dispatch_id, e)
+  }
   const lastMessage = new Map<string, string>()
   for (const m of store.list('messages')) lastMessage.set(m.room_id, later(lastMessage.get(m.room_id) ?? '', m.created_at))
   const tasks = new Map(store.list('tasks').map(t => [t.task_id, t]))
@@ -97,13 +105,16 @@ export function roomListOf(store: Reader): RoomListRow[] {
     const dispatches = (byRoom.get(room.room_id) ?? []).sort((a, b) => a.created_at.localeCompare(b.created_at) || a.dispatch_id.localeCompare(b.dispatch_id))
     let activity = later(room.created_at, lastMessage.get(room.room_id))
     for (const d of dispatches) activity = later(later(activity, d.submitted_at), d.settled_at)
-    const last = dispatches.at(-1)?.combo_snapshot
+    const latestDispatch = dispatches.at(-1)
+    const last = latestDispatch?.combo_snapshot
     const task = tasks.get(index.get(room.room_id) ?? '')
     const closing = closingOf(store, room.room_id)
     return {
       roomId: room.room_id, title: room.title, state: room.state, ...(room.end_reason === undefined ? {} : { endReason: room.end_reason }), createdAt: room.created_at,
       lastActivityAt: activity, ...(last?.combo_ref === undefined ? {} : { lastCombo: { comboRef: last.combo_ref, label: last.combo_label ?? last.combo_ref } }),
       inFlight: dispatches.some(d => d.state === 'pending_start' || d.state === 'submitted'),
+      hasRunningExecution: dispatches.some(d => d.state === 'submitted' && executions.get(d.dispatch_id)?.observed_state === 'running'),
+      ...(latestDispatch === undefined ? {} : { latestDispatchId: latestDispatch.dispatch_id }),
       ...(task === undefined ? {} : { taskId: task.task_id, taskTitle: titleOf(task), taskLifecycle: task.lifecycle, taskApprovalTier: taskApprovalTier(task) }),
       ...projectOf(store, projectIdOfScope(room, scope)),
       ...(closing === undefined ? {} : { closing }),

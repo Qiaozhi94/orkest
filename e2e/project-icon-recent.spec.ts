@@ -207,7 +207,7 @@ test('最近目录：三入口选过的目录按入口规则列出（新建排�
   await pickDir(page, 'create', dirA)
   await page.fill('[data-project-new-title]', 'f042-recent-1')
   await page.click('[data-project-new-submit]')
-  const row1 = page.locator('[data-project-pick]:has-text("f042-recent-1")')
+  const row1 = page.locator('[data-project-pick]').filter({ has: page.getByText('f042-recent-1', { exact: true }) })
   await row1.waitFor({ timeout: 10_000 })
   const p1 = await row1.getAttribute('data-project-pick') ?? ''
 

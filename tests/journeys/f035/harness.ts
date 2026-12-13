@@ -175,11 +175,23 @@ export async function createHarness(config: Record<string, unknown> = {}, histor
       assert.ok(exec, `派工 ${dispatchId} 应有执行记录`)
       return exec
     },
+    async waitForDelivery(roomId: string, dispatchId: string, label = '交付成功'): Promise<void> {
+      await waitFor(async () => {
+        const view = await h.view(roomId)
+        if (view.executions.some(e => e.dispatch_id === dispatchId)) return true
+        const dispatch = view.dispatches.find(d => d.dispatch_id === dispatchId)
+        if (dispatch?.state === 'failed' || dispatch?.state === 'cancelled') {
+          const reason = dispatch.failure_detail === undefined ? '' : `：${dispatch.failure_detail}`
+          assert.fail(`派工 ${dispatchId} 已结束（${dispatch.failure_code ?? dispatch.state}）${reason}`)
+        }
+        return false
+      }, label)
+    },
     async send(roomId: string, key: string, target: Mention = { comboRef: CODEX }): Promise<Dispatch> {
       const sent = accepted(await current.dispatch.send({ roomId, clientMessageId: key, body: key, mentions: [target], mode: 'discuss' }))
       assert.ok(sent.ok)
       const dispatch = sent.dispatches[0]!
-      await waitFor(async () => (await h.view(roomId)).executions.some(e => e.dispatch_id === dispatch.dispatch_id), '交付成功')
+      await h.waitForDelivery(roomId, dispatch.dispatch_id)
       return dispatch
     },
     async process(sessionId: string) {

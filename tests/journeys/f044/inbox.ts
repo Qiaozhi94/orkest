@@ -59,7 +59,7 @@ export async function soloMember(h: Harness, key: string): Promise<Member> {
   const dispatchId = started.send.dispatches?.[0]?.dispatch_id
   assert.ok(started.send.ok && dispatchId !== undefined, JSON.stringify(started.send))
   const roomId = started.room.room_id
-  await waitFor(async () => (await h.view(roomId)).executions.some(e => e.dispatch_id === dispatchId), '独立会话首派交付')
+  await h.waitForDelivery(roomId, dispatchId, '独立会话首派交付')
   const e = await h.execution(roomId, dispatchId)
   return { roomId, dispatchId, executionId: e.execution_id, sessionId: e.executor_session_id }
 }

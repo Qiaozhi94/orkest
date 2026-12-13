@@ -8,6 +8,9 @@
  * 场景前提（提醒派生、批量预览）在调收件箱之前先断言，失败的原因只能是收件箱本身。
  */
 import assert from 'node:assert/strict'
+import { mkdir, mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { test } from 'node:test'
 
 import { CLAUDE, createHarness } from '../f035/harness.ts'
@@ -39,6 +42,19 @@ async function withInbox(h: Harness, body: (inbox: InboxStream) => Promise<void>
   const inbox = openInbox(h)
   try { await body(inbox) } finally { inbox.cancel() }
 }
+
+test('草稿目录被拒绝时，旅程报派工失败码和原因', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'f044-git-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  await mkdir(join(root, '.git'))
+  const h = await createHarness({ scratchRoot: join(root, 'scratch') })
+  try {
+    const roomId = await strictTask(h, '草稿根被拒绝')
+    await assert.rejects(member(h, roomId, '任务内派工'), /scratch_unavailable.*草稿目录位于 git 仓库/u)
+    await assert.rejects(soloMember(h, '独立会话派工'), /scratch_unavailable.*草稿目录位于 git 仓库/u)
+    assert.equal(h.opened.length, 0)
+  } finally { await h.close() }
+})
 
 test('j1 首帧：列出全部强提醒（含独立会话）、弱提醒不在；待批准按 dispatchId 各挂各的 executionId / requestId，待作答带题目', async () => {
   const h = await createHarness()

@@ -27,10 +27,32 @@ process.exit(Number(process.argv[1] ?? 0));
 `;
 
 function run(code, outer) {
-  const r = spawnSync(process.execPath, [WRAPPER, process.execPath, "-e", CHILD, String(code)], { env: { ...process.env, TMPDIR: outer }, encoding: "utf8" });
+  const env = { ...process.env };
+  if (outer === undefined) {
+    delete env.TMPDIR;
+    delete env.TMP;
+    delete env.TEMP;
+  } else {
+    env.TMPDIR = outer;
+  }
+  const r = spawnSync(process.execPath, [WRAPPER, process.execPath, "-e", CHILD, String(code)], { env, encoding: "utf8" });
   const tmp = /TMPDIR=(.*)/u.exec(r.stdout)?.[1];
   return { status: r.status, tmp };
 }
+
+test("包装器：Linux 未指定临时目录时使用 /var/tmp，避免 /tmp 下的临时 Git 标记", t => {
+  if (process.platform !== "linux") return t.skip("仅适用于 Linux");
+  try {
+    fs.accessSync("/var/tmp", fs.constants.W_OK | fs.constants.X_OK);
+  } catch {
+    return t.skip("/var/tmp 不可写");
+  }
+  const { status, tmp } = run(0);
+  assert.equal(status, 0);
+  assert.ok(tmp);
+  assert.equal(path.dirname(tmp), "/var/tmp");
+  assert.equal(fs.existsSync(tmp), false);
+});
 
 test("包装器：子命令拿到 TMPDIR 下的独立目录，结束后整个删掉，外层 TMPDIR 不留任何东西", () => {
   const s = sandbox();

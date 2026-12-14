@@ -5,7 +5,7 @@ import type { Page } from 'playwright'
 import { SKIP, useEnv } from './support/orkest.ts'
 
 const env = useEnv()
-const reference = new URL('../ui-reference/orkest-model-picker/index.html', import.meta.url)
+const reference = new URL('../ui/v2.0/src/model-picker/index.html', import.meta.url)
 
 const styleFields = {
   '.picker': ['width', 'backgroundColor', 'borderColor', 'borderRadius', 'cornerShape', 'boxShadow', 'gap', 'padding'],

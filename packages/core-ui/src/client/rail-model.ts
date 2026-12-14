@@ -1,7 +1,7 @@
 /**
  * F033 T023（`FR-007`、`UX-002`，D-005）—— 竖栏的纯模型：条目顺序与置灰文案、插件区派生、展开态收起守卫。
  *
- * 顺序按基线 `VS-05`（`ui-reference/orkest-baseline/index.html` 的 `.main-rail`）：任务 / 会话 / 项目 / 自动化 ┆ 记忆 / 能力 /
+ * 顺序按基线 `VS-05`（`ui/v1.0/src/index.html` 的 `.main-rail`）：任务 / 会话 / 项目 / 自动化 ┆ 记忆 / 能力 /
  * 运行时 / 统计 → 插件区 → 设置。v0.1 范围外的项置灰（ADR-0010 决策 6）；范围内尚未建成的临时置灰已随 F014 / F012 交付删除（ADR-0010 修订 12）。
  * @module @qiaozhi/orkest-core-ui/client/rail-model
  */

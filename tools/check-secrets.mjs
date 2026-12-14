@@ -72,7 +72,7 @@ export const FORBIDDEN_PUBLIC_PATHS = [
   "docs/bugs",
   "docs/reviews",
   "docs/research",
-  "ui-reference",
+  "ui",
   "BACKLOG.md",
   "t3.json",
   ".sdd.json",

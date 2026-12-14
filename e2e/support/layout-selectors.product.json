@@ -1,5 +1,5 @@
 {
-  "$comment": "F033 FR-008：产品一侧的「条目 id → 选择器」映射（契约见 ui-reference/orkest-baseline/layout-contract.json）。",
+  "$comment": "F033 FR-008：产品一侧的「条目 id → 选择器」映射（契约见 ui/tests/v1.0/layout-contract.json）。",
   "rail": "[data-orkest-rail]",
   "rail.task": "[data-orkest-rail] [data-rail-item=\"task\"]",
   "rail.session": "[data-orkest-rail] [data-rail-item=\"session\"]",

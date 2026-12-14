@@ -1,5 +1,5 @@
 /**
- * F015 T024 —— 资源视图文案。逐字取自 Core 基线稿共享组件的 `COPY`（`ui-reference/orkest-baseline/assets/components.js`，
+ * F015 T024 —— 资源视图文案。逐字取自 Core 基线稿共享组件的 `COPY`（`ui/v1.0/src/assets/components.js`，
  * VS-39–VS-43）：快照状态、标注、回执标签都是组件的一部分，插件不另写一份措辞（ADR-0010 修订记录第 4 条）。
  * 按钮主文案只有「预览恢复 / 导出补丁 / 导出反向补丁 / 登记为产出 / 下载」，不出现「恢复」「回滚」（UX-002）。
  * @module @qiaozhi/orkest-artifact/client/copy

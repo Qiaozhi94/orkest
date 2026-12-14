@@ -40,7 +40,7 @@ export const DEP_FIELDS = ["dependencies", "devDependencies", "peerDependencies"
 export const EXACT = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 
 /** 不扫的目录：依赖、历史探针与归档、设计稿、构建产物。 */
-const SKIP_DIRS = new Set(["node_modules", "spikes", "docs", "conversations", "ui-reference", "lib", "dist", "test-results"]);
+const SKIP_DIRS = new Set(["node_modules", "spikes", "docs", "conversations", "lib", "dist", "test-results"]);
 
 /** 找出仓内全部清单（相对路径，根清单记作 `package.json`）。 */
 export function findManifests(root) {
@@ -51,7 +51,7 @@ export function findManifests(root) {
       if (entry.name.startsWith(".")) continue;
       const child = rel ? path.join(rel, entry.name) : entry.name;
       if (entry.isDirectory()) {
-        if (!SKIP_DIRS.has(entry.name)) walk(child);
+        if (child !== "ui" && !SKIP_DIRS.has(entry.name)) walk(child);
       } else if (entry.name === "package.json") {
         out.push(child.split(path.sep).join("/"));
       }

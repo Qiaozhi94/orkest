@@ -1,5 +1,5 @@
 /**
- * F020 浏览器半边的样式（`UX-004`）：形态照基线稿回写的「通知」一族（`ui-reference/orkest-baseline/assets/app.css`
+ * F020 浏览器半边的样式（`UX-004`）：形态照基线稿回写的「通知」一族（`ui/v1.0/src/assets/app.css`
  * VS-54 / VS-55 / VS-56），只消费 dsh 的 `--dsw-*` token（深色由 dsh 重映射，ADR-0007），不写色值。
  * 入口的版式对齐 Orkest 竖栏项（`core-ui` 的 `rail.tsx`：整宽、最小高 44、图标 18、标签 11px），配色同 `rail-style.ts`。
  * 悬停 / 聚焦才显示的内容（投递理由、「标为已读」）只能写在样式表里，所以用 `<style>` 而不是内联样式。

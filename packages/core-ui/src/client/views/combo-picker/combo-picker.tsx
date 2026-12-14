@@ -1,4 +1,4 @@
-/** Shared model picker. The panel markup follows ui-reference/orkest-model-picker. */
+/** Shared model picker. The panel markup follows ui/v2.0/src/model-picker/index.html. */
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactNode } from 'react'
 

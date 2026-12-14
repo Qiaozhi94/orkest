@@ -7,7 +7,7 @@
  * T905 `runtime-agy-tab.test.ts` 直接 `profile.runtimeInfo()` → `runtimeViewOf`，绕过了聚合层，没抓到。
  *
  * 依据：spec US-002 独立测试与 AC-003（未登录态显示「CLI 登录 · 未登录」与「登录」）、AC-007 / FR-008（额度行写「agy 不提供额度」）、
- * UX-003；基线稿 `ui-reference/orkest-baseline/browser-check.json` 的 `runtime-agy-login-terminal`（?agy=signed-out：页面含
+ * UX-003；基线稿 `ui/tests/v1.0/browser-check.json` 的 `runtime-agy-login-terminal`（?agy=signed-out：页面含
  * 「离线 · 1.5.14」「未登录（…）」「CLI 登录 · 未登录」「agy 不提供额度」、没有订阅等级行）。验收轨，不读 T023 产品实现。
  *
  * 链路：executor-agy `createAgyAdapter`（真实档案 + ACP 适配器，替身 runner `executor-agy/tests/support/fake-agy.ts`）

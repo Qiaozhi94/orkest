@@ -1,6 +1,6 @@
 /**
  * BUG-20261109003 / BUG-20261110003 —— 基线稿分栏工作面（`.split-surface`：运行时面、项目面）共用的左栏规则：
- * `ui-reference/orkest-baseline/assets/app.css` 的 `.sp-list` / `.sp-head` / `.sp-item`（5097–5206），按基线页面上实际生效的值搬。
+ * `ui/v1.0/src/assets/app.css` 的 `.sp-list` / `.sp-head` / `.sp-item`（5097–5206），按基线页面上实际生效的值搬。
  * 两个工作面各自挂在自己的根选择器下（不外溢），只差的部分（「＋」能不能点、行首是状态点还是项目符号）由各自的样式表补。
  * 只用 dsh 语义 token：基线 `--border`（.06）取 `border-l1`、`--faint` 取 `label-tertiary`、`--accent` 取 `state-business-primary`、
  * `--accent-soft` 取 `specific-bubble`、`--panel-2` 取 `specific-sidebar-fill`（同 `tokens.css` 的映射）。

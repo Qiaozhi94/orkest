@@ -1,5 +1,5 @@
 /**
- * F015 T024 —— 资源视图的状态映射与文案（插件交互稿 `ui-reference/orkest-artifact/` AV-01–AV-10；组件 VS-39–VS-43）。
+ * F015 T024 —— 资源视图的状态映射与文案（插件交互稿 `ui/tests/orkest-artifact/` AV-01–AV-10；组件 VS-39–VS-43）。
  *
  * 纯函数：输入是 Core `orkestWorkspace` 的变更集 / 差异 / 恢复预览与本插件 Remote 的产出列表，输出是组件直接排版的视图值。
  * 两部分各有 loading / empty / error（UX-001）；异常态一律有一句明确文案，不留空白；按钮主文案不暗示写回（UX-002）。

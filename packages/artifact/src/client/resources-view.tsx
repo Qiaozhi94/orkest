@@ -1,6 +1,6 @@
 /**
  * F015 T024（`FR-010`, `IR-001`, `UX-001`–`UX-003`）—— `task.view` 的 `resources` 条目：资源视图（上「产出」、下「变更」，
- * 插件交互稿 `ui-reference/orkest-artifact/`）。owner props = `{ taskId, focus? }`（Core 传入）+ 注入的连接状态。
+ * 插件交互稿 `ui/tests/orkest-artifact/`）。owner props = `{ taskId, focus? }`（Core 传入）+ 注入的连接状态。
  *
  * focus 只在打开 / 变化时定位一次（`focusKeyOf` 变了才算新的一次），不是状态来源：定位之后用户怎么展开收起都与它无关。
  * 视图本身只读：「预览恢复」「导出补丁」不写工作区；「登记为产出」经本插件 Remote 生成 revision（内容取自派工后快照）。

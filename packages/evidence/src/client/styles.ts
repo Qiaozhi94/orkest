@@ -1,6 +1,6 @@
 /**
  * F016 T029（`UX-006`）— 验收视图样式：只消费 `--dsw-alias-*` 语义 token（深色由 dsh 重映射），不写色值（ADR-0010 决策 9）；
- * 组件形态照基线稿回写的验收组件（`ui-reference/orkest-baseline/`）。
+ * 组件形态照基线稿回写的验收组件（`ui/v1.0/src/`）。
  * @module @qiaozhi/orkest-evidence/client/styles
  */
 import type { CSSProperties } from 'react'

@@ -1,5 +1,5 @@
 /**
- * F015 T024（`FR-010`, `UX-001`, `UX-002`, `UX-003`, `AC-012`）—— 资源视图的模型层（插件交互稿 `ui-reference/orkest-artifact/`
+ * F015 T024（`FR-010`, `UX-001`, `UX-002`, `UX-003`, `AC-012`）—— 资源视图的模型层（插件交互稿 `ui/tests/orkest-artifact/`
  * AV-01–AV-11 的状态与文案；组件结构取自基线稿 VS-39–VS-43）。只测纯函数：React 组件只按这里的结果排版。
  */
 import { test } from 'node:test'

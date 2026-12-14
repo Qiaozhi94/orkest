@@ -10,7 +10,7 @@
 
 来源设计稿（PersonaHub V3.44）写死了一条约束：「界面不是插件画的——插件在 manifest 里声明
 `kind`、列名与动作，宿主渲染。插件能新增数据，不能新增交互范式。」
-（`ui-reference/orkest-v1-draft/docs/implementation-notes.md` · 能力）
+（`ui/tests/orkest-v1-draft/docs/implementation-notes.md` · 能力）
 
 该约束在 PersonaHub 成立，因为那时宿主是自建的，没有插件客户端加载机制，声明式是唯一可行形态。
 **在 dsh 上前提变了**，且与 v0.1 范围直接冲突：

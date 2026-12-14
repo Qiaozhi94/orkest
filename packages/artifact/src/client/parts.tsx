@@ -1,5 +1,5 @@
 /**
- * F015 T024 —— 基线稿共享组件的 React 移植（结构与 data 属性对齐 `ui-reference/orkest-baseline/assets/components.js`）：
+ * F015 T024 —— 基线稿共享组件的 React 移植（结构与 data 属性对齐 `ui/v1.0/src/assets/components.js`）：
  * VS-43 视图分区（loading / empty / error 状态块）、VS-39 分组卡（组头 · 标注 · 组级动作）与按钮（层二置灰）。
  * 按钮用 dsh `ui-primitives` 的 `Button`；样式只用 `--dsw-alias-*` token（`styles.ts`）。
  * @module @qiaozhi/orkest-artifact/client/parts

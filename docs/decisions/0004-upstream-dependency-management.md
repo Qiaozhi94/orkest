@@ -190,7 +190,7 @@ F033 的竖栏要重声明上游 `sidebar.toggle.badge`，该座位只在 `0.1.6
 | 步骤 | 结果 |
 |---|---|
 | 1 改版本 | 根 `package.json` devDeps、`packages/core-ui` peer、`packages/contracts` 的 `dsh-client-*` / `dsh-web-frontend` / `dsh-agent` 由 alpha.1 改为 alpha.2；根 `orkest.dsh` 改为 `0.1.6-alpha.2` / `mirrorCommit ddefc45fbc`；`build/platform-modules.json` 的 `dshVersion` 同步（`PLATFORM_MODULES` 表与 alpha.1 相同，未变） |
-| 2 门禁 | core-ui 上游契约与 `PLATFORM_MODULES` 快照（含 `DSH_MIRROR` 镜像比对）、manifest（TR-004）、client 产物格式全绿；真实 CLI 冒烟与全量门禁随 F033 的 verify 记录在提交说明；F006 alias 清单重新导出对比：alpha.2 只多两个本稿不用的 `document-preview` alias（见 `ui-reference/orkest-baseline/assets/tokens.css` 头注） |
+| 2 门禁 | core-ui 上游契约与 `PLATFORM_MODULES` 快照（含 `DSH_MIRROR` 镜像比对）、manifest（TR-004）、client 产物格式全绿；真实 CLI 冒烟与全量门禁随 F033 的 verify 记录在提交说明；F006 alias 清单重新导出对比：alpha.2 只多两个本稿不用的 `document-preview` alias（见 `ui/v1.0/src/assets/tokens.css` 头注） |
 | 3 回退闸 | 未触发 |
 | 4 兼容矩阵 | dsh `0.1.6-alpha.2`（`ddefc45fbc`）· codex-cli `0.157.1` · Claude Code `2.1.280` · opencode `1.18.34` |
 

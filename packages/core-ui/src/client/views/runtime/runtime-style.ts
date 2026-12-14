@@ -1,5 +1,5 @@
 /**
- * BUG-20261109003 —— 运行时面照基线稿的样式表：取自 `ui-reference/orkest-baseline/assets/app.css` 的 `.sp-*`（5097–5206：左栏）、
+ * BUG-20261109003 —— 运行时面照基线稿的样式表：取自 `ui/v1.0/src/assets/app.css` 的 `.sp-*`（5097–5206：左栏）、
  * `.rt-*`（8674–8714：机器头、胶囊 tab、正文、表格、卡片、信息行、标签）与 `.dd-quota`（8612），按基线页面上**实际生效**的结果搬
  * （基线里 `.rt-card p` 等更早的规则会压过后写的同名规则：卡片内段落 11.5px / 行高 1.7、tab 行下外边距 16px，照搬生效值）。
  * 只用 dsh 语义 token：基线的 `--border`（.06，官方没有同值 alias）取 `border-l1`、`--faint` 取 `label-tertiary`、`--accent` 取

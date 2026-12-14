@@ -1,5 +1,5 @@
 /**
- * BUG-20261110003 —— 项目面照基线稿（VS-26）的样式表：取自 `ui-reference/orkest-baseline/assets/app.css` 的 `.sp-*`（左栏，与运行时面共用
+ * BUG-20261110003 —— 项目面照基线稿（VS-26）的样式表：取自 `ui/v1.0/src/assets/app.css` 的 `.sp-*`（左栏，与运行时面共用
  * `split-surface-style.ts`）、`.pane-bar` / `.pane-tabs` / `.pane-task`（4098–4127、4275、5442）、`.project-pane` / `.file-tree` / `.tree-*` / `.tt-icon` /
  * `.tr-search`（4316、5368–5394、5444–5452、5838–5860）、`.fv-*` / `.cl`（5242–5288）、`.sp-form` / `.fm-*`、`.data-list` / `.dl-*`（6003–6011）、
  * `.pill`（221–225）、`.danger-button`，按基线页面上**实际生效**的计算值搬（如「文件访问」卡里段落的 16px、表头与首行之间的两道细线）。

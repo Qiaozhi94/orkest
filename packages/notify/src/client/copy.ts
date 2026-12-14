@@ -1,5 +1,5 @@
 /**
- * F020 浏览器半边的界面文案（取自基线稿 `COPY.notify`，`ui-reference/orkest-baseline/assets/components.js` 的「通知」一族）。
+ * F020 浏览器半边的界面文案（取自基线稿 `COPY.notify`，`ui/v1.0/src/assets/components.js` 的「通知」一族）。
  * 类型名与 `kind-map.ts` 的 `KIND_LABELS` 同文：这里另写一份，免得浏览器包把服务端模块（及其 core-domain 依赖）打进来。
  * @module @qiaozhi/orkest-notify/client/copy
  */

@@ -1,6 +1,6 @@
 # Orkest PRD
 
-> 本文件是产品判断的真相源。模块与运行时边界见 `orkest-architecture.md`，对象字段与关系见 `orkest-system-design.md`，长期取舍见 `decisions/`。信息架构与布局以现有可交互原型为准、视觉风格以 dsh 为准（ADR-0007）。**该原型即产品最终态设计**（2026-09-19 用户确认）：`../ui-reference/orkest-v1-draft/` 冻结为 PersonaHub 来源存档（只读），F006 在其上派生 Orkest 基线原型（仍是可交互 HTML）并随实现微调。
+> 本文件是产品判断的真相源。模块与运行时边界见 `orkest-architecture.md`，对象字段与关系见 `orkest-system-design.md`，长期取舍见 `decisions/`。信息架构与布局以现有可交互原型为准、视觉风格以 dsh 为准（ADR-0007）。**该原型即产品最终态设计**（2026-09-19 用户确认）：`../ui/tests/orkest-v1-draft/` 冻结为 PersonaHub 来源存档（只读），F006 在其上派生 Orkest 基线原型（仍是可交互 HTML）并随实现微调。
 
 ## 1. 定位
 

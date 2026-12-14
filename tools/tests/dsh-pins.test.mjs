@@ -147,11 +147,13 @@ test("扫目录：覆盖根、packages、e2e/support，跳过 spikes 与 node_mo
   put("package.json", m["package.json"]);
   put("packages/a/package.json", m["packages/a/package.json"]);
   put("e2e/support/fake/package.json", { peerDependencies: { "@deepseek-ai/cordis": "4.0.5-alpha.1" } });
+  put("ui/package.json", {});
+  put("packages/ui/package.json", {});
   put("spikes/old/package.json", { dependencies: { "@deepseek-ai/dsh-agent": "0.2.1-alpha.1" } });
   put("node_modules/x/package.json", { dependencies: { "@deepseek-ai/dsh-agent": "latest" } });
   fs.writeFileSync(path.join(TMP, "pnpm-lock.yaml"), LOCK);
-  assert.deepEqual(findManifests(TMP), ["e2e/support/fake/package.json", "package.json", "packages/a/package.json"]);
+  assert.deepEqual(findManifests(TMP), ["e2e/support/fake/package.json", "package.json", "packages/a/package.json", "packages/ui/package.json"]);
   const { errors, count } = checkRepository(TMP);
-  assert.equal(count, 3);
+  assert.equal(count, 4);
   assert.deepEqual(errors, ["e2e/support/fake/package.json: peerDependencies.@deepseek-ai/cordis = 4.0.5-alpha.1，期望 4.1.0"]);
 });

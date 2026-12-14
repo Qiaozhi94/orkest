@@ -6,32 +6,11 @@
  */
 import type { CSSProperties } from 'react'
 
-const v = (name: string): string => `var(--dsw-alias-${name})`
+import { UI_FONT_MONO, UI_RADIUS, UI_TOKENS } from '@qiaozhi/orkest-contracts/ui-tokens'
 
-export const T = {
-  layer1: v('bg-layer-1'),
-  layer2: v('bg-layer-2'),
-  skeleton: v('bg-skeleton'),
-  border: v('border-l1'),
-  border2: v('border-l2'),
-  label: v('label-primary'),
-  secondary: v('label-secondary'),
-  tertiary: v('label-tertiary'),
-  caption: v('label-caption'),
-  link: v('link'),
-  hover: v('interactive-bg-hover'),
-  dangerBg: v('interactive-bg-hover-danger'),
-  warnBg: v('state-warn-tertiary'),
-  warnLabel: v('state-warn-label'),
-  error: v('state-error-primary'),
-  success: v('state-success-primary'),
-  successBg: v('state-success-tertiary'),
-  business: v('state-business-primary'),
-  businessBg: v('state-business-tertiary'),
-  codeBlock: v('markdown-code-block'),
-} as const
+export const T = UI_TOKENS
 
-const MONO = '"Cascadia Code", Consolas, monospace'
+const MONO = UI_FONT_MONO
 
 export const S = {
   root: { display: 'grid', gap: 18 },
@@ -48,7 +27,7 @@ export const S = {
   skRow: { display: 'grid', gridTemplateColumns: '8px 1fr', gap: '6px 8px', alignItems: 'center' },
   skDot: { width: 8, height: 8, borderRadius: '50%', background: T.skeleton },
   skBar: { display: 'block', height: 12, borderRadius: 6, background: T.skeleton },
-  card: { display: 'grid', gap: 6, padding: '10px 12px', border: `1px solid ${T.border}`, borderRadius: 10, background: T.layer1 },
+  card: { display: 'grid', gap: 6, padding: '10px 12px', border: `1px solid ${T.border}`, borderRadius: UI_RADIUS.lg, background: T.layer1 },
   cardFocused: { borderColor: T.business, boxShadow: `0 0 0 1px ${T.business}` },
   cardHead: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 10px' },
   cardTitle: { display: 'grid', gap: 1, minWidth: 0 },

@@ -93,7 +93,7 @@ const ADD: CSSProperties = {
 }
 const SEND: CSSProperties = {
   display: 'grid', placeItems: 'center', flex: 'none', width: 34, height: 34, padding: 0, border: 'none', borderRadius: 999,
-  background: 'var(--dsw-alias-button-info-fill)', color: '#fff', cursor: 'pointer', transition: 'background-color 100ms ease',
+  background: 'var(--dsw-alias-button-info-fill)', color: T.foreground, cursor: 'pointer', transition: 'background-color 100ms ease',
 }
 /** 悬停、禁用与占位色（内联样式写不了伪类）。 */
 const NEW_ENTRY_CSS = [

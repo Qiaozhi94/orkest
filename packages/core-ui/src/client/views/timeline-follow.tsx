@@ -78,7 +78,7 @@ export function PendingJump({ rootRef }: { rootRef: RefObject<HTMLElement | null
   return (
     <div style={{ position: 'sticky', bottom: 8, display: 'flex', justifyContent: 'center', pointerEvents: 'none', zIndex: 2 }}>
       <button type="button" data-pending-jump={count} onClick={jump}
-        style={{ pointerEvents: 'auto', padding: '4px 12px', borderRadius: 14, border: `1px solid ${T.warnLabel}`, background: T.bg, color: T.warnLabel, font: 'inherit', fontSize: 12, cursor: 'pointer', boxShadow: '0 2px 8px rgba(0,0,0,.12)' }}>
+        style={{ pointerEvents: 'auto', padding: '4px 12px', borderRadius: 999, border: `1px solid ${T.warnLabel}`, background: T.bg, color: T.warnLabel, font: 'inherit', fontSize: 12, cursor: 'pointer', boxShadow: T.elevationSoft }}>
         {pendingJumpText(count)}
       </button>
     </div>

@@ -52,8 +52,8 @@ export function CommandSearch({ open, onClose, tasks, rooms, native = [], onOpen
 
   return (
     <div data-command-search="" role="dialog" aria-modal="true" aria-label="全局搜索" onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}
-      style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', justifyContent: 'center', alignItems: 'flex-start', paddingTop: '12vh', background: 'rgba(0,0,0,0.25)' }}>
-      <div style={{ width: 'min(560px, 92vw)', background: T.layer1, border: `1px solid ${T.border}`, borderRadius: 10, boxShadow: '0 10px 40px rgba(0,0,0,0.35)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', justifyContent: 'center', alignItems: 'flex-start', paddingTop: '12vh', background: T.mask1 }}>
+      <div style={{ width: 'min(560px, 92vw)', background: T.layer1, border: `1px solid ${T.border}`, borderRadius: 12, boxShadow: T.elevationProminent, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         <input ref={inputRef} data-command-search-input="" aria-label="搜索任务与会话" value={query} placeholder="搜索任务与会话"
           onChange={e => { setQuery(e.target.value) }} onKeyDown={onKeyDown}
           style={{ font: 'inherit', padding: '10px 12px', border: 'none', borderBottom: `1px solid ${T.border}`, background: T.bg, color: T.label, outline: 'none' }} />

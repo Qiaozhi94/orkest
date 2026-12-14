@@ -14,9 +14,9 @@ import { T } from './styles.ts'
 
 export function CoreUnavailableDialog({ diagnosis, onRecheck }: { readonly diagnosis: CoreDiagnosis; readonly onRecheck: () => void }) {
   return (
-    <div data-core-unavailable-mask="" style={{ position: 'absolute', inset: 0, zIndex: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, background: 'rgba(0, 0, 0, 0.35)', backdropFilter: 'blur(2px)' }}>
+    <div data-core-unavailable-mask="" style={{ position: 'absolute', inset: 0, zIndex: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, background: T.mask1, backdropFilter: 'blur(2px)' }}>
       <div data-core-unavailable="" role="alertdialog" aria-modal="true" aria-label="Orkest 还不能使用"
-        style={{ display: 'flex', flexDirection: 'column', gap: 12, boxSizing: 'border-box', width: 'min(620px, 100%)', maxHeight: '100%', overflowY: 'auto', padding: 20, borderRadius: 12, border: `1px solid ${T.border}`, background: T.bg, color: T.label, fontSize: 14, boxShadow: '0 8px 32px rgba(0, 0, 0, 0.25)' }}>
+        style={{ display: 'flex', flexDirection: 'column', gap: 12, boxSizing: 'border-box', width: 'min(620px, 100%)', maxHeight: '100%', overflowY: 'auto', padding: 20, borderRadius: 12, border: `1px solid ${T.border}`, background: T.bg, color: T.label, fontSize: 14, boxShadow: T.elevationProminent }}>
         <strong style={{ fontSize: 16 }}>Orkest 还不能使用</strong>
         <span>Orkest Core 服务没有启动：dsh 缺少它运行所需的插件行，任务与会话都读不到。</span>
         <div>

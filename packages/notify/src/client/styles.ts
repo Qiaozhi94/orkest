@@ -1,17 +1,19 @@
 /**
- * F020 浏览器半边的样式（`UX-004`）：形态照基线稿回写的「通知」一族（`ui/v1.0/src/assets/app.css`
+ * F020 浏览器半边的样式（`UX-004`）：形态照基线稿回写的「通知」一族（`ui-reference/orkest-baseline/assets/app.css`
  * VS-54 / VS-55 / VS-56），只消费 dsh 的 `--dsw-*` token（深色由 dsh 重映射，ADR-0007），不写色值。
  * 入口的版式对齐 Orkest 竖栏项（`core-ui` 的 `rail.tsx`：整宽、最小高 44、图标 18、标签 11px），配色同 `rail-style.ts`。
  * 悬停 / 聚焦才显示的内容（投递理由、「标为已读」）只能写在样式表里，所以用 `<style>` 而不是内联样式。
  * @module @qiaozhi/orkest-notify/client/styles
  */
 
+import { UI_RADIUS, UI_TOKENS as T, UI_Z } from '@qiaozhi/orkest-contracts/ui-tokens'
+
 export const BELL_CSS = [
-  '.ntf-bell { position: relative; display: grid; place-items: center; gap: 2px; box-sizing: border-box; width: 100%; min-height: 44px; padding: 4px 0; flex-shrink: 0; border: none; border-radius: 10px; background: transparent; color: var(--dsw-alias-label-secondary); font: inherit; font-size: 11px; cursor: pointer; transition: background-color 0.12s, color 0.12s; }',
-  '.ntf-bell:hover:not(.active) { background: var(--dsw-alias-interactive-bg-hover-solid); color: var(--dsw-alias-label-primary); }',
-  '.ntf-bell.active { background: var(--dsw-specific-sidebar-nav-item-active-accent); color: var(--dsw-alias-link); }',
+  `.ntf-bell { position: relative; display: grid; place-items: center; gap: 2px; box-sizing: border-box; width: 100%; min-height: 44px; padding: 4px 0; flex-shrink: 0; border: none; border-radius: ${String(UI_RADIUS.md)}px; background: transparent; color: ${T.secondary}; font: inherit; font-size: 11px; cursor: pointer; transition: background-color 0.12s, color 0.12s; }`,
+  `.ntf-bell:hover:not(.active) { background: ${T.hoverSolid}; color: ${T.label}; }`,
+  `.ntf-bell.active { background: ${T.activeBg}; color: ${T.link}; }`,
   '.ntf-bell-icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }',
-  '.ntf-badge { position: absolute; top: 2px; left: calc(50% + 3px); min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border: 1.5px solid var(--dsw-specific-sidebar-fill); border-radius: 8px; background: var(--dsw-alias-state-business-primary); color: var(--dsw-alias-label-primary-inverted); font-size: 10px; font-weight: 600; line-height: 13px; text-align: center; }',
+  `.ntf-badge { position: absolute; top: 2px; left: calc(50% + 3px); min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border: 1.5px solid ${T.sidebarFill}; border-radius: ${String(UI_RADIUS.md)}px; background: ${T.business}; color: ${T.inverted}; font-size: 10px; font-weight: 600; line-height: 13px; text-align: center; }`,
   '@media (prefers-reduced-motion: reduce) { .ntf-bell { transition: none; } }',
 ].join('\n')
 
@@ -31,7 +33,7 @@ const SHARED = [
 
 export const INBOX_CSS = [
   ...SHARED,
-  '.ntf-inbox { position: fixed; z-index: 45; bottom: 12px; display: flex; flex-direction: column; width: 380px; max-width: calc(100vw - 80px); max-height: min(560px, calc(100vh - 24px)); box-sizing: border-box; border: 0.5px solid var(--dsw-alias-border-l3); border-radius: 12px; background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); box-shadow: var(--dsw-elevation-prominent); font-size: 13px; pointer-events: auto; outline: none; }',
+  `.ntf-inbox { position: fixed; z-index: ${String(UI_Z.inbox)}; bottom: 12px; display: flex; flex-direction: column; width: 380px; max-width: calc(100vw - 80px); max-height: min(560px, calc(100vh - 24px)); box-sizing: border-box; border: 0.5px solid ${T.border3}; border-radius: ${String(UI_RADIUS.lg)}px; background: ${T.bg}; color: ${T.label}; box-shadow: ${T.elevationProminent}; font-size: 13px; pointer-events: auto; outline: none; }`,
   '.ntf-inbox-head { display: flex; align-items: baseline; gap: 8px; padding: 12px 14px 6px; }',
   '.ntf-inbox-head strong { font-size: 14px; font-weight: 600; }',
   '.ntf-inbox-head small { color: var(--dsw-alias-label-tertiary); font-size: 12px; }',
@@ -66,7 +68,7 @@ export const INBOX_CSS = [
 
 export const TOAST_CSS = [
   ...SHARED,
-  '.ntf-toasts { position: fixed; z-index: 60; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; width: 340px; max-width: calc(100vw - 32px); pointer-events: none; }',
+  `.ntf-toasts { position: fixed; z-index: ${String(UI_Z.toastStack)}; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; width: 340px; max-width: calc(100vw - 32px); pointer-events: none; }`,
   '.ntf-toasts:empty { display: none; }',
   '.ntf-toast { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: start; border: 0.5px solid var(--dsw-alias-border-l3); border-radius: 12px; background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); box-shadow: var(--dsw-elevation-prominent); font-size: 14px; line-height: 22px; pointer-events: auto; animation: ntf-toast-in 160ms ease-out; transition: opacity 200ms ease-out; }',
   '.ntf-toast.leaving { opacity: 0; pointer-events: none; }',

@@ -160,7 +160,7 @@ function ModeTip(props: { onClose: () => void; children: ReactNode }) {
   }, [onClose])
   return (
     <div ref={ref} role="dialog" aria-label="会给它什么" data-mode-tip=""
-      style={{ position: 'absolute', left: 0, bottom: 'calc(100% + 6px)', zIndex: 20, width: 320, maxHeight: 360, overflowY: 'auto', boxSizing: 'border-box', padding: 10, display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, borderRadius: 8, border: `1px solid ${T.border2}`, background: T.bg, color: T.label, boxShadow: '0 6px 24px rgba(0, 0, 0, 0.18)' }}>
+      style={{ position: 'absolute', left: 0, bottom: 'calc(100% + 6px)', zIndex: 20, width: 320, maxHeight: 360, overflowY: 'auto', boxSizing: 'border-box', padding: 10, display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, borderRadius: 8, border: `1px solid ${T.border2}`, background: T.bg, color: T.label, boxShadow: T.elevationProminent }}>
       {props.children}
     </div>
   )

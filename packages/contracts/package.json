@@ -6,7 +6,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./client": "./src/client.ts"
+    "./client": "./src/client.ts",
+    "./ui-tokens": "./src/ui-tokens.ts"
   },
   "files": [
     "src"

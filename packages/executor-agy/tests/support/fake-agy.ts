@@ -178,12 +178,40 @@ export const RM_CALL = { sessionUpdate: 'tool_call', toolCallId: 'call_697991550
 
 export interface RunCall { readonly argv: readonly string[]; readonly cwd: string; readonly env?: Readonly<Record<string, string>> }
 
+export const AGY_USAGE_JSON = JSON.stringify({
+  conversation_id: '',
+  status: 'SUCCESS',
+  command: {
+    name: 'usage',
+    data: {
+      groups: [
+        {
+          name: 'Gemini Models',
+          buckets: [
+            { id: 'gemini-weekly', window: 'weekly', remaining_fraction: 0.84, reset_time: '2026-12-22T04:36:58Z' },
+            { id: 'gemini-5h', window: '5h', remaining_fraction: 0.86, reset_time: '2026-12-16T18:08:47Z' },
+          ],
+        },
+        {
+          name: 'Claude and GPT models',
+          buckets: [
+            { id: '3p-weekly', window: 'weekly', remaining_fraction: 0.97, reset_time: '2026-12-22T15:39:04Z' },
+            { id: '3p-5h', window: '5h', remaining_fraction: 1, reset_time: '1970-01-01T00:00:00Z' },
+          ],
+        },
+      ],
+    },
+  },
+})
+
 /** runner 替身：`detect` 回给定结论，`spawn` 交出按 agy 形状配置的假 ACP 进程，记下每次调用。 */
 export class FakeAgyRunner implements LocalRunner {
   readonly runtimeId = 'local'
   detection: CliDetection = { executorId: 'agy', state: 'online', path: AGY_PATH, version: AGY_VERSION, observedAt: 1 }
   auth: AgyAuth = 'online'
   shape: AgyShape = {}
+  /** `agy usage --json` 的默认输出（BUG-20261217002）；设为 `undefined` 模拟空输出。 */
+  usageJson: string | undefined = AGY_USAGE_JSON
   readonly sessionIds: string[] = []
   readonly runs: RunCall[] = []
   readonly spawns: (SpawnSpec & { proc: FakeAcpProcess })[] = []
@@ -199,6 +227,7 @@ export class FakeAgyRunner implements LocalRunner {
   async run(spec: RunSpec): Promise<RunResult> {
     this.runs.push({ argv: spec.argv, cwd: spec.cwd, ...(spec.env === undefined ? {} : { env: spec.env }) })
     if (spec.argv.includes('--version')) return { code: 0, lines: [this.detection.version ?? ''], stderr: '', timedOut: false, truncated: false }
+    if (spec.argv.includes('usage') && this.usageJson !== undefined) return { code: 0, lines: [this.usageJson], stderr: '', timedOut: false, truncated: false }
     return { code: 0, lines: [], stderr: '', timedOut: false, truncated: false }
   }
 

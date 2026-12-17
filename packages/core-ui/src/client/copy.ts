@@ -77,8 +77,10 @@ export type QuotaView =
 
 const pad = (n: number): string => String(n).padStart(2, '0')
 
-/** 窗口名取规范缩写：5H / 7D / 1D…；认不出的原样大写。 */
+/** 窗口名取规范缩写：5H / 7D / 1D…；带 ` · ` 分组前缀时保留组名；认不出的原样大写。 */
 export function windowName(label: string): string {
+  const sep = label.indexOf(' · ')
+  if (sep > 0) return `${label.slice(0, sep)} ${windowName(label.slice(sep + 3))}`
   const l = label.toLowerCase()
   if (/five_hour|\b5h\b|^5h/.test(l)) return '5H'
   if (/seven_day|weekly|7d/.test(l)) return '7D'

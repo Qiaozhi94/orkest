@@ -181,3 +181,5 @@ export { ACP_ARGS, AGY_BIN_ENV, AgyProfile, DETECTION_TTL_MS, MEMBER_MODE, RATE_
 export type { AgyProfileOptions } from './profile.ts'
 export type { AgyCatalog, ProbeReading } from './probe.ts'
 export type { PrivateDirVerdict } from './private-dir.ts'
+export { AGY_RATE_LIMITS_NOTE, USAGE_TIMEOUT_MS, parseAgyUsage, readAgyUsage } from './usage.ts'
+export type { AgyUsageReading } from './usage.ts'

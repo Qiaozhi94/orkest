@@ -61,18 +61,24 @@ async function setup(auth: AgyAuth = 'online', shape: AgyShape = {}): Promise<{ 
 
 const text = (info: AdapterRuntimeInfo): string => JSON.stringify(info)
 
-test('FR-003 在线：有订阅等级 → 在线、已登录；运行时信息带 Google AI Pro 与「agy 不提供额度」；探测进程与成员同一套参数', async () => {
+test('FR-003 / BUG-20261217002 在线：有订阅等级与 agy usage 额度；探测进程与成员同一套参数', async () => {
   const { runner, profile, gemini } = await setup('online')
   const probe = await profile.probe()
   assert.equal(probe.state, 'online', probe.offlineReason)
+  assert.equal(probe.capabilities.rate_limits, true, 'BUG-20261217002：在线读到 agy usage 额度')
   const info = await profile.runtimeInfo(probe)
   assert.equal(info.state, 'online')
   assert.equal(info.cliPath, AGY_PATH)
   assert.equal(info.cliVersion, '1.5.14')
   assert.deepEqual(info.auth, { mode: 'cli_login', state: 'signed_in' })
   assert.ok(text(info).includes('Google AI Pro'), 'FR-008：订阅等级取自 session/new._meta.antigravity.tier.name')
-  assert.ok(text(info).includes('agy 不提供额度'), 'FR-008：额度一行写「agy 不提供额度」')
-  assert.equal(info.rateLimits, undefined, '不编额度窗口')
+  assert.equal(info.rateLimitsUnavailable, undefined)
+  assert.deepEqual(info.rateLimits?.map(w => [w.label, w.usedPercent]), [
+    ['Gemini · 5h', 14],
+    ['Gemini · weekly(7d)', 16],
+    ['Claude/GPT · 5h', 0],
+    ['Claude/GPT · weekly(7d)', 3],
+  ])
   assert.equal(info.hostToolChannel, 'text_block', 'FR-009')
   assert.ok(runner.spawns.length >= 1)
   assert.deepEqual([...runner.spawns[0]!.argv], [AGY_PATH, 'acp', '--disable-telemetry', '--gemini-dir', gemini], '#42：探测与成员同一套拉起参数')

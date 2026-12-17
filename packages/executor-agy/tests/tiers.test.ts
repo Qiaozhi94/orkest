@@ -62,8 +62,8 @@ test('FR-006：描述符 id / 显示名 agy、ACP 族；能力位——续接、
   assert.equal(p.descriptor.id, 'agy')
   assert.equal(p.descriptor.protocolFamily, 'acp')
   assert.equal(p.displayName, 'agy')
-  for (const id of ['resume', 'stream_events', 'stop', 'approvals', 'per_turn_model', 'per_turn_effort'] as const) assert.equal(c.DECLARED[id], true, id)
-  for (const id of ['steer_followup', 'queue_followup', 'rate_limits', 'structured_output'] as const) assert.equal(c.DECLARED[id], false, id)
+  for (const id of ['resume', 'stream_events', 'stop', 'approvals', 'rate_limits', 'per_turn_model', 'per_turn_effort'] as const) assert.equal(c.DECLARED[id], true, id)
+  for (const id of ['steer_followup', 'queue_followup', 'structured_output'] as const) assert.equal(c.DECLARED[id], false, id)
   assert.deepEqual(p.descriptor.capabilities, c.DECLARED)
 })
 

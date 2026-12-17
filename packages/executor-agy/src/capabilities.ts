@@ -18,14 +18,15 @@ export const PERSISTENT_APPROVAL_UNAVAILABLE = 'agy 只提供允许一次 / 拒�
 export const MID_TURN_UNSUPPORTED = 'agy 运行中只排队，不能插入当前这一轮'
 
 /**
- * 声明值（FR-006）：续接、流式、停止、审批、按轮换模型 / 深度可用；引导与排队不可用（agy 运行中只排队，`executor-acp` 的引导语义不适用，
- * 真排队属 Dispatch 层，ADR-0009 §5）；额度不可用（agy 不提供额度接口）。
+ * 声明值（FR-006 / BUG-20261217002）：续接、流式、停止、审批、按轮换模型 / 深度、额度读取可用；
+ * 引导与排队不可用（agy 运行中只排队，`executor-acp` 的引导语义不适用，真排队属 Dispatch 层，ADR-0009 §5）。
  */
 export const DECLARED: CapabilityBits = capabilityBits({
   resume: true,
   stream_events: true,
   stop: true,
   approvals: true,
+  rate_limits: true,
   per_turn_model: true,
   per_turn_effort: true,
 })
@@ -39,7 +40,7 @@ export const STATIC_REASONS: Partial<Record<CapabilityId, string>> = Object.free
   queue_followup: `${MID_TURN_UNSUPPORTED}：真排队要由 Orkest 的派工层来做，还没有`,
   stop: '`session/cancel` 通知 → 在途 `session/prompt` 以 `stopReason: cancelled` 返回',
   approvals: '`session/request_permission` 反向请求（选项只有允许一次 / 拒绝一次）；三档一律 mode = default，shell 命令与 /tmp 以外的编辑都来问',
-  rate_limits: 'agy 不提供额度接口，运行时页只显示订阅等级',
+  rate_limits: '经 `agy usage --json` 读取各模型分组的 5H / 7D 额度窗口（按账号私有目录隔离）',
   per_turn_model: '每轮之前经 `session/set_config_option`（configId = model）切换',
   per_turn_effort: '每轮之前经 `session/set_config_option`（category = thought_level）切换；可选值随模型而变，不在清单里即拒绝',
 })

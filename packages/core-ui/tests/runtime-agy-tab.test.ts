@@ -77,13 +77,16 @@ async function agyView(auth: AgyAuth = 'online') {
   return e
 }
 
-test('AC-007 / FR-008：在线时运行时视图带订阅等级（Google AI Pro）；额度行写「agy 不提供额度」', async () => {
+test('AC-007 / BUG-20261217002：在线时运行时视图带订阅等级（Google AI Pro）与 agy usage 分组额度窗口', async () => {
   const e = await agyView('online')
   assert.equal(e.online, true, e.reason)
   assert.ok(JSON.stringify(e).includes('Google AI Pro'), '订阅等级随运行时视图到界面')
-  assert.equal(quotaOf(e).text, 'agy 不提供额度')
-  // F047-QA-008：「执行器明确不提供」是单独的 unavailable 态，不再借「读不出」(unknown) 表示
-  assert.equal(quotaOf(e).state, 'unavailable')
+  const q = quotaOf(e, Date.parse('2026-12-16T10:00:00Z'))
+  assert.equal(q.state, 'readable')
+  assert.match(q.text, /Gemini 5H:14%/u)
+  assert.match(q.text, /Gemini 7D:16%/u)
+  assert.match(q.text, /Claude\/GPT 5H:0%/u)
+  assert.match(q.text, /Claude\/GPT 7D:3%/u)
 })
 
 test('AC-007：adapter 页有「订阅等级」一行（data-subscription-tier），额度行仍在', () => {

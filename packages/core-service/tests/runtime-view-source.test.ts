@@ -166,3 +166,47 @@ test('默认协调载体：设了 Orkest defaultCarrier 即用它（旧写法归
   assert.equal(fallback.defaultRoute, 'dsh-native//deepseek-official%2Fdeepseek-flash/')
   assert.equal(fallback.defaultRouteSource, 'dsh')
 })
+
+test('BUG-20261217001：长连接订阅 watchRuntime 期间按周期触发过期刷新，退订后停止', async () => {
+  let clock = 1_000
+  let used = 37
+  let localCount = 0
+  let source!: RuntimeViewSource
+  const facts = new ComboFactsSource({
+    executors: { list: async () => [listing('codex')] },
+    runtimes: { local: async (): Promise<RuntimeInfo> => {
+      localCount += 1
+      return {
+        runtimeId: 'local', hostname: 'dev-host', kind: 'local', state: 'online', observedAt: clock,
+        adapters: [adapter('codex', { rateLimits: [{ label: 'weekly(7d)', usedPercent: used }], observedAt: clock })],
+      }
+    } },
+    displayNames: new Map(), displayNameOf: id => id,
+    onProbeState: () => { source.notify() },
+    ttlMs: 100,
+    now: () => clock,
+  })
+  source = new RuntimeViewSource({
+    facts, store: { list: () => [] }, displayNameOf: id => id, hostname: 'fallback-host', snapshotRoot: '/snap',
+    readSessionEvents: async () => [], storeBytes: async () => 1024,
+    now: () => clock, firstReadWaitMs: 20, watchRefreshMs: 25,
+  })
+  await facts.probeOnce()
+  assert.equal(source.snapshot().executors[0]?.rateLimits?.[0]?.usedPercent, 37)
+
+  used = 42
+  clock += 150
+  let notifications = 0
+  const unsub = source.onChange(() => { notifications += 1 })
+  await new Promise(resolve => setTimeout(resolve, 70))
+  assert.ok(localCount >= 2, `活跃订阅期间应周期重探，实得 ${localCount}`)
+  assert.ok(notifications >= 1, '刷新结束后通知订阅方')
+  assert.equal(source.snapshot().executors[0]?.rateLimits?.[0]?.usedPercent, 42)
+
+  unsub()
+  const countAfterUnsub = localCount
+  clock += 500
+  await new Promise(resolve => setTimeout(resolve, 70))
+  assert.equal(localCount, countAfterUnsub, '全部退订后不再周期探测')
+  source.close()
+})

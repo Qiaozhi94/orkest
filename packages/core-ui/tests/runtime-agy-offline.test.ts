@@ -49,7 +49,6 @@ import type { AgyAuth } from '../../executor-agy/tests/support/fake-agy.ts'
 
 const AT = 1_700_000_000_000
 const UX003_SIGNED_OUT = '未登录（Orkest 专用的 agy 目录需要单独登录一次）'
-const NO_QUOTA = 'agy 不提供额度'
 
 const temp = (tag: string): string => mkdtempSync(join(tmpdir(), `f047-t908-${tag}-`))
 function profileDir(): string {
@@ -117,21 +116,21 @@ async function agyThroughAggregator(setup: (runner: FakeAgyRunner) => void) {
 
 const withAuth = (auth: AgyAuth) => (runner: FakeAgyRunner): void => { runner.auth = auth }
 
-test('AC-003 / US-002：未登录——经聚合层仍带登录态「CLI 登录 · 未登录」、探测到的版本与路径、离线原因，额度行「agy 不提供额度」', async () => {
+test('AC-003 / US-002 / BUG-20261217002：未登录——经聚合层仍带登录态「CLI 登录 · 未登录」、探测到的版本与路径、离线原因，运行时页额度行写「—」', async () => {
   const { info, e, infoCalls } = await agyThroughAggregator(withAuth('not_signed_in'))
   assert.equal(info.state, 'offline')
   assert.match(info.reason ?? '', /not_signed_in/u, '离线原因保留')
   assert.deepEqual(info.auth, { mode: 'cli_login', state: 'signed_out' })
   assert.equal(info.cliVersion, AGY_VERSION)
   assert.equal(info.cliPath, AGY_PATH)
-  assert.equal(info.rateLimitsUnavailable, NO_QUOTA)
+  assert.equal(info.rateLimitsUnavailable, undefined)
   assert.equal(e.online, false)
   assert.deepEqual(e.auth, { mode: 'cli_login', state: 'signed_out' })
   assert.equal(e.version, AGY_VERSION, '状态行「离线 · <版本>」的版本')
   assert.equal(e.cliPath, AGY_PATH, '「改用终端」命令用探测路径')
   assert.equal(authTextOf(e), 'CLI 登录 · 未登录')
-  assert.equal(adapterQuotaOf(e).text, NO_QUOTA, '运行时页额度行离线时仍写「agy 不提供额度」，不写离线原因（原因在状态行）')
-  assert.equal(adapterQuotaOf(e).state, 'unavailable')
+  assert.equal(adapterQuotaOf(e).text, '—', '支持额度的执行器离线时，运行时页额度行写「—」（F048 FR-002）')
+  assert.equal(adapterQuotaOf(e).state, 'unknown')
   // F047-CODE-014：共享的 quotaOf 离线照样写离线与原因——输入框额度位、推荐卡、组合菜单靠它示警
   assert.equal(quotaOf(e).state, 'offline')
   assert.match(quotaOf(e).text, /^离线 · /u)
@@ -142,7 +141,7 @@ test('AC-003 / US-002：未登录——经聚合层仍带登录态「CLI 登录 
   assert.equal(infoCalls.get('agy') ?? 0, 0, '聚合层不为离线适配器调用 runtimeInfo（详情随探测结果到达）')
 })
 
-test('AC-003 / UX-003：需要完成首次引导——经聚合层登录态为已登录、版本在、额度行「agy 不提供额度」，仍离线', async () => {
+test('AC-003 / UX-003 / BUG-20261217002：需要完成首次引导——经聚合层登录态为已登录、版本在、额度行写「—」，仍离线', async () => {
   const { info, e, infoCalls } = await agyThroughAggregator(withAuth('needs_onboarding'))
   assert.equal(info.state, 'offline')
   assert.equal(info.auth?.state, 'signed_in')
@@ -151,7 +150,7 @@ test('AC-003 / UX-003：需要完成首次引导——经聚合层登录态为�
   assert.equal(e.auth?.state, 'signed_in')
   assert.equal(e.version, AGY_VERSION)
   assert.equal(authTextOf(e), 'CLI 登录 · 已登录')
-  assert.equal(adapterQuotaOf(e).text, NO_QUOTA)
+  assert.equal(adapterQuotaOf(e).text, '—')
   assert.equal(quotaOf(e).state, 'offline', 'F047-CODE-014：共享额度离线示警')
   assert.equal(statusOf(e).kind, 'offline')
   assert.equal(infoCalls.get('agy') ?? 0, 0)

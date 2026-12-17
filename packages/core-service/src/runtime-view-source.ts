@@ -21,6 +21,8 @@ import { memberUsageOf } from './member-usage.ts'
 export const RUNTIME_SLOW_READ_TTL_MS = 60_000
 /** 首屏为慢读数最多等多久（NFR-001：页面 1 秒内出现）。 */
 export const RUNTIME_FIRST_READ_WAIT_MS = 300
+/** BUG-20261217001：活跃 watchRuntime 订阅期间按周期检查过期并后台重探（默认 5 分钟；0 = 关闭）。 */
+export const RUNTIME_WATCH_REFRESH_MS = 5 * 60_000
 
 type StoreTables = { rooms: Room; dispatches: Dispatch; executions: ExecutionRef; combo_tiers: ComboTier; participants: RoomParticipant }
 
@@ -40,6 +42,8 @@ export interface RuntimeViewSourceDeps {
   readonly subscribeRuntime?: (listener: (executorId?: string) => void) => () => void
   readonly now?: () => number
   readonly firstReadWaitMs?: number
+  /** BUG-20261217001：活跃订阅期间后台刷新的间隔（毫秒，缺省 {@link RUNTIME_WATCH_REFRESH_MS}；0 = 关闭）。 */
+  readonly watchRefreshMs?: number
 }
 
 /** 带复用时长的后台读数：过期才重读、并发合流；读完调 `onDone`。 */
@@ -83,6 +87,7 @@ export class RuntimeViewSource {
   /** F050-CODE-006：上次判定时各执行器的适配器实例号（实时事实的 `registration`）。 */
   #instances = new Map<string, number | undefined>()
   readonly #unsubRuntime: (() => void) | undefined
+  #refreshTimer: ReturnType<typeof setInterval> | undefined
 
   constructor(deps: RuntimeViewSourceDeps) {
     this.#deps = deps
@@ -155,10 +160,14 @@ export class RuntimeViewSource {
     return (listing === undefined ? undefined : descriptorNameOf(listing.descriptor)) ?? this.#deps.displayNameOf(executorId)
   }
 
-  /** 变化通知（探测开始 / 结束、慢读数读完、实时事实变化）。 */
+  /** 变化通知（探测开始 / 结束、慢读数读完、实时事实变化）。活跃订阅期间按周期触发过期刷新（BUG-20261217001）。 */
   onChange(listener: () => void): () => void {
     this.#listeners.add(listener)
-    return () => { this.#listeners.delete(listener) }
+    this.#ensureWatchRefresh()
+    return () => {
+      this.#listeners.delete(listener)
+      if (this.#listeners.size === 0) this.#stopWatchRefresh()
+    }
   }
 
   notify(): void { for (const l of this.#listeners) l() }
@@ -211,8 +220,24 @@ export class RuntimeViewSource {
   }
 
   close(): void {
+    this.#stopWatchRefresh()
     this.#unsubRuntime?.()
     this.#listeners.clear()
+  }
+
+  #ensureWatchRefresh(): void {
+    if (this.#refreshTimer !== undefined || this.#listeners.size === 0) return
+    const ms = this.#deps.watchRefreshMs ?? RUNTIME_WATCH_REFRESH_MS
+    if (ms <= 0) return
+    const timer = setInterval(() => { this.#deps.facts.refreshIfStale() }, ms)
+    timer.unref?.()
+    this.#refreshTimer = timer
+  }
+
+  #stopWatchRefresh(): void {
+    if (this.#refreshTimer === undefined) return
+    clearInterval(this.#refreshTimer)
+    this.#refreshTimer = undefined
   }
 
   #storeFact(): RuntimeViewInput['snapshotStore'] {

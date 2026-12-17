@@ -23,6 +23,8 @@ import { isForbiddenToolCall, unapprovedResult } from './forbidden.ts'
 import { preparePrivateDir } from './private-dir.ts'
 import { ONBOARDING_COPY, PROBE_STEP_MS, SIGNED_OUT_COPY, agentInfoMismatch, readProbe } from './probe.ts'
 import type { AgyCatalog, ProbeReading } from './probe.ts'
+import { USAGE_TIMEOUT_MS, readAgyUsage } from './usage.ts'
+import type { AgyUsageReading } from './usage.ts'
 
 /** 指向 agy 可执行文件的环境变量（同 `OPENCODE_BIN`）。 */
 export const AGY_BIN_ENV = 'AGY_BIN'
@@ -63,6 +65,7 @@ interface Snapshot {
   readonly auth: AuthState
   readonly tier?: string
   readonly catalog?: AgyCatalog
+  readonly usage?: AgyUsageReading
 }
 
 const offline = (detection: CliDetection, reason: string): CliDetection => ({ ...detection, state: 'offline', reason })
@@ -116,7 +119,16 @@ export class AgyProfile implements AcpAgentProfile {
     const snapshot = await this.#probeUncached()
     this.#snapshot = { at: this.#now(), value: snapshot, key: this.#settingsKey() }
     const down = snapshot.detection.state === 'offline'
-    const probe = detectionToProbe(snapshot.detection, { ...DECLARED, approvals_active: !down }, { ...STATIC_REASONS, approvals_active: down ? `离线（${snapshot.detection.reason ?? '未给原因'}）：approvals_active 按 false 处理` : APPROVALS_ACTIVE_REASON })
+    const usage = snapshot.usage
+    const rateLimitsActive = !down && usage?.kind === 'ok'
+    const rateLimitsReason = down
+      ? `离线（${snapshot.detection.reason ?? '未给原因'}）：rate_limits 按 false 处理`
+      : (usage?.kind === 'ok' ? STATIC_REASONS.rate_limits! : (usage?.reason ?? RATE_LIMITS_UNAVAILABLE))
+    const probe = detectionToProbe(
+      snapshot.detection,
+      { ...DECLARED, approvals_active: !down, rate_limits: rateLimitsActive },
+      { ...STATIC_REASONS, approvals_active: down ? `离线（${snapshot.detection.reason ?? '未给原因'}）：approvals_active 按 false 处理` : APPROVALS_ACTIVE_REASON, rate_limits: rateLimitsReason },
+    )
     const detail = down ? offlineDetailOf(snapshot) : undefined
     return detail === undefined ? probe : { ...probe, offlineDetail: detail }
   }
@@ -124,10 +136,17 @@ export class AgyProfile implements AcpAgentProfile {
   async runtimeInfo(probe: AdapterProbe): Promise<AdapterRuntimeInfo> {
     void probe
     const snapshot = this.#snapshot?.value ?? (await this.#detectBinary())
-    const { detection, auth, tier, catalog } = snapshot
+    const { detection, auth, tier, catalog, usage } = snapshot
+    const quota = usage?.kind === 'ok'
+      ? { rateLimits: usage.windows, rateLimitsObservedAt: usage.observedAt, rateLimitsNote: usage.note }
+      : usage?.kind === 'unsupported'
+        ? { rateLimitsUnavailable: RATE_LIMITS_UNAVAILABLE, rateLimitsNote: usage.reason }
+        : usage?.kind === 'failed'
+          ? { rateLimitsNote: usage.reason }
+          : {}
     const info = detectionToRuntimeInfo(detection, this.#o.runner.runtimeId, {
       auth,
-      rateLimitsUnavailable: RATE_LIMITS_UNAVAILABLE,
+      ...quota,
       ...(tier === undefined ? {} : { subscriptionTier: tier }),
       hostToolChannel: 'text_block' as const,
       ...(catalog === undefined ? { catalog: { state: 'unknown' as const, reason: '尚未读到模型目录' } } : {
@@ -219,7 +238,16 @@ export class AgyProfile implements AcpAgentProfile {
       const spawn: AcpSpawn = this.#spawn ?? (spec => this.#o.runner.spawn(spec))
       proc = spawn({ argv: [detected.path, ...ACP_ARGS, '--gemini-dir', dir.geminiDir], cwd: dir.home })
       const reading = await readProbe(proc, dir.geminiDir, dir.home, this.#o.probeStepMs ?? PROBE_STEP_MS)
-      return snapshotOf(reading, detected, dir.geminiDir)
+      const baseSnapshot = snapshotOf(reading, detected, dir.geminiDir)
+      if (reading.kind !== 'online') return baseSnapshot
+      const usage = await readAgyUsage({
+        runner: this.#o.runner,
+        cliPath: detected.path,
+        home: dir.home,
+        timeoutMs: Math.min(this.#o.probeStepMs ?? PROBE_STEP_MS, USAGE_TIMEOUT_MS),
+        now: () => this.#now(),
+      })
+      return { ...baseSnapshot, usage }
     } catch (error) {
       return { ...base, detection: offline(detected, `protocol：agy 只读探测失败：${error instanceof Error ? error.message : String(error)}`) }
     } finally {
@@ -239,7 +267,6 @@ function offlineDetailOf(snapshot: Snapshot): AdapterProbe['offlineDetail'] {
     auth,
     ...(detection.version === undefined ? {} : { cliVersion: detection.version }),
     ...(detection.path === undefined ? {} : { cliPath: detection.path }),
-    rateLimitsUnavailable: RATE_LIMITS_UNAVAILABLE,
   }
 }
 

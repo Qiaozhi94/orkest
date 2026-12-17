@@ -65,3 +65,17 @@ test('FR-008：失败行的重置时刻——同日只写时分、跨日带日�
   assert.equal(failureResetCopyOf(new Date(2026, 10, 3, 1, 30).getTime(), now), 'CLI 报告的重置时刻：11/3 01:30')
   assert.equal(failureResetCopyOf(undefined, now), undefined)
 })
+
+test('BUG-20261217002：带分组前缀（ · ）的窗口名保留分组名', () => {
+  const q = quotaOf({
+    ...base,
+    rateLimits: [
+      { label: 'Gemini · 5h', usedPercent: 14, resetsAt: AT },
+      { label: 'Gemini · weekly(7d)', usedPercent: 16 },
+      { label: 'Claude/GPT · 5h', usedPercent: 0 },
+      { label: 'Claude/GPT · weekly(7d)', usedPercent: 3 },
+    ],
+  }, NOW)
+  assert.equal(q.state, 'readable')
+  assert.match(q.text, /^Gemini 5H:14%\(.+\) Gemini 7D:16% Claude\/GPT 5H:0% Claude\/GPT 7D:3%$/u)
+})

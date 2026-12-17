@@ -196,6 +196,7 @@ export function formatFixture(): WebFixture {
       quota('1D 窗口、缺已用与重置', executor({ rateLimits: [{ label: 'daily' }] })),
       quota('认不出的窗口名原样大写、分钟窗口', executor({ rateLimits: [{ label: '30min', usedPercent: 5 }, { label: 'burst', usedPercent: 101, resetsAt: NOW + 30 * 60_000 }] })),
       quota('观测窗口（撞限额时 CLI 报告的恢复时刻）', executor({ rateLimits: [{ label: '观测', usedPercent: 100, resetsAt: NOW + 1 * H }] })),
+      quota('分组窗口（agy 多模型分组）', executor({ rateLimits: [{ label: 'Gemini · 5h', usedPercent: 14, resetsAt: NOW + 2 * H }, { label: 'Gemini · weekly(7d)', usedPercent: 16 }, { label: 'Claude/GPT · 5h', usedPercent: 0 }, { label: 'Claude/GPT · weekly(7d)', usedPercent: 3 }] })),
       ...[-5, 0, 499, 46_000, 59_499, 59_500, 63_000, 3_599_000, 3_720_000, 90_061_000].map(elapsed),
       ago('不到 45 秒：刚刚', iso(0.5)), ago('3 分钟前', iso(3)), ago('59 分钟前', iso(59)), ago('2 小时前', iso(120)),
       ago('23 小时前', iso(23 * 60)), ago('超过一天：M/D', iso(30 * 60)), ago('跨年：M/D', '2025-12-31T15:00:00.000Z'), ago('读不出的时刻：刚刚', 'not-a-date'),

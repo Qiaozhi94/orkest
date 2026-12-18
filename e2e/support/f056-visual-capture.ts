@@ -233,6 +233,16 @@ export async function captureF056VisualScenario(
       projects.filter({ has: page.getByText(title, { exact: true }) })
         .locator('[data-project-git="ok"]').waitFor({ timeout: 10_000 })))
   }
+  if (surface === 'threads-overview' || surface === 'threads-room') {
+    // 点击会话行后，浏览器可能滚动左栏。概览和正文基准都取左栏首屏。
+    const list = page.locator('[data-rail-pane="thread"] [data-rail-body]')
+    const scrollTop = await list.evaluate(async el => {
+      el.scrollTop = 0
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      return el.scrollTop
+    })
+    assert.equal(scrollTop, 0, spec.id + ' 会话列表未定位到首屏')
+  }
   // 字体栅格化、图标和布局一起稳定后再取样。不稳定时直接失败，不以基准挑选帧。
   // 搜索使用原生 dialog，::backdrop 属于顶层。原稿包含整个视口和遮罩，仍用弹窗自身检查稳定性与字体。
   const fullWindow = spec.captureRegion === 'body' || surface === 'search'

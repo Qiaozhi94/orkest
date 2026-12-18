@@ -5,7 +5,7 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { lastDispatch, mention, newTask, pickMode, send, SKIP, useEnv } from './support/orkest.ts'
+import { lastDispatch, mention, newTask, openMemberProcess, pickMode, send, SKIP, useEnv } from './support/orkest.ts'
 import { sessionLogs } from './support/session-logs.ts'
 
 const env = useEnv()
@@ -23,9 +23,10 @@ test('BUG-20261001001：重启后续接旧会话，查看过轨迹也不影响�
   const again = await env.current.open()
   await again.click('[data-task-row]:has-text("续接落盘：重启后续派")')
   await again.locator('[data-tab="room"]').click()
-  await again.locator(`[data-dispatch-row="${firstId}"]`).waitFor({ timeout: 20_000 })
-  // 轨迹副栏取的是上一轮的会话；切到概览让它释放，再切回会话 tab。
-  await again.locator('[data-trajectory-panel]').waitFor({ timeout: 10_000 })
+  const first = again.locator(`[data-dispatch-row="${firstId}"]`)
+  await first.waitFor({ timeout: 20_000 })
+  // 打开上一轮的「过程」以读取会话；切到概览让它释放，再切回会话 tab。
+  await openMemberProcess(first)
   await again.waitForTimeout(1000)
   await again.locator('[data-tab="overview"]').click()
   await again.waitForTimeout(1000)

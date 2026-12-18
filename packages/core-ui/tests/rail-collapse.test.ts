@@ -9,13 +9,15 @@ import { readFileSync } from 'node:fs'
 import { collapsedColumnHiddenOf, createCollapseGuard, pluginPanelsOf, RAIL_GAP_AFTER, RAIL_ITEMS, RAIL_TRACK_WIDTH, railWidthOf, samePanels } from '../src/client/rail-model.ts'
 import type { PlatformRoot } from '../src/client/rail-model.ts'
 
-test('九项顺序与 VS-05 一致；分隔在自动化之后', () => {
-  assert.deepEqual(RAIL_ITEMS.map(i => i.label), ['任务', '会话', '项目', '自动化', '记忆', '能力', '运行时', '统计'])
-  assert.equal(RAIL_GAP_AFTER, 'automation')
+// F056 T016 (FR-001)：替换 F033 VS-05 的 8 项顺序（原无「工作台」、分隔在自动化后），改为「工作台/任务/会话/项目 | 自动化/记忆/能力 | 运行时/统计」。
+test('九项顺序与 F056 FR-001 一致；分隔在能力之后', () => {
+  assert.deepEqual(RAIL_ITEMS.map(i => i.label), ['工作台', '任务', '会话', '项目', '自动化', '记忆', '能力', '运行时', '统计'])
+  assert.equal(RAIL_GAP_AFTER, 'library')
 })
 
-test('范围外 4 项「暂未开放」；任务 / 会话 / 项目 / 运行时可用（F014、F012 删掉临时置灰）', () => {
-  assert.deepEqual(RAIL_ITEMS.filter(i => i.kind === 'future_version').map(i => i.title), ['自动化 · 暂未开放', '记忆 · 暂未开放', '能力 · 暂未开放', '统计 · 暂未开放'])
+// F056 T016 (FR-001)：F058 启用前「工作台」按暂未开放呈现；其余 4 项保持暂未开放。
+test('范围外 5 项「暂未开放」（含未启用的工作台）；任务 / 会话 / 项目 / 运行时可用', () => {
+  assert.deepEqual(RAIL_ITEMS.filter(i => i.kind === 'future_version').map(i => i.title), ['工作台 · 暂未开放', '自动化 · 暂未开放', '记忆 · 暂未开放', '能力 · 暂未开放', '统计 · 暂未开放'])
   assert.deepEqual(RAIL_ITEMS.filter(i => i.kind === 'workbench').map(i => i.key), ['task', 'session', 'project', 'runtime'])
   assert.equal(RAIL_ITEMS.find(i => i.key === 'project')?.surface, 'projects')
   assert.equal(RAIL_ITEMS.find(i => i.key === 'runtime')?.surface, 'runtime')

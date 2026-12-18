@@ -10,7 +10,7 @@ import type { DecideAcceptanceInput } from './acceptance.ts'
 import { approveProposal, createClaim, markNotApplicable, modifyClaim, rejectProposal, withdrawClaim } from './claims.ts'
 import type { CreateClaimInput, DecideProposalInput, ModifyClaimInput, ReasonedChangeInput } from './claims.ts'
 import { dismissFinding, markFindingResolved, reopenFinding } from './findings.ts'
-import { sendFindings } from './findings-send.ts'
+import { sendFindings, verifyFindingBrief } from './findings-send.ts'
 import type { SendFindingsInput } from './findings-send.ts'
 import { addUserNote } from './links.ts'
 import type { EvidenceRejection, EvidenceRuntime } from './runtime.ts'
@@ -71,6 +71,10 @@ export class OrkestEvidence extends Service {
     return r
   }
 
+  verifyFindingBrief(taskId: string, brief: { ids: readonly string[]; text: string }, versions?: Readonly<Record<string, number>>): boolean {
+    return verifyFindingBrief(this.rt, taskId, brief, versions)
+  }
+
   async view(input: { readonly taskId: string }): Promise<AcceptanceView | EvidenceRejection> {
     const views = await this.core.dispatchesOf(input.taskId)
     return isRejection(views) ? views : acceptanceViewOf(this.rt, input.taskId, views, VIEWER)
@@ -86,7 +90,7 @@ export class OrkestEvidence extends Service {
   attachDispatch(input: AttachDispatchInput): Promise<EvidenceLinkRecord | EvidenceRejection> { return this.changed(input, attachDispatchEvidence(this.rt, this.core, input)) }
   startReview(input: StartReviewInput): Promise<{ readonly dispatch_id: string } | EvidenceRejection> { return this.changed(input, startReview(this.rt, this.core, input)) }
   designVerification(input: DesignVerificationInput): Promise<{ readonly dispatch_id: string } | EvidenceRejection> { return this.changed(input, designVerification(this.rt, this.core, input)) }
-  sendFindings(input: SendFindingsInput): Promise<{ readonly dispatch_id: string } | EvidenceRejection> { return this.changed(input, sendFindings(this.rt, this.core, input)) }
+  sendFindings(input: SendFindingsInput): Promise<{ readonly dispatch_id: string; readonly room_id: string } | EvidenceRejection> { return this.changed(input, sendFindings(this.rt, this.core, input)) }
   resolveFinding(input: { readonly findingId: string; readonly requestId: string; readonly note?: string }): Promise<FindingEventRecord | EvidenceRejection> { return this.changed(input, markFindingResolved(this.rt, input)) }
   dismissFinding(input: { readonly findingId: string; readonly requestId: string; readonly reason: string }): Promise<FindingEventRecord | EvidenceRejection> { return this.changed(input, dismissFinding(this.rt, input)) }
   reopenFinding(input: { readonly findingId: string; readonly requestId: string }): Promise<FindingEventRecord | EvidenceRejection> { return this.changed(input, reopenFinding(this.rt, input)) }

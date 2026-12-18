@@ -155,3 +155,12 @@ v0.1 的交互基线已经明确：从 PersonaHub 设计稿裁剪，完整实现
 2. **§2「竖栏保留 dsh 原生会话入口」的落点改为会话面的 dsh 分类**：列表（成员会话按 Core 执行引用清单排除，静默失效清单登记）、在会话面右侧嵌入带输入框的原生对话视图（座位 `orkest.threads.native`），并保留「在 dsh 会话页打开」兜底入口（`uiWorkspace.openSession`）。§2「dsh 的工作区 / 会话列表不出现在竖栏里」不变——列表在会话面左栏，由 Orkest 自己渲染，不使用上游 `WorkspaceBrowser`（其文案含「工作区」，违反布局契约负向断言）。
 3. **「修订记录（D-02 / D-06 / D-08）」第 1 条（原生入口对 Orkest 写入会话的口径）不变**；dsh 分类不列也不打开成员会话，成员会话只经任务的会话 tab 与轨迹副栏查看。
 4. **`sidebar.workspaces` 仍只声明不渲染**（「修订记录（F033 D-005）」第 3 条不变）；其守护用例改经 dsh 分类「在 dsh 会话页打开」→ 空白会话首页工作区菜单「Add workspace…」验证嵌套 `directoryFlow` 座位存在。
+
+## 修订记录（F056 Web 全站样式、交互与实装一致性，2026-12-15）
+
+实测环境 dsh `0.2.2-rc.5`。证据：`e2e/workbench-scope.spec.ts`、`e2e/workbench-layout.spec.ts`、`e2e/workbench-room.spec.ts`、`e2e/workbench-delivery.spec.ts`、`e2e/workbench-utilities.spec.ts`、`e2e/task-resume.spec.ts`、`ui/tests/v1.0/layout-contract.json`。
+
+1. **一级竖栏三分组并恢复「工作台 · 暂未开放」首位占位**：`primary`（工作台 / 任务 / 会话 / 项目）、`planned`（自动化 / 记忆 / 能力）、`system`（运行时 / 统计）；工作台实装与默认工作台启动归 F058，F056 期间普通启动仍默认落在任务面新建页、不自动选中首条。
+2. **三栏布局升级为净宽驱动三模式（`standard` / `inspect` / `focus`）**：默认 `standard` 模式收起右侧副栏，仅在净宽 ≥ 940px 且用户切到 `inspect` 模式时并排展开；净宽 < 680px 时左栏回退为抽屉，保证窄窗（390×844）输入区净宽 ≥ 240px。
+3. **任务与项目页签升级**：任务内 `acceptance` 页签展示名更新为「验证」（保留 `data-tab="acceptance"` 深链锚点）；项目面首位新增默认「概览」页签（`data-project-tab="overview"`），集中呈现本项目单一「验收」列表，文件与设置仍可直达并返回。
+4. **v1.0 基线布局契约偏差登记**：上述三处 v2.0 升级（`rail.order`、`rail.gap`、`task.tabs`、`project.tabs`）已作为产品侧经裁决的差异登记于 `ui/tests/v1.0/layout-contract.json` `deviations`，既有深链与 v1.0 静态基线检验均不受影响。

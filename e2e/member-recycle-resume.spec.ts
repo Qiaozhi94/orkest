@@ -108,6 +108,7 @@ test('J3 / AC-011 / AC-012：空闲达阈值后进程被回收、会话保留，
   assert.match(await recycled.locator('td').nth(2).innerText(), /已回收/)
   assert.equal(await recycled.locator('[data-member-memory]').innerText(), '—', '已回收的内存写 —')
   assert.ok(!pidAlive(pid), '进程真的退出了')
+  await openTab(page, 'overview')
   const machineDiagnostics = page.locator('[data-runtime-machine-diagnostics]')
   await machineDiagnostics.locator('summary').click()
   const meta = await machineDiagnostics.innerText()
@@ -138,6 +139,8 @@ test('J3 / AC-011 / AC-012：空闲达阈值后进程被回收、会话保留，
     live += await page.locator('[data-runtime-table="members"] [data-member-process]:not([data-member-state="recycled"])').count()
     gone += await page.locator('[data-runtime-table="members"] [data-member-process][data-member-state="recycled"]').count()
   }
+  await openTab(page, 'overview')
+  await machineDiagnostics.locator('summary').click()
   const readout = await machineDiagnostics.innerText()
   assert.match(readout, new RegExp(`成员进程 ${String(live)}\\b`), `概览进程数 = 列表：${readout}`)
   assert.match(readout, new RegExp(`已回收 ${String(gone)}`), `已回收另计：${readout}`)

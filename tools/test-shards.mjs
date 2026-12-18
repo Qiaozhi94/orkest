@@ -3,7 +3,7 @@
  * 把 `node --test` 的文件集分片并行跑（用户 2026-11-22：ci:local 的 e2e 串行约 30 分钟，等待太长）。
  *
  * 用法与 `node --test` 相同：`node tools/test-shards.mjs [选项…] <glob…>`。分片数取 `ORKEST_TEST_SHARDS`（缺省 1）：
- * - 1：原样执行 `node --test <同样的参数>`，行为与未分片时一致；
+ * - 1：通常原样执行 `node --test`；含 F056 视觉验收时按文件顺序运行，以便单独隔离其快照库；
  * - N > 1：N 个 worker 从同一个队列取文件（谁空谁取，自动均衡），每个文件单独 `node --test <选项> <文件>`；
  *   每个 worker 用自己的临时 `DSH_HOME` 与 `ORKEST_E2E_PROFILE=<基名>-s<i>`，互不改写对方的 profile（e2e 一个 spec 起一个 dsh）；
  *   各文件输出整段缓冲、跑完再打印，不交错；末尾汇总计数与失败文件，任一文件失败即退出码 1。
@@ -27,11 +27,6 @@ const exclude = process.env.ORKEST_TEST_EXCLUDE_FILE;
 const lanesFile = process.env.ORKEST_TEST_LANES;
 const useSmokeSelection = lanesFile !== undefined && process.env.ORKEST_SMOKE === "1" && Boolean(process.env.ORKEST_SMOKE_DISABLED_EXECUTORS);
 
-if (shards === 1 && exclude === undefined && !useSmokeSelection) {
-  const r = spawnSync(process.execPath, ["--test", ...args], { stdio: "inherit" });
-  process.exit(r.status ?? 1);
-}
-
 // 保留参数里的先后（分道与 serialAfter 按脚本顺序跑；未分道的共享队列另按耗时排序）。
 const matched = [...new Set(globs.flatMap((g) => fs.globSync(g.replace(/^["']|["']$/gu, "")).sort()))];
 const norm = (f) => path.normalize(f);
@@ -40,8 +35,11 @@ if (exclude !== undefined && (files.length === matched.length || files.length ==
   console.error(`独立运行的文件必须匹配测试集中的一个文件，且测试集仍需有其它文件：${exclude}`);
   process.exit(1);
 }
-if (shards === 1 && !useSmokeSelection) {
-  const r = spawnSync(process.execPath, ["--test", ...flags, ...files], { stdio: "inherit" });
+const visualSpec = path.resolve("e2e/workbench-layout.spec.ts");
+const needsVisualHome = (file) => process.env.ORKEST_E2E === "1" && path.resolve(file) === visualSpec;
+if (shards === 1 && !useSmokeSelection && !files.some(needsVisualHome)) {
+  const testArgs = exclude === undefined ? args : [...flags, ...files];
+  const r = spawnSync(process.execPath, ["--test", ...testArgs], { stdio: "inherit" });
   process.exit(r.status ?? 1);
 }
 const cacheFile = path.join(process.env.XDG_CACHE_HOME ?? path.join(os.homedir(), ".cache"), "orkest", "test-durations.json");
@@ -55,9 +53,10 @@ const job = (file, env = {}, executor) => ({
   file, env, executor, label: Object.keys(env).length === 0 ? file : `${file} [${Object.entries(env).map(([k, v]) => `${k}=${v}`).join(" ")}]`,
 });
 const inLane = new Set(lanes === undefined ? [] : Object.values(lanes).flat().map((e) => norm(entryOf(e).file)));
-/** 分道：每道一个队列（道内按分道表顺序，只取本次参数里有的文件）；未分道：一个共享队列（先发最慢的）。 */
+/** 分道：每道一个队列；未分道：单分片保留文件顺序，多分片共享队列先发最慢的。 */
+const orderedFiles = shards === 1 ? files : [...files].sort((a, b) => (cache[b] ?? Infinity) - (cache[a] ?? Infinity) || a.localeCompare(b));
 const queues = lanes === undefined
-  ? [[...files].sort((a, b) => (cache[b] ?? Infinity) - (cache[a] ?? Infinity) || a.localeCompare(b)).map((f) => job(f))]
+  ? [orderedFiles.map((f) => job(f))]
   : Object.entries(lanes).map(([lane, list]) => list.map(entryOf).filter((e) => files.some((f) => norm(f) === norm(e.file)))
     .map((e) => job(e.file, e.env, e.executor ?? laneConfig.laneExecutors?.[lane]))).filter((q) => q.length > 0);
 const serialAfter = lanes === undefined ? [] : files.filter((f) => !inLane.has(norm(f))).map((f) => job(f));
@@ -99,7 +98,11 @@ async function worker(i, queue) {
       process.stdout.write(`\n== [shard ${i}] ${item.label} · SKIP（${skip}）\n`);
       continue;
     }
-    const r = await runFile(item, env);
+    // 视觉基准会显示实际快照库字节数，不能混入同一分片先前用例的快照。
+    const testEnv = needsVisualHome(item.file)
+      ? { ...env, DSH_HOME: fs.mkdtempSync(path.join(home, "f056-visual-")) }
+      : env;
+    const r = await runFile(item, testEnv);
     const ok = r.code === 0;
     failed ||= !ok;
     results.push({ ...r, ok, counts: countsOf(r.output) });

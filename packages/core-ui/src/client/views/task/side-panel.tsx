@@ -1,11 +1,11 @@
 /**
- * F009 T022 / T023 — 副栏（spec FR-007；基线 §A0 / §B1 / §B2）：默认 320px、可折叠；概览旁是活动，会话旁是轨迹。
+ * F009 T022 / T023 — 副栏（spec FR-007；基线 §A0 / §B1 / §B2）：默认 310px、可折叠；概览旁是活动，会话旁是轨迹。
  * BUG-20261004006：宽度可拖动——宽度与展开状态由工作面持有（两个 tab 的副栏共用一份），本组件只渲染。
  * 副栏在 `main` keyed 面板内实现（ADR-0007：Orkest 工作面不用 dsh rightbar）。
  * @module @qiaozhi/orkest-core-ui/client/views/task/side-panel
  */
 import type { ReactNode } from 'react'
-import { Button } from '@deepseek-ai/dsh-client-ui-primitives'
+import { WorkbenchIcon } from '../workbench-icon.tsx'
 import type { RoomView } from '@qiaozhi/orkest-core-service/types'
 
 import { clockText } from '../../copy.ts'
@@ -27,21 +27,19 @@ export function ActivityPanel({ view }: { view: RoomView }) {
   )
 }
 
-export function SidePanel({ title, width, open, onToggle, children }: { title: string; width: number; open: boolean; onToggle: (open: boolean) => void; children: ReactNode }) {
-  if (!open) {
-    return (
-      <aside data-side-panel="collapsed" style={{ borderLeft: `1px solid ${T.border}`, padding: '8px 4px' }}>
-        <Button size="sm" variant="ghost" aria-label={`展开${title}`} onClick={() => { onToggle(true) }}>‹</Button>
-      </aside>
-    )
-  }
+export function SidePanel({ title, width, pinned, onTogglePin, onClose, children }: {
+  title: string; width: number; pinned: boolean; onTogglePin: () => void; onClose: () => void; children: ReactNode
+}) {
+  const icon = 'dsh-btn dsh-btn--ghost dsh-btn--icon-sm'
   return (
-    <aside data-side-panel={title} style={{ ...column, width, flex: `0 0 ${String(width)}px`, borderLeft: `1px solid ${T.border}`, display: 'flex', flexDirection: 'column' }}>
-      <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 12px', borderBottom: `1px solid ${T.border}` }}>
-        <strong>{title}</strong>
-        <Button size="sm" variant="ghost" aria-label={`收起${title}`} onClick={() => { onToggle(false) }}>›</Button>
+    <aside className="process" data-side-panel={title} style={{ ...column, width, flex: `0 0 ${String(width)}px` }}>
+      <header className="line">
+        <b className="grow">{title === '轨迹' ? '成员与过程' : title}</b>
+        <button type="button" className={icon} data-layout-pin="" aria-pressed={pinned}
+          aria-label={pinned ? '取消固定' : '固定过程栏'} title={pinned ? '取消固定' : '固定过程栏'} onClick={onTogglePin}><WorkbenchIcon name="pin" /></button>
+        <button type="button" className={icon} aria-label="关闭过程栏" title="关闭过程栏" onClick={onClose}><WorkbenchIcon name="close" /></button>
       </header>
-      <div style={{ ...column, flex: '1 1 0', display: 'flex', flexDirection: 'column' }}>{children}</div>
+      {children}
     </aside>
   )
 }

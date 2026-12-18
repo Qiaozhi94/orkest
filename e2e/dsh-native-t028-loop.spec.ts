@@ -31,7 +31,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import type { Browser, Locator, Page } from 'playwright'
 
-import { clearComposer, pickMode, SKIP as E2E_SKIP } from './support/orkest.ts'
+import { openApprovalDetails, clearComposer, pickMode, SKIP as E2E_SKIP } from './support/orkest.ts'
 import { openTask } from './support/evidence.ts'
 import { REAL_KEY_ENV, REAL_MODEL, REAL_PROVIDER, REAL_SKIP } from './support/fake-llm.ts'
 import { callRemote } from './support/remote.ts'
@@ -135,6 +135,7 @@ async function settleApproving(page: Page, row: Locator): Promise<number> {
     if (await row.locator(TERMINAL).count() > 0) return approvals
     const allow = page.locator('[data-approval-card][data-approval-status="pending"]:not([data-approval-deciding]) [data-approval-action="allow"]')
     if (await allow.count() > 0) {
+      await openApprovalDetails(page.locator('[data-approval-card][data-approval-status="pending"]').first())
       if (!shotTaken) { await shot(page, `approval-${String(evidence.steps.length + 1)}`); shotTaken = true }
       const ok = await allow.first().click({ timeout: 5000 }).then(() => true, () => false)
       if (ok) approvals++

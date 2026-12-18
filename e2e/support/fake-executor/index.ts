@@ -37,11 +37,13 @@
  *
  * 只用可擦除的 TS 语法、只做类型导入：dsh 直接从源码装载本包（额度读取器 F014 按需动态导入）。
  */
+import { runtimeSamples } from './runtime-samples.ts'
 import { spawn } from 'node:child_process'
 import type { ChildProcess } from 'node:child_process'
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 
+import { designAdapters } from '../room-design/adapters.ts'
 import type { AdapterProbe, AdapterRuntimeInfo, ApprovalResponse, CapabilityId, ExecutorEvent, ExecutorEventDraft, HostToolSpec, HostToolVerdict } from '@qiaozhi/orkest-contracts'
 
 type HostToolCaller = (call: { toolName: string; args: unknown; via: 'callback' | 'observed' }) => Promise<HostToolVerdict>
@@ -65,7 +67,8 @@ interface FakeSpec {
 }
 
 const HOUR = 3_600_000
-const at = (hours: number): number => Date.now() + hours * HOUR
+// 与视觉夹具的记录时钟共用时间原点，运行计时仍用 Date.now()。
+const at = (hours: number): number => new Date().getTime() + hours * HOUR
 
 /** 三种形态：能力齐全 / 引导停止审批都不支持 / 额度打满。 */
 export const FAKE_SPECS: readonly FakeSpec[] = [
@@ -126,6 +129,10 @@ function offlineReasonOf(id: string): string | undefined {
 
 /** F014：控制文件里给运行时工作面旅程用的键（都可选、运行中可改，除 `sealed` 只在装载时读）。 */
 interface F014Control {
+  /** 视觉样本通过独立控制文件发出有实际业务含义的审批请求。 */
+  readonly approvalCommands?: readonly string[]
+  /** 让执行标记与用户正文分开。交付仍走写盘、快照和 handoff。 */
+  readonly scriptedTurn?: { readonly markers: string; readonly answer: string; readonly files?: Readonly<Record<string, string>> }
   /** 探测前等多久（「检查中」看得见）。 */
   readonly probeDelayMs?: Readonly<Record<string, number>>
   /** 探测抛这个错（探测没结论；从没在线过时是「状态未知」）。 */
@@ -203,7 +210,8 @@ class Channel implements AsyncIterable<ExecutorEvent> {
   push(draft: ExecutorEventDraft): void {
     const now = Date.now()
     this.seq += 1
-    this.queue.push({ ...draft, at: now, elapsedMs: now - this.startedAt, seq: this.seq } as ExecutorEvent)
+    // 事件绝对时间与宿主写入的执行时间来自同一夹具时钟，运行耗时仍用经过时间。
+    this.queue.push({ ...draft, at: new Date().getTime(), elapsedMs: now - this.startedAt, seq: this.seq } as ExecutorEvent)
     this.wake?.()
   }
   close(): void { this.closed = true; this.wake?.() }
@@ -315,12 +323,13 @@ class FakeSession {
   }
 
   /** F015：`[output:<路径>]` 标记的文件写进工作区（内容带写入时刻，每轮不同）。 */
-  private writeOutputs(prompt: string): void {
+  private writeOutputs(prompt: string, contents?: Readonly<Record<string, string>>): void {
     if (this.workspace === undefined) return
     for (const path of outputPathsOf(prompt)) {
       const file = join(this.workspace, path)
       mkdirSync(dirname(file), { recursive: true })
-      writeFileSync(file, `# ${basename(path)}\n\n替身成员写的交付件（${new Date().toISOString()}）\n`)
+      const content = contents && Object.hasOwn(contents, path) ? contents[path] : undefined
+      writeFileSync(file, content ?? `# ${basename(path)}\n\n替身成员写的交付件（${new Date().toISOString()}）\n`)
     }
   }
 
@@ -330,6 +339,8 @@ class FakeSession {
     this.events.push({ kind: 'status', state: 'running', sessionId: this.sessionRef.sessionId })
     await sleep(150)
     // F014：摘要派工的提示词是 Core 的固定模板，带不了标记：行为由控制文件定。
+    // 设计预览输入永远是普通文本，不能触发测试专用的文件、工具和故障标记。
+    if (process.env.ORKEST_ROOM_DESIGN === '1') promptIn = ''
     const summaryPrompt = promptIn.includes('请写一份交接摘要')
     const summaryMode = summaryPrompt ? f014Control().summaryMode : undefined
     const prompt = summaryMode === undefined ? promptIn : `[${summaryMode}] ${promptIn}`
@@ -384,8 +395,10 @@ class FakeSession {
       this.events.push({ kind: 'turn_completed' })
       return
     }
-    if (prompt.includes('[approval-pair]')) {
-      const decisions = await Promise.all(['rm -rf build/', 'rm -rf dist/'].map(command => {
+    const approvalCommands = f014Control().approvalCommands
+    if (approvalCommands?.length || prompt.includes('[approval-pair]')) {
+      const commands = approvalCommands ?? ['rm -rf build/', 'rm -rf dist/']
+      const decisions = await Promise.all(commands.map(command => {
         this.approvalSeq += 1
         const requestId = `fake-${this.approvalSeq}`
         return new Promise<string>(resolve => {
@@ -399,7 +412,11 @@ class FakeSession {
             resolve(`${command} → ${decision}`)
           })
           this.events.push({ kind: 'status', state: 'awaiting_approval' })
-          this.events.push({ kind: 'approval_request', requestId, approvalKind: 'command_execution', detail: { command, cwd: '/repo' } })
+          // 显式给定的命令同时提供审批摘要，普通 approval-pair 保留缺摘要的覆盖。
+          this.events.push({
+            kind: 'approval_request', requestId, approvalKind: 'command_execution', detail: { command, cwd: '/repo' },
+            ...(approvalCommands === undefined ? {} : { subject: { tool: 'Bash', command, cwd: '/repo', cwd_source: 'reported' as const } }),
+          })
         })
       }))
       this.events.push({ kind: 'status', state: 'running' })
@@ -454,13 +471,16 @@ class FakeSession {
       this.events.push({ kind: 'turn_completed' })
       return
     }
-    if (prompt.includes('[hold]') || prompt.includes('[hold-stuck]')) {
+    if (!prompt.includes('[no-hold]') && (prompt.includes('[hold]') || prompt.includes('[hold-stuck]') || /\[hold:\d+\]/u.test(prompt))) {
       this.stuck = prompt.includes('[hold-stuck]')
+      const holdCount = Number(/\[hold:(\d+)\]/u.exec(prompt)?.[1] ?? '1')
       this.events.push({ kind: 'text', delta: '处理中……' })
-      const outcome = await new Promise<{ kind: 'stop' } | { kind: 'steer'; text: string }>(resolve => { this.held = resolve })
-      this.held = undefined
-      if (outcome.kind === 'stop') { this.events.push({ kind: 'status', state: 'stopped' }); return }
-      this.events.push({ kind: 'text', delta: `\n收到引导：${outcome.text}` })
+      for (let i = 0; i < holdCount; i++) {
+        const outcome = await new Promise<{ kind: 'stop' } | { kind: 'steer'; text: string }>(resolve => { this.held = resolve })
+        this.held = undefined
+        if (outcome.kind === 'stop') { this.events.push({ kind: 'status', state: 'stopped' }); return }
+        this.events.push({ kind: 'text', delta: `\n收到引导：${outcome.text}` })
+      }
       this.events.push({ kind: 'turn_completed' })
       return
     }
@@ -502,10 +522,12 @@ class FakeSession {
     this.events.push({ kind: 'tool_use', callId: 'c1', name: 'Read', input: { path: 'README.md' } })
     this.events.push({ kind: 'tool_result', callId: 'c1', output: { bytes: 120 } })
     if (prompt.includes('[slow]')) await sleep(3000)
-    this.writeOutputs(prompt)
-    const verdict = await this.handoff(prompt)
+    const turn = f014Control().scriptedTurn
+    const markers = turn?.markers ?? prompt
+    this.writeOutputs(markers, turn?.files)
+    const verdict = await this.handoff(markers)
     const echoed = prompt.includes('[echo-session]') ? `会话=${this.sessionRef.sessionId}` : `收到：${prompt.slice(0, 80)}`
-    this.events.push({ kind: 'text', delta: `${echoed}${verdict === undefined ? '' : `\nhandoff：${verdict}`}` })
+    this.events.push({ kind: 'text', delta: turn?.answer ?? `${echoed}${verdict === undefined ? '' : `\nhandoff：${verdict}`}` })
     const context = /\[context:(\d+)\/(\d+)\]/u.exec(prompt)
     this.events.push({ kind: 'turn_completed', ...(context === null ? {} : { context: { used: Number(context[1]), window: Number(context[2]) } }) })
   }
@@ -667,8 +689,9 @@ export function adapterOf(spec: FakeSpec) {
 interface ExecutorsHost { orkestExecutors: { register(adapter: unknown): () => void } }
 
 export function apply(ctx: { effect(fn: () => () => void): void } & ExecutorsHost): void {
-  for (const spec of FAKE_SPECS) {
-    const adapter = adapterOf(spec)
+  const adapters = process.env.ORKEST_ROOM_DESIGN === '1' ? designAdapters(adapterOf)
+    : process.env.ORKEST_VISUAL_RUNTIME === '1' ? runtimeSamples(adapterOf) : FAKE_SPECS.map(adapterOf)
+  for (const adapter of adapters) {
     ctx.effect(() => ctx.orkestExecutors.register(adapter))
   }
 }

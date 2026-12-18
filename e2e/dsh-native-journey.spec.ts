@@ -31,7 +31,7 @@ import { join } from 'node:path'
 
 import type { Page } from 'playwright'
 
-import { fillRecommendation, clearComposer, lastDispatch, mention, pickMode, SKIP, stopViaComposer, useEnv } from './support/orkest.ts'
+import { openApprovalDetails, openMemberProcess, fillRecommendation, clearComposer, lastDispatch, mention, pickMode, SKIP, stopViaComposer, useEnv } from './support/orkest.ts'
 import { DSH_HOME } from './support/dsh.ts'
 import { createClaim, openTask } from './support/evidence.ts'
 import { fakeRoute, llmMarker, startFakeLlm } from './support/fake-llm.ts'
@@ -277,6 +277,7 @@ test('dsh 原生成员旅程：菜单 → 派工 → 续派 → 标准档沙箱�
     const pending = page.locator('[data-approval-card][data-approval-status="pending"]:not([data-approval-deciding])')
     await pending.first().waitFor({ timeout: 60_000 })
     const card = pending.first()
+    await openApprovalDetails(card)
     assert.match(await card.innerText(), /审批 · dsh 请求执行操作/u)
     assert.equal(await card.locator('[data-approval-tool]').innerText(), 'write')
     assert.equal(await card.locator('[data-approval-detail]').innerText(), join(outside, 'denied.txt'))
@@ -296,6 +297,7 @@ test('dsh 原生成员旅程：菜单 → 派工 → 续派 → 标准档沙箱�
     await page.locator('[data-approval-card][data-approval-status="deny"]').waitFor({ timeout: 15_000 })
     const second = page.locator('[data-approval-card][data-approval-status="pending"]:not([data-approval-deciding])').first()
     await second.waitFor({ timeout: 60_000 })
+    await openApprovalDetails(second)
     assert.equal(await second.locator('[data-approval-detail]').innerText(), join(outside, 'allowed.txt'))
     await second.locator('[data-approval-action="allow"]').click()
     const row = lastDispatch(page)
@@ -303,8 +305,12 @@ test('dsh 原生成员旅程：菜单 → 派工 → 续派 → 标准档沙箱�
     assert.equal(existsSync(join(outside, 'denied.txt')), false, '拒绝后没有执行')
     assert.equal(readFileSync(join(outside, 'allowed.txt'), 'utf8'), 'ok', '允许后执行')
     assert.match(llm.requests().find(r => r.marker === 'escalate1' && r.step === 1)?.lastToolResult ?? '', /rejected escalating this operation/u, '模型收到的是拒绝（工具 failed），不是执行结果')
-    assert.match(await row.innerText(), /1 项失败/u, '被拒的那次调用记为失败')
+    const panel = await openMemberProcess(row)
+    const failures = panel.locator('[data-tool-status="failed"]')
+    await failures.first().waitFor()
+    assert.equal(await failures.count(), 1, '被拒的那次调用记为失败')
     await shot(page, '04b-escalation-done')
+    await page.click('[data-layout-mode="standard"]')
   })
 
   await t.test('4. 严格档任务（F052 FR-011）：dsh 原生不支持严格档——@ 菜单里置灰并写原因；直接派工被入口以 tier_unsupported 拒绝，不发给模型', async () => {

@@ -63,6 +63,7 @@ export const notifyRecordSchemas = {
     ack_reason: z.string().optional(),
     read_at: iso.optional(),
     read_via: z.enum(READ_VIAS).optional(),
+    requests: z.array(z.object({ kind: z.enum(['approval', 'input']), executionId: z.string().min(1), requestId: z.string().min(1) })).optional(),
   }),
   meta: z.object({
     first_enabled_at: iso,

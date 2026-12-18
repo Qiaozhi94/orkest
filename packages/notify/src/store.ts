@@ -29,8 +29,8 @@ export interface NotifyStoreOptions {
 }
 
 /** 一条通知里可以在写入之后改的字段。 */
-export type MutableFields = Pick<NotificationRecord, 'closed_at' | 'ack_at' | 'ack_result' | 'ack_reason' | 'read_at' | 'read_via'>
-const MUTABLE_KEYS: readonly (keyof MutableFields)[] = ['closed_at', 'ack_at', 'ack_result', 'ack_reason', 'read_at', 'read_via']
+export type MutableFields = Pick<NotificationRecord, 'closed_at' | 'ack_at' | 'ack_result' | 'ack_reason' | 'read_at' | 'read_via' | 'requests'>
+const MUTABLE_KEYS: readonly (keyof MutableFields)[] = ['closed_at', 'ack_at', 'ack_result', 'ack_reason', 'read_at', 'read_via', 'requests']
 
 export interface NotifyStore {
   open(): Promise<void>

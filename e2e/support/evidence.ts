@@ -22,9 +22,17 @@ export async function createClaim(page: Page, taskId: string, text: string): Pro
 interface DispatchWire { readonly dispatch_id: string; readonly state: string; readonly failure_code?: string; readonly failure_detail?: string }
 
 /** 经 `orkestDispatch/send` 派一条（只 @ 一个组合）；返回新派工 id。 */
-export async function sendVia(page: Page, roomId: string, input: { body: string; comboRef: string; mode: string; subjectDispatchId?: string }): Promise<string> {
+export async function sendVia(page: Page, roomId: string, input: { body: string; comboRef: string; mode: string; subjectDispatchId?: string; comboInstanceId?: string }): Promise<string> {
   const r = await callRemote<{ ok: boolean; dispatches?: readonly DispatchWire[]; code?: string; message?: string }>(page, 'orkestDispatch/send', {
-    input: { roomId, clientMessageId: randomUUID(), body: input.body, mentions: [{ comboRef: input.comboRef }], mode: input.mode, ...(input.subjectDispatchId === undefined ? {} : { subjectDispatchId: input.subjectDispatchId }) },
+    input: {
+      roomId,
+      clientMessageId: randomUUID(),
+      body: input.body,
+      mentions: [{ comboRef: input.comboRef }],
+      mode: input.mode,
+      ...(input.subjectDispatchId === undefined ? {} : { subjectDispatchId: input.subjectDispatchId }),
+      ...(input.comboInstanceId === undefined ? {} : { comboInstanceId: input.comboInstanceId }),
+    },
   })
   assert.ok(r.ok && r.dispatches?.[0] !== undefined, JSON.stringify(r))
   return r.dispatches[0].dispatch_id

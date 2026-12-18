@@ -12,7 +12,7 @@ import type { TaskViewNavigation } from '@qiaozhi/orkest-contracts/client'
 import type { ClaimView, EvidenceRowView } from '../types.ts'
 import { CHECK_VERDICT_TEXT, COMMAND_RESULT_TEXT, FINDING_STATE_TEXT, artifactOpenOf, commandSourceOf, contextGivenOf, previewOf } from './acceptance-model.ts'
 import type { EvidenceAction } from './api.ts'
-import { S, T } from './styles.ts'
+import { S } from './styles.ts'
 
 type Act = (action: EvidenceAction, input: Record<string, unknown>) => void
 /** F016-CODE-027：Core 给的导航（宿主不提供时跳转入口渲染为纯文本）。 */
@@ -72,8 +72,8 @@ function ProposalCard({ claim, act }: { claim: ClaimView; act: Act }) {
       <div>理由：{p.reason}</div>
       {p.mayWeaken && <div>⚠ 可能把主张改弱：批准前这条主张仍按原文计算</div>}
       <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
-        <button type="button" style={S.button} data-proposal-approve="" onClick={() => { act('approveProposal', { proposalId: p.id }) }}>批准</button>
-        <button type="button" style={S.button} data-proposal-reject="" onClick={() => { act('rejectProposal', { proposalId: p.id }) }}>拒绝</button>
+        <button type="button" className="dsh-btn dsh-btn--outline dsh-btn--sm" data-proposal-approve="" onClick={() => { act('approveProposal', { proposalId: p.id }) }}>批准</button>
+        <button type="button" className="dsh-btn dsh-btn--outline dsh-btn--sm" data-proposal-reject="" onClick={() => { act('rejectProposal', { proposalId: p.id }) }}>拒绝</button>
       </div>
     </div>
   )
@@ -83,29 +83,35 @@ export function ClaimRow({ claim, act, taskId, navigate }: { claim: ClaimView; a
   const [open, setOpen] = useState(!claim.collapsed)
   const [all, setAll] = useState(false)
   const na = claim.status === 'not_applicable'
+  const state = { verified: '已验证', failed: '未通过', not_applicable: '不适用', pending: '待验证', unsupported: '未验证', withdrawn: '已撤回' }[claim.status]
   const preview = previewOf(claim, all)
   return (
-    <div data-claim={claim.id} data-claim-status={claim.status} style={{ ...S.row, ...(na ? S.grey : {}) }}>
+    <div className="claim" data-claim={claim.id} data-claim-status={claim.status} style={na ? S.grey : undefined}>
       <ProposalCard claim={claim} act={act} />
       {claim.rev > 0 && (
-        <button type="button" onClick={() => { setOpen(o => !o) }} style={{ ...S.link, color: T.label, fontSize: 13, textAlign: 'left' }}>
-          <span data-claim-symbol="">{claim.symbol ?? '—'}</span> · {claim.text}（r{String(claim.rev)}）{na ? ' · 已声明不适用' : ''}
+        <button type="button" className="plain" aria-expanded={open} onClick={() => { setOpen(o => !o) }}>
+          <span className={claim.status === 'verified' ? 'tag green' : na ? 'tag' : 'tag amber'}>
+            <span data-claim-symbol="">{claim.symbol ?? '—'}</span>{state}
+          </span>
+          <span className="grow">{claim.text}</span>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
         </button>
       )}
       {open && claim.rev > 0 && (
-        <>
+        <div className="proof">
+          <small>验证项版本 r{claim.rev}{na ? ' · 已声明不适用' : ''}</small>
           {claim.arguments.length > 0 && <div data-claim-arguments="" style={S.muted}>凭什么：{claim.arguments.join('；')}</div>}
           {preview.rows.map((r, i) => <EvidenceRow key={`${claim.id}:${String(i)}`} row={r} navigate={navigate} />)}
           {preview.hidden > 0 && <button type="button" style={S.link} onClick={() => { setAll(true) }}>还有 {preview.hidden} 项证据</button>}
           {claim.conclusion !== undefined && <div data-claim-conclusion="" style={{ fontSize: 12 }}>{claim.conclusion}</div>}
           {claim.actions.length > 0 && (
-            <div style={{ display: 'flex', gap: 8 }}>
-              <button type="button" style={S.button} onClick={() => { act('startReview', { taskId, claimIds: [claim.id] }) }}>发起检视</button>
-              <button type="button" style={S.button} onClick={() => { const text = globalThis.prompt?.('附注'); if (text) act('addNote', { claimId: claim.id, text }) }}>附上证据</button>
-              <button type="button" style={S.button} onClick={() => { const reason = globalThis.prompt?.('为什么不适用？'); if (reason) act('markNotApplicable', { claimId: claim.id, reason }) }}>申请标为不适用</button>
+            <div className="line wrap">
+              <button type="button" className="dsh-btn dsh-btn--outline dsh-btn--sm" onClick={() => { act('startReview', { taskId, claimIds: [claim.id] }) }}>发起检视</button>
+              <button type="button" className="dsh-btn dsh-btn--outline dsh-btn--sm" onClick={() => { const text = globalThis.prompt?.('附注'); if (text) act('addNote', { claimId: claim.id, text }) }}>附上证据</button>
+              <button type="button" className="dsh-btn dsh-btn--outline dsh-btn--sm" onClick={() => { const reason = globalThis.prompt?.('为什么不适用？'); if (reason) act('markNotApplicable', { claimId: claim.id, reason }) }}>申请标为不适用</button>
             </div>
           )}
-        </>
+        </div>
       )}
     </div>
   )

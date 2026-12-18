@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 
 import type { Page } from 'playwright'
 
-import { fillRecommendation, lastDispatch, newTask, pickMode, send, SKIP, useEnv, openThreadMenu } from './support/orkest.ts'
+import { openSoloDraft, openMemberProcess, fillRecommendation, lastDispatch, newTask, pickMode, send, SKIP, useEnv, openThreadMenu } from './support/orkest.ts'
 import { callRemote } from './support/remote.ts'
 
 const env = useEnv()
@@ -22,7 +22,7 @@ test('F011 AC-003：「＋」草稿在首条消息前零写入；首条消息建
   const page = await env.current.open()
   await openThreads(page, 'solo')
   const before = (await callRemote<unknown[]>(page, 'orkestProjection/taskList', { _input: {} })).length
-  await page.click('[data-threads-new]')
+  await openSoloDraft(page)
   await page.locator('[data-new-entry-card]').waitFor({ timeout: 10_000 })
   // 零写入观察窗（F011 AC-003 原断言；F038-CODE-017 恢复）：打开新建页后留 1 秒观察，会话与任务都没有变化，之后才发送。
   await page.waitForTimeout(1_000)
@@ -58,7 +58,7 @@ test('F011 AC-003：「＋」草稿在首条消息前零写入；首条消息建
 test('F011 AC-004：转成任务——同一会话移到任务类、任务列表多一个任务、消息与派工原样', { skip: SKIP }, async () => {
   const page = await env.current.open()
   await openThreads(page, 'solo')
-  await page.click('[data-threads-new]')
+  await openSoloDraft(page)
   await page.locator('[data-new-entry-card]').waitFor({ timeout: 10_000 })
   const body = `待转换 ${String(Date.now())}`
   await page.fill('[data-new-entry-goal]', body)
@@ -67,6 +67,7 @@ test('F011 AC-004：转成任务——同一会话移到任务类、任务列表
   const roomId = await page.locator('[data-room-row][aria-current="true"]').getAttribute('data-room-row')
   assert.ok(roomId !== null)
   const dispatchesBefore = await page.locator('[data-dispatch-row]').count()
+  await page.click('[data-room-menu-toggle]')
   await page.click('[data-room-convert]')
   await page.locator('[data-convert-dialog]').waitFor({ timeout: 5_000 })
   assert.match(await page.locator('[data-convert-goal]').inputValue(), /待转换/, '目标预填会话标题')
@@ -74,9 +75,9 @@ test('F011 AC-004：转成任务——同一会话移到任务类、任务列表
   await page.click('[data-convert-confirm]')
   await page.locator('[data-convert-dialog]').waitFor({ state: 'detached', timeout: 10_000 })
   await page.locator(`[data-threads-surface][data-threads-category="task"]`).waitFor({ timeout: 10_000 })
-  await page.locator(`[data-room-row="${roomId}"]`).waitFor({ timeout: 10_000 })
-  assert.equal(await page.locator('[data-dispatch-row]').count(), dispatchesBefore, '派工原样、不产生副本')
+  await page.locator(`[data-room-row="${roomId}"][aria-current="true"]`).waitFor({ timeout: 10_000 })
   await page.locator('[data-lifecycle-event="room_linked"]').waitFor({ timeout: 10_000 }) // F011-CODE-006：转成任务的系统行
+  assert.equal(await page.locator('[data-dispatch-row]').count(), dispatchesBefore, '派工原样、不产生副本')
   const tasks = await callRemote<{ title: string; roomId?: string }[]>(page, 'orkestProjection/taskList', { _input: {} })
   assert.ok(tasks.some(t => t.roomId === roomId), '任务列表里多了一个以该会话为主会话的任务')
   await page.close()
@@ -90,7 +91,7 @@ test('F011-CODE-010：会话面打开任务会话，「这次给了它什么」�
   await page.locator('[data-dispatch-row][data-dispatch-state="settled"]').first().waitFor({ timeout: 20_000 })
   await openThreads(page, 'task')
   await page.locator(`[data-room-row]:has-text("${goal.slice(0, 8)}")`).first().click()
-  await page.locator('[data-context-given] summary').first().click({ timeout: 10_000 })
+  await openMemberProcess(page.locator('[data-dispatch-row]').first())
   const given = page.locator('[data-given-goal-text]').first()
   await page.locator('[data-given-goal-text]:has-text("：")').first().waitFor({ timeout: 10_000 })
   assert.match(await given.innerText(), new RegExp(`第 1 版：${goal}`))
@@ -101,7 +102,7 @@ test('BUG-20261012005：会话面的时间线在自己的区域里滚动，内�
   const page = await env.current.open()
   await page.setViewportSize({ width: 1400, height: 520 })
   await openThreads(page, 'solo')
-  await page.click('[data-threads-new]')
+  await openSoloDraft(page)
   await page.locator('[data-new-entry-card]').waitFor({ timeout: 10_000 })
   await page.fill('[data-new-entry-goal]', `滚动 ${String(Date.now())}`)
   await page.locator('[data-new-entry-send]').click()
@@ -149,9 +150,9 @@ test('BUG-20261012007：会话面左栏与主界面之间的分隔线可拖动�
     await page.mouse.up()
   }
   await splitter.dblclick()
-  assert.equal(await width(), 248, '默认 248px')
+  assert.equal(await width(), 258, '默认 258px')
   await drag(120)
-  assert.equal(await width(), 368, '右拖 120px')
+  assert.equal(await width(), 378, '右拖 120px')
   await drag(-1000)
   assert.equal(await width(), 200, '左栏最小 200px')
   await drag(5000)
@@ -162,14 +163,14 @@ test('BUG-20261012007：会话面左栏与主界面之间的分隔线可拖动�
   await openThreads(page, 'solo')
   assert.equal(await width(), 260, '刷新后保持（本机记忆）')
   await splitter.dblclick()
-  assert.equal(await width(), 248, '双击恢复默认')
+  assert.equal(await width(), 258, '双击恢复默认')
   await page.close()
 })
 
 test('BUG-20261012008 / F038：已结束的独立会话可归档——移出默认列表、计数减一；归档视图可见并恢复', { skip: SKIP }, async () => {
   const page = await env.current.open()
   await openThreads(page, 'solo')
-  await page.click('[data-threads-new]')
+  await openSoloDraft(page)
   await page.locator('[data-new-entry-card]').waitFor({ timeout: 10_000 })
   const body = `待归档 ${String(Date.now())}`
   await page.fill('[data-new-entry-goal]', body)
@@ -184,7 +185,7 @@ test('BUG-20261012008 / F038：已结束的独立会话可归档——移出默�
   await page.click('[data-room-end]')
   await page.locator('[data-wind-down-confirm]').click({ timeout: 10_000 })
   await page.locator('[data-composer-readonly]').waitFor({ timeout: 15_000 })
-  const count = async (): Promise<number> => Number(await page.locator('[data-threads-count="solo"]').innerText())
+  const count = async (): Promise<number> => Number((await page.locator('[data-threads-tab="solo"][title]').getAttribute('title'))?.split(' · ')[1])
   const before = await count()
   await openThreadMenu(page, roomId)
   await page.locator(`[data-room-archive="${roomId}"]`).click()
@@ -210,7 +211,7 @@ test('BUG-20261012008 / F038：已结束的独立会话可归档——移出默�
 test('BUG-20261012006：会话面里两条待确认推荐，点第二条「放进输入框」，输入框草稿换成它', { skip: SKIP }, async () => {
   const page = await env.current.open()
   await openThreads(page, 'solo')
-  await page.click('[data-threads-new]')
+  await openSoloDraft(page)
   await page.locator('[data-new-entry-card]').waitFor({ timeout: 10_000 })
   await page.fill('[data-new-entry-goal]', `两条推荐 ${String(Date.now())}`)
   await page.locator('[data-new-entry-send]').click()

@@ -7,8 +7,46 @@
  */
 import type { ComboOption } from '@qiaozhi/orkest-core-service/types'
 
-/** 浏览器本地记住上次所选组合的键（读写都包 try/catch，取不到即取第一个可用组合）。 */
+/** 浏览器本地记住上次所选组合的三份独立记忆键（新建任务 / 新建独立会话 / 已有工作共享，均按用户与环境维度隔离，F056-CODE-027）。 */
 export const REMEMBER_KEY = 'orkest:new-task-combo'
+export const REMEMBER_SOLO_KEY = 'orkest:new-solo-combo'
+export const REMEMBER_EXISTING_KEY = 'orkest:existing-work-combo'
+
+export type ComboMemoryBucket = 'task' | 'room' | 'existing'
+
+export interface ComboMemoryScope {
+  readonly profileDir?: string | undefined
+  readonly dataRoot?: string | undefined
+  readonly workspace?: string | undefined
+}
+
+let activeMemoryScope: ComboMemoryScope | undefined
+
+export function setComboMemoryScope(scope: ComboMemoryScope | undefined): void {
+  activeMemoryScope = scope
+}
+
+export function getComboMemoryScope(): ComboMemoryScope | undefined {
+  return activeMemoryScope
+}
+
+function scopeFingerprintOf(scope: ComboMemoryScope | undefined): string | undefined {
+  if (scope === undefined) return undefined
+  const raw = [scope.profileDir ?? '', scope.dataRoot ?? '', scope.workspace ?? ''].map(s => s.trim()).join('|')
+  if (raw === '||') return undefined
+  let h = 2166136261
+  for (let i = 0; i < raw.length; i += 1) {
+    h ^= raw.charCodeAt(i)
+    h = Math.imul(h, 16777619)
+  }
+  return (h >>> 0).toString(36)
+}
+
+export function rememberKeyOf(kind: ComboMemoryBucket, scope?: ComboMemoryScope): string {
+  const base = kind === 'room' ? REMEMBER_SOLO_KEY : kind === 'existing' ? REMEMBER_EXISTING_KEY : REMEMBER_KEY
+  const token = scopeFingerprintOf(scope)
+  return token === undefined ? base : `${base}:${token}`
+}
 
 export type Availability = 'available' | 'unknown' | 'unavailable'
 
@@ -29,10 +67,10 @@ export function defaultComboOf(options: readonly ComboOption[], remembered: stri
   return (kept ?? options.find(o => availabilityOf(o) === 'available') ?? options.find(usable))?.comboRef
 }
 
-export function readRemembered(storage: Pick<Storage, 'getItem'> | undefined): string | undefined {
-  try { return storage?.getItem(REMEMBER_KEY) ?? undefined } catch { return undefined }
+export function readRemembered(storage: Pick<Storage, 'getItem'> | undefined, key: string = REMEMBER_KEY): string | undefined {
+  try { return storage?.getItem(key) ?? undefined } catch { return undefined }
 }
 
-export function writeRemembered(storage: Pick<Storage, 'setItem'> | undefined, comboRef: string): void {
-  try { storage?.setItem(REMEMBER_KEY, comboRef) } catch { /* 本地记忆只是便利，写不进不影响新建 */ }
+export function writeRemembered(storage: Pick<Storage, 'setItem'> | undefined, comboRef: string, key: string = REMEMBER_KEY): void {
+  try { storage?.setItem(key, comboRef) } catch { /* 本地记忆只是便利，写不进不影响新建 */ }
 }

@@ -17,7 +17,7 @@ import { join } from 'node:path'
 import { chromium } from 'playwright'
 import type { Browser, Page } from 'playwright'
 
-import { clearComposer, lastDispatch, mention, mentionDefaults, mentionKeysOf, newTask, pickMode } from '../../e2e/support/orkest.ts'
+import { openApprovalDetails, clearComposer, lastDispatch, mention, mentionDefaults, mentionKeysOf, newTask, pickMode } from '../../e2e/support/orkest.ts'
 import { workspaceProjectId } from '../../e2e/support/remote.ts'
 import { e2eBuildMissing, startDsh } from '../../e2e/support/dsh.ts'
 import type { Dsh } from '../../e2e/support/dsh.ts'
@@ -85,8 +85,11 @@ test('真实 Claude 成员：派工前后快照不动用户 .git；变更清单�
   const deadline = Date.now() + ANSWER_MS
   // 标准档下写文件可能出审批卡：逐张放行，直到回答落定。
   while (Date.now() < deadline && await row.locator('[data-answer]').count() === 0) {
-    const card = page.locator('[data-approval-card][data-approval-status="pending"] [data-approval-action="allow"]').first()
-    if (await card.count() > 0) await card.click().catch(() => undefined)
+    const card = page.locator('[data-approval-card][data-approval-status="pending"]').first()
+    if (await card.count() > 0) {
+      await openApprovalDetails(card)
+      await card.locator('[data-approval-action="allow"]').click().catch(() => undefined)
+    }
     await new Promise(r => setTimeout(r, 1_000))
   }
   await row.locator('[data-answer]').waitFor({ timeout: 5_000 })

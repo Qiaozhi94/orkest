@@ -23,6 +23,9 @@ export type Preview = { readonly status: 'idle' } | { readonly status: 'loading'
 const SIGN = { add: '+', mod: '~' } as const
 
 function CodeView({ content, diff }: { content: string; diff: ProjectFileDiffView | undefined }) {
+  if (diff === undefined || (!diff.lines.length && !diff.deletions.length)) {
+    return <pre className="fv-body code" data-file-preview-body="" data-file-preview-format="text">{content}</pre>
+  }
   return (
     <div className="fv-body code" data-file-preview-body="" data-file-preview-format="text">
       {codeRowsOf(content, diff).map(row => row.type === 'deleted'

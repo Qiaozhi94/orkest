@@ -51,7 +51,8 @@ test('UX-002：会话页项目 chip 的说明写明「建好后不能更换」',
 
 test('接线：新建页两种上下文都启用项目选择与读取中阻塞，会话页用自己的键，startRoom 带 projectId；会话面把项目接口交进来', () => {
   const pane = src('views/new-entry/new-entry-pane.tsx')
-  assert.match(pane, /useProjectChoice\(projects, storage, context\.kind === 'room' \? ROOM_PROJECT_CHOICE_KEY : PROJECT_CHOICE_KEY\)/u)
+  // F056 T018 (FR-002)：在原 F053 独立键参数之后追加当前全局项目范围 `nav.scope`，使新建默认值同步全局范围。
+  assert.match(pane, /useProjectChoice\(projects, storage, context\.kind === 'room' \? ROOM_PROJECT_CHOICE_KEY : PROJECT_CHOICE_KEY, nav\.scope\)/u)
   assert.doesNotMatch(pane, /context\.kind === 'task' \? project\.blocker/u, '阻塞不能只对任务页生效')
   assert.match(pane, /\?\? project\.blocker/u)
   assert.match(pane, /api\.startRoom\(\{[^\n]*projectId/u, 'startRoom 带上所选项目')

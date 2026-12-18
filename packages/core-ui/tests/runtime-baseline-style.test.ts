@@ -1,5 +1,5 @@
 /**
- * BUG-20261109003 —— 运行时面照基线稿（`ui/v1.0/src/` 运行时面 VS-27–VS-29）：结构与样式不自造。
+ * BUG-20261109003 —— 运行时面照 v2.0 基线稿（`ui/v2.0/src/runtime` 与 interaction.css）：结构与样式不自造。
  * 断言落在两处：纯模型（说明格不写填充文字、24 小时制时刻、快照位置缩写 ~/）与视图源码结构（基线的类名与列、无原生下拉）。
  */
 import { test } from 'node:test'
@@ -16,11 +16,11 @@ const dir = new URL('../src/client/views/runtime/', import.meta.url)
 const read = (name: string): string => readFileSync(new URL(name, dir), 'utf8')
 const views = readdirSync(dir).filter(f => f.endsWith('.tsx')).map(f => [f, read(f)] as const)
 
-test('样式表照搬基线的 .rt-* / .sp-* 规则：胶囊 tab、卡片、左栏选中行；只用 dsh 语义 token', () => {
-  assert.match(RUNTIME_CSS, /\.rt-tabs button \{[^}]*border-radius: 999px/, 'tab 是胶囊（基线 app.css .rt-tabs button）')
-  assert.match(RUNTIME_CSS, /\.rt-tabs button\.active \{[^}]*--dsw-specific-sidebar-nav-item-active-accent/, '选中 tab 填底')
+test('样式表照搬基线的 .rt-* / .sp-* 规则：下划线 tab、卡片、左栏选中行；只用 dsh 语义 token', () => {
+  assert.match(RUNTIME_CSS, /\.rt-tabs button \{[^}]*height: 38px[^}]*border-bottom: 2px solid transparent/, '标签保留两像素下划线')
+  assert.match(RUNTIME_CSS, /\.rt-tabs button\.active \{[^}]*border-bottom-color: color-mix/, '选中标签与工作台共用强调色')
   assert.match(RUNTIME_CSS, /\.rt-card \{[^}]*border-radius: 12px/, 'adapter 页在卡片里')
-  assert.match(RUNTIME_CSS, /\.sp-item\.active \{[^}]*border-left-color/, '左栏选中行左侧强调边')
+  assert.match(RUNTIME_CSS, /\.sp-item\.active \{[^}]*background: var\(--ork-row-active/, '左栏选中行与工作台共用底色')
   assert.match(RUNTIME_CSS, /\.rt-body \{[^}]*overflow-y: auto/, '只有正文区滚动')
   assert.doesNotMatch(RUNTIME_CSS, /#[0-9a-f]{3,6}\b|rgb\(/i, '不写色值')
 })
@@ -28,7 +28,7 @@ test('样式表照搬基线的 .rt-* / .sp-* 规则：胶囊 tab、卡片、左�
 test('视图结构：tab 用基线类名、没有浏览器原生下拉、能力位表没有「来源」列', () => {
   const surface = read('runtime-surface.tsx')
   assert.match(surface, /className="rt-tabs"/)
-  assert.doesNotMatch(surface, /borderBottom: `2px solid/, '不是下划线 tab')
+  assert.match(surface, /className="rt-tabs-bar"/)
   for (const [name, src] of views) assert.doesNotMatch(src, /<select\b/, `${name} 不用原生 <select>`)
   const caps = read('capability-table.tsx')
   assert.doesNotMatch(caps, /'来源'/, '能力位表三列：能力 / 取值 / 说明')

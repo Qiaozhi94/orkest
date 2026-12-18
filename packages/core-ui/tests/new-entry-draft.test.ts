@@ -41,9 +41,13 @@ test('坏存储 / 坏值回空：读抛错、值不是字符串、存储缺席�
   assert.doesNotThrow(() => { writeDraft(undefined, { kind: 'task' }, 'x') })
 })
 
+// F056 T018 / F056-CODE-006 (DR-002)：按目标项目（全局范围 + 表单手选项目）隔离新建草稿与附件。
 test('接线：新建页初始化读草稿、变更即写、发送成功后清', () => {
   const src = readFileSync(new URL('../src/client/views/new-entry/new-entry-pane.tsx', import.meta.url), 'utf8')
-  assert.match(src, /useState\(\(\) => readDraft\(storage\(\), context\)\)/u)
-  assert.match(src, /useEffect\(\(\) => \{ writeDraft\(storage\(\), context, goal\) \}, \[context, goal\]\)/u)
-  assert.match(src, /writeDraft\(storage\(\), context, ''\); onDone\(result\)/u)
+  assert.match(src, /useState\(\(\) => readDraft\(storage\(\), context, draftScope\)\)/u)
+  assert.match(src, /setGoal\(text\)\s+writeDraft\(storage\(\), context, text, draftScope\)/u)
+  assert.match(src, /onGoal=\{text => \{ editGoal\(text\)/u)
+  assert.match(src, /editGoal\(applied\.template\)/u)
+  assert.doesNotMatch(src, /writeDraft\(storage\(\), context, goal, draftScope\)/u, '切换目标时不得自动写入旧正文')
+  assert.match(src, /writeDraft\(storage\(\), context, '', draftScope\); defaultAttachmentDrafts\.clear\(context, draftScope\)/u)
 })

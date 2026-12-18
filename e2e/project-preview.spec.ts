@@ -110,6 +110,7 @@ async function openDocs(page: Page): Promise<void> {
   if (docsId === undefined) docsId = (await createProjectDirect(page, 'f042-preview', docs)).project_id
   await openProjects(page)
   await pickProject(page, docsId, 'f042-preview')
+  await page.click('[data-project-tab="files"]')
 }
 
 test('远程图片：行内、引用式、<img> 都不显示、不发外部请求，图片语法换成「图片：替代文字」占位（US-003 场景 1、FR-007）', { skip: SKIP }, async () => {
@@ -155,6 +156,7 @@ test('「显示隐藏」：缺省不列 node_modules 与 .claude，打开后出�
   const project = await createProjectDirect(page, 'f042-hidden', hidden)
   await openProjects(page)
   await pickProject(page, project.project_id, 'f042-hidden')
+  await page.click('[data-project-tab="files"]')
   const tree = page.locator('[data-tree]')
   await tree.locator('[data-tree-path="README.md"]').waitFor({ timeout: 10_000 })
   await tree.locator('[data-tree-path="src"]').waitFor({ timeout: 10_000 })

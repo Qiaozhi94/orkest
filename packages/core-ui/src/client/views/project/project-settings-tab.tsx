@@ -5,7 +5,7 @@
  * 文件访问说明卡、`.fm-danger` 危险操作卡）。F042：「＋ 添加参考仓库」与「改路径」打开与新建项目同一个目录选择（`project-dir-dialog.tsx`）。
  * @module @qiaozhi/orkest-core-ui/client/views/project/project-settings-tab
  */
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import type { ProjectRepoView, ProjectView } from '@qiaozhi/orkest-core-service/types'
 
@@ -20,8 +20,38 @@ import { IconPicker, IconPreview } from './project-icon.tsx'
 import { ICON_COPY, iconUpdateOf } from './project-icon-model.ts'
 import type { RepoDirEntry } from './project-dir-dialog.tsx'
 
-export function ProjectSettingsTab({ project, projects, known, directoryPicker, revision, onChanged, onLifecycleChanged }: {
+import type { GitLine } from './project-git-model.ts'
+import { copyOrSelect, COPY_COPY, selectContents } from './project-copy.ts'
+import type { CopyOutcome } from './project-copy.ts'
+import { WorkbenchIcon } from '../workbench-icon.tsx'
+
+function ProjectDirectory({ path, locked, git }: { path: string; locked: boolean; git: GitLine | undefined }) {
+  const pathText = useRef<HTMLElement>(null)
+  const [outcome, setOutcome] = useState<CopyOutcome>()
+  const copy = async () => setOutcome(await copyOrSelect(path, navigator.clipboard, () => selectContents(pathText.current)))
+  return <>
+    <section className="fm-sec" data-project-directory="">
+      <h2>项目目录</h2>
+      <div className="fm-card">
+        <strong ref={pathText}>{path}</strong>
+        <p>{locked ? '已有派工，主目录已锁定。' : '当前主目录'}</p>
+        <button type="button" className="pane-action" data-project-copy-path="" onClick={() => { void copy() }}>
+          <WorkbenchIcon name="copy" size={15} />{PROJECT_COPY.copyPath}
+        </button>
+        {outcome !== undefined && <span role="status">{COPY_COPY[outcome]}</span>}
+      </div>
+    </section>
+    {git !== undefined && <section className="fm-sec" data-project-version-control="">
+      <h2>版本控制</h2>
+      <div className="fm-card"><WorkbenchIcon name="branch" /><span>{git.text}</span></div>
+    </section>}
+  </>
+}
+
+export function ProjectSettingsTab({ manage, git, project, projects, known, directoryPicker, revision, onChanged, onLifecycleChanged }: {
+  manage: boolean
   project: ProjectView
+  git: GitLine | undefined
   projects: ProjectsApi
   /** 已知的项目（含归档）：目录选择的最近目录按入口排除。 */
   known: readonly ProjectView[] | undefined
@@ -68,8 +98,15 @@ export function ProjectSettingsTab({ project, projects, known, directoryPicker, 
     } finally { setBusy(false) }
   }
 
+  // v2.0 的设置只展示目录与版本控制。主目录异常时仍直接给出修复入口。
+  const directory = project.primary
+  if (!manage && directory && !reposError && !repos?.some(r => r.status === 'missing' || r.relinked_to !== undefined)) {
+    return <div className="project-pane sp-form" data-project-settings="">
+      <ProjectDirectory key={directory.resolved_path} path={directory.resolved_path} locked={primaryChange === 'locked'} git={git} />
+    </div>
+  }
   return (
-    <div className="project-pane sp-form" data-project-settings="">
+    <div className="project-pane sp-form" data-project-settings="" data-project-management="">
       {error !== undefined && <p className="fm-hint error" data-project-error="" role="alert">{error}</p>}
       <section className="fm-sec" data-project-info="" data-project-settings-section="info">
         <h2>项目信息</h2>

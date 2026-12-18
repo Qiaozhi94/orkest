@@ -138,7 +138,7 @@ export function commandSourceOf(row: Row<'command'>, item: Row<'command'>['items
 
 /** F016-CODE-027（UX-004 / AC-009）：检视证据「这次给了它什么」→ 会话里那次派工（派工行下有「这次给了它什么」）。 */
 export function contextGivenOf(row: Row<'review'>): TaskViewNavigation {
-  return { kind: 'room', dispatchId: row.dispatchId }
+  return { kind: 'room', dispatchId: row.dispatchId, inspectDispatch: true }
 }
 
 /** F016-CODE-027（design §6）：产出行「打开」→ 资源视图定位到该产出；本任务派工里找不到该产出 → 不给入口。 */

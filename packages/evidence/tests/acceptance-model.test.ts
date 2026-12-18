@@ -58,7 +58,7 @@ test('证据行回跳（F016-CODE-027，AC-009 / AC-010 / UX-007）：命令证�
   assert.deepEqual(commandSourceOf(cmd, cmd.items[0]!), { kind: 'room', dispatchId: 'dsp_exe', executionId: 'exe_1', callId: 'call_a' })
   assert.equal(commandSourceOf(cmd, cmd.items[1]!), undefined, '没跑的命令没有原文可回跳')
   assert.equal(commandSourceOf({ ...cmd, dispatchId: undefined }, cmd.items[0]!), undefined, '旧投影缺派工：不给入口')
-  assert.deepEqual(contextGivenOf({ kind: 'review', dispatchId: 'dsp_rev', member: 'm', result: '通过', note: 'n' }), { kind: 'room', dispatchId: 'dsp_rev' })
+  assert.deepEqual(contextGivenOf({ kind: 'review', dispatchId: 'dsp_rev', member: 'm', result: '通过', note: 'n' }), { kind: 'room', dispatchId: 'dsp_rev', inspectDispatch: true })
   assert.deepEqual(artifactOpenOf({ kind: 'artifact', ref: 'artifact:a@1', outputRefId: 'out_1', path: 'src/a.ts' }), { kind: 'view', viewKey: 'resources', focus: { kind: 'output', outputRefId: 'out_1' } })
   assert.equal(artifactOpenOf({ kind: 'artifact', ref: 'artifact:a@1' }), undefined)
   const f = { id: 'fnd_1', severity: '次要', body: 'b', anchor: 'src/a.ts:3-4（改动处）', state: 'draft', disputed: false, events: [] }

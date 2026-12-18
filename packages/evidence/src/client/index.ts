@@ -13,6 +13,7 @@ import type {} from '@qiaozhi/orkest-contracts/client'
 import evidenceRemote from '@qiaozhi/orkest-evidence/remote'
 
 import { AcceptanceView } from './acceptance-view.tsx'
+import { AcceptanceSummaryView } from './acceptance-summary.tsx'
 import { evidenceApiOf } from './api.ts'
 import type { Namespace } from './api.ts'
 import { createConnectionStore } from './connection.ts'
@@ -22,6 +23,8 @@ export const inject = ['slots', 'remote'] as const
 
 /** 验收视图在 `task.view` 的 key（= 已知能力目录的 viewKey）。 */
 export const ACCEPTANCE_VIEW_KEY = 'acceptance'
+/** F056 T028：概览内未关闭发现与独立验证摘要（不参与任务页签）。 */
+export const ACCEPTANCE_SUMMARY_KEY = 'acceptance-summary'
 
 interface SlotsLike {
   inject(key: string, fn: () => () => void): () => void
@@ -47,4 +50,7 @@ export function apply(ctx: Context): void {
   host.effect(() => host.slots.inject('task.view', () => host.slots.register(
     { name: 'task.view', key: ACCEPTANCE_VIEW_KEY, inject: () => ({ connection }) }, AcceptanceView,
   )), 'orkest-evidence: task.view acceptance')
+  host.effect(() => host.slots.inject('task.view', () => host.slots.register(
+    { name: 'task.view', key: ACCEPTANCE_SUMMARY_KEY, inject: () => ({ connection }) }, AcceptanceSummaryView,
+  )), 'orkest-evidence: task.view acceptance-summary')
 }

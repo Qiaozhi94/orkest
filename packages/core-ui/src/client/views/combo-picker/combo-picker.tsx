@@ -155,7 +155,7 @@ export function ComboPicker(p: ComboPickerProps) {
   return <span ref={container} lang="zh-CN" className="orkest-picker" style={{ display: 'inline-flex', minWidth: 0 }}>
     <style>{PANEL_CSS}</style>
     <span className="model-control">
-      <button ref={trigger} className="picker-trigger dsh-btn dsh-btn--ghost dsh-btn--sm" type="button"
+      <button ref={trigger} className={`picker-trigger dsh-btn dsh-btn--ghost dsh-btn--sm${p.room ? ' model-combo' : ''}`} type="button"
         {...{ [p.attr]: p.attrValue ?? '' }} aria-controls={panelId} aria-expanded={open} disabled={p.disabled === true}
         onClick={() => {
           if (open) { close(); return }

@@ -1,0 +1,83 @@
+{
+  "version": "f056-pilot-v1",
+  "scenarios": {
+    "task-room-standard-1440-dark": {
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial, sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+      "width": 1384,
+      "height": 900,
+      "sha256": "09fb222b5ca5e407c674d6875151c5b121a1d6e65845c72eab85f7f988d95c16"
+    },
+    "task-room-standard-1440-light": {
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial, sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+      "width": 1384,
+      "height": 900,
+      "sha256": "9281bcbdb8a799f9f14e8ae7ee1298adc2a9aa45104a5534ef1dbd6c77087b5b"
+    },
+    "task-room-inspect-1440-dark": {
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial, sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+      "width": 1384,
+      "height": 900,
+      "sha256": "533ae437a2366abe010e49a586eab5c99066944c7284ece1dbe0fdbc71f058d5"
+    },
+    "task-room-focus-1440-dark": {
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial, sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+      "width": 1384,
+      "height": 900,
+      "sha256": "a761a65111defa384853349bf86239d15f890169826969d484a08e9470065d71"
+    },
+    "task-room-notify-send-1366-dark": {
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial, sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+      "width": 1310,
+      "height": 768,
+      "sha256": "6e47e58f95dfd94b9ed6bd3952eb6be50fba1545d1d272c56cc61c19fb042895"
+    },
+    "task-room-drawer-390-dark": {
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial, sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+      "width": 390,
+      "height": 796,
+      "sha256": "7bcf59bab2e66bf48ecada7eaf91728826233a369adf05c1fbfa5a8b6128c027"
+    },
+    "task-room-drawer-390-light": {
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial, sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+      "width": 390,
+      "height": 796,
+      "sha256": "75eae778988f9b30f7bd3738df7fb70ec813028eecf8a325c6d750877f482978"
+    },
+    "settings-dual-pane-1440-dark": {
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial, sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+      "width": 800,
+      "height": 800,
+      "sha256": "1ed215851c0bc74e374445c3d59222042f71d722330aaf88311d8f93014df11a"
+    },
+    "settings-dual-pane-1440-light": {
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial, sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+      "width": 800,
+      "height": 800,
+      "sha256": "da7c258f1754db4de9812a2c2de363d769a1a5a8bf2f163e3a7cf25a8b6e7176"
+    },
+    "settings-tiered-390-dark": {
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial, sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+      "width": 390,
+      "height": 844,
+      "sha256": "591f93d174f23c078e8b8160b95b6313add64ac775e380f787617e84b33addf7"
+    },
+    "task-overview-1440-dark": {
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial, sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+      "width": 1384,
+      "height": 900,
+      "sha256": "021c3ae2c993f50800cf8d47492d0f48fc7f931c64402f85d9a07c93d1a184c7"
+    },
+    "threads-surface-1440-dark": {
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial, sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+      "width": 1384,
+      "height": 900,
+      "sha256": "8e31469dd19c7882d19d57b89fa96c8fc4f037bc9dcf0e24dd73e0e340f0c092"
+    },
+    "project-overview-1440-dark": {
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial, sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+      "width": 1384,
+      "height": 900,
+      "sha256": "b8224a4e6a1c441d8f03450d61b332a150a19a18cc78cbb6424dcf86d4530c0a"
+    }
+  }
+}

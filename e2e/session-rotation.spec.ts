@@ -10,7 +10,7 @@ import { join } from 'node:path'
 
 import type { Page } from 'playwright'
 
-import { clearComposer, lastDispatch, mention, newTask, pickMode, send, SKIP, stopViaComposer, useEnv } from './support/orkest.ts'
+import { openMemberProcess, clearComposer, lastDispatch, mention, newTask, pickMode, send, SKIP, stopViaComposer, useEnv } from './support/orkest.ts'
 import { callRemote, createTaskDirect } from './support/remote.ts'
 import { backToTasks, openDiagnostics, openRuntime, openTab } from './support/runtime.ts'
 
@@ -136,8 +136,7 @@ test('J5 / AC-013：占用超阈值时成员卡与进程行出现「会话较长
   assert.equal(opened?.resume, undefined, '新会话是新建的，不是续接')
   assert.ok((opened?.prompt ?? '').includes(`SUMMARY-${session}`), '摘要真的进了新会话的提示词')
 
-  await next.locator('[data-context-given] summary').click()
-  const given = next.locator('[data-context-given] [data-given-role="session_summary"]')
+  const given = (await openMemberProcess(next)).locator('[data-context-given] [data-given-role="session_summary"]')
   await given.waitFor({ timeout: 5_000 })
   assert.match(await given.innerText(), /交接摘要|的回答/)
 

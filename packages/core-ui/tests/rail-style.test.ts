@@ -41,11 +41,14 @@ test('接线：Rail 渲染样式表；按钮内联样式不写颜色 / 底色 / 
   const inline = /const buttonStyle[^=]*= \{([\s\S]*?)\n\}/u.exec(rail)?.[1]
   assert.ok(inline !== undefined, '找不到 buttonStyle')
   assert.doesNotMatch(inline, /\b(color|background|cursor):/u)
-  assert.match(inline, /borderRadius: 10/u)
-  assert.equal((rail.match(/style=\{buttonStyle\}/gu) ?? []).length, 2, '固定项与插件区入口都用同一份版式')
+  assert.match(inline, /borderRadius: 8/u)
+  assert.equal((rail.match(/style=\{buttonStyle\}/gu) ?? []).length, 3, '固定项、插件区和设置入口共用版式')
   assert.doesNotMatch(rail, /--dsw-alias-bg-hover\b/u)
 })
 
-test('BUG-20261025004：底部设置容器居中（dsh 竖栏形态设置行固定 36px 宽，不居中就偏左）', () => {
-  assert.match(rail, /<div data-rail-settings="" style=\{\{ display: 'flex', justifyContent: 'center' \}\}>\{renderSlot\('sidebar\.settings', \{ wide: false \}\)\}<\/div>/u)
+test('BUG-20261025004：设置图文和宿主设置按钮在同一网格内居中，点击由真实按钮响应', () => {
+  assert.match(rail, /<div data-rail-settings="">\s*\{renderSlot\('sidebar\.settings', \{ wide: false \}\)\}\s*<span data-settings-face=/u)
+  assert.match(ruleOf('[data-rail-settings]'), /display: grid; place-items: center/u)
+  assert.match(ruleOf('[data-rail-settings] [data-settings-face]'), /grid-area: 1 \/ 1; pointer-events: none/u)
+  assert.match(ruleOf('[data-rail-settings] button[aria-haspopup]'), /grid-area: 1 \/ 1; width: 100%; height: 100%/u)
 })

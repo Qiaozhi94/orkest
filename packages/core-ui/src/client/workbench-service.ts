@@ -18,15 +18,25 @@ import type { OrkestWorkbench, OrkestWorkbenchCurrent, OrkestWorkbenchOpenResult
 import type { RoomView } from '@qiaozhi/orkest-core-service/types'
 
 import type { Selection } from './data/store-types.ts'
+import { matchesProjectScope, navigationState } from './navigation-state.ts'
+import type { FocusRequestNotice, FocusRequestTarget } from './navigation-state.ts'
 import { ORKEST_PANEL_KEY } from './panel-key.ts'
 import type { SurfaceState } from './surface-state.ts'
 import type { ThreadsTarget, ThreadsViewing, ValueCell } from './threads-nav.ts'
+import { taskAttention } from './views/open-task.ts'
 import { composerLockOf } from './views/task/lifecycle-model.ts'
 
 /** 只用到的 Core 连接面：读 Room 视图、在工作台 store 上选中。 */
 interface SessionLike {
-  readonly api: { roomView(roomId: string): Promise<RoomView> }
-  readonly store: { select(selection: Selection): void }
+  readonly api: {
+    roomView(roomId: string): Promise<RoomView>
+    actionInbox?: () => Promise<readonly {
+      readonly roomId?: string
+      readonly approvals?: readonly { readonly executionId?: string; readonly requestId: string }[]
+      readonly inputs?: readonly { readonly executionId?: string; readonly requestId: string }[]
+    }[]>
+  }
+  readonly store: { select(selection: Selection): void; getState?: () => { readonly taskList: { readonly status: string; readonly value?: readonly { readonly taskId: string; readonly projectId?: string; readonly projectTitle?: string; readonly roomId?: string; readonly needsAttention?: boolean; readonly attentionDispatchId?: string }[] }; readonly selection?: Selection } }
 }
 
 export interface WorkbenchServiceDeps {
@@ -116,7 +126,7 @@ export function createWorkbenchService(deps: WorkbenchServiceDeps): WorkbenchSer
       console.warn('[orkest] 打开目标时读取会话失败，未导航', error)
       return 'not_found'
     }
-    const found = locate(view, target)
+    let found = locate(view, target)
     if (found === false || view.room === null) return 'not_found'
     const result: OrkestWorkbenchOpenResult = composerLockOf(view) === undefined ? 'opened' : 'readonly'
     // 读取期间用户又点了别的（更新的 open 已发起）：落点归它，这次不导航。
@@ -126,13 +136,96 @@ export function createWorkbenchService(deps: WorkbenchServiceDeps): WorkbenchSer
     if (live === undefined) return 'not_found'
     const roomId = view.room.room_id
     const taskId = view.room.task_id
+    // F056 T017 / T031 / F056-CODE-013 / F056-CODE-017：请求级定位核对——按 roomId + kind + executionId + requestId 精确匹配；
+    // await 后复核世代与当前连接；已处理或旧派工通知清零焦点并给出明确提示，绝不错选其他待答请求。
+    let resolvedFocusTarget: FocusRequestTarget | undefined
+    let resolvedFocusNotice: FocusRequestNotice | undefined
+    if (target.requestId !== undefined) {
+      let stillPending = false
+      const inboxFn = live.api.actionInbox ?? session.api.actionInbox
+      if (typeof inboxFn === 'function') {
+        try {
+          const inbox = await inboxFn()
+          const matchItem = (item: { readonly executionId?: string; readonly requestId: string }): boolean =>
+            item.requestId === target.requestId
+            && (target.executionId === undefined || item.executionId === undefined || item.executionId === target.executionId)
+          stillPending = inbox.some(e => {
+            if (e.roomId !== undefined && e.roomId !== roomId) return false
+            const checkApprovals = target.requestKind === undefined || target.requestKind === 'approval'
+            const checkInputs = target.requestKind === undefined || target.requestKind === 'input'
+            return (checkApprovals && (e.approvals ?? []).some(matchItem))
+              || (checkInputs && (e.inputs ?? []).some(matchItem))
+          })
+        } catch { stillPending = false }
+      }
+      if (mine !== generation) return result
+      if (deps.connection.get() === undefined) return 'not_found'
+      if (stillPending) {
+        resolvedFocusTarget = {
+          roomId,
+          requestId: target.requestId,
+          ...(target.executionId === undefined ? {} : { executionId: target.executionId }),
+          ...(target.requestKind === undefined ? {} : { kind: target.requestKind }),
+        }
+      } else {
+        resolvedFocusNotice = { roomId, kind: 'settled', text: '该请求已处理或已失效，未自动选中其他待答请求。' }
+      }
+    } else if (target.ref?.kind === 'dispatch') {
+      resolvedFocusNotice = { roomId, kind: 'legacy_dispatch', text: '旧版派工通知未包含请求标识，仅定位到对应派工，不会自动选中待答请求。' }
+    }
+    const liveAfter = deps.connection.get()
+    if (liveAfter === undefined || mine !== generation) return mine !== generation ? result : 'not_found'
+    if (target.focusTaskAttention && target.ref === undefined && target.requestId === undefined && taskId !== undefined) {
+      const list = liveAfter.store.getState?.().taskList
+      const row = list?.status === 'ready' && list.value?.find(r => r.taskId === taskId && r.roomId === roomId)
+      if (!row) return 'not_found'
+      const { focusDispatchId } = taskAttention(row)
+      if (focusDispatchId && view.dispatches.some(d => d.dispatch_id === focusDispatchId)) found = { focusDispatchId }
+    }
+    navigationState.setFocusTarget(resolvedFocusTarget, resolvedFocusNotice)
+    // 跨项目范围打开目标（任务内会话与直属项目的独立会话均建立临时访问上下文并压入返回栈，不替换原全局项目范围）。
+    const nav = navigationState.get()
+    if (nav.scope !== 'all') {
+      const storeState = liveAfter.store.getState?.()
+      const taskRow = taskId !== undefined && storeState?.taskList.status === 'ready' ? storeState.taskList.value?.find(t => t.taskId === taskId) : undefined
+      const targetProjectId = taskRow !== undefined ? taskRow.projectId : view.room.project_id
+      const targetProjectTitle = taskRow?.projectTitle
+        ?? (targetProjectId === undefined ? '未归属' : '其他项目')
+      const resolvedOwner = taskId === undefined || taskRow !== undefined || view.room.project_id !== undefined
+      if (resolvedOwner && !matchesProjectScope(targetProjectId, nav.scope)) {
+        const curSurface = deps.surface.get()
+        const curViewing = curSurface === 'threads' ? deps.threadsViewing.get() : deps.tasksViewing.get()
+        const taskCtx = curSurface === 'tasks' ? nav.taskContext : undefined
+        const wasNewEntry = taskCtx !== undefined ? taskCtx.newTask : curViewing === undefined
+        const returnTaskId = taskCtx?.taskId ?? curViewing?.taskId ?? storeState?.selection?.taskId
+        const returnRoomId = taskCtx?.roomId ?? curViewing?.roomId ?? storeState?.selection?.roomId
+        navigationState.pushReturn(
+          {
+            surface: curSurface,
+            scope: nav.scope,
+            wasNewEntry,
+            ...(returnTaskId === undefined ? {} : { taskId: returnTaskId }),
+            ...(returnRoomId === undefined ? {} : { roomId: returnRoomId }),
+            ...(taskCtx?.tab === undefined ? {} : { tab: taskCtx.tab }),
+            ...(taskCtx?.archived === undefined ? {} : { archived: taskCtx.archived }),
+            ...(taskCtx?.scrollTop === undefined ? {} : { scrollTop: taskCtx.scrollTop }),
+          },
+          {
+            ...(targetProjectId === undefined ? {} : { projectId: targetProjectId }),
+            projectTitle: targetProjectTitle,
+            targetRoomId: roomId,
+            ...(target.requestId === undefined ? {} : { targetRequestId: target.requestId }),
+          },
+        )
+      }
+    }
     deps.selectPanel(ORKEST_PANEL_KEY)
     if (taskId === undefined) {
       deps.threadsPending.set({ roomId, ...found })
       deps.surface.set('threads')
     } else {
       deps.surface.set('tasks')
-      live.store.select({ taskId, roomId, ...found, openRoom: true })
+      liveAfter.store.select({ taskId, roomId, ...found, openRoom: true })
     }
     return result
   }

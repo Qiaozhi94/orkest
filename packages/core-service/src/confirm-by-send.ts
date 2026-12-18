@@ -33,6 +33,7 @@ export async function confirmBySend(deps: CoreDeps & Pick<TierGateDeps, 'executo
   if (input.mentions.length !== 1) return reject('invalid_input', '按推荐发送须恰好 @ 一位成员；删掉或多 @ 了成员就按普通消息发')
   const d = deps.store.get('dispatches', id)
   if (d === undefined) return reject('dispatch_not_found', `派工不存在：${id}`)
+  if (d.room_id !== input.roomId) return reject('invalid_input', '推荐不属于当前会话')
   const closed = scopeWritable(deps.store, d.room_id) // F011：作用域闸
   if (closed !== undefined) return closed
   const mention = input.mentions[0]!

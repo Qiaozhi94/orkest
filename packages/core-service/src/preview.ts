@@ -5,10 +5,12 @@
  * 预览时还不知道交付会不会换新会话——续派类模式按「续用该成员上一次交付的会话」估算，验证 / 并行调研按新会话；
  * 所以预览只保证来源与缺项和交付一致，rendered / in_session 以交付为准。
  */
-import { pendingRotationOf, BEHAVIOR_PROFILE, classifyContextManual, comboDefOfVersion, currentGoalRevision, defaultMemberIdOf, goalAt, isFreshMode, mapLegacyMode, previousDeliveredDispatchOf } from '@qiaozhi/orkest-core-domain'
+import { pendingRotationOf, BEHAVIOR_PROFILE, classifyContextManual, comboDefOfVersion, currentGoalRevision, defaultMemberIdOf, goalAt, isFreshMode, mapLegacyMode, pickComboDirect, previousDeliveredDispatchOf } from '@qiaozhi/orkest-core-domain'
 import type {
   Assembly, ContextRef, ContextRole, Dispatch, MissingSource, SourceKey, WorkMode,
 } from '@qiaozhi/orkest-core-domain'
+
+import { comboStateFor } from './behavior-source.ts'
 
 import { prepareContext, sourceTextOf, taskMaterialOf } from './delivery-context.ts'
 import { expectedPathOf, resolveScopeWorkspace } from './scratch-workspace.ts'
@@ -39,6 +41,8 @@ export interface PreviewInput {
    * 预览也不再带「随派工的 Finding」一组。
    */
   readonly dropFindingBrief?: boolean
+  /** F056-CODE-009：用户显式选择的行为组合实例归属（已有实例 id 或 `'new'`），预览与派工按同一归属装配。 */
+  readonly comboInstanceId?: string
 }
 
 export interface PreviewItem extends ContextRef {
@@ -110,6 +114,12 @@ export async function previewContext(deps: DispatchDeps, raw: PreviewInput): Pro
   const rec = linkedRecommendationOf(deps, room.room_id, input.recommendationId)
   // 关联推荐：目标按确认时的判定（回到原作者、新编号成员），不按 @ 的组合映射到缺省成员——「上次结果」等按成员取的来源才与交付一致。
   const target = rec === undefined ? member : recommendedTargetOf(deps, rec, input.target, input.mode) ?? member
+  const directCombo = rec === undefined && input.comboInstanceId !== undefined
+    ? (() => {
+      const pick = pickComboDirect(comboStateFor(deps, room), { dispatchId: PREVIEW_ID, behavior: input.mode, targetParticipantId: target, comboInstanceId: input.comboInstanceId })
+      return pick.kind === 'assign' ? pick.assignment : undefined
+    })()
+    : undefined
   const draft: Dispatch = {
     dispatch_id: PREVIEW_ID, room_id: room.room_id, ...(room.task_id === undefined ? {} : { task_id: room.task_id }), origin: 'user',
     target_participant_id: fresh ? PREVIEW_ID : target, combo_snapshot: {}, instruction: '', context_sources: [], adoption: 'pending',
@@ -120,7 +130,7 @@ export async function previewContext(deps: DispatchDeps, raw: PreviewInput): Pro
     // F016 R2 新增（预览与交付同口径）：关联推荐的父派工 / 对象与确认时会定的实例归属——交付按它们装配 fail 边的检视意见、
     // 节点追加的来源（验证实现的 plan、执行的 command_plan）；预览不带就漏掉这些来源。
     ...recommendedSubjectOf(rec),
-    ...(rec === undefined ? {} : confirmComboOf(deps, rec, input.mode, target)),
+    ...(rec !== undefined ? confirmComboOf(deps, rec, input.mode, target) : (directCombo ?? {})),
     // F016 R2 新增（#35）：推荐记录上的 Finding 摘要随确认发出——预览与交付装配同口径（固定角色，范围里去不掉）。以预览这一刻的记录为准；
     // 草稿上移除了只读条（发送会带 dropFindingBrief、确认时清空）则不带（F016-CODE-083）。
     ...(rec?.finding_brief === undefined || input.dropFindingBrief === true ? {} : { finding_brief: rec.finding_brief }),

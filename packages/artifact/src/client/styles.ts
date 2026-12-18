@@ -6,17 +6,17 @@
  */
 import type { CSSProperties } from 'react'
 
-import { UI_FONT_MONO, UI_RADIUS, UI_TOKENS } from '@qiaozhi/orkest-contracts/ui-tokens'
+import { UI_FONT_MONO, UI_TOKENS } from '@qiaozhi/orkest-contracts/ui-tokens'
 
 export const T = UI_TOKENS
 
 const MONO = UI_FONT_MONO
 
 export const S = {
-  root: { display: 'grid', gap: 18 },
-  part: { display: 'grid', gap: 10 },
+  root: { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 22 },
+  part: { display: 'grid', rowGap: 10, minWidth: 0 },
   partHead: { display: 'grid', gap: 2 },
-  partTitle: { display: 'flex', alignItems: 'baseline', gap: 6, margin: 0, fontSize: 14 },
+  partTitle: { display: 'flex', alignItems: 'baseline', gap: 6, margin: 0, fontSize: 15, fontWeight: 600, lineHeight: '26px' },
   partCount: { color: T.tertiary, fontSize: 12, fontWeight: 400 },
   note: { margin: 0, color: T.tertiary, fontSize: 12 },
   stateBox: { display: 'grid', gap: 10, margin: 0 },
@@ -27,7 +27,7 @@ export const S = {
   skRow: { display: 'grid', gridTemplateColumns: '8px 1fr', gap: '6px 8px', alignItems: 'center' },
   skDot: { width: 8, height: 8, borderRadius: '50%', background: T.skeleton },
   skBar: { display: 'block', height: 12, borderRadius: 6, background: T.skeleton },
-  card: { display: 'grid', gap: 6, padding: '10px 12px', border: `1px solid ${T.border}`, borderRadius: UI_RADIUS.lg, background: T.layer1 },
+  card: { display: 'grid', gap: 12, padding: 'var(--asset-padding, 18px)', border: `1px solid var(--ork-rule, ${T.border})`, borderRadius: 10, background: T.bg },
   cardFocused: { borderColor: T.business, boxShadow: `0 0 0 1px ${T.business}` },
   cardHead: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 10px' },
   cardTitle: { display: 'grid', gap: 1, minWidth: 0 },
@@ -63,19 +63,13 @@ export const S = {
   restoreHead: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: 8 },
   restoreWarn: { margin: 0, padding: '4px 8px', borderRadius: 6, background: T.warnBg, color: T.warnLabel, fontSize: 12 },
   actions: { display: 'flex', flexWrap: 'wrap', gap: 6 },
-  revRow: { display: 'grid', gap: 6, borderTop: `1px solid ${T.border}`, paddingTop: 6 },
-  revRowFocused: { padding: '6px 8px', border: `1px solid ${T.business}`, borderRadius: 8 },
-  revMain: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: 4, padding: '2px 0', border: 0, background: 'transparent', color: T.secondary, font: 'inherit', fontSize: 12, textAlign: 'left', cursor: 'pointer' },
-  revCurrent: { marginLeft: 4, padding: '0 6px', borderRadius: 4, background: T.businessBg, color: T.link, fontSize: 11, fontStyle: 'normal' },
   revBad: { marginLeft: 4, color: T.error, fontSize: 11, fontStyle: 'normal' },
-  revBody: { display: 'grid', gap: 8, padding: '0 0 4px' },
-  receipt: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '4px 14px', margin: 0, padding: '8px 10px', border: `1px solid ${T.border}`, borderRadius: 8, fontSize: 12 },
+  receipt: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 220px), 1fr))', gap: '4px 14px', margin: 0, padding: '8px 10px', border: `1px solid ${T.border}`, borderRadius: 8, fontSize: 12 },
   receiptRow: { display: 'grid', gridTemplateColumns: '64px 1fr', gap: 6, minWidth: 0 },
   receiptDt: { color: T.tertiary },
   receiptDd: { minWidth: 0, margin: 0, overflowWrap: 'anywhere' },
   receiptCode: { fontFamily: MONO, fontSize: 11 },
   content: { overflow: 'auto', maxHeight: 320, padding: '8px 10px', border: `1px solid ${T.border}`, borderRadius: 8, fontSize: 13 },
-  code: { margin: 0, font: `12px/1.6 ${MONO}`, whiteSpace: 'pre-wrap' },
   unreadable: { margin: 0, padding: '6px 8px', borderRadius: 6, background: T.dangerBg, color: T.error, fontSize: 12 },
   rejected: { margin: 0, padding: '4px 8px', borderRadius: 6, background: T.warnBg, color: T.warnLabel, fontSize: 12 },
   toast: { margin: 0, padding: '4px 8px', borderRadius: 6, background: T.layer2, color: T.secondary, fontSize: 12 },

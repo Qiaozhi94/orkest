@@ -7,6 +7,8 @@
 import { COMBO_PICK_DIVERGENT_TEXT } from '@qiaozhi/orkest-core-domain'
 import { MODES } from '../dispatch-model.ts'
 import type { WorkMode } from '../dispatch-model.ts'
+import { getComboMemoryScope, readRemembered, rememberKeyOf, setComboMemoryScope, writeRemembered } from './task/new-task-model.ts'
+import type { ComboMemoryScope } from './task/new-task-model.ts'
 
 const modeKey = (roomId: string): string => `orkest.room.behavior.${roomId}`
 
@@ -101,4 +103,34 @@ export function linkExtrasOf(s: { readonly pickedInstance: string | undefined; r
     ...(s.pickedInstance === undefined ? {} : { comboInstanceId: s.pickedInstance }),
     ...(briefDroppedOf(s.briefDroppedFor, s.recommendationId) ? { dropFindingBrief: true as const } : {}),
   }
+}
+
+const localStorageSafe = (): Storage | undefined => { try { return globalThis.localStorage } catch { return undefined } }
+
+/** F056-CODE-027：在已有任务/会话中记住共享手选组合（按用户/环境维度隔离，不与新建入口串用）。 */
+export function rememberExistingWorkCombo(
+  comboRef: string | undefined,
+  scope: ComboMemoryScope | undefined = getComboMemoryScope(),
+  storage: Pick<Storage, 'setItem'> | undefined = localStorageSafe(),
+): void {
+  if (comboRef === undefined || comboRef.length === 0) return
+  writeRemembered(storage, comboRef, rememberKeyOf('existing', scope))
+}
+
+/** F056-CODE-027：解析已有任务/会话的共享记忆默认收件人（显式指定优先，历史推导的主理人仅兜底）。 */
+export function rememberedExistingTargetOf<T extends { readonly comboRef?: string; readonly disabledReason?: string }>(
+  targets: readonly T[],
+  scope: ComboMemoryScope | undefined = getComboMemoryScope(),
+  storage: Pick<Storage, 'getItem'> | undefined = localStorageSafe(),
+): T | undefined {
+  const ref = readRemembered(storage, rememberKeyOf('existing', scope))
+  if (ref === undefined) return undefined
+  return targets.find(t => t.comboRef === ref && t.disabledReason === undefined)
+}
+
+/** 从 CoreFacts 同步当前用户/环境记忆作用域（供已有会话与新建入口共用同一隔离维度）。 */
+export function syncComboScopeFromFacts(facts: { readonly profileDir?: string; readonly dataRoot?: string; readonly workspace?: string }): ComboMemoryScope {
+  const scope: ComboMemoryScope = { profileDir: facts.profileDir, dataRoot: facts.dataRoot, workspace: facts.workspace }
+  setComboMemoryScope(scope)
+  return scope
 }

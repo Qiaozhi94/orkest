@@ -71,6 +71,26 @@ test('F044：实时活动只计入最近观测为 running 的已交付派工', a
   } finally { await x.h.f.close() }
 })
 
+test('项目交付按引用去重，保留同名文件，排除其他任务、会话与能力', async () => {
+  const x = await lifecycleHarness()
+  try {
+    const { store } = x.h.f
+    const dispatch = await delivered(x.h, 'files', 'implement', [CODEX.comboRef])
+    const file = {
+      task_id: x.h.task.task_id, room_id: x.h.room.room_id, dispatch_id: dispatch.dispatch_id,
+      kind: 'file', title: 'result.md', owner_capability: 'artifact', created_at: dispatch.created_at,
+    }
+    for (const [id, target] of [['latest', 'a@2'], ['old', 'a@1'], ['other', 'b@1']] as const) {
+      await store.put('outputs', { ...file, id, target_ref: 'artifact:' + target })
+    }
+    await store.put('outputs', { ...file, id: 'foreign', target_ref: 'artifact:a@3', task_id: 'foreign' })
+    await store.put('outputs', { ...file, id: 'misplaced', target_ref: 'artifact:a@4', room_id: 'other' })
+    await store.put('outputs', { ...file, id: 'external', target_ref: 'external:a@1', owner_capability: 'external' })
+    const row = roomListOf(store).find(r => r.roomId === file.room_id)
+    assert.deepEqual(row?.recentOutputs?.map(o => [o.id, o.revision]), [['latest', 2], ['other', 1]])
+  } finally { await x.h.f.close() }
+})
+
 test('roomView 扩展：本 Room 的事件 + 现属任务的任务级事件（不含别的会话的）；任务生命周期摘要；同任务会话按创建排；正在处理的动作', async () => {
   const x = await lifecycleHarness()
   try {

@@ -86,6 +86,8 @@ const REGISTRY: Readonly<Record<string, Entry>> = {
   'core-domain/src/goal-revision.ts:g.task_id === taskId': { cls: 'R', why: '目标版本表（必填任务）' },
   'core-service/src/projection.ts:goals.find(g => g.task_id === taskId': { cls: 'R', why: '目标版本表（必填任务）' },
   'core-service/src/room-list.ts:{ taskId: task.task_id, taskTitle': { cls: 'T', why: 'Task 自身 id（列表行）' },
+  'core-service/src/room-list.ts:index.get(roomId) !== output.task_id': { cls: 'R', why: '交付引用必填任务，须与当前会话有效任务一致' },
+  'core-service/src/room-list.ts:JSON.stringify([output.task_id, match[1]])': { cls: 'R', why: '已核对归属的交付引用按任务隔离修订' },
   'core-service/src/room-list.ts:e.task_id === taskId': { cls: 'R', why: '生命周期事件的任务级事件（taskId 已按有效任务解析）' },
   'core-service/src/room-list.ts:[t.task_id, t]': { cls: 'T', why: '按 id 索引 Task' },
   'core-service/src/projection.ts:[t.task_id, t]': { cls: 'T', why: '按 id 索引 Task（F020 提醒视图按派生好的有效任务查标题）' },

@@ -35,6 +35,7 @@ test('J4：policy、贡献点；卸载 orkest-evidence 重启 → 缺失态与�
   await createClaim(page, task.task_id, '锁定时通知用户')
 
   await t.test('「执行」对白名单外执行器置灰；直接派 → 交付点 policy_denied（AC-008）', async () => {
+    await page.click('[data-tab="room"]')
     const opt = await executeOption(page)
     assert.deepEqual([opt.disabled, opt.title], [true, '该执行器的命令结果暂不能取证'])
     const id = await sendVia(page, room.room_id, { body: '跑命令', comboRef: FULL, mode: 'execute' }).catch((e: unknown) => String(e))
@@ -67,6 +68,7 @@ test('J4：policy、贡献点；卸载 orkest-evidence 重启 → 缺失态与�
     await summary.waitFor({ timeout: 10_000 })
     await page.getByText('能力当前不可用').first().waitFor({ timeout: 10_000 })
     assert.equal(await page.locator('[data-task-action="evidence.open"]').count(), 0)
+    await page.click('[data-tab="room"]')
     const opt = await executeOption(page)
     assert.deepEqual([opt.disabled, opt.title], [true, '需要 Evidence 插件'])
   })

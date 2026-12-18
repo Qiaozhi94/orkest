@@ -10,7 +10,7 @@ import { KNOWN_PLUGIN_CAPABILITIES } from '@qiaozhi/orkest-contracts'
 import type { KnownPluginCapability, PluginCapabilityAvailability } from '@qiaozhi/orkest-contracts'
 import { applyPageRules } from '@qiaozhi/orkest-core-domain'
 import type { PageFacts } from '@qiaozhi/orkest-core-domain'
-import type { TaskActionView, TaskViewFocus, TaskViewNavigation, TaskViewOwnerProps } from '@qiaozhi/orkest-contracts/client'
+import type { OrkestWorkbenchTarget, TaskActionView, TaskViewFocus, TaskViewNavigation, TaskViewOwnerProps } from '@qiaozhi/orkest-contracts/client'
 
 export type PluginTab = 'acceptance' | 'resources'
 
@@ -129,8 +129,11 @@ export function actionOpenOf(action: TaskActionView): { readonly tab: string; re
 /** F016-CODE-027：轨迹副栏的定位——派工、哪次执行、要回看的工具调用。 */
 export interface TrajectoryFocus {
   readonly dispatchId: string
+  readonly roomId?: string
   readonly executionId?: string
   readonly callId?: string
+  readonly inspectDispatch?: boolean
+  readonly returnFocus?: TaskViewFocus
 }
 
 /**
@@ -173,12 +176,44 @@ export type NavigationPlan =
   | { readonly tab: string; readonly focus?: PluginFocus }
 
 /**
+ * F056-CODE-031：仅当导航明确请求查看派工上下文、某次执行或工具调用时才进入检视/展开过程栏；
+ * 从验收页带入发现材料回到会话编辑与发送时优先保留可编辑会话，绝不在窄窗自动弹出过程抽屉遮挡发送按钮。
+ */
+export function shouldOpenInspectOnRoomNav(trajectory: TrajectoryFocus): boolean {
+  return trajectory.inspectDispatch === true || trajectory.executionId !== undefined || trajectory.callId !== undefined
+}
+
+/** 新宿主重新核对请求身份，旧宿主与派工级链接沿用原导航。 */
+export function openTaskViewRequest(
+  to: TaskViewNavigation,
+  selectedRoomId: string | undefined,
+  open: ((target: OrkestWorkbenchTarget) => void) | undefined,
+): boolean {
+  if (to.kind !== 'room' || !to.request || selectedRoomId === undefined || open === undefined) return false
+  open({
+    roomId: to.roomId ?? selectedRoomId, requestKind: to.request.kind,
+    executionId: to.request.executionId, requestId: to.request.requestId,
+  })
+  return true
+}
+
+/**
  * F016-CODE-027：插件视图的导航请求 → 工作面动作。`room` 切到会话页签并聚焦派工（时间线滚到派工行、轨迹副栏打开那次执行并写明调用）；
  * `view` 与任务头动作同一机制（未知 viewKey 不导航）。
  */
 export function navigationOf(to: TaskViewNavigation): NavigationPlan | undefined {
   if (to.kind === 'room') {
-    return { tab: 'room', trajectory: { dispatchId: to.dispatchId, ...(to.executionId === undefined ? {} : { executionId: to.executionId }), ...(to.callId === undefined ? {} : { callId: to.callId }) } }
+    return {
+      tab: 'room',
+      trajectory: {
+        dispatchId: to.dispatchId,
+        ...(to.roomId === undefined ? {} : { roomId: to.roomId }),
+        ...(to.executionId === undefined ? {} : { executionId: to.executionId }),
+        ...(to.callId === undefined ? {} : { callId: to.callId }),
+        ...(to.inspectDispatch === true ? { inspectDispatch: true } : {}),
+        ...(to.returnFocus === undefined ? {} : { returnFocus: to.returnFocus }),
+      },
+    }
   }
   const cap = KNOWN_PLUGIN_CAPABILITIES.find(c => c.viewKey === to.viewKey)
   if (cap === undefined) return undefined

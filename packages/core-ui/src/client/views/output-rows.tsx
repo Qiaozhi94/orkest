@@ -1,7 +1,7 @@
 /**
  * F015 T015 — Room 派工结果下方的产出行（spec FR-008 / UX-004；基线 §B18 `VS-36`）。
- * 文案固定「产出：<标题> · <kind> · r<rev>」；「打开」切到资源 tab 并带 focus。能力不可用时行仍在、附「能力当前不可用」，
- * 点「打开」只在行内说明、不跳转（Core 记录照样可读，ADR-0010 决策 4）。
+ * 任务会话按 v2.0 在正文后列出文件和版本，类型在标题与辅助名称中。未安装时禁用并显示原因。
+ * 独立会话保留产出行和原有的打开说明。
  * @module @qiaozhi/orkest-core-ui/client/views/output-rows
  */
 import { createContext, useContext, useState } from 'react'
@@ -10,6 +10,8 @@ import type { PluginCapabilityState } from '@qiaozhi/orkest-contracts'
 import type { TaskViewFocus } from '@qiaozhi/orkest-contracts/client'
 import type { RoomView } from '@qiaozhi/orkest-core-service/types'
 
+import { WorkbenchIcon } from './workbench-icon.tsx'
+import { RoomProcess } from './task/room-style.tsx'
 import { outputRowsOf } from './output-row-model.ts'
 import { muted, T } from './styles.ts'
 
@@ -23,11 +25,27 @@ export interface ArtifactAccess {
 export const ArtifactAccessContext = createContext<ArtifactAccess>({ state: 'absent', reason: '当前未安装', open: () => {} })
 
 export function OutputRows({ view, dispatchId }: { view: RoomView | undefined; dispatchId: string }) {
+  const taskRoom = useContext(RoomProcess) !== undefined
   const access = useContext(ArtifactAccessContext)
   const [note, setNote] = useState<string | undefined>()
   if (view === undefined) return null
   const rows = outputRowsOf(view, dispatchId, access.state)
   if (rows.length === 0) return null
+  if (taskRoom) return <div data-output-rows={dispatchId} className="line wrap asset-links">
+    {rows.map(r => {
+      const open = r.open
+      const label = r.title + (r.rev === undefined ? '' : ` · v${r.rev}`)
+      const reason = open.kind === 'unavailable' ? `${open.text} · Artifact ${access.reason}` : undefined
+      return <span key={r.id} data-output-row={r.id} data-output-state={open.kind}>
+        <button type="button" className="plain filelink" data-output-open="" disabled={open.kind === 'unavailable'}
+          title={reason ?? `${r.title} · ${r.kind}`} aria-label={`打开 ${label} · ${r.kind}`}
+          onClick={() => { if (open.kind === 'focus') access.open(open.focus) }}>
+          <WorkbenchIcon name="file" size={14} />{label}
+        </button>
+        {reason && <small data-output-note="" role="note">{reason}</small>}
+      </span>
+    })}
+  </div>
   return (
     <div data-output-rows={dispatchId} style={{ display: 'flex', flexDirection: 'column', gap: 4, marginLeft: 36, maxWidth: 724 }}>
       {rows.map(r => (

@@ -39,7 +39,7 @@ async function proposeAndConfirm(h: H, opts: { amendLater?: boolean; drop?: bool
 }
 
 test('确认：brief 渲染为独立段、不进指令正文；装配引用不算必需', async () => {
-  const h = await dispatchHarness({ f005: { facts: () => DEFAULT_FACTS } })
+  const h = await dispatchHarness({ verifyFindingBrief: (_, b) => b.text === brief.text, f005: { facts: () => DEFAULT_FACTS } })
   try {
     const d = await proposeAndConfirm(h, {})
     assert.equal(d.state, 'submitted', d.failure_code)
@@ -51,7 +51,7 @@ test('确认：brief 渲染为独立段、不进指令正文；装配引用不�
 })
 
 test('补附晚于草稿填入：确认时以记录上的 brief 为准，照样发出', async () => {
-  const h = await dispatchHarness({ f005: { facts: () => DEFAULT_FACTS } })
+  const h = await dispatchHarness({ verifyFindingBrief: (_, b) => b.text === brief.text, f005: { facts: () => DEFAULT_FACTS } })
   try {
     const d = await proposeAndConfirm(h, { amendLater: true })
     assert.match(promptOf(h, d.dispatch_id), /fnd_1 \[阻断\]/u)
@@ -59,7 +59,7 @@ test('补附晚于草稿填入：确认时以记录上的 brief 为准，照样�
 })
 
 test('确认时整条移除：清空 brief、不带 Finding、能力读视图没有 findingIds；移除先入确认 intent', async () => {
-  const h = await dispatchHarness({ f005: { facts: () => DEFAULT_FACTS } })
+  const h = await dispatchHarness({ verifyFindingBrief: (_, b) => b.text === brief.text, f005: { facts: () => DEFAULT_FACTS } })
   try {
     const d = await proposeAndConfirm(h, { drop: true })
     assert.equal(d.finding_brief, undefined)

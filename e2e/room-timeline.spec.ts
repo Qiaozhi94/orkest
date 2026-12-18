@@ -1,6 +1,6 @@
 /**
  * T024 — 主栏 Room 时间线（spec UX-005 / AC-010 / AC-013；基线稿 VS-12 / VS-13 / VS-14 / VS-35）：
- * `pending_start` 三节点、成员消息的 v2 呈现（CLI 徽章头像、名字 = 模型组合、灰字 = 状态 + 耗时、tint 气泡、用户靠右、
+ * `pending_start` 三节点、成员消息的 v2 呈现（CLI 徽章头像、名字 = 模型组合、灰字 = 状态 + 耗时、左侧色条、用户靠右、
  * 工具事件默认折叠）、多节长回答完整可读、正本不可达显示 typed unavailable、`interrupted` 与悬挂引用状态。
  */
 import { test } from 'node:test'
@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 import { readdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 
-import { lastDispatch, newTask, send, SKIP, stopViaComposer, useEnv } from './support/orkest.ts'
+import { openMemberProcess, lastDispatch, newTask, pickMode, send, SKIP, stopViaComposer, useEnv } from './support/orkest.ts'
 
 const env = useEnv()
 
@@ -50,7 +50,7 @@ test('pending_start：提交瞬间出现带倒计时与撤销的行，到点转�
   assert.match(await pending.innerText(), /正在指派给 full-model/)
   assert.ok(Number(await pending.locator('[data-countdown]').getAttribute('data-countdown')) >= 1)
   assert.equal(await pending.locator('[data-undo]').count(), 1)
-  await lastDispatch(page).locator('text=✓ 已指派').waitFor({ timeout: 10_000 })
+  await lastDispatch(page).locator('.nameplate[title*="✓ 已指派"]').waitFor({ timeout: 10_000 })
   assert.equal(await lastDispatch(page).locator('[data-pending-row]').count(), 0)
   await stopViaComposer(page)
   await page.close()
@@ -67,7 +67,7 @@ test('窗口内撤销：行变成「⊘ 已撤销 · 未产生执行记录」，
   await page.close()
 })
 
-test('v2 对话呈现：用户消息靠右；成员消息有 CLI 徽章、名字不带 adapter 前缀、灰字状态 + 耗时、tint 气泡、工具事件默认折叠', { skip: SKIP }, async () => {
+test('v2 对话呈现：用户消息靠右；成员消息有 CLI 徽章、名字不带 adapter 前缀、灰字状态 + 耗时、左侧色条、工具事件在过程栏展示', { skip: SKIP }, async () => {
   const page = await env.current.open()
   await newTask(page, '时间线：对话呈现')
   await send(page, '读一下 README', ['c:e2e-full'])
@@ -79,12 +79,15 @@ test('v2 对话呈现：用户消息靠右；成员消息有 CLI 徽章、名字
   assert.ok(userBox !== null && timelineBox !== null && userBox.x + userBox.width > timelineBox.x + timelineBox.width * 0.8, '用户消息靠右')
   assert.equal((await row.locator('[data-avatar]').innerText()).trim(), 'F')
   assert.equal(await row.locator('[data-member-name]').innerText(), 'full-model', '名字 = 模型组合，不带 adapter 前缀')
-  assert.match(await row.locator('[data-member-status]').innerText(), /^已完成 · \d+s$/)
+  assert.match(await row.locator('[data-member-status]').textContent() ?? '', /^已完成\d+s$/u)
+  assert.match(await row.locator('[data-member-status]').locator('[data-member-reply-elapsed]').innerText(), /^\d+s$/u)
   const bg = await row.locator('[data-bubble]').evaluate(el => getComputedStyle(el).backgroundColor)
-  assert.notEqual(bg, 'rgba(0, 0, 0, 0)', '成员消息包在 tint 气泡里')
-  const details = row.locator('[data-tool-events]')
+  assert.equal(bg, 'rgba(0, 0, 0, 0)', '成员正文使用工作面背景')
+  assert.equal(await row.locator('[data-bubble]').evaluate(el => getComputedStyle(el).borderLeftWidth), '3px')
+  assert.match(await row.locator('[data-member-reply-time]').innerText(), /\d+:\d+:\d+/u)
+  const details = (await openMemberProcess(row)).locator('[data-tool-events]')
   assert.equal(await details.getAttribute('data-tool-events'), '1')
-  assert.equal(await details.evaluate(el => (el as HTMLDetailsElement).open), false, '工具事件默认折叠')
+  assert.equal(await details.locator('li').count(), 1, '侧栏只列一次工具事件')
   assert.match(await row.locator('[data-answer-text]').innerText(), /收到：/)
   await page.close()
 })
@@ -121,11 +124,24 @@ test('BUG-20260929001：成员回答按 Markdown 排版（列表、强调、代�
 
 test('BUG-20261004001：宽表格不撑出主栏，在回答内横向滚动', { skip: SKIP }, async () => {
   const page = await env.current.open()
+  await page.setViewportSize({ width: 1920, height: 1080 })
   await newTask(page, '时间线：宽表格')
   await send(page, '[md-wide] 列一下进展', ['c:e2e-full'])
   const answer = lastDispatch(page).locator('[data-answer="complete"]')
   await answer.waitFor({ timeout: 20_000 })
   await answer.locator('text=MD-WIDE-END').waitFor({ timeout: 20_000 })
+  const widths = await answer.evaluate(el => {
+    const paragraph = el.querySelector('[data-answer-text] > div > p')!
+    return {
+      prose: paragraph.getBoundingClientRect().width,
+      limit: 72 * parseFloat(getComputedStyle(paragraph).fontSize),
+      table: el.querySelector('table')!.parentElement!.clientWidth,
+    }
+  })
+  assert.equal(widths.prose, widths.limit, '普通段落与设计稿一样限宽 72em')
+  assert.ok(widths.table > widths.prose, '表格可以使用段落以外的可用宽度')
+
+  await page.setViewportSize({ width: 1400, height: 900 })
   const m = await answer.evaluate(el => {
     const timeline = document.querySelector('[data-timeline]')!.getBoundingClientRect()
     const table = el.querySelector('table')!
@@ -178,7 +194,8 @@ test('BUG-20260927003 → F033 D-022：时间线上方没有在飞区；消息�
   assert.deepEqual(order, ['name', 'status'], '消息头：名字在前，状态在后')
   const status = header.locator('[data-member-status]')
   assert.equal(await status.locator('[data-member-spinner]').count(), 1, '执行中有转圈')
-  assert.match(await status.innerText(), /^执行中 · \d+s$/)
+  assert.match(await status.textContent() ?? '', /^执行中\d+s$/u)
+  assert.match(await status.locator('[data-member-reply-elapsed]').innerText(), /^\d+s$/u)
   await stopViaComposer(page)
   await lastDispatch(page).locator('[data-member-status]').filter({ hasNotText: '执行中' }).waitFor({ timeout: 20_000 })
   assert.equal(await lastDispatch(page).locator('[data-member-spinner]').count(), 0, '结束后不再转圈')
@@ -200,4 +217,60 @@ test('BUG-20261004008：成员被额度挡下——显示 CLI 原文（含重置
   await lastDispatch(page).locator('[data-answer="complete"]').waitFor({ timeout: 20_000 })
   assert.equal(await page.locator('[data-dispatch-row]').count(), 2, '续派的是同一位成员的新派工')
   await page.close()
+})
+
+test('F056-CODE-016 显式回复可取消、发送、重开并回跳，普通派工只显示回执', { skip: SKIP }, async () => {
+  const title = '引用定位 ' + Date.now()
+  const page = await env.current.open()
+  await newTask(page, title)
+  await pickMode(page, 'discuss')
+  await send(page, '第一条指令', ['c:e2e-full'])
+  const completed = page.locator('[data-answer="complete"]')
+  await completed.first().waitFor({ timeout: 20_000 })
+  const first = page.locator('[data-reply-execution]').first()
+  const firstId = await first.getAttribute('data-reply-execution')
+  const prompt = page.locator('.bubble[data-message]').first()
+  const promptId = await prompt.getAttribute('data-message')
+  assert.equal(await page.locator('.quote').count(), 0)
+  await page.locator('.delivery-line .jump').click()
+  await first.locator('xpath=self::*[@data-link-highlight]').waitFor()
+  assert.equal(await page.locator(':focus').getAttribute('data-reply-execution'), firstId)
+  const input = page.locator('[data-orkest-composer-input]')
+  await input.fill('保留草稿')
+  await first.locator('.member-message').hover()
+  const action = first.locator('.reply-action').first()
+  assert.equal(await action.evaluate(el => getComputedStyle(el).opacity), '1')
+  await action.click()
+  const draft = page.locator('[data-draft-quote]')
+  assert.match(await draft.innerText(), /full-model/u)
+  assert.ok(await input.evaluate(el => el === document.activeElement))
+  await page.getByRole('button', { name: '取消引用' }).click()
+  assert.equal(await draft.count(), 0)
+  assert.equal(await input.inputValue(), '保留草稿')
+  await prompt.hover()
+  await page.locator('.sent-stamp .reply-action').first().click()
+  assert.match(await draft.innerText(), /第一条指令/u)
+  await send(page, '引用我的指令', [])
+  await completed.nth(1).waitFor({ timeout: 20_000 })
+  assert.equal(await draft.count(), 0)
+  await action.click()
+  await send(page, '引用第一条回答', [])
+  await completed.nth(2).waitFor({ timeout: 20_000 })
+  await page.close()
+  const reopened = await env.current.open()
+  await reopened.locator('[data-task-row]').filter({ hasText: title }).click()
+  await reopened.locator('[data-answer="complete"]').nth(2).waitFor({ timeout: 20_000 })
+  const quotes = reopened.locator('.bubble .quote button')
+  assert.equal(await quotes.count(), 2)
+  assert.match(await quotes.first().innerText(), /第一条指令/u)
+  assert.match(await quotes.last().innerText(), /full-model/u)
+  assert.doesNotMatch(await quotes.last().innerText(), /暂不可读|正在读取/u)
+  await quotes.last().click()
+  await reopened.locator('[data-reply-execution]:focus').waitFor()
+  assert.equal(await reopened.locator(':focus').getAttribute('data-reply-execution'), firstId)
+  await quotes.first().click()
+  await reopened.locator('.bubble:focus').waitFor()
+  assert.equal(await reopened.locator(':focus').getAttribute('data-message'), promptId)
+  assert.equal(await reopened.locator('[data-link-highlight]').count(), 1)
+  await reopened.close()
 })

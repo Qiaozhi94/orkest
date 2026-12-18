@@ -4,7 +4,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { lastDispatch, newTask, pickMode, send, SKIP, useEnv } from './support/orkest.ts'
+import { openMemberProcess, lastDispatch, newTask, pickMode, send, SKIP, useEnv } from './support/orkest.ts'
 
 const env = useEnv()
 
@@ -18,9 +18,9 @@ test('按角色分组列出来源，续派时会话里已有的项标「已在�
   await send(page, '再补卸载段', ['p:'])
   const second = page.locator('[data-dispatch-row]').nth(1)
   await second.locator('[data-answer="complete"]').waitFor({ timeout: 20_000 })
-  await second.locator('[data-context-given] summary').click()
-  const given = second.locator('[data-context-given]')
-  assert.match(await given.locator('summary').innerText(), /· 实现$/) // F033：「模式」改称「行为」，摘要只写行为名
+  const panel = await openMemberProcess(second)
+  const given = panel.locator('[data-context-given]')
+  assert.match(await panel.locator('.sect + small').innerText(), /· 实现/u)
   assert.equal(await given.locator('[data-given-role="goal"] [data-delivery="in_session"]').count(), 1, '目标首派已给过')
   assert.ok(await given.locator('[data-given-role="history"] [data-delivery="in_session"]').count() >= 1, '上次的消息已在会话中')
   assert.equal(await given.locator('[data-given-role="instruction"] [data-delivery="rendered"]').count(), 1)

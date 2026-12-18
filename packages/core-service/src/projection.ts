@@ -21,7 +21,7 @@ import type { Rejection } from './dispatch-types.ts'
 import { reject } from './rejection.ts'
 import type { ExecutionAnswer } from './answer.ts'
 import { comboStateFor, defaultBehaviorFor } from './behavior-source.ts'
-import type { BehaviorView, ComboInstanceView, CoordinatorCallView, ReferenceRepoView } from './types.ts'
+import type { BehaviorView, ComboInstanceView, CoordinatorCallView, ReferenceRepoView, SteerFollowupView } from './types.ts'
 import type { AttentionView } from './attention-service.ts'
 import { workspaceViewOf } from './scratch-workspace.ts'
 import type { ScopeWorkspaceDeps } from './scratch-workspace.ts'
@@ -274,4 +274,31 @@ export class ProjectionService {
   messagesOf(roomId: string): readonly RoomMessage[] {
     return this.deps.store.list('messages').filter(m => m.room_id === roomId).sort((a, b) => a.seq - b.seq)
   }
+}
+
+/** F056 T025（design §4）：投影本 Room 的追加指令归属，复用 `steer` operation 记录，排除已撤销记录。 */
+export function steerFollowupsOf(store: CoreStore, roomId: string): readonly SteerFollowupView[] {
+  const messages = new Map(store.list('messages').filter(m => m.room_id === roomId).map(m => [m.message_id, m]))
+  return store.list('operations')
+    .filter(op => op.kind === 'steer' && op.room_id === roomId && op.delivery_revoked_at === undefined
+      && op.dispatch_id !== undefined && op.execution_id !== undefined && op.participant_id !== undefined && op.message_id !== undefined)
+    .sort((a, b) => {
+      const ma = messages.get(a.message_id!)?.seq ?? Number.MAX_SAFE_INTEGER
+      const mb = messages.get(b.message_id!)?.seq ?? Number.MAX_SAFE_INTEGER
+      return ma !== mb ? ma - mb : a.created_at.localeCompare(b.created_at)
+    })
+    .map(op => {
+      const msg = messages.get(op.message_id!)
+      const status: SteerFollowupView['status'] = op.state === 'failed' ? 'failed' : op.state === 'settled' && op.outcome === 'delivered' ? 'delivered' : 'pending'
+      return {
+        operationId: op.operation_id,
+        dispatchId: op.dispatch_id!,
+        executionId: op.execution_id!,
+        participantId: op.participant_id!,
+        messageId: op.message_id!,
+        body: msg?.body ?? '',
+        createdAt: msg?.created_at ?? op.created_at,
+        status,
+      }
+    })
 }

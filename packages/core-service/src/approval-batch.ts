@@ -50,7 +50,14 @@ export class ApprovalBatches {
   preview(scope: ApprovalBatchScope): Promise<ApprovalBatchPreview> {
     return this.queue.run(async () => {
       const roomId = 'roomId' in scope ? scope.roomId : undefined
-      const items = this.current().filter(i => roomId === undefined || i.roomId === roomId)
+      const taskIds = 'taskIds' in scope && scope.taskIds !== undefined ? new Set(scope.taskIds) : undefined
+      const itemKeys = scope.items !== undefined ? new Set(scope.items.map(i => keyOf(i.executionId, i.requestId))) : undefined
+      const items = this.current().filter(i => {
+        if (roomId !== undefined && i.roomId !== roomId) return false
+        if (taskIds !== undefined && (i.taskId === undefined || !taskIds.has(i.taskId))) return false
+        if (itemKeys !== undefined && !itemKeys.has(keyOf(i.executionId, i.requestId))) return false
+        return true
+      })
       const token = `apb_${randomUUID().replaceAll('-', '')}`
       const now = this.clock()
       this.prune(now)

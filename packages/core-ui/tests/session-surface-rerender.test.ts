@@ -117,5 +117,6 @@ test('结构：会话面经 memo 行组件渲染、目录订阅经合并、左�
   assert.doesNotMatch(surface, /<ThreadRowMenu\b/, '行菜单不在会话面里内联（在 memo 行组件里）')
   assert.match(row, /export const ThreadRow = memo\(ThreadRowView, \(a, b\) => a\.actions === b\.actions && sameThreadRowInput\(a, b\)\)/)
   assert.match(surface, /subscribe: coalesceNotify\(src\.subscribe, SESSION_LIST_COALESCE_MS\)/, '目录订阅经合并')
-  assert.match(surface, /const model = useMemo\(\(\) => threadRailModel\(/, '左栏模型经 useMemo')
+  assert.match(surface, /const models = useMemo\(\(\) => \{\s+const build = [^{}]+\{[^{}]*return threadRailModel\(/, '左栏模型经 useMemo')
+  assert.match(surface, /return \{ solo: build\('solo'\), task: build\('task'\) \}/, '同一轮构造两组会话')
 })

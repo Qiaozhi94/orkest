@@ -20,6 +20,10 @@ export function RenameTitle({ title, onRename, attr }: { title: string; onRename
     onRename(next).then(err => { if (err === undefined) { setEditing(false); setError(undefined) } else setError(err) }, (e: unknown) => { setError(e instanceof Error ? e.message : String(e)) })
       .finally(() => { setBusy(false) })
   }
+  if (!editing && attr === 'room') return (
+    <button type="button" className="plain" data-room-rename="" title="重命名" style={{ font: 'inherit', color: 'inherit', textAlign: 'left' }}
+      onClick={() => { setText(title); setEditing(true) }}><span data-room-name="">{title}</span></button>
+  )
   if (!editing) {
     return (
       <span style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>

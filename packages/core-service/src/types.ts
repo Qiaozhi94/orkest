@@ -52,6 +52,18 @@ export interface ReferenceRepoView {
   readonly removed: boolean
 }
 
+/** F056 T025：归属到某次派工/执行的已落盘追加指令（只投影定位与状态，不下发原始操作日志）。 */
+export interface SteerFollowupView {
+  readonly operationId: string
+  readonly dispatchId: string
+  readonly executionId: string
+  readonly participantId: string
+  readonly messageId: string
+  readonly body: string
+  readonly createdAt: string
+  readonly status: 'delivered' | 'pending' | 'failed'
+}
+
 export interface RoomView {
   readonly room: Room | null
   /** F052 FR-011：本 Room 作用域当前审批档（任务档或独立会话档，`tierOfScope`）；输入框的组合选择据此置灰不支持该档的执行器。旧版本没有。 */
@@ -99,6 +111,8 @@ export interface RoomView {
   readonly taskRooms?: RoomLifecycleView['taskRooms']
   /** F011：作用域有进行中的生命周期动作（输入框只读「正在关闭…」）。 */
   readonly closing?: RoomLifecycleView['closing']
+  /** F056 T025：本 Room 的追加指令归属投影（复用 `steer` operation 事实）。 */
+  readonly steerFollowups?: readonly SteerFollowupView[]
 }
 
 /** F036：一条「会话未接管」提示（成员卡用）。 */

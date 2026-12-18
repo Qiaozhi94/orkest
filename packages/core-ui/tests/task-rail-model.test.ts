@@ -5,7 +5,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { taskRailModel } from '../src/client/views/rail/task-rail-model.ts'
+import { taskListingModel, taskRailModel } from '../src/client/views/rail/task-rail-model.ts'
 import type { TaskListRow } from '@qiaozhi/orkest-core-service/types'
 
 const row = (taskId: string, over: Partial<TaskListRow> = {}): TaskListRow => ({
@@ -43,4 +43,18 @@ test('空节给空态；模型不看 starred（收藏已下线）', () => {
   const m = taskRailModel([row('a', { starred: true }), row('b')], { sort: 'updated', archived: false })
   assert.deepEqual(m.sections.flatMap(s => s.rows.map(r => r.taskId)).sort(), ['a', 'b'])
   assert.equal(m.sections[0]!.empty, '暂无置顶任务')
+})
+
+test('F056 任务列表按原稿省略空节，置顶的已关闭任务只出现一次，项目与归档可切换', () => {
+  const rows = [
+    row('a', { lifecycle: 'closed', pinned: true }), row('b', { lifecycle: 'closed' }),
+    row('c', { projectId: 'p' }), row('d', { lifecycle: 'archived' }),
+  ]
+  const named = taskListingModel([row('a', { title: '乙' }), row('b', { title: '甲' })], { sort: 'name', archived: false, byProject: false })
+  assert.deepEqual(named.sections[0]?.rows.map(r => r.title), ['甲', '乙'])
+  const model = (byProject = false, archived = false) => taskListingModel(rows, { sort: 'updated', archived, byProject })
+  assert.deepEqual(model().sections.map(s => [s.title, ...s.rows.map(r => r.taskId)]), [['置顶', 'a'], ['最近', 'c'], ['已关闭', 'b']])
+  assert.ok(model(true).sections.some(s => s.key === 'project:p'))
+  assert.deepEqual(model(false, true).sections.flatMap(s => s.rows.map(r => r.taskId)), ['d'])
+  assert.deepEqual(taskListingModel([], { sort: 'updated', archived: false, byProject: false }).sections, [])
 })

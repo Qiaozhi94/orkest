@@ -22,6 +22,16 @@ export interface ProjectRow {
 interface Rejected { readonly ok: false; readonly code: string; readonly message?: string }
 const isRejected = (v: unknown): v is Rejected => typeof v === 'object' && v !== null && (v as { ok?: unknown }).ok === false
 
+/** F056：项目设置按原稿展示。编辑和仓库管理在当前项目的操作菜单内。 */
+export async function openProjectManagement(page: Page): Promise<void> {
+  const row = page.locator('[data-project-pick][aria-current="true"]')
+  await row.hover()
+  const id = await row.getAttribute('data-project-pick')
+  await page.locator(`[data-project-row-menu="${String(id)}"]`).click()
+  await page.locator('[data-project-quick-manage]').click()
+  await page.locator('[data-project-management]').waitFor()
+}
+
 export async function listProjects(page: Page): Promise<readonly ProjectRow[]> {
   return callRemote<readonly ProjectRow[]>(page, 'orkestProjects/listProjects', { input: {} })
 }

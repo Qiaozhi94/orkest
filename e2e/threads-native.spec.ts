@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url'
 
 import type { Page } from 'playwright'
 
-import { createNativeSession, lastDispatch, newTask, openNativeSession, send, SKIP, useEnv, openThreadMenu } from './support/orkest.ts'
+import { openSoloDraft, createNativeSession, lastDispatch, newTask, openNativeSession, send, SKIP, useEnv, openThreadMenu } from './support/orkest.ts'
 import { callRemote, startSoloRoom } from './support/remote.ts'
 
 const env = useEnv()
@@ -36,10 +36,10 @@ async function openDshCategory(page: Page): Promise<void> {
 test('BUG-20261025001：会话面没有原生会话新建入口——「＋ 新会话」旁没有 ▾，只开 Orkest 新会话页', { skip: SKIP }, async () => {
   const page = await env.current.open()
   await openDshCategory(page)
-  await page.locator('[data-threads-new]').waitFor({ timeout: 10_000 })
+  assert.equal(await page.locator('[data-threads-new]').count(), 0, '已在空白草稿时隐藏重复入口')
   assert.equal(await page.locator('[data-threads-new-native]').count(), 0, '没有「更多新建」箭头')
   assert.equal(await page.getByRole('button', { name: '更多新建' }).count(), 0)
-  await page.click('[data-threads-new]')
+  await openSoloDraft(page)
   await page.locator('[data-new-entry-card][data-new-entry-context="room"]').waitFor({ timeout: 10_000 })
   assert.equal(await page.getByText('dsh 原生会话').count(), 0, '页面上没有「dsh 原生会话」新建项')
   await page.close()
@@ -83,7 +83,7 @@ test('T002 / AC-002：成员会话不进 dsh 分类（按 Core 成员会话清�
   await page.close()
 })
 
-test('FR-001：刷新后启动仍落在任务面；再点「会话」恢复上次的分类与选中项', { skip: SKIP }, async () => {
+test('FR-001：刷新后启动仍落在任务面；从独立会话分组恢复上次选中项', { skip: SKIP }, async () => {
   const page = await env.current.open()
   await openDshCategory(page)
   const selected = await createNativeSession(page, `刷新恢复 ${String(Date.now())}`)
@@ -93,6 +93,9 @@ test('FR-001：刷新后启动仍落在任务面；再点「会话」恢复上�
   assert.equal(await page.locator('[data-rail-item="task"]').getAttribute('aria-current'), 'page', '启动落在任务面')
   await page.click('[data-rail-item="session"]')
   await page.locator(`[data-threads-surface][data-threads-category="solo"]`).waitFor({ timeout: 10_000 })
+  await page.locator('[data-new-entry="solo"]').waitFor({ timeout: 10_000 })
+  assert.equal(await page.locator('[data-native-pane]').count(), 0, 'F056-CODE-019 一级导航打开新建页')
+  await page.locator('[data-threads-tab="solo"]').click()
   await page.locator(`[data-native-pane="${selected}"]`).waitFor({ timeout: 20_000 })
   await page.close()
 })
@@ -157,7 +160,7 @@ test('F038-CODE-003：选中原生会话后点「＋ 新会话」→ 主区换�
   const page = await env.current.open()
   await openDshCategory(page)
   await openNativeSession(page, await createNativeSession(page, `新会话让位 ${String(Date.now())}`))
-  await page.click('[data-threads-new]')
+  await openSoloDraft(page)
   await page.locator('[data-new-entry-card][data-new-entry-context="room"]').waitFor({ timeout: 10_000 })
   assert.equal(await page.locator('[data-native-pane]').count(), 0, '原生会话视图让位给新建页')
   await page.close()

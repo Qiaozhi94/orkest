@@ -1,6 +1,6 @@
 /**
  * F012 [TEST] T103（`US-002` / `US-003` / `US-005`，`AC-001` / `AC-002` / `AC-010` / `AC-011`）—— 项目面浏览器旅程：
- * 建项目、加参考仓、新建页选项目发送并核对任务真的带项目、「仅创建」后在任务头改项目、看文件、改已不存在的主目录、归档。
+ * 建项目、加参考仓、新建页选项目发送并核对任务真的带项目、给旧任务在任务头改项目、看文件、改已不存在的主目录、归档。
  * 真机 e2e，`ORKEST_E2E=1` 才跑。
  */
 import { after, test } from 'node:test'
@@ -10,10 +10,11 @@ import { hostname, tmpdir } from 'node:os'
 import path from 'node:path'
 
 import type { Page } from 'playwright'
+import { openProjectManagement } from './support/project-f042.ts'
 
 import type { DispatchState } from '../packages/core-domain/src/model.ts'
 
-import { pickMode, send, SKIP, useEnv } from './support/orkest.ts'
+import { newTask, openMemberProcess, pickMode, send, SKIP, useEnv } from './support/orkest.ts'
 import { browseTo, chooseDir } from './support/dir-picker.ts'
 import { callRemote } from './support/remote.ts'
 
@@ -88,7 +89,7 @@ async function createProject(page: Page, dir: string): Promise<string> {
   return id
 }
 
-test('空态 → 选了不能用的目录说明原因 → 建项目；tab 依次为文件 / 项目记忆（置灰）/ Skills（置灰）/ 设置（AC-011）', { skip: SKIP }, async () => {
+test('空态 → 选了不能用的目录说明原因 → 建项目；页签按 v2.0 排列且未接入功能禁用（AC-011）', { skip: SKIP }, async () => {
   const page = await env.current.open()
   await openProjects(page)
   await page.locator('[data-project-state="empty"]').waitFor({ timeout: 10_000 })
@@ -107,9 +108,13 @@ test('空态 → 选了不能用的目录说明原因 → 建项目；tab 依次
 
   const id = await createProject(page, repoDir('alpha'))
   assert.notEqual(id, '')
+  // F056（FR-010 / AC-012 / T030）：项目页签首位新增默认「概览」。
   assert.deepEqual(await page.locator('[data-project-tab]').evaluateAll(els => els.map(e => [e.getAttribute('data-project-tab'), e.getAttribute('aria-disabled')])), [
-    ['files', null], ['knowledge', 'true'], ['skills', 'true'], ['settings', null],
+    ['overview', null], ['files', null], ['knowledge', 'true'], ['skills', 'true'], ['spaces', 'true'], ['settings', null],
   ])
+  assert.deepEqual(await page.locator('[data-project-tab]').allTextContents(), ['概览', '文件', '记忆', '默认 Skills', '工作区', '设置'])
+  assert.equal(await page.locator('[data-project-tab]:disabled').count(), 3)
+  assert.equal(await page.locator('[data-project-home]').isDisabled(), true)
   await page.close()
 })
 
@@ -118,6 +123,8 @@ test('文件 tab：不列 .git，按需展开，只读预览，过滤；根外�
   symlinkSync('/etc/hostname', path.join(root, 'alpha', 'escape'))
   await openProjects(page)
   await page.locator('[data-project-pick]').first().click()
+  // F056（FR-010 / AC-012 / T030）：项目默认落到「概览」，显式切到「文件」页签再测文件树。
+  await page.click('[data-project-tab="files"]')
   const tree = page.locator('[data-tree]')
   await tree.locator('[data-tree-path="README.md"]').waitFor({ timeout: 10_000 })
   assert.equal(await tree.locator('[data-tree-path=".git"]').count(), 0, '不列 .git')
@@ -126,6 +133,10 @@ test('文件 tab：不列 .git，按需展开，只读预览，过滤；根外�
   await tree.locator('[data-tree-path="src/main.ts"]').click()
   await page.locator('[data-file-preview-body]:has-text("alpha")').waitFor({ timeout: 10_000 })
   assert.equal(await page.locator('[data-file-preview] textarea, [data-file-preview] input').count(), 0, '只读，没有编辑入口')
+  const code = page.locator('pre[data-file-preview-body]')
+  await code.waitFor()
+  assert.deepEqual(await code.evaluate(el => [getComputedStyle(el).padding, getComputedStyle(el).fontSize]), ['16px', '13px'])
+  assert.ok((await page.locator('[data-file-preview]').boundingBox())!.height < (await page.locator('[data-project-files]').boundingBox())!.height)
   assert.equal(await tree.locator('[data-tree-path="escape"]').isDisabled(), true, '根外链接不可打开')
   assert.match(await tree.locator('[data-tree-path="escape"]').getAttribute('title') ?? '', /项目目录之外/u)
   await page.fill('[data-tree-filter]', 'main')
@@ -135,11 +146,11 @@ test('文件 tab：不列 .git，按需展开，只读预览，过滤；根外�
   await page.close()
 })
 
-test('设置 tab 四段；加参考仓后写明只读是约定（AC-001 / AC-011）', { skip: SKIP }, async () => {
+test('项目菜单的管理页四段；加参考仓后写明只读是约定（AC-001 / AC-011）', { skip: SKIP }, async () => {
   const page = await env.current.open()
   await openProjects(page)
   await page.locator('[data-project-pick]').first().click()
-  await page.click('[data-project-tab="settings"]')
+  await openProjectManagement(page)
   for (const sel of ['[data-project-info]', '[data-project-repos]', '[data-file-access-note]', '[data-project-manage]']) await page.locator(sel).waitFor({ timeout: 10_000 })
   const primary = page.locator('[data-repo-row][data-repo-role="primary"]')
   await primary.waitFor({ timeout: 10_000 })
@@ -184,14 +195,14 @@ test('新建页选项目发送：任务真的带项目；任务头显示并锁�
   assert.equal(row?.projectId, alpha.project_id)
   assert.equal(row?.projectLocked, true)
   await page.locator(`[data-task-project-link="${alpha.project_id}"]`).waitFor({ timeout: 10_000 })
-  assert.match(await page.locator('[data-task-project-reason]').innerText(), /不能再更换/u)
+  assert.match(await page.locator('[data-task-project]').getAttribute('title') ?? '', /不能再更换/u)
   assert.equal(await page.locator('[data-task-project-change]').count(), 0, '锁定后不给更换入口')
   await page.locator(`[data-task-project-link="${alpha.project_id}"]`).click()
   await page.locator('[data-project-name]:has-text("alpha")').waitFor({ timeout: 10_000 })
   await page.close()
 })
 
-test('「仅创建」带项目；派工前在任务头改项目与去掉项目（AC-002）', { skip: SKIP }, async () => {
+test('无派工的已有任务可在任务头改项目与去掉项目（AC-002）', { skip: SKIP }, async () => {
   const page = await env.current.open()
   await openProjects(page)
   const gammaId = await createProject(page, repoDir('gamma'))
@@ -199,15 +210,8 @@ test('「仅创建」带项目；派工前在任务头改项目与去掉项目�
   const projects = await callRemote<readonly { project_id: string; title: string }[]>(page, 'orkestProjects/listProjects', { input: {} })
   const alpha = projects.find(p => p.title === 'alpha')
   assert.ok(alpha !== undefined)
-  await page.locator('[data-task-new]').click()
-  await page.locator('[data-new-entry-card]').waitFor({ timeout: 10_000 })
-  await page.locator('[data-new-entry-project-menu]').click()
-  await page.locator(`[data-new-entry-project="${alpha.project_id}"]`).click()
-  const goal = `仅创建带项目 ${String(Date.now())}`
-  await page.fill('[data-new-entry-goal]', goal)
-  await page.locator('[data-new-entry-more]').click()
-  await page.locator('[data-new-entry-create]').click()
-  await page.locator(`[data-task-title]:has-text("${goal.slice(0, 20)}")`).waitFor({ timeout: 20_000 })
+  const goal = `无派工的旧任务 ${String(Date.now())}`
+  await newTask(page, goal, alpha.project_id)
   const taskOf = async () => (await taskRows(page)).find(r => r.title.startsWith(goal.slice(0, 20)))
   assert.equal((await taskOf())?.projectId, alpha.project_id)
   assert.equal((await taskOf())?.projectLocked, undefined)
@@ -227,7 +231,7 @@ test('主目录不存在：写明状态，改路径前先提示老成员换新�
   await openProjects(page)
   // F012-CODE-001：已派过工、主目录还在——不给入口，写明原因（US-002 场景 5）。
   await page.locator('[data-project-pick]:has-text("alpha")').click()
-  await page.click('[data-project-tab="settings"]')
+  await openProjectManagement(page)
   await page.locator('[data-repo-change-locked]').waitFor({ timeout: 10_000 })
   assert.match(await page.locator('[data-repo-change-locked]').innerText(), /要换目录请新建项目/u)
   assert.equal(await page.locator('[data-repo-change]').count(), 0, '锁定且目录还在：不给改路径')
@@ -244,7 +248,7 @@ test('主目录不存在：写明状态，改路径前先提示老成员换新�
   await page.click('[data-project-tab="files"]')
   await page.locator('[data-project-files]:has-text("经符号链接指向")').waitFor({ timeout: 10_000 })
   assert.match(await page.locator('[data-project-files]').innerText(), /alpha-real[\s\S]*设置/u)
-  await page.click('[data-project-tab="settings"]')
+  await openProjectManagement(page)
   const relinked = page.locator('[data-repo-relinked]')
   await relinked.waitFor({ timeout: 10_000 })
   assert.match(await relinked.innerText(), /alpha-real[\s\S]*换一次新会话/u)
@@ -262,7 +266,7 @@ test('主目录不存在：写明状态，改路径前先提示老成员换新�
   await page.reload()
   await openProjects(page)
   await page.locator('[data-project-pick]:has-text("alpha")').click()
-  await page.click('[data-project-tab="settings"]')
+  await openProjectManagement(page)
   const primary = page.locator('[data-repo-row][data-repo-role="primary"]')
   await page.locator('[data-repo-row][data-repo-role="primary"][data-repo-status="missing"]').waitFor({ timeout: 10_000 })
   assert.match(await primary.innerText(), /路径不存在/u)
@@ -291,6 +295,7 @@ test('主目录不存在：写明状态，改路径前先提示老成员换新�
   assert.equal(await note.count(), 1, '后续派工之后事件行仍在，且不重复')
 
   // 「这次给了它什么」写参考仓；移除之后历史派工照常写出名字（AC-008）。
+  await openMemberProcess(page.locator('[data-dispatch-row]').first())
   const given = page.locator('[data-given-role="reference_repos"]').first()
   await given.waitFor({ state: 'attached', timeout: 10_000 })
   assert.match(await given.textContent() ?? '', /beta/u)
@@ -300,6 +305,7 @@ test('主目录不存在：写明状态，改路径前先提示老成员换新�
   await page.reload()
   await page.locator(`[data-task-row="${task.taskId}"]`).click()
   await page.locator('[data-dispatch-row]').first().waitFor({ timeout: 10_000 })
+  await openMemberProcess(page.locator('[data-dispatch-row]').first())
   await page.waitForFunction(() => /beta（已移除）/u.test(document.querySelector('[data-given-role="reference_repos"]')?.textContent ?? ''), undefined, { timeout: 10_000 })
   await page.close()
 })
@@ -311,7 +317,7 @@ test('归档：离开列表、新建页不再可选、归档视图可恢复（AC
   const id = await pick.getAttribute('data-project-pick')
   assert.ok(id !== null)
   await pick.click()
-  await page.click('[data-project-tab="settings"]')
+  await openProjectManagement(page)
   await page.click('[data-project-archive]')
   await page.locator(`[data-project-pick="${id}"]`).waitFor({ state: 'detached', timeout: 10_000 })
   await page.click('[data-rail-item="task"]')
@@ -324,7 +330,7 @@ test('归档：离开列表、新建页不再可选、归档视图可恢复（AC
   await openProjects(page)
   await page.click('[data-project-archived-toggle]')
   await page.locator(`[data-project-pick="${id}"]`).click()
-  await page.click('[data-project-tab="settings"]')
+  await openProjectManagement(page)
   await page.click('[data-project-restore]')
   await page.locator('[data-project-archive]').waitFor({ timeout: 10_000 })
   await page.close()

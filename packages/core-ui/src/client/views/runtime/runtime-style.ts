@@ -1,14 +1,13 @@
 /**
- * BUG-20261109003 —— 运行时面照基线稿的样式表：取自 `ui/v1.0/src/assets/app.css` 的 `.sp-*`（5097–5206：左栏）、
- * `.rt-*`（8674–8714：机器头、胶囊 tab、正文、表格、卡片、信息行、标签）与 `.dd-quota`（8612），按基线页面上**实际生效**的结果搬
- * （基线里 `.rt-card p` 等更早的规则会压过后写的同名规则：卡片内段落 11.5px / 行高 1.7、tab 行下外边距 16px，照搬生效值）。
+ * 运行时机器栏、标题、标签和清单依据 ui/v2.0/src/runtime 与 web/assets/interaction.css。
+ * 适配器详情页保留既有诊断表和账号操作。
  * 只用 dsh 语义 token：基线的 `--border`（.06，官方没有同值 alias）取 `border-l1`、`--faint` 取 `label-tertiary`、`--accent` 取
  * `state-business-primary`、`--accent-soft` 取 `specific-bubble`、`--panel-2` 取 `specific-sidebar-fill`（同 `tokens.css` 的映射）。
  * 规则都挂在 `[data-runtime-surface]` 下，不外溢到别的工作面。样式表由 `RuntimeSurface` 渲染一次。左栏 `.sp-*` 与项目面共用（BUG-20261110003）。
  * @module @qiaozhi/orkest-core-ui/client/views/runtime/runtime-style
  */
 import { SPLIT, splitListRules } from '../split-surface-style.ts'
-import { T } from '../styles.ts'
+import { activeTabColor, T } from '../styles.ts'
 
 const S = '[data-runtime-surface]'
 const BORDER = SPLIT.border
@@ -19,23 +18,67 @@ const rules: readonly string[] = [
   `${S} { position: relative; display: grid; grid-template-columns: 268px minmax(0, 1fr); width: 100%; height: 100%; min-height: 0; overflow: hidden; color: ${T.label}; }`,
   // 左栏（.sp-list / .sp-head / .sp-item）：与项目面共用（split-surface-style.ts）；运行时面的「＋」是置灰占位（多机后续版本开放）。
   ...splitListRules(S),
-  `${S} .sp-head > button { cursor: not-allowed; }`,
+  `${S} .sp-list { border-color: ${T.border2}; background: ${T.sidebarFill}; }`,
+  `${S} .sp-head { min-height: 48px; padding: 14px 12px 6px; box-sizing: border-box; }`,
+  `${S} .sp-head > p { font-size: 14px; font-weight: 600; padding-left: 3px; }`,
+  `${S} .sp-head > button { width: 28px; height: 28px; border: none; color: ${T.label}; cursor: not-allowed; }`,
+  `${S} .sp-item { box-sizing: border-box; width: calc(100% - 16px); margin-inline: 8px; padding: 10px; border: 0; border-radius: 8px; }`,
+  `${S} .sp-item.active { background: var(--ork-row-active, ${T.activeBg}); }`,
+  `${S} .sp-item strong { font-size: 14px; line-height: 22px; }`,
+  `${S} .sp-item small { font-size: 12px; line-height: 18px; margin-top: 3px; }`,
   `${S} .signal { width: 7px; height: 7px; margin-top: 4px; border-radius: 50%; background: ${T.success}; }`,
   // 主栏：机器头 → tab → 正文（.sp-main / .rt-head / .rt-machine-head）。
   `${S} .sp-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }`,
-  `${S} .rt-head { flex: none; padding: 14px 18px 8px; }`,
-  `${S} .rt-head h1 { margin: 0; color: ${T.label}; font-size: 16px; font-weight: 700; }`,
-  `${S} .rt-meta { margin: 4px 0 0; color: ${FAINT}; font-size: 12px; }`,
+  `${S} { --dsw-radius-lg: 12px; --dsw-radius-md: 8px; --dsw-radius-sm: 6px; --dsh-hairline-width: 1px; }`,
+  `${S} .sp-list-foot button { width: 100%; }`,
+  `${S} .rt-head-bar :is(h1,p), ${S} .family-name, ${S} .section-title { margin: 0; overflow-wrap: anywhere; }`,
+  `${S} .rt-head-meta { line-height: 22px; }`,
+  `${S} .dsh-btn { font-family: inherit; }`,
+  `${S} [data-runtime-overview] { font-size: 13px; line-height: 22px; }`,
+  `${S} .section-block + .section-block { margin-top: 20px; }`,
+  `${S} .family-title-block, ${S} .family-card, ${S} .account-row > * { min-width: 0; overflow-wrap: anywhere; }`,
+  `${S} .banner { margin-bottom: 16px; }`,
+  `${S} .banner-title { flex-wrap: wrap; overflow-wrap: anywhere; }`,
+  `${S} .banner-desc { font-weight: 400; }`,
+  `${S} .banner-main { flex-basis: 180px; }`,
+  `${S} .section-title { line-height: 24px; }`,
+  `${S} .cli-mark { box-sizing: border-box; }`,
+  `${S} .family-title-line { line-height: 24px; }`,
+  `${S} .family-meta { line-height: 20px; }`,
+  `${S} [data-runtime-cli-version] { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }`,
+  `${S} .account-state { flex-wrap: wrap; }`,
+  `${S} .account-plan { line-height: 20px; }`,
+  `${S} .account-row .rt-muted { font-size: 12px; }`,
+  `${S} .account-actions { min-height: 28px; }`,
+  `${S} [data-runtime-overview] .rt-dot { width: 6px; height: 6px; margin: 0 2px; }`,
+  `${S} .family-title-line .rt-status { font-size: 12px; max-width: min(28em, 100%); }`,
+  `${S} .quota-windows { margin: 0; padding: 0; list-style: none; }`,
+  `${S} .quota-row { grid-template-columns: auto minmax(0, 1fr); }`,
+  `${S} .quota-value { white-space: nowrap; }`,
+  `${S} .quota-label { display: inline-block; min-width: 52px; }`,
+  `${S} .quota-meter { display: inline-block; vertical-align: middle; width: 76px; margin-inline: 4px 8px; }`,
+  `${S} .quota-meter > span { display: inline-block; vertical-align: top; }`,
+  `${S} .quota-pct { display: inline-block; min-width: 44px; }`,
+  `${S} .quota-row[data-quota-window="full"] .quota-pct { color: ${T.error}; }`,
+  `${S} .quota-row[data-quota-window="full"] .quota-meter > span { background: ${T.error}; }`,
+  `${S} .rt-body { container-type: inline-size; }`,
+  `@container (max-width: 780px) { ${S} .account-row { grid-template-columns: 1fr auto; gap: 8px; } ${S} .quota-windows { grid-column: 1 / -1; } }`,
+  `@container (max-width: 400px) { ${S} .account-row { grid-template-columns: 1fr; } ${S} .quota-row { grid-template-columns: 1fr; } ${S} .quota-reset { grid-column: 1 / -1; } }`,
+  `${S} .rt-meta { margin: 3px 0 0; color: ${T.secondary}; font-size: 12px; }`,
   `${S} .rt-counts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 8px 0 0; color: ${T.secondary}; font-size: 12px; }`,
   `${S} .rt-pause { padding: 1px 10px; border: 1px solid ${BORDER}; border-radius: 8px; background: transparent; color: ${T.caption}; font: inherit; font-size: 12px; cursor: not-allowed; }`,
-  `${S} .rt-tabs { flex: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; padding: 0 18px 10px; border-bottom: 1px solid ${BORDER}; }`,
-  `${S} .rt-tabs button { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border: 1px solid ${T.border2}; border-radius: 999px; background: transparent; color: ${T.secondary}; font: inherit; font-size: 13px; cursor: pointer; }`,
-  `${S} .rt-tabs button.active { border-color: transparent; background: var(--dsw-specific-sidebar-nav-item-active-accent); color: ${T.link}; }`,
+  `${S} .rt-tabs-bar { flex: none; padding: 0 28px; border-bottom: 1px solid ${T.border2}; container-type: inline-size; }`,
+  `${S} .rt-tabs { display: flex; align-items: center; gap: 24px; overflow-x: auto; scrollbar-width: none; }`,
+  `${S} .rt-tabs button { box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: transparent; color: ${T.secondary}; font: inherit; font-size: 13px; white-space: nowrap; cursor: pointer; }`,
+  `${S} .rt-tabs button:hover { color: ${activeTabColor}; }`,
+  `${S} .rt-tabs button.active { border-bottom-color: ${activeTabColor}; color: ${activeTabColor}; font-weight: 600; }`,
+  `@container (max-width: 450px) { ${S} .rt-tabs button { height: 34px; } }`,
+  `@media (max-height: 480px) { ${S} .rt-tabs button { height: 30px; } }`,
   `${S} .rt-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: ${T.success}; }`,
   `${S} .rt-dot.disabled { background: ${T.caption}; }`,
   `${S} .rt-dot.offline, ${S} .rt-dot.unknown, ${S} .rt-dot.unavailable { background: ${T.warn}; }`,
   `${S} .rt-dot.failed { background: ${T.error}; }`,
-  `${S} .rt-body { flex: 1 1 auto; min-height: 0; padding: 12px 18px 24px; overflow-y: auto; }`,
+  `${S} .rt-body { flex: 1 1 auto; min-height: 0; padding: 20px 28px 48px; overflow-y: auto; }`,
   // 正文：节标题、表格、卡片、信息行、说明、标签。
   `${S} .rt-h { display: flex; align-items: baseline; margin: 14px 0 6px; font-size: 13px; font-weight: 700; }`,
   `${S} .rt-h small { margin-left: 8px; color: ${FAINT}; font-size: 11px; font-weight: 400; }`,
@@ -98,16 +141,11 @@ const rules: readonly string[] = [
   `${S} .rt-link { color: ${T.link}; }`,
   `${S} .rt-state { margin: 12px 18px; color: ${FAINT}; font-size: 12px; }`,
   `${S} .rt-state.error { color: ${T.error}; }`,
-  `${S} .rt-inventory { display: grid; gap: 12px; }`,
-  `${S} .rt-provider { padding: 14px 16px; border: 1px solid ${T.border2}; border-radius: 12px; background: ${T.layer1}; min-width: 0; }`,
-  `${S} .rt-provider-head { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; }`,
-  `${S} .rt-provider-head > div { display: inline-flex; align-items: baseline; gap: 8px; }`,
-  `${S} .rt-provider-head h3 { margin: 0; font-size: 14px; font-weight: 650; }`,
-  `${S} .rt-provider-head small, ${S} .rt-muted { color: ${T.secondary}; }`,
+  `@media (width < 680px) { ${S} :is(.rt-head-bar, .rt-tabs-bar, .rt-body) { padding-inline: 14px; } ${S} .rt-tabs { gap: 20px; } }`,
+  `${S} .rt-muted { color: ${T.secondary}; }`,
   `${S} .rt-action { margin-left: auto; padding: 4px 10px; color: ${T.link}; background: transparent; border: 1px solid ${T.border2}; border-radius: 8px; font: inherit; cursor: pointer; }`,
   `${S} .rt-action:hover, ${S} .rt-detail > summary:hover { background: ${T.layer1}; }`,
   `${S} .rt-account-overview { display: grid; grid-template-columns: minmax(100px, 1.15fr) minmax(105px, 1fr) minmax(105px, 1fr) minmax(135px, 1.4fr); align-items: start; gap: 8px 16px; padding: 12px 0; border-top: 1px solid ${BORDER}; font-size: 13px; overflow-wrap: anywhere; }`,
-  `${S} .rt-provider .rt-account-overview { margin-top: 8px; }`,
   `${S} .rt-account-overview strong { font-weight: 600; }`,
   `${S} .rt-account-reason { display: block; color: ${T.secondary}; }`,
   `${S} .rt-quota-windows { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }`,
@@ -119,9 +157,9 @@ const rules: readonly string[] = [
   `${S} .rt-agy-account { margin-bottom: 10px; }`,
   `${S} .rt-agy-account code { overflow-wrap: anywhere; }`,
   `${S} .rt-agy-accounts input { min-width: 0; max-width: 100%; border: 1px solid ${T.border2}; border-radius: 6px; padding: 4px 8px; background: transparent; color: inherit; font: inherit; }`,
-  `${S} .rt-screen-reader { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }`,
+  `${S} .rt-screen-reader { white-space: nowrap; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }`,
   `@media (max-width: 1150px) { ${S} .rt-account-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); } }`,
-  `@media (max-width: 760px) { ${S} { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); } ${S} .sp-list { max-height: 120px; } }`,
+  `@media (max-width: 760px) { ${S} { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); overflow-x: hidden; } ${S} .sp-list { max-height: 120px; border-right: none; border-bottom: 1px solid ${T.border}; } ${S} .rt-account-overview { grid-template-columns: minmax(0, 1fr); } ${S} .rt-body, ${S} .rt-provider, ${S} .rt-card { max-width: 100%; overflow-x: auto; } }`,
   // F046：登录态行的「在终端登录」确认层与降级区（基线 VS-28 `.rt-login-confirm`）
   `${S} .rt-login-confirm { display: grid; gap: 6px; margin: 4px 0 8px; padding: 10px 12px; border: 1px solid ${BORDER}; border-radius: 8px; }`,
   `${S} .rt-login-confirm p { margin: 0; }`,

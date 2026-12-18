@@ -9,7 +9,7 @@
 import { after, test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { mention, mentionKeysOf, newTask, pickMode, send, SKIP, useEnv } from './support/orkest.ts'
+import { mentionKeysOf, newTask, pickMode, send, SKIP, useEnv } from './support/orkest.ts'
 import { sendVia, waitTerminal } from './support/evidence.ts'
 import { fakeRoute, llmMarker, startFakeLlm } from './support/fake-llm.ts'
 import { createTaskDirect } from './support/remote.ts'
@@ -23,7 +23,11 @@ const native = useEnv({ dshNative: true, nativeRoute: fakeRoute(llm?.baseURL ?? 
 test('BUG-20260929011：重启后续派两位成员——两位都续接原会话，不换新会话', { skip: SKIP }, async () => {
   const page = await env.current.open()
   await newTask(page, '重启后续派两位')
-  await send(page, '先读一下', ['c:e2e-full', 'c:e2e-limited'])
+  for (const target of ['c:e2e-full', 'c:e2e-limited']) {
+    await pickMode(page, 'discuss')
+    const before = await send(page, '先读一下', [target])
+    await page.locator('[data-dispatch-row]').nth(before).waitFor({ timeout: 20_000 })
+  }
   await page.waitForFunction(() => document.querySelectorAll('[data-dispatch-row] [data-answer="complete"]').length === 2, undefined, { timeout: 30_000 })
   await page.close()
 
@@ -36,16 +40,13 @@ test('BUG-20260929011：重启后续派两位成员——两位都续接原会�
   await again.click('[data-mention-picker]')
   const members = await mentionKeysOf(again, 'p:', 2)
   assert.equal(members.length, 2, `前提：两位成员可续派（${members.join(', ')}）`)
-  // 选择器已打开：第一位直接点，其余经 mention（它会先打开选择器）。
-  await again.locator(`[data-mention-option="${members[0]}"]:not([data-effort])`).first().click()
-  await mention(again, members[1] ?? '')
-  await again.fill('[data-orkest-composer-input]', '接着做')
-  // F016 IR-008 / UX-008：两次派工各开了一个「开发」实例、都在等检视，缺省行为「检视」有两个候选 → 须显式选归入（#36）。
-  // 本用例只关心续接，归入哪个无关：选第一个候选实例（两位都归入它）。
-  await again.locator('[data-instance-pick-hint]').waitFor({ timeout: 5_000 })
-  await again.locator('[data-instance-pick] [data-instance-option]:not([data-instance-option="new"]) input').first().check()
-  await again.locator('[data-instance-pick-hint]').waitFor({ state: 'detached', timeout: 5_000 })
-  await again.click('[data-send]')
+  await again.keyboard.press('Escape')
+  await again.locator('[data-mention-option]').first().waitFor({ state: 'detached' })
+  for (const member of members) {
+    await pickMode(again, 'discuss')
+    const before = await send(again, '接着做', [member])
+    await again.locator('[data-dispatch-row]').nth(before).waitFor({ timeout: 20_000 })
+  }
   await again.waitForFunction(() => document.querySelectorAll('[data-dispatch-row]').length === 4, undefined, { timeout: 10_000 })
   await again.waitForFunction(() => Array.from(document.querySelectorAll('[data-dispatch-row]')).slice(2)
     .every(row => row.querySelector('[data-answer="complete"], [data-answer="unavailable"], [data-answer="failed"], [data-dispatch-failure]') !== null), undefined, { timeout: 30_000 })

@@ -3,7 +3,9 @@
  * `cancelPendingStart`），未 @ 时的停止弹出在跑成员列表（dsh `Menu`）；停不了的置灰并给原因（能力位说明，不写「后续版本开放」）。
  * @module @qiaozhi/orkest-core-ui/client/views/send-key
  */
+import { RoomSend } from './task/room-view.tsx'
 import { useState } from 'react'
+import { WorkbenchIcon } from './workbench-icon.tsx'
 import { Button, Menu } from '@deepseek-ai/dsh-client-ui-primitives'
 
 import { isRejection } from '../data/api.ts'
@@ -11,8 +13,8 @@ import type { CoreApi } from '../data/api.ts'
 import type { SendKey as SendKeyModel } from '../send-key-model.ts'
 import { greyed, T } from './styles.ts'
 
-export function SendKey({ model, api, sending, canSend, onSend, waitingText, idleText = '发送 ▸' }: {
-  model: SendKeyModel; api: CoreApi | undefined; sending: boolean; canSend: boolean; onSend: () => void
+export function SendKey({ taskRoom, model, api, sending, canSend, onSend, waitingText, idleText }: {
+  taskRoom?: boolean; model: SendKeyModel; api: CoreApi | undefined; sending: boolean; canSend: boolean; onSend: () => void
   /** F033 FR-013 / FR-016：带推荐关联发送要等执行器探测时，发送键写明在做什么（「正在检查执行器… N 秒」）。 */
   waitingText?: string
   /** BUG-20261012006：输入框里是推荐草稿时写「接受并发送」——发出即接受这条推荐（F033 FR-013）。 */
@@ -23,7 +25,15 @@ export function SendKey({ model, api, sending, canSend, onSend, waitingText, idl
   const report = (p: Promise<unknown>): void => { p.then(r => { setError(isRejection(r) ? r.message : undefined) }, (e: unknown) => { setError(String(e)) }) }
   const errorLine = error === undefined ? null : <span role="alert" data-send-key-error="" style={{ color: T.error, fontSize: 12 }}>{error}</span>
   if (model.kind === 'send' || api === undefined) {
-    return <Button variant="primary" data-send="" data-send-key="send" disabled={sending || !canSend} onClick={onSend}>{sending && waitingText !== undefined ? waitingText : idleText}</Button>
+    if (idleText === undefined && waitingText === undefined) {
+      if (taskRoom) return <RoomSend disabled={sending || !canSend} onSend={onSend} title="发送"><WorkbenchIcon name="send" size={18} /></RoomSend>
+      return <button type="button" data-send="" data-send-key="send" disabled={sending || !canSend} onClick={onSend} aria-label="发送" title="发送"
+        style={{ display: 'grid', placeItems: 'center', width: 32, height: 32, padding: 0, borderRadius: '50%', border: 0,
+          color: canSend ? T.foreground : T.bg, background: canSend ? T.link : T.label, cursor: canSend ? 'pointer' : 'not-allowed', opacity: canSend && !sending ? 1 : 0.4 }}>
+        <WorkbenchIcon name="send" size={18} />
+      </button>
+    }
+    return <Button variant="primary" data-send="" data-send-key="send" disabled={sending || !canSend} onClick={onSend}>{sending && waitingText !== undefined ? waitingText : idleText ?? '发送'}</Button>
   }
   if (model.kind === 'undo') {
     return <span style={{ display: 'inline-flex', flexDirection: 'column', gap: 2 }}><Button variant="outline" data-send="" data-send-key="undo" onClick={() => { report(api.cancelPendingStart(model.dispatchId)) }}>撤销</Button>{errorLine}</span>

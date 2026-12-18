@@ -13,7 +13,7 @@ export function InstancePickRow(props: { pick: InstancePick; value: string | und
     <div role="radiogroup" aria-label="归入" data-instance-pick="" style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', fontSize: 12 }}>
       <span style={{ color: T.secondary }}>归入</span>
       {props.pick.options.map(o => (
-        <label key={o.id} data-instance-option={o.id} style={{ display: 'inline-flex', gap: 4, alignItems: 'center', cursor: 'pointer' }}>
+        <label key={o.id} data-instance-option={o.id} style={{ display: 'inline-flex', gap: 4, alignItems: 'center', cursor: 'pointer', maxWidth: '100%', overflowWrap: 'anywhere' }}>
           <input type="radio" name="combo-instance" checked={props.value === o.id} onChange={() => { props.onPick(o.id) }} />
           {o.label}
         </label>

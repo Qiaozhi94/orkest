@@ -28,6 +28,25 @@ test('须选：有验证实例候选，或非验证候选多于一个；选项�
   assert.deepEqual(exec, { required: true, options: [{ id: 'bci:v', label: '验证 · 执行' }] }, '执行不能新开')
 })
 
+test('同名、同秒的归入候选显示各自最近工作，缺失历史仍能区分且不暴露内部编号', () => {
+  const instances = view(['a', 'b', 'c', 'd'].map(key => inst({
+    id: 'bci:' + key, dispatchIds: ['old', key], lastActivityAt: '2026-12-16T12:03:04', nextNodeLabel: '检视',
+  })))
+  const dispatches = [
+    { dispatch_id: 'old', instruction: '更早的工作' },
+    { dispatch_id: 'b', instruction: '补上集成测试' },
+    { dispatch_id: 'a', instruction: '定位重复扣款原因' },
+  ]
+  const pick = instancePickOf({ ...instances, dispatches }, 'implement', CLAUDE)
+  assert.ok(pick.required)
+  assert.deepEqual(pick.options.map(o => o.id), ['bci:a', 'bci:b', 'bci:c', 'bci:d', 'new'])
+  const labels = pick.options.map(o => o.label)
+  assert.match(labels[0]!, /开发 · 检视.*12:03:04.*定位重复扣款原因/u)
+  assert.match(labels[1]!, /补上集成测试/u)
+  assert.doesNotMatch(labels.join(' '), /bci:|更早的工作|NaN/u)
+  assert.equal(new Set(labels).size, labels.length)
+})
+
 test('回到原作者：@ 的组合不是原作者的组合 → 不是候选', () => {
   assert.deepEqual(instancePickOf(view([inst({ nextAuthorComboRef: 'codex/x/y/z' }), inst({ id: 'bci:b' })]), 'implement', CLAUDE), { required: false })
 })

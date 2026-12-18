@@ -1,0 +1,123 @@
+{
+  "approvedReactCommit": "4e4710af788bda9d310e9ba0da812dc50537cbaa",
+  "approval": "2026-12-17 用户核对旧稿差异后确认以当前 React 实装为准，后续直接修改正式 React 页面并导出 HTML 归档。 2026-12-18 用户确认 BUG-20261031003 的新建输入卡片样式，更新新建页和可见该卡片的场景。 2026-12-18 用户在 Edge 对比 F056 重构前的日用版后确认共享标题栏和统一输入框，随后确认移除重复项目提示、「仅创建」及多余的任务内新会话入口。",
+  "fixtureNote": "资源页第二版交付件的登记时间固定在派工阶段。与确认稿的区别限于测试样本时间从 12:01:06 变为 12:01:03。 运行时测试使用虚构主机名 orkest-demo，运行时场景按相同的三轮截图结果更新摘要。",
+  "manifestDigest": "683c6951156be71048a52a8295e63527e5d688b96950154558bd988ff127ca57",
+  "scenes": {
+    "task-room-standard-1440-dark": {
+      "window": "aa67a4a01cf585c82cda82e756f991b8a3e135395808e58bd60f0c34e21492a6",
+      "workface": "aa67a4a01cf585c82cda82e756f991b8a3e135395808e58bd60f0c34e21492a6",
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
+    },
+    "task-room-standard-1440-light": {
+      "window": "7cca41efa0f768bf7f3cf670fb0c83ab1600ed83113fd91afb39b1ce11d40b9d",
+      "workface": "7cca41efa0f768bf7f3cf670fb0c83ab1600ed83113fd91afb39b1ce11d40b9d",
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
+    },
+    "task-room-inspect-1440-dark": {
+      "window": "2bdb60467491150a7d22a00dcbe4247fa29981fa00ec5a2b22f2caa27f92a624",
+      "workface": "2bdb60467491150a7d22a00dcbe4247fa29981fa00ec5a2b22f2caa27f92a624",
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
+    },
+    "task-room-focus-1440-dark": {
+      "window": "53ec6e352995560ec25d520497218bd46fab127f8f3724012bcf95eff4170947",
+      "workface": "53ec6e352995560ec25d520497218bd46fab127f8f3724012bcf95eff4170947",
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
+    },
+    "task-room-notify-send-1366-dark": {
+      "window": "48d24cce1fe26418f4a794ad679571d91f3bd8ec66c0e68573d1f63f5a8d7f48",
+      "workface": "48d24cce1fe26418f4a794ad679571d91f3bd8ec66c0e68573d1f63f5a8d7f48",
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
+    },
+    "task-room-drawer-390-dark": {
+      "window": "bf13479b178f646a9019c8c8cc924ed0e6009b7521c7daeb942a732466bce608",
+      "workface": "e1ce76fe342db816a7d8c30941e3b6979ff8e238bdb97b285d357292d72de016",
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
+    },
+    "task-room-drawer-390-light": {
+      "window": "ed5ca312ae46eb9340bc0c8da2642f361bc1b29ecb5492b1fcc12d725bdc9463",
+      "workface": "39775cae176873a2dc15b535a308438e70dc27ef2d1e83243dca811017fd8b8a",
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
+    },
+    "settings-dual-pane-1440-dark": {
+      "window": "e6fd3fe1ec9105ea3232031f69fb905c88504ea46c50a9f71b7ac1ea4026a94e",
+      "workface": "49d8477818dcd783c730d1b5fcdf6560ad85d04bc5144c07019c614f1d751185",
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
+    },
+    "settings-dual-pane-1440-light": {
+      "window": "666c1151c8ba2b4ea2068ba20c1dda623aba64615b856fee7af02cb7d505ebf9",
+      "workface": "501452ef0140d193b73e12abcdb38325a7e6e2e9a8a3f1a527e422e58f1f53be",
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
+    },
+    "settings-tiered-390-dark": {
+      "window": "d08787060153c9ea4d96ea575a42d942528e985ea7b32c5f02311fac80452668",
+      "workface": "d08787060153c9ea4d96ea575a42d942528e985ea7b32c5f02311fac80452668",
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
+    },
+    "task-overview-1440-dark": {
+      "window": "3398a1d42fabd2bb978d968174e82ba51c8ff3f848e45fefe58b217b325c6778",
+      "workface": "3398a1d42fabd2bb978d968174e82ba51c8ff3f848e45fefe58b217b325c6778",
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
+    },
+    "threads-surface-1440-dark": {
+      "window": "5e0cb3e8c327c261fbca51f716b61f46f3d81f1aed78d7a8aac5566d3daded15",
+      "workface": "a5e1d46249bce25cdd0f9d5615ef062d9601e2c336928f85d8125ee550f0c599",
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
+    },
+    "project-overview-1440-dark": {
+      "window": "aa5d15a9a884e1365bbfc1c571ab9e84ec2a4a70ae6d60d38404498ca2cf678f",
+      "workface": "177c25965a56fd4fdc4da498027741bbad683e6538aeaf420ab4c7c0de34b5bc",
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
+    },
+    "task-new-1440-dark": {
+      "window": "831ae4f7344d8b7001c285bde6df5b11738375389cbe59de7894d87ac6b868f4",
+      "workface": "831ae4f7344d8b7001c285bde6df5b11738375389cbe59de7894d87ac6b868f4",
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
+    },
+    "task-acceptance-1440-dark": {
+      "window": "381faac6b6ebc8d0a6d4b15688af4eb4bdc15c3619082abbf13429b3e74057eb",
+      "workface": "381faac6b6ebc8d0a6d4b15688af4eb4bdc15c3619082abbf13429b3e74057eb",
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
+    },
+    "task-resources-1440-dark": {
+      "window": "25e91a4ee5b195789c99facfa6b3165b3ba8f91063bedd33120418c2d96bb530",
+      "workface": "25e91a4ee5b195789c99facfa6b3165b3ba8f91063bedd33120418c2d96bb530",
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
+    },
+    "threads-overview-1440-dark": {
+      "window": "96c2511dd773e70e7d03c0b3dc17a8c6ba6bcb08aa7295cd407c3b7baf95e339",
+      "workface": "cb8e45a2a76f578e66437b55708fe20ebed2c09def4e42246b7c33818e9b0112",
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
+    },
+    "threads-room-1440-dark": {
+      "window": "0e12cc0b75a74000c8dff8da0635f29f2d8b8cb10bdc6e5dae30a3328235ff69",
+      "workface": "9cfd3a287848f1e4139c7db93a9a78bee1c1101de4f775d87847614bdbb57677",
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
+    },
+    "project-files-1440-dark": {
+      "window": "b2bddd67187bd1731c688182931b91cd0044f2f3455de9b08a836cbefe4f7ef6",
+      "workface": "d57ed079638616a5c853294eef0cbaf55e3ed51074b30f1d053eb2808b655f66",
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
+    },
+    "project-settings-1440-dark": {
+      "window": "d48ef06e861d225f906c9557a89d22b4317d603229695bb0d647fea2882d0bf4",
+      "workface": "915a1abbd57303bdf4dc246f7fd0eead791b15d559bb6756d164dab2db1598b1",
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
+    },
+    "runtime-1440-dark": {
+      "window": "fc628d6d22ea5be78702255f373871e2be702f614d5ae4aed347e2b432fed561",
+      "workface": "b2b7e2ca385c20e5d58745371ad8c6335b8fa3a8bd580e7e02d899a857e7f70a",
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
+    },
+    "inbox-1440-dark": {
+      "window": "fb6875a53a73f92e19bc0e00d572d91721f8566a96b2980b2478273a184bfde1",
+      "workface": "9125faa198cd5f417d3a39f2c86bc3b2ffa9c19bc8b2390e60df0c643c40c39f",
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
+    },
+    "search-1440-dark": {
+      "window": "b0bdece4b2372ffec1a9f75091192f2874aaac8d241a33f60b5072a60728786e",
+      "workface": "b0bdece4b2372ffec1a9f75091192f2874aaac8d241a33f60b5072a60728786e",
+      "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
+    }
+  }
+}

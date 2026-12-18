@@ -22,6 +22,7 @@ import { isTerminal, readLogResult, recoverExecution, settleExecution } from './
 import { replayConfirm, writeConfirmMessage } from './recommendation.ts'
 import type { ConfirmIntent } from './recommendation.ts'
 import { RoomWriter, putIfAbsent } from './room-writer.ts'
+import { recoverConfirmation } from './send-confirmation.ts'
 import { ensureMember } from './send.ts'
 import type { SendIntent } from './send.ts'
 import { endUndelivered, retireNumberedMemberIfUndelivered } from './undelivered.ts'
@@ -38,9 +39,10 @@ async function recoverSend(deps: DispatchDeps, op: Operation, out: Conclusions):
     out.push({ subject: op.operation_id, conclusion: 'send:unrecoverable' })
     return
   }
+  if (intent.confirmation !== undefined) return recoverConfirmation(deps, op, intent.confirmation)
   const writer = new RoomWriter(deps)
   for (const t of intent.targets) await ensureMember(writer, room.room_id, op.message_id, t)
-  await writer.appendMessage({ roomId: room.room_id, messageId: op.message_id, body: intent.body, mentions: intent.targets.map(t => t.participantId) })
+  await writer.appendMessage({ roomId: room.room_id, messageId: op.message_id, body: intent.body, replyTo: intent.replyTo, mentions: intent.targets.map(t => t.participantId) })
   for (const t of intent.targets) {
     const at = now()
     if (t.action === 'dispatch' && t.dispatchId !== undefined && store.get('dispatches', t.dispatchId) === undefined) {

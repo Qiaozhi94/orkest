@@ -19,14 +19,19 @@ const storageOf = (): Storage | undefined => { try { return globalThis.localStor
 const sortKeyOf = (face: RailFace): string => `orkest.rail.${face}.sort`
 
 /** 本机记的排序（按面各一份；读不到或坏值按默认）。 */
-export function readRailSort(face: RailFace, storage: Storage | undefined = storageOf()): RailSort {
+export function readRailSort(face: 'task', storage?: Storage): RailSort | 'name'
+export function readRailSort(face: 'thread', storage?: Storage): RailSort
+export function readRailSort(face: RailFace, storage?: Storage): RailSort | 'name'
+export function readRailSort(face: RailFace, storage: Storage | undefined = storageOf()): RailSort | 'name' {
   try {
-    return storage?.getItem(sortKeyOf(face)) === 'created' ? 'created' : 'updated'
+    const sort = storage?.getItem(sortKeyOf(face))
+    if (face === 'task' && sort === 'name') return sort
+    return sort === 'created' ? 'created' : 'updated'
   } catch { return 'updated' }
 }
 
 /** 写本机排序（失败不影响功能）。 */
-export function writeRailSort(face: RailFace, sort: RailSort, storage: Storage | undefined = storageOf()): void {
+export function writeRailSort(face: RailFace, sort: RailSort | 'name', storage: Storage | undefined = storageOf()): void {
   try { storage?.setItem(sortKeyOf(face), sort) } catch { /* 本机记忆失败不影响功能 */ }
 }
 

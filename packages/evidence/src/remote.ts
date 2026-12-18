@@ -22,9 +22,10 @@ function ack(r: unknown): EvidenceActionResult {
     const x = r as { code?: unknown; message?: unknown }
     return { ok: false, code: String(x.code), message: String(x.message) }
   }
-  const rec = (r ?? {}) as { id?: unknown; dispatch_id?: unknown; claim_id?: unknown }
+  const rec = (r ?? {}) as { id?: unknown; dispatch_id?: unknown; claim_id?: unknown; room_id?: unknown }
   const id = rec.id ?? rec.dispatch_id ?? rec.claim_id
-  return typeof id === 'string' ? { ok: true, id } : { ok: true }
+  const roomId = typeof rec.room_id === 'string' ? rec.room_id : undefined
+  return { ok: true, ...(typeof id === 'string' ? { id } : {}), ...(roomId === undefined ? {} : { roomId }) }
 }
 
 export class OrkestEvidenceRemote extends TypertRemoteService {

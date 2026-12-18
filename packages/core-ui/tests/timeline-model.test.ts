@@ -4,6 +4,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
+import { deliveryProgress, linkedTimeline, sourcePreview } from '../src/client/views/message-links-model.ts'
 import { executorOfComboRef, inFlightOf, timelineOf } from '../src/client/timeline-model.ts'
 
 const t = (s: number): string => new Date(Date.UTC(2026, 8, 24, 0, 0, s)).toISOString()
@@ -38,6 +39,28 @@ test('顺序：消息按 seq，各自的 Dispatch 紧跟其后；找不到来源
   const d0 = entries[4]
   assert.deepEqual(d0?.kind === 'dispatch' && d0.missing, ['source_message'])
   assert.equal(entries[0]?.kind === 'message' && entries[0].fromUser, true)
+})
+
+test('F056 历史多人回执共用指令，筛选跟随真实来源，保留无来源的消息', () => {
+  const entries = timelineOf(view({
+    messages: [message('m1', 1), message('m2', 2), message('无派工', 3)],
+    dispatches: [dispatch('d1', 'm1', 'settled', 10), dispatch('d2', 'm2', 'submitted', 20),
+      { ...(dispatch('d3', 'm1', 'pending_start', 30) as object), target_participant_id: 'Q' }],
+  }))
+  const all = linkedTimeline(entries, 'all')
+  assert.deepEqual(all.deliveries('m1').map(e => deliveryProgress(e.dispatch, e.execution)), ['已回复', '发送中'])
+  const q = linkedTimeline(entries, 'Q')
+  assert.deepEqual(q.visible.flatMap(e => e.kind === 'message' ? [e.message.message_id] : []), ['m1', '无派工'])
+  assert.deepEqual(q.deliveries('m1').map(e => e.dispatch.dispatch_id), ['d3'])
+  assert.deepEqual(q.deliveries('m2'), [])
+})
+
+test('F056 引用旧执行时不跳到重试的新回答，消息正文从原记录读取', () => {
+  const state = { answers: {}, live: {} }
+  assert.equal(sourcePreview({ kind: 'execution', id: 'e1a' }, view(), state), undefined)
+  assert.equal(sourcePreview({ kind: 'execution', id: 'e1b' }, view(), state)?.label, 'm')
+  assert.deepEqual(sourcePreview({ kind: 'message', id: 'm2' }, view(), state), { label: '我', body: 'm2' })
+  assert.equal(sourcePreview({ kind: 'message', id: 'gone' }, view(), state), undefined)
 })
 
 test('乐观行：推送里还没有时照样显示；推送追上后不重复', () => {

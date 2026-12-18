@@ -21,8 +21,10 @@ export interface AnswerApprovalInput {
   readonly action?: ApprovalActionInput
 }
 
-/** 批量范围：当前 Room，或全部任务。 */
-export type ApprovalBatchScope = { readonly roomId: string } | { readonly all: true }
+/** 批量范围：当前 Room，或全部任务（可选按 taskIds / items 进一步限定快照范围，F056-CODE-001 / 023）。 */
+export type ApprovalBatchScope =
+  | { readonly roomId: string; readonly items?: readonly { readonly executionId: string; readonly requestId: string }[] }
+  | { readonly all: true; readonly taskIds?: readonly string[]; readonly items?: readonly { readonly executionId: string; readonly requestId: string }[] }
 
 /** 批量快照里的一项（按执行与请求逐项绑定）。 */
 export interface ApprovalBatchItem {

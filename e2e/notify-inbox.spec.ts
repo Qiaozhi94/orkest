@@ -52,6 +52,7 @@ test('T103 收件箱：未读 × 需处理四种组合；刷新、宿主重启�
   // 空态（新库）。加载中态在下面的「重试」里观察（收件箱流的首项早于弹层打开时，弹层直接是空态）
   await openInbox(page)
   await page.locator('[data-ntf-inbox="empty"]').waitFor({ timeout: 10_000 })
+  assert.equal((await page.locator('[data-ntf-inbox]').boundingBox())?.width, 416, 'F056 桌面收件箱净宽')
   assert.match(await page.locator('[data-ntf-inbox]').innerText(), /暂无通知/)
   await page.keyboard.press('Escape')
   await setFocus(page, false) // 页面可见但不聚焦、未授权桌面 → 第 5 条：页内（可见页面）
@@ -126,10 +127,21 @@ test('T103 收件箱：未读 × 需处理四种组合；刷新、宿主重启�
 
   // 全部标为已读：未读清零，需处理不变
   await openInbox(page)
+  await page.click('[data-ntf-filter="unread"]')
+  assert.equal(await page.locator('[data-ntf-row][data-ntf-read="true"]').count(), 0)
+  assert.equal(await page.locator('[data-ntf-row]').count(), 2)
+  await page.click('[data-ntf-filter="needs"]')
+  assert.equal(await page.locator('[data-ntf-row][data-ntf-needs="false"]').count(), 0)
+  assert.equal(await page.locator('[data-ntf-row]').count(), 2)
+  await page.click('[data-ntf-filter="all"]')
   await page.locator('[data-ntf-mark-all]').click()
   await page.waitForFunction(() => document.querySelector('[data-ntf-bell]')?.getAttribute('data-ntf-unread') === '0', undefined, { timeout: 10_000 })
   const rows = await inboxRows(page)
   assert.deepEqual(combos(rows, order), ['read+needs', 'read+needs', 'read+done', 'read+done'])
   assert.equal(await page.locator('[data-ntf-mark-all]').getAttribute('aria-disabled'), 'true')
+  await page.locator('[data-ntf-inbox] .notice-feed h3').first().waitFor()
+  await page.locator('[data-ntf-settings]').click()
+  await page.locator('[data-settings-notify="ready"]').waitFor({ timeout: 10_000 })
+  assert.equal(await page.locator('[data-ntf-inbox]').count(), 0)
   await page.close()
 })

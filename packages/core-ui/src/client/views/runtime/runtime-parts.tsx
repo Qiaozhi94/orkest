@@ -43,19 +43,27 @@ export function QuotaText({ quota }: { quota: QuotaView | undefined }) {
   )
 }
 
-/** 账号清单用剩余额度展示，重置时间仍取执行器报告的读数。 */
-export function AccountQuota({ executor }: { executor: RuntimeExecutorView }) {
+/** 账号清单按已用百分比展示，重置时间仍取执行器报告的读数。 */
+export function AccountQuota({ executor, inventory = false }: { executor: RuntimeExecutorView; inventory?: boolean }) {
   const windows = executor.online ? executor.rateLimits : undefined
   if (windows === undefined) {
-    return <span data-quota={executor.rateLimitsUnavailable === undefined ? 'unknown' : 'unavailable'} className="rt-muted" title={executor.rateLimitsNote ?? executor.rateLimitsUnavailable ?? executor.reason}>{executor.rateLimitsUnavailable === undefined ? '额度暂无法读取' : '额度未报告'}</span>
+    return <span data-quota={executor.rateLimitsUnavailable === undefined ? 'unknown' : 'unavailable'} className="rt-muted" title={executor.rateLimitsNote ?? executor.rateLimitsUnavailable ?? executor.reason}>{executor.rateLimitsUnavailable === undefined ? '额度暂无法读取' : inventory ? '执行器不提供额度' : '额度未报告'}</span>
   }
   if (windows.length === 0) return <QuotaText quota={adapterQuotaOf(executor)} />
   const exhausted = windows.some(w => (w.usedPercent ?? 0) >= 100)
   return (
-    <ul className="rt-quota-windows" data-quota="readable" data-quota-short={exhausted ? '' : undefined}>
+    <ul className={inventory ? 'quota-windows' : 'rt-quota-windows'} data-quota="readable" data-quota-short={exhausted ? '' : undefined}>
       {windows.map((w, index) => {
-        const remaining = w.usedPercent === undefined ? undefined : Math.max(0, Math.min(100, Math.round((100 - w.usedPercent) * 10) / 10))
-        return <li key={`${w.label}-${index}`} data-quota-window={(w.usedPercent ?? 0) >= 100 ? 'full' : undefined}><span>{windowName(w.label)} {remaining === undefined ? '剩余未知' : `剩余 ${remaining}%`}</span>{w.resetsAt === undefined ? null : <small>重置 {resetAtTextOf(w.resetsAt)}</small>}</li>
+        const used = w.usedPercent === undefined ? undefined : Math.max(0, Math.min(100, Math.round(w.usedPercent * 10) / 10))
+        if (inventory) return <li key={`${w.label}-${index}`} className="quota-row" data-quota-window={used === 100 ? 'full' : undefined}>
+          <span className="quota-value">
+            <span className="quota-label">{windowName(w.label)} 已用</span>{' '}
+            <span className="quota-meter" aria-hidden="true">{used !== undefined && <span style={{ width: `${used}%` }} />}</span>
+            <span className="quota-pct">{used === undefined ? '未知' : `${used}%`}</span>
+          </span>
+          {w.resetsAt !== undefined && <span className="quota-reset">重置 {resetAtTextOf(w.resetsAt)}</span>}
+        </li>
+        return <li key={`${w.label}-${index}`} data-quota-window={(w.usedPercent ?? 0) >= 100 ? 'full' : undefined}><span>{windowName(w.label)} {used === undefined ? '已用未知' : `已用 ${used}%`}</span>{w.resetsAt === undefined ? null : <small>重置 {resetAtTextOf(w.resetsAt)}</small>}</li>
       })}
     </ul>
   )

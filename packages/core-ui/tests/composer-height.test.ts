@@ -1,12 +1,11 @@
 /**
- * 输入框随内容自动长高（2026-10-12 用户选定，照 dsh 原生；取代 BUG-20261012004 的拖动调高度）：空着约 2 行，跟内容长，
- * 到 14 行封顶、框内滚动。
+ * 居中输入页保持两行。底部默认四行，支持向上拖高和随内容增长。
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
-import { autoHeightOf, MAX_LINES, MIN_LINES } from '../src/client/views/composer-height.ts'
+import { autoHeightOf, MAX_LINES, MIN_LINES, roomHeightOf } from '../src/client/views/composer-height.ts'
 
 const LINE = 21
 const PAD = 4
@@ -23,9 +22,20 @@ test('内容多少行就多高；到 14 行封顶并在框内滚动', () => {
   assert.equal(autoHeightOf(100.2, LINE, PAD).height, 101, '小数像素向上取整，不出半行滚动条')
 })
 
-test('接线：输入框按内容自动长高，不再有拖动分隔线', () => {
+test('底部输入区：默认四行，窄屏三行，手动高度和坏值始终受屏幕限制', () => {
+  assert.deepEqual(roomHeightOf(22, 10, 900, false), { min: 54, max: 318, base: 98 })
+  assert.equal(roomHeightOf(22, 10, 900, true).base, 76)
+  assert.equal(roomHeightOf(22, 10, 900, false, 168).base, 168)
+  assert.equal(roomHeightOf(22, 10, 900, false, NaN).base, 98)
+  assert.equal(roomHeightOf(22, 10, 600, true, 400).base, 228)
+  assert.equal(roomHeightOf(22, 10, 900, false, 5).base, 54)
+})
+
+test('接线：会话编辑区传递输入引用，只有底部布局挂载拖动入口', () => {
   const composer = readFileSync(new URL('../src/client/views/composer.tsx', import.meta.url), 'utf8')
-  assert.match(composer, /useAutoHeight\(inputRef, body\)/)
-  assert.match(composer, /ref=\{inputRef\}/)
-  assert.doesNotMatch(composer, /ComposerResizeHandle|data-composer-resize/)
+  assert.match(composer, /useAutoHeight\(inputRef, body, taskRoom\)/)
+  const view = readFileSync(new URL('../src/client/views/task/room-view.tsx', import.meta.url), 'utf8')
+  assert.match(composer, /<RoomCompose inputRef=\{inputRef\}/)
+  assert.match(view, /<textarea ref=\{p\.inputRef\} rows=\{2\} data-orkest-composer-input=/)
+  assert.match(view, /!p\.cardStyle && <div className="composer-grip" data-composer-resize/u)
 })

@@ -5,12 +5,13 @@
  * @module @qiaozhi/orkest-artifact/client/changes-part
  */
 import type { WorkspaceChangeSet } from '@qiaozhi/orkest-contracts'
+import type { ArtifactView } from '../types.ts'
 
 import { COPY } from './copy.ts'
 import { DiffBodyView, RestorePreview } from './diff-views.tsx'
 import type { LabelOf } from './labels.ts'
 import { ActionButton, GroupCard, ViewPart } from './parts.tsx'
-import { changeGroupOf, changesPartOf } from './resources-model.ts'
+import { changeGroupOf, changesPartOf, diffEndpointsOf } from './resources-model.ts'
 import type { ChangeGroupView, DiffBody, FileView, Query, RestoreView } from './resources-model.ts'
 import { S, T } from './styles.ts'
 
@@ -20,6 +21,7 @@ export interface ChangesHandlers {
   closePreview(): void
   register(set: WorkspaceChangeSet, path: string): void
   patch(set: WorkspaceChangeSet, direction: 'forward' | 'reverse', paths?: readonly string[]): void
+  openDispatch?(dispatchId: string, executionId?: string, outputRefId?: string): void
   refused(reason: string): void
   retry(): void
   groupRef(dispatchId: string, el: HTMLElement | null): void
@@ -33,15 +35,18 @@ export interface ChangesState {
   readonly restore: { readonly view?: RestoreView; readonly error?: string } | undefined
   readonly patchTooLarge: ReadonlyMap<string, string>
   readonly focusedDispatch: string | undefined
+  readonly artifacts?: readonly ArtifactView[]
 }
 
 const fileKey = (executionId: string, path: string): string => `${executionId}:${path}`
 
-function FileRow(props: { set: WorkspaceChangeSet; file: FileView; state: ChangesState; on: ChangesHandlers }) {
-  const { set, file, state, on } = props
+function FileRow(props: { set: WorkspaceChangeSet; dispatchLabel: string; file: FileView; state: ChangesState; on: ChangesHandlers }) {
+  const { set, dispatchLabel, file, state, on } = props
   const key = fileKey(set.execution_id, file.path)
   const open = state.openFiles.has(key)
   const statusColor = file.status === 'added' ? T.success : file.status === 'deleted' ? T.error : undefined
+  const matchedArtifact = state.artifacts?.find(a => a.path === file.path || a.revisions.some(r => r.path === file.path))
+  const endpoints = open ? diffEndpointsOf(set, dispatchLabel, matchedArtifact) : undefined
   return (
     <div data-change-file={file.path} data-change-status={file.status} data-change-key={key} style={S.fileRow}>
       <button type="button" aria-expanded={open} data-change-toggle={file.path} style={S.fileMain} onClick={() => { on.toggleFile(set.execution_id, file.path) }}>
@@ -57,6 +62,16 @@ function FileRow(props: { set: WorkspaceChangeSet; file: FileView; state: Change
             onClick={() => { if (a.action === 'preview') on.preview(set.execution_id, file.path); else on.register(set, file.path) }} />
         ))}
       </span>
+      {open && endpoints !== undefined && (
+        <div data-diff-endpoints="" data-diff-base-id={endpoints.baseRevisionId} data-diff-target-id={endpoints.targetRevisionId} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', fontSize: 12, color: T.secondary, padding: '4px 8px', background: T.tint, borderRadius: 6, marginTop: 4 }}>
+          <span>差异对比：<strong data-diff-base="">{endpoints.base}</strong> → <strong data-diff-target="">{endpoints.target}</strong></span>
+          {on.openDispatch !== undefined && (
+            <button type="button" data-diff-open-dispatch={set.dispatch_id} onClick={() => { on.openDispatch?.(set.dispatch_id, set.execution_id, endpoints.targetRevisionId) }} style={{ border: 'none', padding: 0, background: 'transparent', color: T.brand, textDecoration: 'underline', cursor: 'pointer', font: 'inherit' }}>
+              查看原派工
+            </button>
+          )}
+        </div>
+      )}
       {open && <DiffBodyView body={state.diffs.get(key)} path={file.path} />}
       {state.restoreKey === key && (
         <RestorePreview view={state.restore?.view} path={file.path} loading="正在生成恢复预览…" {...(state.restore?.error === undefined ? {} : { error: state.restore.error })}
@@ -75,11 +90,11 @@ function ChangeGroup(props: { set: WorkspaceChangeSet; group: ChangeGroupView; s
   return (
     <GroupCard title={group.title} meta={group.meta} focused={state.focusedDispatch === group.dispatchId} tags={group.tags} actions={actions}
       data={{ 'change-group': group.dispatchId, 'snapshot-state': group.snapshotState }} cardRef={el => { on.groupRef(group.dispatchId, el) }}>
-      {group.files.map(f => <FileRow key={f.path} set={set} file={f} state={state} on={on} />)}
+      {group.files.map(f => <FileRow key={f.path} set={set} dispatchLabel={group.title} file={f} state={state} on={on} />)}
       {group.outside.length > 0 && (
         <>
           <p data-change-outside={String(group.outside.length)} style={S.sub}>{COPY.outside}<small style={S.subSmall}>{COPY.outsideNote}</small></p>
-          {group.outside.map(f => <FileRow key={f.path} set={set} file={f} state={state} on={on} />)}
+          {group.outside.map(f => <FileRow key={f.path} set={set} dispatchLabel={group.title} file={f} state={state} on={on} />)}
         </>
       )}
     </GroupCard>

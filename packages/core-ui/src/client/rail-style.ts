@@ -19,6 +19,19 @@ export const RAIL_TOKENS = {
 } as const
 
 export const RAIL_STYLE_CSS = [
+  '[data-orkest-rail] { --dsw-corner-shape: round; }',
+  'div:has(> [data-slot="sidebar"] > [data-orkest-rail]) { border-right-color: var(--dsw-alias-border-l2); }',
+  '[data-rail-main] .rail-gap { flex: none; height: 1px; margin: 6px 8px; background: var(--dsw-alias-border-l2); }',
+  ':is([data-rail-item], [data-settings-face], [data-ntf-bell]) > small { font-size: 11px; line-height: 14px; letter-spacing: -0.01em; color: inherit; }',
+  ':is([data-rail-item], [data-settings-face]) > svg { stroke-width: 1.6; }',
+  `[data-rail-settings] { position: relative; display: grid; place-items: center; color: ${RAIL_TOKENS.idle}; }`,
+  '[data-rail-settings] [data-settings-face] { grid-area: 1 / 1; pointer-events: none; box-sizing: border-box; }',
+  // 取消宿主启动器外层的 36px 占位，让真实按钮与设置图文共用整个网格。
+  '[data-rail-settings] :has(button[aria-haspopup]) { display: contents; }',
+  '[data-rail-settings] button[aria-haspopup] { grid-area: 1 / 1; width: 100%; height: 100%; border-radius: 8px; }',
+  '[data-rail-settings] button > * { display: none; }',
+  `[data-rail-settings]:hover { color: ${RAIL_TOKENS.hoverLabel}; }`,
+  `[data-rail-item][aria-current="page"]::before { content: ''; position: absolute; left: -6px; height: 21px; width: 3px; top: calc(50% - 10px); border-radius: 0 3px 3px 0; background: ${RAIL_TOKENS.activeLabel}; }`,
   `${ITEM} { color: ${RAIL_TOKENS.idle}; background: transparent; cursor: pointer; transition: background-color 0.12s, color 0.12s; }`,
   `${ITEM}:hover:not([aria-current="page"]):not([data-rail-off]) { background: ${RAIL_TOKENS.hoverBg}; color: ${RAIL_TOKENS.hoverLabel}; }`,
   `${ITEM}[aria-current="page"] { background: ${RAIL_TOKENS.activeBg}; color: ${RAIL_TOKENS.activeLabel}; }`,

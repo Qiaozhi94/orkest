@@ -9,11 +9,14 @@
 /** `task.view` 的 owner props：至少带 `taskId`；最小集合在 F015 / F016 首个立项时关闭（ADR-0010 Q-001），这里不提前扩充。 */
 /** F015（关闭 ADR-0010 Q-001）：打开插件视图时的定位目标。 */
 export type TaskViewFocus =
+  | { readonly kind: 'verdict' }
   | { readonly kind: 'output'; readonly outputRefId: string }
   | { readonly kind: 'dispatch'; readonly dispatchId: string }
   // F016 T009（只追加）：验收视图里的主张 / Finding。
   | { readonly kind: 'claim'; readonly claimId: string }
   | { readonly kind: 'finding'; readonly findingId: string }
+  // F056-CODE-025（只追加）：资源视图里的版本对差异定位。
+  | { readonly kind: 'revision_diff'; readonly artifactId: string; readonly baseRev: number; readonly targetRev: number }
 
 /**
  * F016 T009：能力登记的任务头动作（`orkestActions`，`task.action`）：只做导航——切到 `viewKey` 所在的插件 tab 并带 `focus`。
@@ -38,12 +41,29 @@ export interface TaskActionView extends TaskActionDescriptor {
  *   `callId` 是要回看的工具调用（轨迹副栏写明定位的调用标识）；
  * - `view`：切到 `viewKey` 所在的插件页签并带 `focus`（与任务头动作同一机制）。
  */
+export interface TaskRequestTarget {
+  readonly kind: 'approval' | 'input'
+  readonly executionId: string
+  readonly requestId: string
+}
+
+export interface TaskPendingRequest {
+  readonly dispatchId: string
+  readonly text: string
+  readonly question: boolean
+  readonly request?: TaskRequestTarget
+  readonly member?: string
+  readonly at?: string
+}
+
 export type TaskViewNavigation =
-  | { readonly kind: 'room'; readonly dispatchId: string; readonly executionId?: string; readonly callId?: string }
+  | { readonly kind: 'room'; readonly dispatchId: string; readonly roomId?: string; readonly executionId?: string; readonly callId?: string; readonly inspectDispatch?: boolean; readonly returnFocus?: TaskViewFocus; readonly request?: TaskRequestTarget }
   | { readonly kind: 'view'; readonly viewKey: string; readonly focus?: TaskViewFocus }
 
 export interface TaskViewOwnerProps {
   readonly taskId: string
+  /** 验证页的当前会话待处理请求及可选的精确定位信息。 */
+  readonly pendingRequests?: readonly TaskPendingRequest[]
   /** 打开时定位；不带则为默认态。插件不得把它当作状态来源，只在挂载 / 变化时滚动定位（F015 design §4）。 */
   readonly focus?: TaskViewFocus
   /** F016-CODE-027（只追加、可选）：请 Core 导航；宿主不提供时插件把跳转入口渲染为纯文本。 */
@@ -66,8 +86,14 @@ export interface OrkestWorkbenchCurrent {
 /** 打开目标：Room 必给；任务归属以 Room 记录为准（`taskId` 只作提示）；`ref` 是要定位的派工或协调调用。 */
 export interface OrkestWorkbenchTarget {
   readonly roomId: string
+  /** 按任务列表的当前待处理项定位。显式通知引用和请求仍按原契约处理。 */
+  readonly focusTaskAttention?: boolean
   readonly taskId?: string
   readonly ref?: { readonly kind: 'dispatch' | 'coordinator_call'; readonly id: string }
+  /** F056 T031（FR-012）：请求级定位（可选，兼容旧派工级通知）。 */
+  readonly requestId?: string
+  readonly executionId?: string
+  readonly requestKind?: 'approval' | 'input'
 }
 
 /** `opened` 正常打开；`readonly` 已打开但任务已关闭 / 归档、会话已结束（或正在关闭）；`not_found` 没找到目标，未做任何导航。 */

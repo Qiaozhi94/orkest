@@ -166,11 +166,11 @@ test('F013：不带连字符的查询不按编号前缀命中（「atl」不把�
   assert.equal(searchAll({ tasks, rooms: [], native: [], query: 'ATL-1' }).filter(r => r.id === 'a').length, 1)
 })
 
-test('F013 IR-004 / UX-003 接线：搜索宿主的任务映射带 key；结果与左栏任务行在标题前显示编号（无编号不显示占位）', () => {
+test('F013 IR-004 / UX-003 接线：搜索宿主的任务映射带 key；搜索结果在标题前显示编号，v2.0 任务行按开关在副行显示编号（无编号回退状态）', () => {
   const host = readFileSync(new URL('../src/client/views/search-host.ts', import.meta.url), 'utf8')
   assert.match(host, /t\.key === undefined \? \{\} : \{ key: t\.key \}/u)
   const list = readFileSync(new URL('../src/client/views/task-list.tsx', import.meta.url), 'utf8')
-  assert.match(list, /row\.key !== undefined && <span data-task-key=/u)
+  assert.match(list, /<small>\{showKey && row\.key !== undefined \? <span data-task-key="">\{row\.key\}<\/span> : TASK_STATUS_COPY\[row\.status\]/u)
   const view = readFileSync(new URL('../src/client/views/command-search.tsx', import.meta.url), 'utf8')
   assert.match(view, /r\.key !== undefined && <span data-search-key=/u)
 })

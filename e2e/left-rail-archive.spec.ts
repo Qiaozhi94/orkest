@@ -1,5 +1,5 @@
 /**
- * F038 [TEST] T102（US-004 / AC-005）—— 旅程 J2：任务面归档视图（标题行「归档任务 · N ← 返回」、只列已归档、行内恢复、空态）。
+ * F038 [TEST] T102（US-004 / AC-005）—— 旅程 J2：任务面归档视图（标题「已归档」，归档按钮带计数并可返回、只列已归档、行内恢复、空态）。
  * 真机 e2e，`ORKEST_E2E=1` 才跑。
  */
 import { test } from 'node:test'
@@ -25,7 +25,8 @@ test('J2 任务面归档视图：只列已归档、标题计数、恢复（US-00
 
   await page.locator('[data-rail-archive]').click()
   await page.locator('[data-rail-archive-header]').waitFor({ timeout: 10_000 })
-  assert.match(await page.locator('[data-rail-archive-header]').innerText(), /归档任务 · 1/u)
+  assert.equal(await page.locator('[data-rail-archive-header]').innerText(), '已归档')
+  assert.equal(await page.locator('[data-rail-archive]').getAttribute('title'), '归档任务 · 1')
   await page.locator(`[data-rail-section] [data-task-row="${id}"]`).waitFor({ timeout: 10_000 })
   assert.equal(await page.locator('[data-rail-section] [data-task-row]').count(), 1, '只列已归档（视图里只有这一个任务，等它出现后再数）')
 

@@ -13,16 +13,17 @@ import { callRemote, createTaskDirect } from './support/remote.ts'
 
 const env = useEnv()
 
-test('竖栏九项顺序与 VS-05 一致；范围外 4 项「暂未开放」；项目（F012）、运行时（F014）可用；点置灰项只提示不跳转', { skip: SKIP }, async () => {
+test('竖栏九项顺序与 v2.0 一致；范围外 5 项「暂未开放」；项目（F012）、运行时（F014）可用；点置灰项只提示不跳转', { skip: SKIP }, async () => {
   const page = await env.current.open()
   const items = page.locator('[data-orkest-rail] [data-rail-item]')
-  assert.deepEqual(await items.evaluateAll(els => els.map(e => e.getAttribute('data-rail-item'))), ['task', 'session', 'project', 'automation', 'memory', 'library', 'runtime', 'stats'])
+  // F056（FR-001 / T016）：竖栏首位恢复「工作台 · 暂未开放」占位项（9 项分组顺序）。
+  assert.deepEqual(await items.evaluateAll(els => els.map(e => e.getAttribute('data-rail-item'))), ['home', 'task', 'session', 'project', 'automation', 'memory', 'library', 'runtime', 'stats'])
   const titlesOf = (kind: string) => page.locator(`[data-rail-off="${kind}"]`).evaluateAll(els => els.map(e => e.getAttribute('title')))
-  assert.deepEqual(await titlesOf('future_version'), ['自动化 · 暂未开放', '记忆 · 暂未开放', '能力 · 暂未开放', '统计 · 暂未开放'])
+  assert.deepEqual(await titlesOf('future_version'), ['工作台 · 暂未开放', '自动化 · 暂未开放', '记忆 · 暂未开放', '能力 · 暂未开放', '统计 · 暂未开放'])
   assert.equal(await page.locator('[data-rail-item="project"]').getAttribute('aria-disabled'), null, '项目已开放')
-  // 分隔在「自动化」之后（基线 .rail-gap）。
-  const order = await page.locator('[data-rail-main] > *').evaluateAll(els => els.map(e => e.getAttribute('data-rail-item') ?? (e.hasAttribute('data-rail-gap') ? 'gap' : '')))
-  assert.equal(order[order.indexOf('automation') + 1], 'gap')
+  // F056（FR-001 / T016）：三分组（常用 / 规划中 / 系统），规划中与系统组间用 data-rail-gap 分隔。
+  const groups = (await page.locator('[data-rail-main] > *').evaluateAll(els => els.map(e => e.getAttribute('data-rail-group') ?? (e.hasAttribute('data-rail-gap') ? 'gap' : '')))).filter(Boolean)
+  assert.deepEqual(groups, ['primary', 'planned', 'gap', 'system'])
   await page.click('[data-rail-item="automation"]', { force: true }) // aria-disabled：Playwright 视为不可点，用户仍能点到并看到提示
   assert.match(await page.locator('[data-rail-hint]').innerText(), /自动化 · 暂未开放/)
   assert.equal(await page.locator('[data-orkest-workbench]').isVisible(), true, '点置灰项不跳转')
@@ -34,8 +35,15 @@ test('竖栏为 56px 收起轨道；设置以竖栏形态渲染；dsh 工作区�
   const page = await env.current.open()
   const box = await page.locator('[data-orkest-rail]').boundingBox()
   assert.ok(box !== null && Math.round(box.width) === 56, `竖栏宽 56px（dsh 收起轨道），实际 ${box?.width}`)
-  assert.equal(await page.getByRole('navigation', { name: 'Orkest 主切换' }).locator('[title="Orkest"] svg').isVisible(), true)
+  assert.equal(await page.locator('[data-orkest-rail] [title="Orkest"]').count(), 0)
+  assert.ok(await page.locator('[data-task-titlebar] .brand img').isVisible())
+  assert.equal(await page.locator('[data-rail-main] > :first-child').getAttribute('data-rail-group'), 'primary')
+  assert.deepEqual(await page.locator('[data-rail-item="home"]').boundingBox(), { x: 5, y: 50, width: 45, height: 49 })
   assert.ok(await page.locator('[data-rail-settings] button').count() >= 1, '设置入口以竖栏形态渲染（sidebar.settings 有落点）')
+  const settings = page.locator('[data-settings-face]')
+  assert.equal(await settings.innerText(), '设置')
+  assert.deepEqual(await page.locator('[data-rail-settings] button').first().boundingBox(), await settings.boundingBox())
+  assert.equal((await settings.boundingBox())?.y, page.viewportSize()!.height - 57)
   const leftText = `${await page.locator('[data-orkest-rail]').innerText()}\n${await page.locator('[data-task-pane]').innerText()}`
   // dsh 工作区浏览器文案随界面语言变（日用中文、e2e 宿主英文），两种都查（T030 变异实测英文环境下只查中文会空过）。
   assert.doesNotMatch(leftText, /工作区|暂无会话|Workspaces|No sessions/, '竖栏与左栏不得出现 dsh 工作区浏览器的文案')
@@ -83,21 +91,22 @@ test('F033-CODE-023 / 032：在 dsh 设置里切换界面语言，插件区标�
 /** 竖栏项的计算颜色与底色，以及同名 dsh 令牌在本页解析出的颜色（令牌不存在时解析为空串，断言即红）。 */
 async function railColors(page: Page): Promise<Record<string, string>> {
   return page.evaluate(() => {
+    const rail = document.querySelector('[data-orkest-rail]')!
     const probe = (v: string): string => {
       const el = document.createElement('span')
       el.style.color = `var(${v})`
-      document.body.append(el)
+      rail.append(el)
       const c = getComputedStyle(el).color
       el.remove()
-      return getComputedStyle(document.body).getPropertyValue(v).trim() === '' ? '' : c
+      return getComputedStyle(rail).getPropertyValue(v).trim() === '' ? '' : c
     }
     const bg = (v: string): string => {
       const el = document.createElement('span')
       el.style.backgroundColor = `var(${v})`
-      document.body.append(el)
+      rail.append(el)
       const c = getComputedStyle(el).backgroundColor
       el.remove()
-      return getComputedStyle(document.body).getPropertyValue(v).trim() === '' ? '' : c
+      return getComputedStyle(rail).getPropertyValue(v).trim() === '' ? '' : c
     }
     const of = (key: string) => getComputedStyle(document.querySelector(`[data-rail-item="${key}"]`)!)
     return {
@@ -110,7 +119,7 @@ async function railColors(page: Page): Promise<Record<string, string>> {
   })
 }
 
-test('BUG-20261025003：竖栏当前项是选中底 + 链接色，另一项是次级文字色、无底色；切换后对调；置灰项是说明色（令牌都取自真实 dsh 主题）', { skip: SKIP }, async () => {
+test('BUG-20261025003：竖栏当前项是选中底 + 链接色，另一项是次级文字色、无底色；切换后对调；置灰项是说明色（以竖栏作用域的主题令牌为准）', { skip: SKIP }, async () => {
   const page = await env.current.open()
   await page.locator('[data-rail-item="task"][aria-current="page"]').waitFor({ timeout: 10_000 })
   await page.mouse.move(800, 400)   // 鼠标别停在竖栏上，免得悬停态干扰
@@ -136,10 +145,10 @@ test('BUG-20261025003：竖栏当前项是选中底 + 链接色，另一项是�
 
 test('BUG-20261025004：竖栏所有图标（固定项、插件区入口、底部设置）的中心在同一条竖线上', { skip: SKIP }, async () => {
   const page = await env.current.open()
-  await page.locator('[data-rail-settings] svg').waitFor({ timeout: 10_000 })
+  await page.locator('[data-settings-face] svg').waitFor({ timeout: 10_000 })
   const centers = await page.evaluate(() => {
     const rail = document.querySelector('[data-orkest-rail]')!.getBoundingClientRect()
-    const icons = document.querySelectorAll('[data-orkest-rail] :is([data-rail-item], [data-rail-plugin], [data-rail-settings]) svg')
+    const icons = document.querySelectorAll('[data-orkest-rail] :is([data-rail-item], [data-rail-plugin], [data-settings-face]) svg')
     return [...icons].map(svg => {
       const r = svg.getBoundingClientRect()
       const host = svg.closest('[data-rail-item], [data-rail-plugin], [data-rail-settings]')!
@@ -175,6 +184,8 @@ test('F011：会话 → Orkest 会话面（不再切到 dsh 会话页）；dsh �
   await page.reload()
   await page.locator('[data-orkest-workbench]').waitFor({ timeout: 30_000 })
   await page.click('[data-rail-item="session"]')
+  // F056 AC-001 / F056-CODE-019：主导航进入「会话」默认落新建页；预置的空白原生会话已列在左栏，点选后右侧打开。
+  await page.locator(`[data-thread-row="${blank}"]`).click({ timeout: 15_000 })
   await page.locator(`[data-native-pane="${blank}"]`).waitFor({ timeout: 20_000 })
   await page.locator('[data-native-open-dsh]').click({ timeout: 20_000 })
   await page.locator('[data-orkest-workbench]').waitFor({ state: 'detached', timeout: 10_000 })

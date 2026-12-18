@@ -7,7 +7,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { bellOf, channelLineOf, inboxPanelOf, relTime, whyOf } from '../src/client/inbox-model.ts'
+import { dayLabel, bellOf, channelLineOf, inboxPanelOf, relTime, whyOf } from '../src/client/inbox-model.ts'
 import type { InboxStream } from '../src/client/inbox-model.ts'
 import type { ChannelState, InboxItem, InboxView } from '../src/types.ts'
 
@@ -128,4 +128,11 @@ test('相对时间：刚刚 / N 分钟前 / N 小时前 / 昨天 HH:MM / M 月 D
   const old = NOW - 5 * 24 * 60 * MIN
   assert.equal(relTime(old, NOW), `${new Date(old).getMonth() + 1} 月 ${new Date(old).getDate()} 日`)
   assert.equal(relTime(NOW + 5000, NOW), '刚刚', '时钟偏差不显示负数')
+})
+
+test('通知按本地日期分组，跨月相邻的两分钟分属昨天和今天', () => {
+  const now = new Date(2026, 2, 1, 0, 1).getTime()
+  assert.equal(dayLabel(now, now), '今天')
+  assert.equal(dayLabel(now - 120000, now), '昨天')
+  assert.equal(dayLabel(Number.NaN, now), '时间未知')
 })

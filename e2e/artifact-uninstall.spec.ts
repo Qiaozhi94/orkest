@@ -4,9 +4,9 @@
  * 真实 dsh（隔离 `DSH_HOME`、随机端口，见 e2e/README.md）+ 真实 Core + `@qiaozhi/orkest-artifact` 行 + 替身执行器。
  * 工作区是 harness 的 `<root>/workspace`，本用例先把它建成 Git 仓库。替身成员按 `[output:docs/plan.md]` 写文件并经 `handoff.outputs`
  * 声明（e2e/support/fake-executor），执行结束 → Core 结算 → 插件生成 r1、写 OutputRef 与 facet：
- * 1. Room 派工结果下方出现产出行「plan.md · artifact」；点「打开」→ 切到资源 tab、资源视图聚焦到该 revision（AC-010 / AC-012）；
+ * 1. Room 派工结果下方出现文件链接「plan.md · v1」，标题含 artifact；点击链接→ 切到资源 tab、资源视图聚焦到该 revision（AC-010 / AC-012）；
  * 2. 概览简况「产出 1」（来自插件贡献的 facet，AC-011）；
- * 3. 卸载 `orkest-artifact` 行（去掉行，不是 disabled）并重启 → 资源 tab 呈 absent（安装指引）；Room 产出行与概览计数仍在，打开时提示「能力当前不可用」（AC-014）；
+ * 3. 卸载 `orkest-artifact` 行（去掉行，不是 disabled）并重启 → 资源 tab 呈 absent（安装指引）；Room 产出行与概览计数仍在，禁用并提示「能力当前不可用」（AC-014）；
  * 4. 恢复该行并重启 → 资源视图里 r1 照常可读（内容即交付那一刻的文件）。
  *
  * 承接 T015（产出行）、T016（概览 facet）、T024（资源视图）、T025（profile 行）。在它们落地之前本旅程在第一条断言（profile 里没有该行）挂红。
@@ -93,18 +93,19 @@ test('J4 产出行聚焦资源视图、概览「产出 1」；卸载 orkest-arti
   await openTask(page, task.task_id)
   await send(page, '写实施计划 [output:docs/plan.md] [handoff:e2e-limited:verify]', ['c:e2e-full'])
 
-  await t.test('Room：派工结果下方出现产出行（标题 + kind）；点「打开」切到资源 tab 并聚焦到 r1（AC-010 / AC-012）', async () => {
+  await t.test('Room：派工结果下方出现文件版本链接（标题含 kind）；点击链接切到资源 tab 并聚焦到 r1（AC-010 / AC-012）', async () => {
     const row = SEL.outputRow(lastDispatch(page))
     await row.waitFor({ timeout: 30_000 })
     assert.match(await row.innerText(), /plan\.md/u)
-    assert.match(await row.innerText(), /artifact/u)
+    assert.equal(await row.locator('.filelink').innerText(), 'plan.md · v1')
+    assert.match(await row.locator(SEL.outputOpen).getAttribute('title') ?? '', /artifact/u)
     await row.locator(SEL.outputOpen).click()
     await page.locator('[data-tab="resources"][aria-selected="true"]').waitFor({ timeout: 10_000 })
     const view = page.locator('[data-plugin-view="resources"][data-plugin-state="available"]')
     await view.waitFor({ timeout: 15_000 })
     const focused = page.locator(SEL.focusedRevision)
     await focused.waitFor({ timeout: 10_000 })
-    assert.match(await focused.innerText(), /r1/u)
+    await focused.locator('[data-artifact-preview-rev="1"]').waitFor({ timeout: 10_000 })
     assert.match(await focused.innerText(), /plan\.md/u)
   })
 
@@ -128,13 +129,13 @@ test('J4 产出行聚焦资源视图、概览「产出 1」；卸载 orkest-arti
     assert.match(await absent.innerText(), /资源视图由 Artifact 提供，当前未安装/u)
   })
 
-  await t.test('卸载插件重启：Room 产出行仍显示标题与类型，打开时提示「能力当前不可用」；概览计数仍在并附说明（AC-014 / UX-004）', async () => {
+  await t.test('卸载插件重启：Room 产出行仍显示标题与类型，禁用并提示「能力当前不可用」；概览计数仍在并附说明（AC-014 / UX-004）', async () => {
     await page.locator('[data-tab="room"]').click()
     const row = SEL.outputRow(page.locator('[data-dispatch-row]').first())
     await row.waitFor({ timeout: 15_000 })
     assert.match(await row.innerText(), /plan\.md/u)
-    await row.locator(SEL.outputOpen).click()
-    await page.getByText('能力当前不可用').first().waitFor({ timeout: 10_000 })
+    assert.ok(await row.locator(SEL.outputOpen).isDisabled())
+    assert.match(await row.locator('[data-output-note]').innerText(), /能力当前不可用/u)
     await page.locator('[data-tab="overview"]').click()
     const summary = page.locator('[data-overview-summary]')
     await summary.waitFor({ timeout: 10_000 })
@@ -152,7 +153,8 @@ test('J4 产出行聚焦资源视图、概览「产出 1」；卸载 orkest-arti
     await page.locator('[data-tab="resources"]').click()
     const view = page.locator('[data-plugin-view="resources"][data-plugin-state="available"]')
     await view.waitFor({ timeout: 15_000 })
-    await view.getByText('r1').first().click()
+    await view.locator('[data-artifact-file="docs/plan.md"]').click()
+    await view.locator('[data-artifact-preview-rev="1"]').waitFor({ timeout: 10_000 })
     await view.getByText('替身成员写的交付件').first().waitFor({ timeout: 10_000 })
   })
   await page.close()

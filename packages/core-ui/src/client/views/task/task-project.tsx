@@ -12,6 +12,7 @@ import type { CoreApi, ProjectsApi } from '../../data/api.ts'
 import { projectFocus, surfaceState } from '../../surface-state.ts'
 import { ChipMenu } from '../new-entry/chip-menu.tsx'
 import { useProjectRevision } from '../project/project-refresh.ts'
+import { WorkbenchIcon } from '../workbench-icon.tsx'
 import { T } from '../styles.ts'
 import { TASK_PROJECT_COPY, taskProjectOf } from './task-header-model.ts'
 
@@ -51,14 +52,13 @@ export function TaskProjectLine({ row, api, projects }: { row: TaskListRow; api:
   }
   const { projectId } = model
   return (
-    <span data-task-project={projectId ?? ''} data-task-project-locked={model.locked ? 'true' : 'false'} style={{ marginLeft: 8 }}>
+    <span data-task-project={projectId ?? ''} data-task-project-locked={model.locked ? 'true' : 'false'} title={model.locked ? TASK_PROJECT_COPY.locked : undefined}>
       {projectId === undefined
         ? <span data-task-project-name="">{model.text}</span>
         : (
           <button type="button" data-task-project-link={projectId} onClick={() => { projectFocus.set({ projectId }); surfaceState.set('projects') }}
-            style={{ padding: 0, border: 'none', background: 'transparent', color: T.link, font: 'inherit', fontSize: 12, cursor: 'pointer' }}>{model.text}</button>
+            className="plain" aria-description={model.locked ? TASK_PROJECT_COPY.locked : undefined}><WorkbenchIcon name="folder" size={14} />{model.text}</button>
         )}
-      {model.locked && <small data-task-project-reason="" style={{ marginLeft: 6 }}>{TASK_PROJECT_COPY.locked}</small>}
       {canChange && (
         <span style={{ marginLeft: 4 }}>
           <ChipMenu attr="data-task-project-change" attrValue={projectId ?? ''} variant="ghost" text={TASK_PROJECT_COPY.change} ariaLabel={TASK_PROJECT_COPY.change}

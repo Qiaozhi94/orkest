@@ -23,7 +23,7 @@ export interface RoomChip {
 }
 
 export interface RoomSwitch {
-  /** 只有一个会话时为空：切换条只给「＋ 新会话」（基线偏差 ③）。 */
+  /** 只有一个会话时无需切换。 */
   readonly chips: readonly RoomChip[]
   readonly newRoom: { readonly disabled: boolean; readonly why?: string }
 }

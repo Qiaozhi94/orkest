@@ -6,7 +6,7 @@
  * @module @qiaozhi/orkest-core-ui/client/views/threads/room-project-line
  */
 import { projectFocus, surfaceState } from '../../surface-state.ts'
-import { T } from '../styles.ts'
+import { WorkbenchIcon } from '../workbench-icon.tsx'
 import { ROOM_PROJECT_COPY } from './room-project-model.ts'
 import type { RoomProjectModel } from './room-project-model.ts'
 
@@ -14,9 +14,8 @@ export function RoomProjectLine({ model }: { model: RoomProjectModel }) {
   const { projectId } = model
   return (
     <span data-room-project={projectId}>
-      {ROOM_PROJECT_COPY.label} ·{' '}
       <button type="button" data-room-project-link={projectId} onClick={() => { projectFocus.set({ projectId }); surfaceState.set('projects') }}
-        style={{ padding: 0, border: 'none', background: 'transparent', color: T.link, font: 'inherit', fontSize: 12, cursor: 'pointer' }}>{model.title}</button>
+        className="plain" aria-label={ROOM_PROJECT_COPY.label + ' · ' + model.title}><WorkbenchIcon name="folder" size={14} />{model.title}</button>
     </span>
   )
 }

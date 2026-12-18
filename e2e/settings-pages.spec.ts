@@ -76,6 +76,15 @@ test('T101「任务与协作」页：排在 dsh 自带页之后；显示生效�
   const webTask = await createTaskDirect(page, 'T101 新前缀')
   assert.match((webTask.task as { key?: string }).key ?? '', /^WEB-1$/u)
   assert.match((strictTask.task as { key?: string }).key ?? '', /^ATL-\d+$/u, '改前缀前建的任务保持原编号')
+  assert.deepEqual(await page.locator('[data-settings-collab] .pref-group h3').allTextContents(), ['新建任务', '协调者', '自动执行', '权限'])
+  for (const label of ['修改限制', '修改']) {
+    const control = page.getByRole('button', { name: label, exact: true })
+    assert.equal(await control.isDisabled(), true)
+    assert.match(await control.getAttribute('title') ?? '', /尚未接入/u)
+  }
+  await shot(page, 'settings-collab')
+  assert.equal(await page.locator('[data-settings-input="show-key"]').count(), 0)
+  await page.locator('[data-shortcut-modal="settings"] nav').getByText('General', { exact: true }).click()
   const display = page.locator('[data-settings-input="show-key"]')
   const row = page.locator(`[data-task-row="${webTask.task.task_id}"]`)
   await row.waitFor({ state: 'attached' })
@@ -89,7 +98,36 @@ test('T101「任务与协作」页：排在 dsh 自带页之后；显示生效�
   await display.click()
   await row.locator('[data-task-key]').waitFor({ state: 'detached' })
   assert.equal(await display.isChecked(), false)
-  await shot(page, 'settings-collab')
+  await shot(page, 'settings-general')
+  await page.close()
+})
+
+test('F056 中文分类、常规页高级设置和宿主动作保持可达', { skip: SKIP }, async () => {
+  const page = await env.current.open({ locale: 'zh-CN' })
+  const dialog = await openDshSettings(page)
+  const nav = dialog.locator('nav')
+  const general = nav.getByRole('button', { name: '常规', exact: true })
+  await general.click()
+  const advanced = dialog.locator('[data-settings-advanced]')
+  const summary = advanced.locator('summary')
+  for (const name of ['模型', 'Agent 预设']) {
+    assert.equal(await nav.getByRole('button', { name, exact: true }).count(), 0)
+    await summary.click()
+    await advanced.getByRole('button', { name, exact: true }).click()
+    await dialog.locator('[data-settings-frame]').getByRole('heading', { name, exact: true }).waitFor({ timeout: 5000 })
+    await general.click()
+  }
+  await summary.click()
+  // 在真正的宿主按钮处截住事件，避免调用桌面应用。
+  const file = dialog.locator('[data-document-action] + div > button')
+  await file.evaluate(el => el.addEventListener('click', event => {
+    event.stopImmediatePropagation()
+    el.setAttribute('data-invoked', 'true')
+  }, { once: true }))
+  await advanced.getByRole('button', { name: '打开配置文件' }).click()
+  assert.equal(await file.getAttribute('data-invoked'), 'true')
+  await nav.getByRole('button', { name: '插件', exact: true }).click()
+  assert.equal(await nav.getByRole('button', { name: '工作台', exact: true }).isDisabled(), true)
   await page.close()
 })
 
@@ -130,8 +168,9 @@ test('T104「代码仓」页：空态有「去项目」；建项目后按项目�
   const project = await callRemote<{ project_id: string }>(page, 'orkestProjects/createProject', { input: { title: 'T104 甲', path: main, idempotencyKey: `t104-${String(Date.now())}` } })
   await callRemote(page, 'orkestProjects/addRepo', { input: { projectId: project.project_id, path: lib } })
   await rm(lib, { recursive: true, force: true })
-  await page.locator('[role="dialog"] button[aria-label="Close"], [role="dialog"] [data-settings-close]').first().click().catch(async () => { await page.keyboard.press('Escape') })
-  await page.locator('[role="dialog"]').waitFor({ state: 'detached', timeout: 5_000 }).catch(async () => { await page.keyboard.press('Escape') })
+  const dialog = page.locator('[role="dialog"]').filter({ has: page.locator('[data-settings-frame]') })
+  await dialog.locator(':scope > nav + div > button').click()
+  await dialog.waitFor({ state: 'detached', timeout: 5_000 })
   await openSettings(page, '代码仓')
   const group = page.locator(`[data-settings-repo-project="${project.project_id}"]`)
   await group.waitFor({ timeout: 10_000 })
@@ -173,9 +212,82 @@ test('T104 常规页「Orkest」行：版本（构建提交）、Core 就绪、�
   await row.waitFor({ timeout: 10_000 })
   await page.locator('[data-settings-about][data-settings-about-core="ready"]').waitFor({ timeout: 15_000 })
   // 有 git 的检出是 8 位短提交；脱离 git 的副本（ci:local 的干净目录）构建时写 unknown。
-  assert.match(await row.locator('[data-settings-about-version]').innerText(), /^Orkest \S+（(?:[0-9a-f]{8}|unknown)）$/u)
+  // readiness 和 coreFacts 是独立请求，前者就绪时版本与数据目录可能还没返回。
+  const version = row.locator('[data-settings-about-version]')
+  await version.filter({ hasText: /^Orkest /u }).waitFor({ timeout: 10_000 })
+  assert.match(await version.innerText(), /^Orkest \S+（(?:[0-9a-f]{8}|unknown)）$/u)
   assert.equal(await row.locator('[data-settings-about-data]').innerText(), join(env.current.dsh.root, 'storages'))
   assert.equal(await row.locator('[data-settings-about-status]').innerText(), '就绪')
   await shot(page, 'settings-about')
+  await page.close()
+})
+
+test('F056 设置与原始 v2.0 同尺寸，700px 分级导航，Esc 逐层返回', { skip: SKIP }, async () => {
+  const page = await env.current.open()
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const dialog = await openDshSettings(page)
+  const nav = dialog.locator('nav')
+  const section = nav.getByText('任务与协作', { exact: true })
+  await section.click()
+  await dialog.locator('[data-settings-collab="ready"]').waitFor({ timeout: 10000 })
+  const frame = dialog.locator('[data-settings-frame]')
+  await frame.waitFor({ timeout: 5000 })
+  // v2.0 原稿实测，861px 时下拉框受 42% 列宽限制，再窄一像素转为独占一行。
+  for (const [width, expected, rail, selectWidth] of [
+    [1440, 1024, 200, 222], [1024, 968, 200, 222], [861, 805, 200, 213.765625], [860, 826, 172, 590],
+    [768, 734, 172, 498], [701, 667, 172, 431], [700, 700, 0, 638], [390, 390, 0, 328],
+  ] as const) {
+    await page.setViewportSize({ width, height: 900 })
+    const box = await dialog.boundingBox()
+    assert.ok(box)
+    assert.equal(box.width, expected, String(width))
+    if (width === 1440 || width === 390) {
+      const title = await frame.locator('h2').boundingBox()
+      assert.ok(title)
+      assert.deepEqual([title.x - box.x, title.y - box.y, title.width, title.height],
+        width === 1440 ? [229, 21, 722, 24] : [48, 14, 286, 24])
+      const close = dialog.locator(':scope > nav + div > button')
+      const glyph = frame.locator('[data-settings-close-glyph] svg')
+      const buttonBox = await close.boundingBox()
+      const graphic = await glyph.boundingBox()
+      assert.ok(buttonBox && graphic)
+      assert.deepEqual([graphic.width, graphic.height], [15, 15])
+      assert.equal(graphic.x + graphic.width / 2, buttonBox.x + buttonBox.width / 2)
+      assert.equal(graphic.y + graphic.height / 2, buttonBox.y + buttonBox.height / 2)
+      assert.equal(await close.evaluate(el => {
+        const { x, y, width, height } = el.getBoundingClientRect()
+        return document.elementFromPoint(x + width / 2, y + height / 2)?.closest('button') === el
+      }), true, '关闭图标不能遮挡宿主按钮')
+      assert.match(await close.ariaSnapshot(), /button "[^"]+"/u)
+      if (width === 390) assert.equal((await frame.locator('[data-settings-back] svg').boundingBox())?.width, 15)
+      if (width === 1440) {
+        const item = await section.locator('xpath=ancestor-or-self::button').boundingBox()
+        assert.ok(item)
+        assert.deepEqual([item.x - box.x, item.y - box.y, item.width, item.height], [13, 153, 175, 42])
+      }
+    }
+    assert.equal(box?.height, rail ? 720 : 900, String(width))
+    assert.equal((await nav.boundingBox())?.width ?? 0, rail, String(width))
+    assert.equal(await dialog.evaluate(el => el.scrollWidth > el.clientWidth), false)
+    assert.equal((await page.locator('[data-settings-input="key-prefix"]').boundingBox())?.width, 116)
+    for (const id of ['default-tier', 'default-carrier']) {
+      const select = page.locator(`[data-settings-input="${id}"]`)
+      assert.equal((await select.boundingBox())?.width, selectWidth, `${id} @ ${width}`)
+    }
+    if (width === 1440 || width === 390) await shot(page, 'settings-v2-' + width)
+  }
+  await page.keyboard.press('Escape')
+  await section.waitFor({ timeout: 3000 })
+  assert.equal(await frame.locator('[data-settings-close-glyph]').isVisible(), false)
+  assert.equal(await nav.locator('button[aria-current]').evaluate(el => el === document.activeElement), true)
+  await section.click()
+  await dialog.locator('[data-settings-back]').click()
+  await section.waitFor({ timeout: 3000 })
+  await page.keyboard.press('Escape')
+  await dialog.waitFor({ state: 'hidden', timeout: 3000 })
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const reopened = await openDshSettings(page)
+  await reopened.locator(':scope > nav + div > button').click()
+  await reopened.waitFor({ state: 'hidden', timeout: 3000 })
   await page.close()
 })

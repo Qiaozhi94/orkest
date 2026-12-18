@@ -9,7 +9,7 @@
  * 确认之后才到的请求不在快照里，留在原处。
  * @module @qiaozhi/orkest-core-ui/client/views/approval-batch
  */
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Button, Modal } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { ApprovalBatchItem, ApprovalBatchScope, RoomView, TaskListRow } from '@qiaozhi/orkest-core-service/types'
@@ -38,33 +38,45 @@ interface BatchFlowProps {
   readonly api: CoreApi
   readonly store: WorkbenchStore
   readonly scope: ApprovalBatchScope | undefined
+  readonly scopeKey?: string
   readonly rowsOf: (items: readonly ApprovalBatchItem[]) => readonly BatchRow[]
   readonly crossTask: boolean
 }
 
-/** 预览 → 确认 → 逐项回显的状态机（Room 级与跨任务共用）。 */
-function useBatchFlow({ api, store, scope, rowsOf, crossTask }: BatchFlowProps) {
+/** 预览 → 确认 → 逐项回显的状态机（Room 级与跨任务共用）。范围变更时自动作废快照与在途预览（F056-CODE-001）。 */
+export function useBatchFlow({ api, store, scope, scopeKey, rowsOf, crossTask }: BatchFlowProps) {
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' })
   const [error, setError] = useState<string | undefined>()
-  const open = (decision: Decision): void => {
-    if (scope === undefined) return
+  const genRef = useRef(0)
+  useEffect(() => {
+    genRef.current += 1
+    setPhase({ kind: 'idle' })
+    setError(undefined)
+  }, [scopeKey])
+  const open = (decision: Decision, overrideScope?: ApprovalBatchScope): void => {
+    const targetScope = overrideScope ?? scope
+    if (targetScope === undefined) return
+    const gen = ++genRef.current
     setError(undefined)
     setPhase({ kind: 'previewing', decision })
-    api.previewApprovalBatch(scope).then(r => {
+    api.previewApprovalBatch(targetScope).then(r => {
+      if (genRef.current !== gen) return
       if (isRejection(r)) { setError(r.message); setPhase({ kind: 'idle' }); return }
       if (r.items.length === 0) { setError('此刻没有待审批的请求（可能已被应答）'); setPhase({ kind: 'idle' }); return }
       setPhase({ kind: 'confirm', decision, token: r.token, rows: rowsOf(r.items), sending: false })
-    }, (e: unknown) => { setError(errorText(e)); setPhase({ kind: 'idle' }) })
+    }, (e: unknown) => { if (genRef.current === gen) { setError(errorText(e)); setPhase({ kind: 'idle' }) } })
   }
   const confirm = (): void => {
     if (phase.kind !== 'confirm') return
     const { decision, token, rows } = phase
+    const gen = genRef.current
     setPhase({ ...phase, sending: true })
     api.answerApprovalsBatch({ token, items: rows.map(r => ({ executionId: r.executionId, requestId: r.requestId })), decision }).then(r => {
+      if (genRef.current !== gen) return
       if (isRejection(r)) { setError(r.message); setPhase({ kind: 'idle' }); return }
       for (const m of answeredMarksOf(r.results, decision)) store.markAnswered(m.executionId, m.requestId, m.decision, m.note)
       setPhase({ kind: 'done', decision, rows: batchResultRowsOf(rows, r.results, decision) })
-    }, (e: unknown) => { setError(errorText(e)); setPhase({ kind: 'idle' }) })
+    }, (e: unknown) => { if (genRef.current === gen) { setError(errorText(e)); setPhase({ kind: 'idle' }) } })
   }
   const close = (): void => { if (phase.kind === 'confirm' && !phase.sending) setPhase({ kind: 'idle' }) }
   const copy = phase.kind === 'confirm' ? batchConfirmCopy(phase.decision, phase.rows, { crossTask }) : undefined
@@ -141,10 +153,11 @@ export function ApprovalBatchBar({ view, live, api, store }: { view: RoomView; l
   )
 }
 
-/** 跨任务批量（任务列表顶部）：张数要到预览快照里才知道，条上只写在等审批的任务数。 */
-export function ApprovalBatchAllBar({ rows, api, store }: { rows: readonly TaskListRow[]; api: CoreApi; store: WorkbenchStore }) {
+/** 跨任务批量（任务列表顶部）：仅限定当前范围的 taskIds，范围切换即作废快照（F056-CODE-001）。 */
+export function ApprovalBatchAllBar({ rows, scopeKey, api, store }: { rows: readonly TaskListRow[]; scopeKey?: string; api: CoreApi; store: WorkbenchStore }) {
   const titles = Object.fromEntries(rows.map(r => [r.taskId, r.title]))
-  const flow = useBatchFlow({ api, store, scope: { all: true }, rowsOf: items => batchRowsOf(items, [], titles), crossTask: true })
+  const taskIds = rows.map(r => r.taskId)
+  const flow = useBatchFlow({ api, store, scope: { all: true, taskIds }, ...(scopeKey === undefined ? {} : { scopeKey }), rowsOf: items => batchRowsOf(items, [], titles), crossTask: true })
   const tasks = waitingApprovalTaskCount(rows)
   if (tasks < BATCH_ALL_MIN_TASKS && !flow.active) return null
   return (

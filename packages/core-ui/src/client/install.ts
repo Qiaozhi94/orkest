@@ -18,6 +18,7 @@ export type OrkestEffect = (() => void) | Iterable<() => void>
 export interface OrkestRegisterOptions {
   readonly name: string
   readonly key?: string
+  readonly id?: string
   readonly priority?: number
   readonly children?: Readonly<Record<string, { readonly kind: string; readonly scope: string }>>
   readonly inject?: () => Record<string, unknown>
@@ -121,6 +122,7 @@ export interface OrkestComponents {
   readonly NativeConversation?: OrkestComponent
   /** F052：`shell.leading` 座位的条目——窄屏抽屉（< 768px）下打开竖栏的按钮（上游占用者 ui-sidebar 已停用）。 */
   readonly RailOpener?: OrkestComponent
+  readonly Titlebar?: OrkestComponent
 }
 
 /** F009：`main` 条目声明的子座位（spec IR-001；design §4 座位表）。 */
@@ -235,6 +237,11 @@ export function installOrkestUi(host: OrkestClientHost, components: OrkestCompon
     ? () => {}
     : host.slots.inject('shell.leading', () => host.slots.register({ name: 'shell.leading', inject: () => ({ toggleSidebar: (): void => { host.layout.toggleSidebar() } }) }, opener))
 
+  const titlebar = components.Titlebar
+  const disposeTitlebar = titlebar === undefined
+    ? () => {}
+    : host.slots.inject('shell.overlay', () => host.slots.register({ name: 'shell.overlay', id: 'orkest.workbench-titlebar' }, titlebar))
+
   const nativeConversation = components.NativeConversation
   const disposeNative = nativeConversation === undefined
     ? () => {}
@@ -242,6 +249,7 @@ export function installOrkestUi(host: OrkestClientHost, components: OrkestCompon
 
   return () => {
     disposeNative()
+    disposeTitlebar()
     disposeOpener()
     disposeTrajectory()
     disposePanel()

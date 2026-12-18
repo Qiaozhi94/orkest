@@ -1,6 +1,6 @@
 /**
  * F009 T030 · 副栏（spec FR-007；AC-007 / AC-010；基线 VS-07 / VS-08）：
- * - 会话 tab 旁的轨迹副栏：只有该派工执行会话的 dsh 轨迹（conversation.content 固定 trajectory 视图；BUG-20260927005 起去掉上段「这次给了它什么」与派工选择器）；
+ * - 会话 tab 旁的轨迹副栏：按派工显示工具、上下文和 dsh 轨迹；
  *   副栏内不出现第二个输入框（[data-composer-seat] 被隐藏）；
  * - 概览 tab 旁的活动副栏：活动按时间倒序。
  */
@@ -11,18 +11,22 @@ import { newTask, send, SKIP, useEnv } from './support/orkest.ts'
 
 const env = useEnv()
 
-test('轨迹副栏：只有执行会话的轨迹（不重复「这次给了它什么」、无派工选择器），副栏内没有可见的输入框座位', { skip: SKIP }, async () => {
+test('轨迹副栏：过程栏独占上下文、无派工选择器，副栏内没有可见的输入框座位', { skip: SKIP }, async () => {
   const page = await env.current.open()
   await newTask(page, '副栏：轨迹')
   await send(page, '读一下 README', ['c:e2e-full'])
   await page.locator('[data-dispatch-row][data-observed="completed"]').waitFor({ timeout: 30_000 })
+  await page.click('[data-layout-mode="inspect"]')
   const panel = page.locator('[data-trajectory-panel]')
   await panel.waitFor({ timeout: 10_000 })
-  // BUG-20260927005：副栏只有轨迹（基线 index.html「轨迹 · 它现在在干什么」）；「这次给了它什么」只在时间线派工行下出现一次。
+  assert.equal(await page.locator('[data-side-panel="轨迹"] header b').innerText(), '成员与过程')
+  assert.equal(await panel.locator('[data-process-member]').count(), 1)
+  assert.match(await panel.locator('.steps li').first().innerText(), /读取/u)
+  await panel.locator('[data-process-trace] summary').click()
   assert.doesNotMatch(await page.locator('[data-side-panel="轨迹"] header').innerText(), /它现在在干什么/, 'BUG-20261017008：副标题已去掉')
   assert.equal(await panel.locator('[data-trajectory-pick]').count(), 0, '副栏不设派工选择器')
-  assert.equal(await panel.locator('[data-context-given]').count(), 0, '副栏不重复「这次给了它什么」')
-  assert.equal(await page.locator('[data-dispatch-row] [data-context-given]').count(), 1, '时间线里每次派工一块')
+  assert.equal(await panel.locator('[data-context-given]').count(), 1, '副栏显示本次派工上下文')
+  assert.equal(await page.locator('[data-dispatch-row] [data-context-given]').count(), 0, '时间线不重复上下文')
   const run = panel.locator('[data-trajectory-run]')
   await run.waitFor({ timeout: 10_000 })
   // e2e 宿主是 dsh 0.1.6-alpha.2（有 conversation.content Factory 与 ui-trajectory）：下段必须是真实的 dsh 轨迹视图且可见（有高度），
@@ -48,6 +52,7 @@ test('活动副栏：概览 tab 旁，按时间倒序列出活动', { skip: SKIP
   await send(page, '做一件事', ['c:e2e-full'])
   await page.locator('[data-dispatch-row][data-observed="completed"]').waitFor({ timeout: 30_000 })
   await page.locator('[data-tab="overview"]').click()
+  await page.click('[data-layout-mode="inspect"]')
   const lines = page.locator('[data-activity-panel] [data-activity-line]')
   await lines.first().waitFor({ timeout: 10_000 })
   assert.ok(await lines.count() >= 2)
@@ -61,6 +66,7 @@ test('BUG-20261004002：活动副栏的时间（HH:MM:SS）完整显示，不压
   await send(page, '做一件事', ['c:e2e-full'])
   await page.locator('[data-dispatch-row][data-observed="completed"]').waitFor({ timeout: 30_000 })
   await page.locator('[data-tab="overview"]').click()
+  await page.click('[data-layout-mode="inspect"]')
   const lines = page.locator('[data-activity-panel] [data-activity-line]')
   await lines.first().waitFor({ timeout: 10_000 })
   const rows = await lines.evaluateAll(els => els.map(line => {

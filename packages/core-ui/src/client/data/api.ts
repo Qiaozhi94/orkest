@@ -1,16 +1,9 @@
-/**
- * Core 服务在浏览器侧的类型化门面：把 Typert Remote 的四个命名空间收成一个 `CoreApi`。
- *
- * - unary 返回值被网关包成 `{ ok, value }`（T041 配方第 6 条）：这里解包，`ok: false` 抛 {@link RemoteCallError}；
- *   业务拒绝（`Rejection`，`ok: false` + `code`）在 `value` 里，原样交给调用方呈现。
- * - stream 端点直接产出条目，不解包。
- * - 只做类型导入（`@qiaozhi/orkest-core-service/types`）：不 value-import 别的插件（静默失效清单 #5）。
- * @module @qiaozhi/orkest-core-ui/client/data/api
- */
+/** 浏览器侧 CoreApi 门面（解包 unary `{ ok, value }`，stream 直通；只对 core-service 做类型导入）。 @module @qiaozhi/orkest-core-ui/client/data/api */
 import type { TaskActionView } from '@qiaozhi/orkest-contracts/client'
 import type { CodexLoginReply, CodexLoginRequest } from '@qiaozhi/orkest-contracts'
+import { abortableStream } from '../views/out-of-scope-model.ts'
 import type {
-  ApprovalRuleRow, ApprovalTier, ApprovalTrace, CoreFacts, ApprovalTraceScope, RedLineInput,
+  ActionInboxEntry, ApprovalRuleRow, ApprovalTier, ApprovalTrace, CoreFacts, ApprovalTraceScope, RedLineInput,
   AnswerApprovalInput, AnswerInputInput, InputAnswerResult, ApprovalAnswer, ApprovalBatchInput, ApprovalBatchPreview, ApprovalBatchResult, ApprovalBatchScope, ApprovalCardInfo, ApprovalCardInfoInput, ApprovalSettlement, ApprovalSettlementInput, ComboOption, ContextPreview, CoordinatorCallView, Dispatch, ExecutionAnswer, ExecutionRef, ExecutionStreamItem, ExecutorStatus,
   ModelEffortsRefresh, PluginCapabilityAvailability, PreviewInput, Rejection, Room, RoomView, RuntimeView, ComboTier, ComboTierValue, SendInput, SendResult, StartOptions, StartTaskInput, StartTaskResult, Task, TaskListRow,
   LifecycleScope, RoomListRow, StartRoomInput, WindDownAction, WindDownPreview,
@@ -33,7 +26,7 @@ export interface RemoteNamespaces {
   readonly orkestRooms: Record<'startRoom' | 'renameRoom' | 'setRoomLead' | 'previewWindDown' | 'endRoom' | 'linkToNewTask' | 'archiveRoom' | 'restoreRoom' | 'setPinned' | 'setApprovalTier', Unary>
   readonly orkestDispatch: Record<'send' | 'startTask' | 'previewContext' | 'cancelPendingStart' | 'stop' | 'answerApproval' | 'reprobe' | 'abandon' | 'acknowledgeFailure'
     | 'approvalCardInfo' | 'approvalSettlement' | 'previewApprovalBatch' | 'answerApprovalsBatch' | 'answerInput' | 'rotateMemberSession' | 'cancelSessionRotation', Unary>
-  readonly orkestProjection: Record<'taskList' | 'roomView' | 'executionAnswer' | 'executors' | 'combos' | 'runtimeView' | 'recheckRuntime' | 'startOptions' | 'coreFacts' | 'refreshModelEfforts' | 'memberSessionIds' | 'nativeCreatedAt' | 'goalText', Unary> & Record<'watchTaskList' | 'watchRoom' | 'executionEvents' | 'watchRoomList' | 'watchRuntime', Stream> & Partial<Record<'codexLogin', Unary>>
+  readonly orkestProjection: Record<'taskList' | 'roomView' | 'executionAnswer' | 'executors' | 'combos' | 'runtimeView' | 'recheckRuntime' | 'startOptions' | 'coreFacts' | 'refreshModelEfforts' | 'memberSessionIds' | 'nativeCreatedAt' | 'goalText', Unary> & Record<'watchTaskList' | 'watchRoom' | 'executionEvents' | 'watchRoomList' | 'watchRuntime', Stream> & Partial<Record<'codexLogin' | 'actionInbox', Unary> & Record<'watchActionInbox', Stream>>
 }
 
 /** 网关层失败（传输 / 编解码 / 服务端异常），不是业务拒绝。 */
@@ -127,6 +120,8 @@ export interface CoreApi {
   reopenTask(taskId: string, idempotencyKey: string): Promise<OrRejection<Task>>
   restoreTask(taskId: string, idempotencyKey: string): Promise<OrRejection<Task>>
   watchTaskList(): AsyncIterable<readonly TaskListRow[]>
+  actionInbox(): Promise<readonly ActionInboxEntry[]>
+  watchActionInbox(signal?: AbortSignal): AsyncIterable<readonly ActionInboxEntry[]>
   roomView(roomId: string): Promise<RoomView>
   watchRoom(roomId: string): AsyncIterable<RoomView>
   executionAnswer(executionId: string): Promise<ExecutionAnswer>
@@ -171,12 +166,8 @@ export function coreApiOf(remote: RemoteNamespaces): CoreApi {
     const target = remote[ns] as unknown as Record<string, Unary>
     return unwrap<T>(`${ns}.${name}`, await (target[name] as Unary).call(target, input as never))
   }
-  /** 签名不含 Rejection 的读端点：门控拒绝转成 RemoteCallError（F033 FR-010）。 */
   const read = async <T>(ns: keyof RemoteNamespaces, name: string, input: unknown): Promise<T> => strict<T>(`${ns}.${name}`, await call<unknown>(ns, name, input))
-  const stream = <T>(name: string, input: unknown): AsyncIterable<T> => {
-    const target = remote.orkestProjection as unknown as Record<string, Stream>
-    return (target[name] as Stream).call(target, input as never) as AsyncIterable<T>
-  }
+  const stream = <T>(name: string, input: unknown): AsyncIterable<T> => ((remote.orkestProjection as unknown as Record<string, Stream>)[name] as Stream).call(remote.orkestProjection, input as never) as AsyncIterable<T>
   return {
     createTask: (goal, idempotencyKey, approvalTier, projectId) => read('orkestTasks', 'createTask', { goal, idempotencyKey, ...(approvalTier === undefined ? {} : { approvalTier }), ...(projectId === undefined ? {} : { projectId }) }),
     setTaskProject: (taskId, projectId) => call('orkestTasks', 'setTaskProject', { taskId, ...(projectId === undefined ? {} : { projectId }) }),
@@ -208,6 +199,8 @@ export function coreApiOf(remote: RemoteNamespaces): CoreApi {
     reopenTask: (taskId, idempotencyKey) => call('orkestTasks', 'reopenTask', { taskId, idempotencyKey }),
     restoreTask: (taskId, idempotencyKey) => call('orkestTasks', 'restoreTask', { taskId, idempotencyKey }),
     watchTaskList: () => stream('watchTaskList', {}),
+    actionInbox: () => (remote.orkestProjection.actionInbox === undefined ? Promise.resolve([]) : read('orkestProjection', 'actionInbox', {})),
+    watchActionInbox: signal => (remote.orkestProjection.watchActionInbox === undefined ? (async function* () {})() : abortableStream(stream('watchActionInbox', {}), signal)),
     roomView: roomId => read('orkestProjection', 'roomView', { roomId }),
     watchRoom: roomId => stream('watchRoom', { roomId }),
     executionAnswer: executionId => read('orkestProjection', 'executionAnswer', { executionId }),

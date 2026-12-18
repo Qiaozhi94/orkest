@@ -8,7 +8,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { newTask, send, SKIP, useEnv } from './support/orkest.ts'
+import { openMemberProcess, newTask, send, SKIP, useEnv } from './support/orkest.ts'
 
 const env = useEnv()
 
@@ -34,7 +34,7 @@ test('改目标：空目标就地提示不保存；保存后第 2 版；任务�
   assert.match(await page.locator('[data-lifecycle-event="goal_changed"]').innerText({ timeout: 10_000 }), /目标已修改（第 2 版）/)
   await send(page, '按新目标写', ['c:e2e-full'])
   await page.locator('[data-dispatch-row][data-dispatch-state="settled"]').first().waitFor({ timeout: 20_000 })
-  await page.locator('[data-context-given] summary').first().click()
+  await openMemberProcess(page.locator('[data-dispatch-row]').first())
   const given = page.locator('[data-given-goal-text]').first()
   await given.waitFor({ timeout: 10_000 })
   assert.match(await given.innerText(), /第 2 版/)

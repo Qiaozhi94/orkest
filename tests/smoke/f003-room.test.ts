@@ -12,7 +12,7 @@ import { join } from 'node:path'
 import { chromium } from 'playwright'
 import type { Browser, Page } from 'playwright'
 
-import { clearComposer, lastDispatch, mention, mentionDefaults, mentionKeysOf, newTask, PENDING_APPROVAL_CARD, pickMode } from '../../e2e/support/orkest.ts'
+import { openApprovalDetails, clearComposer, lastDispatch, mention, mentionDefaults, mentionKeysOf, newTask, PENDING_APPROVAL_CARD, pickMode } from '../../e2e/support/orkest.ts'
 import { e2eBuildMissing, startDsh } from '../../e2e/support/dsh.ts'
 import type { Dsh } from '../../e2e/support/dsh.ts'
 import { realClaudeSkip } from '../../e2e/support/real-claude.ts'
@@ -120,6 +120,7 @@ test('claude：Room 内审批放行后命令真的执行 → 同 Room 续派到�
   if (!appeared) {
     t.diagnostic('本机没有产生审批请求（approvals_active 未生效或命令已被 allow 名单覆盖），审批部分记未验证')
   } else {
+    await openApprovalDetails(card)
     assert.match(await card.innerText(), /审批 · Claude Code 请求执行命令/)
     await card.locator('[data-approval-action="allow"]').click()
     await page.locator('[data-approval-card][data-approval-status="allow"]').waitFor({ timeout: 10_000 })

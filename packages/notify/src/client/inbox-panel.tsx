@@ -1,19 +1,21 @@
 /**
  * F020 T016（`FR-006`, `FR-008`, `UX-002`, `UX-003`, `AC-006`, `AC-008`；基线 VS-55，交互稿 NT-02～NT-05）—— `shell.overlay` 条目
  * `orkest-notify-inbox`：收件箱弹层，贴竖栏入口右侧、底边对齐竖栏底部。标题 + 未读数、渠道状态行（含「允许桌面通知」，授权只在
- * 这次点击里发起）、列表或三态（读取中骨架 / 暂无通知 / 读取失败 + 重试）、底部「全部标为已读」。点一条 = 关闭弹层、打开目标
+ * 这次点击里发起）、列表或三态（读取中骨架 / 暂无通知 / 读取失败 + 重试）、顶栏「全部标为已读」和全部 / 未读 / 待处理筛选。点一条 = 关闭弹层、打开目标
  * 并标已读；Esc、点弹层外面、再点入口都关闭。shell.overlay 整层点击穿透，弹层自己恢复 pointer events（样式里 `pointer-events: auto`）。
  * 排版只按 `inbox-model.ts` 的结果。
  * @module @qiaozhi/orkest-notify/client/inbox-panel
  */
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 import { COPY } from './copy.ts'
 import type { NotifyController } from './controller.ts'
-import { KindIcon } from './icons.tsx'
+import { Icon } from './icons.tsx'
 import { inboxPanelOf } from './inbox-model.ts'
 import type { ChannelLine, InboxPanel as PanelView, InboxRow } from './inbox-model.ts'
 import { INBOX_CSS } from './styles.ts'
+
+declare const __ORKEST_NOTICE_CSS__: string
 
 const RAIL_FALLBACK_LEFT = 64
 
@@ -29,31 +31,49 @@ function Channel({ line, notify }: { readonly line: ChannelLine; readonly notify
 }
 
 function Row({ row, notify }: { readonly row: InboxRow; readonly notify: NotifyController }) {
+  const title = row.summary || row.title
+  const targets = row.requests?.length ? row.requests : [undefined]
+  // 一条历史通知可以指向多项请求，未读和标记操作仍属于整条通知。
   return (
-    <div className={`ntf-row${row.unread ? ' unread' : ''}${row.needs ? ' needs' : ''}`} role="listitem" title={row.why}
-      data-ntf-row={row.id} data-ntf-read={String(!row.unread)} data-ntf-needs={String(row.needs)} data-ntf-delivery={row.delivery} data-ntf-kind={row.kind}>
-      <button type="button" className="ntf-row-main" data-ntf-open={row.id} onClick={() => { void notify.openTarget(row.target, [row.id]) }}>
-        <i className="ntf-dot" aria-hidden="true" />
-        <KindIcon kind={row.kind} />
-        <span className="ntf-row-body">
-          <span className="ntf-row-title">
-            {row.unread && <span className="ntf-sr">{`${COPY.unreadMark} · `}</span>}
-            <b>{row.title}</b>
-            <time>{row.time}</time>
-          </span>
-          <span className="ntf-row-meta"><span className="ntf-code" data-ntf-code={row.code}>{row.codeLabel}</span>{row.summary.length > 0 ? ` · ${row.summary}` : ''}</span>
-          <span className="ntf-why" data-ntf-why={row.delivery}>{row.why}</span>
-        </span>
-      </button>
-      <span className="ntf-row-side">
-        {row.needsText !== undefined && <span className="ntf-tag" data-ntf-needs-tag="">{row.needsText}</span>}
-        {row.unread && <button type="button" className="ntf-mark" data-ntf-mark={row.id} onClick={() => { notify.markOne(row.id) }}>{COPY.markOne}</button>}
-      </span>
+    <div role="listitem" data-ntf-row={row.id} data-ntf-read={String(!row.unread)} data-ntf-needs={String(row.needs)}
+      data-ntf-delivery={row.delivery} data-ntf-kind={row.kind}>
+      {targets.map((req, index) => {
+        const approval = req ? req.kind === 'approval' : row.kind === 'approval'
+        const tone = row.needs ? (approval ? 'amber' : 'blue') : ''
+        const target = req ? { ...row.target, requestId: req.requestId, executionId: req.executionId, requestKind: req.kind } : row.target
+        const label = req ? (req.kind === 'approval' ? '审批' : '提问') : row.codeLabel
+        const heading = targets.length > 1 ? `${title}（${label} ${index + 1}）` : title
+        return (
+          <article key={req ? JSON.stringify([req.kind, req.executionId, req.requestId]) : row.id}
+            className={row.unread ? 'notice-row unseen' : 'notice-row'} title={row.why}>
+            <button type="button" className="notice-main" data-ntf-open={targets.length === 1 ? row.id : undefined}
+              data-notify-request={req?.requestId} onClick={() => { void notify.openTarget(target, [row.id]) }}>
+              <span className={`badge ${tone}`}><Icon name={req?.kind === 'input' ? 'chat' : row.kind} /></span>
+              <span className="notice-copy">
+                <span className="line">
+                  {row.unread && <span className="ntf-sr">{COPY.unreadMark}</span>}
+                  <span className={`tag ${tone}`} data-ntf-code={row.code} data-ntf-needs-tag={row.needs ? '' : undefined}>
+                    {row.needsText && `${row.needsText} · `}{row.codeLabel}
+                  </span>
+                  <time>{row.time}</time>
+                </span>
+                <strong>{heading}</strong>
+                {row.summary && row.summary !== row.title && <small>{row.title}</small>}
+                <small className="ntf-why" data-ntf-why={row.delivery}>{row.why}</small>
+              </span>
+            </button>
+            {row.unread && index === 0 && <button type="button" className="read-one" data-ntf-mark={row.id}
+              aria-label={`${COPY.markOne} · ${title}`} title={COPY.markOne} onClick={() => { notify.markOne(row.id) }}><Icon name="check" /></button>}
+          </article>
+        )
+      })}
     </div>
   )
 }
 
-function Body({ view, notify }: { readonly view: PanelView; readonly notify: NotifyController }) {
+type Filter = 'all' | 'unread' | 'needs'
+
+function Body({ view, notify, filter }: { readonly view: PanelView; readonly notify: NotifyController; readonly filter: Filter }) {
   if (view.state === 'loading') {
     return (
       <div className="ntf-state" aria-busy="true" aria-label={COPY.loading} data-ntf-state="loading">
@@ -70,7 +90,14 @@ function Body({ view, notify }: { readonly view: PanelView; readonly notify: Not
     )
   }
   if (view.state === 'empty') return <p className="ntf-empty" data-ntf-state="empty">{view.emptyText}</p>
-  return <div className="ntf-list" role="list" data-ntf-state="ready">{view.rows.map(r => <Row key={r.id} row={r} notify={notify} />)}</div>
+  const rows = filter === 'all' ? view.rows : view.rows.filter(row => row[filter])
+  if (rows.length === 0) return <p className="ntf-empty" role="status">{filter === 'unread' ? '暂无未读通知' : '暂无待处理通知'}</p>
+  return <div key={filter} className="notice-feed" role="list" data-ntf-state="ready">
+    {rows.map((r, i) => <Fragment key={r.id}>
+      {rows[i - 1]?.day !== r.day && <h3>{r.day}</h3>}
+      <Row row={r} notify={notify} />
+    </Fragment>)}
+  </div>
 }
 
 /** 弹层开着时每分钟刷新相对时间。 */
@@ -90,8 +117,40 @@ export function InboxOverlay({ notify }: { readonly notify: NotifyController }) 
   const panel = useSyncExternalStore(notify.panel.subscribe, notify.panel.get)
   const ref = useRef<HTMLElement>(null)
   const now = useNow(panel.open)
+  const [filter, setFilter] = useState<Filter>('all')
+  // 对齐 v2.0 inbox.js 的 positionInbox。竖栏留有内边距，按钮右边界并不是竖栏边界。
+  useLayoutEffect(() => {
+    const box = ref.current
+    if (!panel.open || !box) return
+    const bell = document.querySelector<HTMLElement>('[data-ntf-bell][aria-expanded="true"]')
+    const rail = bell?.closest('nav')
+    const place = () => {
+      const rect = bell?.getBoundingClientRect()
+      const edge = rail?.getBoundingClientRect()
+      let bottom = innerHeight - 12
+      let left = panel.left ?? RAIL_FALLBACK_LEFT
+      if (rect && rect.width > 0 && edge) {
+        bottom = rect.bottom > edge.top && rect.top < edge.bottom ? rect.bottom : edge.bottom - 10
+        left = edge.right + 8
+      }
+      const gap = Math.max(10, Math.min(innerHeight - bottom, innerHeight * 0.3 - 10))
+      box.style.setProperty('--anchor-left', `${Math.min(left, Math.max(10, innerWidth - 250))}px`)
+      box.style.setProperty('--anchor-gap', `${gap}px`)
+    }
+    place()
+    const observer = new ResizeObserver(place)
+    if (rail) observer.observe(rail)
+    if (bell) observer.observe(bell)
+    window.addEventListener('resize', place)
+    rail?.addEventListener('scroll', place)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', place)
+      rail?.removeEventListener('scroll', place)
+    }
+  }, [panel.open, panel.left])
   useEffect(() => {
-    if (!panel.open) return undefined
+    if (!panel.open) { setFilter('all'); return undefined }
     ref.current?.focus()
     const onDown = (event: PointerEvent): void => {
       const target = event.target as Element | null
@@ -115,19 +174,36 @@ export function InboxOverlay({ notify }: { readonly notify: NotifyController }) 
   const view = inboxPanelOf(stream, { now, localDesktop: notify.reporter.snapshot().desktop })
   return (
     <>
-      <style>{INBOX_CSS}</style>
-      <section ref={ref} className="ntf-inbox" role="dialog" aria-label={COPY.title} tabIndex={-1} data-ntf-inbox={view.state} data-ntf-revision={panel.revision}
-        style={{ left: panel.left ?? RAIL_FALLBACK_LEFT }}>
-        <header className="ntf-inbox-head">
-          <strong>{COPY.title}</strong>
+      <style>{INBOX_CSS}{__ORKEST_NOTICE_CSS__}</style>
+      <section ref={ref} className="ntf-inbox" role="dialog" aria-label={COPY.title} tabIndex={-1} data-ntf-inbox={view.state} data-ntf-revision={panel.revision}>
+        <header>
+          <div className="line ntf-inbox-head">
+          <h2>{COPY.title}</h2>
           <small data-ntf-unread-count={String(view.unreadCount)}>{view.unreadText}</small>
-        </header>
-        <Channel line={view.channel} notify={notify} />
-        {view.coreNotice !== undefined && <p className="ntf-notice" role="status" data-ntf-core="not_ready">{view.coreNotice}</p>}
-        <Body view={view} notify={notify} />
-        <footer className="ntf-inbox-foot">
           <button type="button" className="ntf-btn" aria-disabled={view.canMarkAll ? undefined : 'true'} title={view.canMarkAll ? '' : COPY.markAllNone}
-            data-ntf-mark-all="" onClick={() => { if (view.canMarkAll) notify.markAll() }}>{COPY.markAll}</button>
+            data-ntf-mark-all="" onClick={() => { if (view.canMarkAll) notify.markAll() }}><Icon name="check" />{COPY.markAll}</button>
+          <button type="button" className="ntf-close" aria-label="通知设置" data-ntf-settings=""
+            disabled={!document.querySelector('[data-rail-settings] button')} onClick={() => {
+              notify.closePanel()
+              document.dispatchEvent(new CustomEvent('orkest:open-notify-settings'))
+            }}><Icon name="gear" /></button>
+          <button type="button" className="ntf-close" aria-label="关闭通知" onClick={() => {
+            notify.closePanel()
+            document.querySelector<HTMLElement>('[data-ntf-bell]')?.focus()
+          }}><Icon name="close" /></button>
+          </div>
+          <div role="group" aria-label="筛选通知" className="tabs ntf-filters">
+          {(['all', 'unread', 'needs'] as const).map(key => (
+            <button type="button" key={key} data-ntf-filter={key} aria-pressed={filter === key} onClick={() => { setFilter(key) }}>
+              {key === 'all' ? '全部' : key === 'unread' ? `未读 ${view.unreadCount}` : `待处理 ${view.rows.filter(row => row.needs).length}`}
+            </button>
+          ))}
+          </div>
+        </header>
+        {view.coreNotice !== undefined && <p className="ntf-notice" role="status" data-ntf-core="not_ready">{view.coreNotice}</p>}
+        <Body view={view} notify={notify} filter={filter} />
+        <footer className="ntf-inbox-foot">
+          <Channel line={view.channel} notify={notify} />
         </footer>
       </section>
     </>

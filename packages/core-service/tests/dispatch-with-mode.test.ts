@@ -206,3 +206,21 @@ test('F004-CODE-007：幂等指纹含覆盖与粘贴标记——同一客户端�
     }
   } finally { await h.f.close() }
 })
+
+test('F056-CODE-009：幂等指纹含 comboInstanceId / recommendationId / dropFindingBrief——同键改新开实例或改材料必须返回 idempotency_conflict', async () => {
+  const h = await dispatchHarness()
+  try {
+    const base = { mode: 'implement' as const }
+    const first = only(await sendWith(h, 'm-inst-1', base))
+    assert.equal(only(await sendWith(h, 'm-inst-1', base)).dispatch_id, first.dispatch_id, '原样重试返回原派工')
+
+    const toNew = await sendWith(h, 'm-inst-1', { ...base, comboInstanceId: 'new' })
+    assert.equal(toNew.ok ? 'ok' : toNew.code, 'idempotency_conflict', '同键由默认改为 comboInstanceId:new 必须按冲突拒绝')
+
+    const toOtherRec = await sendWith(h, 'm-inst-1', { ...base, recommendationId: 'dsp_other' })
+    assert.equal(toOtherRec.ok ? 'ok' : toOtherRec.code, 'idempotency_conflict', '同键改换 recommendationId 必须按冲突拒绝')
+
+    const toDrop = await sendWith(h, 'm-inst-1', { ...base, dropFindingBrief: true })
+    assert.equal(toDrop.ok ? 'ok' : toDrop.code, 'idempotency_conflict', '同键改换 dropFindingBrief 必须按冲突拒绝')
+  } finally { await h.f.close() }
+})

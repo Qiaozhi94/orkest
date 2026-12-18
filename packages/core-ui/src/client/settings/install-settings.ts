@@ -57,6 +57,9 @@ export interface SettingsSectionFactories {
 export interface InstallSettingsDeps {
   readonly connection: CoreConnection
   readonly sections: SettingsSectionFactories
+  readonly frame?: unknown
+  readonly workbenchAvailability?: unknown
+  readonly icons?: Readonly<Record<string, unknown>>
   readonly openPluginBundle: (packageName: string, beforeOpen?: () => void) => boolean
   readonly selectOrkest: () => void
   /** Core 是否在跑（常规页 Orkest 行的 Core 状态）；缺省按「检查中」。 */
@@ -89,6 +92,13 @@ export function installSettingsSections(scope: SettingsScope, deps: InstallSetti
   const write = writeDepsOf(forms, scope.remote.settings)
   const section: SectionDeps = { forms, write, connection: deps.connection, openPluginBundle: deps.openPluginBundle, selectOrkest: deps.selectOrkest }
   const offs = [
+    ...(!deps.workbenchAvailability ? [] : [registerSection(scope.slots, {
+      id: 'orkest-brief', order: 90, label: '工作台',
+    }, deps.workbenchAvailability)]),
+    ...Object.entries(deps.icons ?? {}).map(([id, component]) => scope.slots.inject('settings.section.icon', () =>
+      scope.slots.register({ name: 'settings.section.icon', id } as never, component))),
+    ...(!deps.frame ? [] : [scope.slots.inject('settings.action', () =>
+      scope.slots.register({ name: 'settings.action', id: 'orkest-settings-frame', order: -1 } as never, deps.frame))]),
     // F050：同一份配置读写入口给运行时页 agy tab 的账号小节用（设置服务在才有）。
     publishSettingsAccess({ forms, write }),
     // 常规页「Orkest」一行：常驻（不编辑配置命名空间；Core 未就绪时照样出现并写明原因）。

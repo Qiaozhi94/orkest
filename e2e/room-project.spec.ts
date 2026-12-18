@@ -29,7 +29,7 @@ import path from 'node:path'
 
 import type { Page } from 'playwright'
 
-import { lastDispatch, newTask, SKIP, useEnv } from './support/orkest.ts'
+import { resumeTaskRoomDraft, openSoloDraft, lastDispatch, newTask, SKIP, useEnv } from './support/orkest.ts'
 import { callRemote, firstComboRef, startSoloRoom } from './support/remote.ts'
 import { createProjectDirect } from './support/project-f042.ts'
 
@@ -93,7 +93,7 @@ async function openSolo(page: Page, roomId: string): Promise<void> {
 
 async function openSoloEntry(page: Page): Promise<void> {
   await openSoloTab(page)
-  await page.click('[data-threads-new]')
+  await openSoloDraft(page)
   await page.locator('[data-new-entry-card]').waitFor({ timeout: 10_000 })
 }
 
@@ -113,7 +113,7 @@ async function projectChipText(page: Page): Promise<string> {
   return chip.innerText()
 }
 
-test('AC-007 会话新建页（独立上下文）可选项目；选项目发送 → 会话属于该项目、首派在主目录、左栏出现在项目分节；缺省记住会话页的选择、与任务页分开', { skip: SKIP }, async () => {
+test('AC-007 会话新建页（独立上下文）可选项目；选项目发送 → 会话属于该项目、首派在主目录、独立会话行显示项目名；缺省记住会话页的选择、与任务页分开', { skip: SKIP }, async () => {
   const page = await env.current.open()
   const dir = repoDir('solo-alpha')
   const project = await createProjectDirect(page, 'F053 甲', dir)
@@ -137,20 +137,21 @@ test('AC-007 会话新建页（独立上下文）可选项目；选项目发送 
   assert.equal((await roomView(page, roomId)).room?.project_id, project.project_id, '会话记录带所选项目')
   assert.equal((await firstDispatchOf(page, roomId)).workspace_path, dir, '首派在项目主目录')
 
-  // 左栏「独立」档：该会话在项目的分节里（FR-005）。
+  // v2.0 按会话类型分节，项目名位于对应会话行。
   await openSoloTab(page)
-  const section = page.locator(`[data-threads-pane] [data-rail-section="project:${project.project_id}"]`)
-  await section.locator(`[data-room-row="${roomId}"]`).waitFor({ timeout: 10_000 })
-  assert.equal((await section.locator('[data-rail-section-title]').first().textContent())?.trim(), 'F053 甲', '分节标题是项目名')
+  const entry = page.locator(`[data-threads-pane] [data-rail-section="sessions"] [data-room-row="${roomId}"]`)
+  await entry.waitFor({ timeout: 10_000 })
+  assert.match(await entry.locator('small').innerText(), /^F053 甲 · /u)
 
   // 缺省是上一次在会话页的选择（UX-001）；任务页的缺省不受影响（两处分开记）。
-  await page.click('[data-threads-new]')
+  await openSoloDraft(page)
   await page.locator('[data-new-entry-card]').waitFor({ timeout: 10_000 })
   assert.match(await projectChipText(page), /F053 甲/u, '会话页记住上一次的项目')
   await page.click('[data-rail-item="task"]')
   await page.locator('[data-task-new]').click()
   await page.locator('[data-new-entry-card]').waitFor({ timeout: 10_000 })
-  assert.match(await projectChipText(page), /未归属项目/u, '任务页的缺省与会话页分开')
+  assert.equal(await projectChipText(page), '未归属', '任务页的缺省与会话页分开')
+  assert.equal(await page.locator('[data-new-entry-project-menu]').getAttribute('data-new-entry-project-menu'), '')
   await page.close()
 })
 
@@ -163,7 +164,7 @@ test('AC-006 项目会话头：所属项目行、可跳项目面、没有工作�
   const link = roomProjectLink(page, roomId, project.project_id)
   await link.waitFor({ timeout: 10_000 })
   assert.match(await link.innerText(), /F053 乙/u)
-  assert.match(await page.locator(`[data-room-head="${roomId}"]`).innerText(), /所属项目/u, '写明「所属项目」')
+  assert.match(await link.getAttribute('aria-label') ?? '', /所属项目/u, '项目链接写明所属项目')
   await lastDispatch(page).locator('[data-answer="complete"]').waitFor({ timeout: 30_000 })
   assert.equal(await page.locator(`[data-room-head="${roomId}"] [data-workspace-line]`).count(), 0, '项目会话没有工作目录行（与项目任务一致）')
   await link.click()
@@ -185,6 +186,7 @@ test('UX-003 转成任务：确认框写明「新任务属于项目 <名称>」�
   const roomId = await startProjectRoom(page, `项目会话转任务 ${String(Date.now())}`, project.project_id)
   await openSolo(page, roomId)
   await lastDispatch(page).locator('[data-answer="complete"]').waitFor({ timeout: 30_000 })
+  await page.click('[data-room-menu-toggle]')
   await page.click('[data-room-convert]')
   const dialog = page.locator('[data-convert-dialog]')
   await dialog.waitFor({ timeout: 5_000 })
@@ -199,6 +201,7 @@ test('UX-003 转成任务：确认框写明「新任务属于项目 <名称>」�
   const plain = await startSoloRoom(page, `无项目转任务 ${String(Date.now())}`)
   await openSolo(page, plain)
   await lastDispatch(page).locator('[data-answer="complete"]').waitFor({ timeout: 30_000 })
+  await page.click('[data-room-menu-toggle]')
   await page.click('[data-room-convert]')
   await dialog.waitFor({ timeout: 5_000 })
   assert.doesNotMatch(await dialog.innerText(), /新任务属于项目/u, '无项目会话不写项目说明')
@@ -209,7 +212,7 @@ test('任务内新会话页没有项目选择（项目任务也一样，跟随�
   const page = await env.current.open()
   const project = await createProjectDirect(page, 'F053 丁', repoDir('task-delta'))
   await newTask(page, `项目任务内新会话 ${String(Date.now())}`, project.project_id)
-  await page.locator('[data-room-new]').click()
+  await resumeTaskRoomDraft(page)
   await page.locator('[data-room-hero-headline][data-room-draft-note]').waitFor({ timeout: 10_000 })
   assert.equal(await page.locator('[data-new-entry-chip="project"]').count(), 0, '任务内新会话不另选项目')
   assert.equal(await page.locator('[data-new-entry-project-menu]').count(), 0)

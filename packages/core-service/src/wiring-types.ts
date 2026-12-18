@@ -36,6 +36,7 @@ export interface ProbeReuse {
 }
 
 export interface CoreHost {
+  readonly verifyFindingBrief?: NonNullable<import('./dispatch-types.ts').DispatchDeps['verifyFindingBrief']>
   readonly store: CoreStore
   readonly operations: OperationLog
   readonly executors: ExecutorService

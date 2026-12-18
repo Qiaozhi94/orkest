@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { Page } from 'playwright'
-import { SKIP, useEnv } from './support/orkest.ts'
+import { openSoloDraft, SKIP, useEnv } from './support/orkest.ts'
 
 const env = useEnv()
 const reference = new URL('../ui/v2.0/src/model-picker/index.html', import.meta.url)
@@ -97,7 +97,7 @@ test('GP 窄屏面板与会话新建页使用同一宽度和左留白', { skip: 
     await design.goto(reference.href)
     await design.locator('#open').click()
     await page.locator('[data-rail-item="session"]').click()
-    await page.locator('[data-threads-new]').click()
+    await openSoloDraft(page)
     await page.setViewportSize({ width: 390, height: 844 })
     await page.locator('[data-new-entry-combo-menu]').click()
     const panel = page.locator('[data-combo-panel]')

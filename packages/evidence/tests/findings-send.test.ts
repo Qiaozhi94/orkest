@@ -15,7 +15,7 @@ import assert from 'node:assert/strict'
 import type { CapabilityDispatchView } from '@qiaozhi/orkest-contracts'
 
 import { recordMemberFindings } from '../src/findings.ts'
-import { amendAfterReview, markSent, renderFindingBrief, sendFindings } from '../src/findings-send.ts'
+import { amendAfterReview, markSent, renderFindingBrief, sendFindings, verifyFindingBrief } from '../src/findings-send.ts'
 import type { FindingsSendCore } from '../src/findings-send.ts'
 import { dismissFinding, findingsOf } from '../src/findings.ts'
 import { isRejection } from '../src/runtime.ts'
@@ -64,6 +64,7 @@ test('整批交回：目标缺省为对象派工作者、指令缺省「按下�
   const { core, proposed } = fakeCore()
   const r = await sendFindings(rt, core, { taskId: 'tsk_1', findingIds: findings.map(f => f.id), requestId: 'q1' })
   assert.ok(!isRejection(r))
+  assert.equal(r.room_id, 'rom_1', 'F056-CODE-004：sendFindings 返回值必须带上实际写入推荐的目标 room_id')
   const input = proposed[0] as Record<string, unknown>
   assert.deepEqual([input.requestId, input.roomId, input.behavior, input.instruction, input.targetParticipantId, input.subjectDispatchId], ['q1', 'rom_1', 'implement', '按下列 Finding 返工', 'p_dsp_impl', 'dsp_impl'])
   assert.deepEqual((input.findingBrief as { ids: string[] }).ids, findings.map(f => f.id))
@@ -148,4 +149,16 @@ test('F016-CODE-014：只补附实现类推荐——验证组合里检视通过�
     assert.equal(await amendAfterReview(rt, c.core, { taskId: 'tsk_1', reviewDispatchId: 'dsp_rev', findingIds: ids }), 'amended', mode)
     assert.deepEqual(c.amended.map(a => (a as { dispatchId: string }).dispatchId), ['dsp_fix'])
   }
+})
+
+test('F056-CODE-002 推荐补附、版本变化、部分关闭与跨任务必须拒绝', async () => {
+  const { rt, findings } = await withFindings()
+  const brief = renderFindingBrief(findings)
+  const versions = Object.fromEntries(findingsOf(rt, 'tsk_1').map(f => [f.id, f.events.length]))
+  assert.equal(verifyFindingBrief(rt, 'tsk_1', brief, versions), true)
+  assert.equal(verifyFindingBrief(rt, 'tsk_1', brief, { [findings[0].id]: 0 }), false)
+  assert.equal(verifyFindingBrief(rt, 'tsk_1', brief, { ...versions, [findings[0].id]: 99 }), false)
+  assert.equal(verifyFindingBrief(rt, 'tsk_2', brief, versions), false)
+  await dismissFinding(rt, { findingId: findings[1].id, reason: '关闭', requestId: 'u' })
+  assert.equal(verifyFindingBrief(rt, 'tsk_1', brief), false)
 })

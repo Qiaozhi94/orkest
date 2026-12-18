@@ -48,13 +48,21 @@ test('输入框「归入」：两个开发实例都在等检视时直接派检�
   await page.locator('[data-mention-option^="p:"]:not([data-effort])').first().click()
   const pick = page.locator('[data-instance-pick]')
   await pick.waitFor({ timeout: 10_000 })
-  assert.ok(await pick.locator('[data-instance-option]').count() >= 2, '列出两个候选实例')
+  const choices = pick.locator('[data-instance-option]:not([data-instance-option="new"])')
+  assert.equal(await choices.count(), 2)
+  const labels = await choices.allTextContents()
+  assert.ok(labels.some(label => label.includes('实现 A')) && labels.some(label => label.includes('实现 B')), '同名实例按最近工作区分')
   await page.locator('[data-instance-pick-hint]').waitFor()
   await page.click('[data-send-key="send"]')
   await page.locator('[data-rejection="combo_instance_required"]').waitFor({ timeout: 5_000 })
   const after = (await callRemote<{ dispatches: readonly DispatchWire[] }>(page, 'orkestProjection/roomView', { input: { roomId: room.room_id } })).dispatches.length
   assert.equal(after, before, '未选归属：没有发出派工')
-  await pick.locator('[data-instance-option] input').first().check()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await choices.first().locator('input').check()
+  assert.ok(await choices.evaluateAll(options => options.every(option => {
+    const box = option.getBoundingClientRect()
+    return box.width > 0 && box.left >= 0 && box.right <= window.innerWidth && option.scrollWidth <= option.clientWidth
+  })), '窄窗下同名实例可见且无需横滚')
   await page.locator('[data-instance-pick-hint]').waitFor({ state: 'detached', timeout: 5_000 })
   await page.close()
 })
@@ -189,6 +197,9 @@ test('验收主路径：动作打开视图 → 主张与检视证据 → 概览 
       if (rec === undefined) await new Promise(resolve => setTimeout(resolve, 200))
     }
     assert.ok(rec !== undefined, '整批交回落下带 finding_brief 的推荐')
+    // v2.0 的输入框与推荐操作在会话页。验收页只负责创建推荐。
+    assert.equal(await page.locator('[data-orkest-composer-input]').isVisible(), false)
+    await page.locator('[data-tab="room"]').click()
     await fillRecommendation(page, rec.dispatch_id)
     const note = page.locator(`[data-draft-note="${rec.dispatch_id}"]`)
     await note.locator('[data-draft-finding-brief="1"]').waitFor({ timeout: 10_000 })
@@ -219,7 +230,8 @@ test('验收主路径：动作打开视图 → 主张与检视证据 → 概览 
 
   await t.test('「发起检视」在 Room 出推荐卡，指令冻结 <id>@<rev> 与文本（AC-014）', async () => {
     await page.locator('[data-tab="acceptance"]').click()
-    await view.getByRole('button', { name: '发起检视' }).first().click()
+    // 全部主张的操作位于侧栏。单条主张也有同名操作，不能依赖 DOM 先后顺序。
+    await view.locator('[data-start-review]').click()
     let proposed: { instruction: string } | undefined
     for (let i = 0; i < 50 && proposed === undefined; i++) {
       const rv = await callRemote<{ dispatches: readonly { state: string; origin: string; instruction: string }[] }>(page, 'orkestProjection/roomView', { input: { roomId: room.room_id } })
@@ -232,7 +244,17 @@ test('验收主路径：动作打开视图 → 主张与检视证据 → 概览 
   })
 
   await t.test('「验收通过」二次确认 → 结论显示；Room 出验收结论事件行（AC-016）', async () => {
-    await view.locator('[data-acceptance-accept]').click()
+    await page.locator('[data-task-menu-toggle]').click()
+    await page.locator('[data-task-menu-item="verdict"]').click()
+    const dialog = page.getByRole('dialog', { name: '提交验收结论' })
+    await dialog.locator('[data-acceptance-accept]').click()
+    await dialog.getByText('请先核对未验证项和未关闭发现。').waitFor()
+    await dialog.getByRole('checkbox').check()
+    await dialog.locator('[data-acceptance-accept]').click()
+    await dialog.getByText('请填写验收说明。').waitFor()
+    await dialog.getByRole('textbox').fill('先按此验收')
+    await dialog.locator('[data-acceptance-accept]').click()
+    await dialog.waitFor({ state: 'hidden' })
     await view.locator('[data-acceptance-verdict="accepted"]').waitFor({ timeout: 15_000 })
     await page.locator('[data-tab="room"]').click()
     const event = page.locator('[data-acceptance-event="accepted"]')

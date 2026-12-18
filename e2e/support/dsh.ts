@@ -236,6 +236,8 @@ export interface StartOptions {
    * 不能再靠「不装 runner」让真实执行器行停在 pending（否则它会探测本机真实 CLI）。
    */
   readonly extraRows?: readonly { readonly id: string; readonly name: string; readonly inject?: readonly string[] }[]
+  /** 隔离预览可额外链接只负责打开样本的客户端插件。 */
+  readonly extraPlugins?: readonly string[]
   /**
    * F013 T003（F013-DOC-021）：以 **bundle 层**装回的可选 Orkest bundle（包名，见 `bundle/optional-bundles.json`）。写设置与
    * 插件面板按包列出都要求 bundle 层（命令行覆盖层插入的行写不进设置，T001 ①）。这些 bundle 自带的行不再经 `--patch` 插入；
@@ -248,6 +250,8 @@ export interface StartOptions {
    * 用独立的 profile 名（设置页写进用户层的值不漏到别的用例）。
    */
   readonly coreConfigInUserLayer?: boolean
+  /** 仅显式指定时注入视觉样本的偏好，普通用例保持产品缺省。 */
+  readonly taskDefaults?: { readonly showKey: boolean; readonly defaultTier: 'strict' | 'standard' | 'auto' }
   /**
    * F046 T902：合并进 dsh 子进程环境的变量（最后合并）。主机终端旅程用它把 `HOME` 指到临时目录——右栏终端的 shell 与真实
    * codex / claude 探测都继承它：CLI 看到的是未登录的空 home，回车执行登录命令也碰不到用户真实的 `~/.codex` / `~/.claude`（#9）。
@@ -328,11 +332,11 @@ export function withoutTopItems(text: string, drop: (id: string) => boolean): st
   return body === '' ? '' : `${body}\n`
 }
 
-function coreServiceRow(root: string, carrier: string): string {
+function coreServiceRow(root: string, carrier: string, defaults: StartOptions['taskDefaults']): string {
   return `- id: orkest-core-service
   config:
     workspace: ${JSON.stringify(join(root, 'workspace'))}
-${carrier}`
+${defaults ? `    tasks: { showKey: ${String(defaults.showKey)} }\n    approval: { defaultTier: ${defaults.defaultTier} }\n` : ''}${carrier}`
 }
 
 function rawPatchOf(root: string, options: StartOptions): string {
@@ -366,7 +370,7 @@ ${executorRows(options)}${(options.extraRows ?? []).map(r => `    - id: ${r.id}\
       name: '@qiaozhi/orkest-artifact'
 ` : ''}${options.notify === true ? `    - id: orkest-notify
       name: '@qiaozhi/orkest-notify'
-${options.notifyConfig === undefined ? '' : `      config: ${JSON.stringify(options.notifyConfig)}\n`}` : ''}${options.coreConfigInUserLayer === true ? '' : coreServiceRow(root, carrier)}- id: orkest-core-storage
+${options.notifyConfig === undefined ? '' : `      config: ${JSON.stringify(options.notifyConfig)}\n`}` : ''}${options.coreConfigInUserLayer === true ? '' : coreServiceRow(root, carrier, options.taskDefaults)}- id: orkest-core-storage
   config:
 ${lock}${storageRoots}${documents}${(options.disabledRows ?? []).map(id => `- id: ${id}\n  disabled: true\n`).join('')}${options.remoteHost === undefined ? '' : `- id: ds-harness-remote\n  config: ${JSON.stringify(options.remoteHost.config)}\n`}`
 }
@@ -510,7 +514,7 @@ export async function startDsh(options: StartOptions = {}): Promise<Dsh> {
   const userLayered = options.coreConfigInUserLayer === true ? `${bundled}-u` : bundled
   const nativeLayered = options.dshNative === true ? `${userLayered}-n` : userLayered
   const profile = options.remoteHost === undefined ? nativeLayered : `${nativeLayered}-r`
-  ensureProfile(profile, keep, options.remoteHost === undefined ? [] : [options.remoteHost.pluginDir])
+  ensureProfile(profile, keep, [...(options.extraPlugins ?? []), ...(options.remoteHost === undefined ? [] : [options.remoteHost.pluginDir])])
   const route = options.nativeRoute
   if (route !== undefined) {
     // F041：路由写进所属 profile 的用户层（成员同步的是所属 profile 自己的生效配置，不含本入口的 --patch）。
@@ -527,7 +531,7 @@ export async function startDsh(options: StartOptions = {}): Promise<Dsh> {
     // 只重置 Orkest 的行（上一个用例经设置写进去的值不漏过来）；dsh 自己的行原样保留——首启提示的确认
     // （ui-settings-general 的 welcomeNoticeVersion）就记在这里，冲掉它弹框会再出现、挡住全部点击。
     const kept = existsSync(userLayer) ? withoutOrkestItems(readFileSync(userLayer, 'utf8')) : ''
-    await writeFile(userLayer, `${kept}${kept === '' || kept.endsWith('\n') ? '' : '\n'}${coreServiceRow(root, carrier)}`)
+    await writeFile(userLayer, `${kept}${kept === '' || kept.endsWith('\n') ? '' : '\n'}${coreServiceRow(root, carrier, options.taskDefaults)}`)
   }
   const patch = join(root, 'e2e.patch.yml')
   const control = join(root, 'control.json')

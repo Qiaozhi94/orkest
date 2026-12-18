@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 
 import type { Page } from 'playwright'
 
-import { lastDispatch, newTask, send, SKIP, useEnv } from './support/orkest.ts'
+import { resumeTaskRoomDraft, openSoloDraft, lastDispatch, newTask, send, SKIP, useEnv } from './support/orkest.ts'
 
 const env = useEnv()
 
@@ -38,12 +38,24 @@ async function heroGeometry(page: Page, host: string, cardSel: string): Promise<
   }, { host, cardSel })
 }
 
-test('任务面：新任务的空 Room 标题与输入框居中；「＋ 新会话」草稿同样居中；发出首条消息后落回底部', { skip: SKIP }, async () => {
+async function assertComposerFrame(page: Page): Promise<void> {
+  const input = page.locator('[data-composer-card=""] > [data-orkest-composer-input]')
+  await input.focus()
+  const styles = await input.evaluate(el => {
+    const box = getComputedStyle(el.parentElement!)
+    return { inner: getComputedStyle(el).outlineStyle, outer: box.outlineWidth, border: box.borderTopWidth, radius: box.borderTopLeftRadius }
+  })
+  assert.deepEqual(styles, { inner: 'none', outer: '1px', border: '0px', radius: '28px' })
+}
+
+test('任务面：新任务的空 Room 标题与输入框居中；恢复的草稿同样居中；发出首条消息后落回底部', { skip: SKIP }, async () => {
   const page = await env.current.open()
   await newTask(page, '居中形态：任务')
   const headline = page.locator('[data-room-hero-headline][data-timeline-state="empty"]')
   await headline.waitFor({ timeout: 20_000 })
   assert.match(await headline.innerText(), /开始一个会话[\s\S]*任务 · 居中形态：任务/)
+  assert.equal(await page.locator('[data-room-switch]').count(), 0)
+  await assertComposerFrame(page)
   // 主区（会话列）中心 ±120px 内；卡片不宽于 720。
   const g = await cardGeometry(page, '[data-orkest-workbench] main')
   assert.ok(g.dx < 40 && g.dy < 120 && g.width <= 720, JSON.stringify(g))
@@ -51,10 +63,11 @@ test('任务面：新任务的空 Room 标题与输入框居中；「＋ 新会�
   await send(page, '先聊聊怎么做', ['c:e2e-full'])
   await page.locator('[data-room-hero]').waitFor({ state: 'detached', timeout: 20_000 })
   await lastDispatch(page).waitFor({ timeout: 20_000 })
+  await assertComposerFrame(page)
   const docked = await cardGeometry(page, '[data-orkest-workbench] main')
   assert.ok(docked.bottomGap < 40, `发出后输入框贴底：${JSON.stringify(docked)}`)
 
-  await page.locator('[data-room-new]').click()
+  await resumeTaskRoomDraft(page)
   await page.locator('[data-room-hero-headline][data-room-draft-note]').waitFor({ timeout: 5_000 })
   const draft = await cardGeometry(page, '[data-orkest-workbench] main')
   assert.ok(draft.dx < 40 && draft.dy < 120, `草稿居中：${JSON.stringify(draft)}`)
@@ -66,8 +79,9 @@ test('会话面：F038「＋ 新会话」居中新建页，写明独立会话；
   await page.click('[data-rail-item="session"]')
   await page.locator('[data-threads-surface]').waitFor({ timeout: 10_000 })
   await page.click('[data-threads-tab="solo"]')
-  await page.click('[data-threads-new]')
+  await openSoloDraft(page)
   await page.locator('[data-new-entry-card]').waitFor({ timeout: 10_000 })
+  assert.equal(await page.locator('[data-threads-new]').count(), 0)
   const headline = page.locator('[data-room-hero-headline]')
   assert.match(await headline.innerText(), /开始一个会话[\s\S]*独立会话/)
   // F038-CODE-017 → BUG-20261031003：照 dsh 新会话页，输入卡片本身落在面板中线上（中心偏离 < 24px），标题块在卡片上方；水平居中、卡片宽不超 720。
@@ -78,6 +92,8 @@ test('会话面：F038「＋ 新会话」居中新建页，写明独立会话；
   await page.locator('[data-new-entry-send]').click()
   await lastDispatch(page).waitFor({ timeout: 20_000 })
   await page.locator('[data-room-hero]').waitFor({ state: 'detached', timeout: 20_000 })
+  await assertComposerFrame(page)
+  assert.equal(await page.locator('[data-threads-new]').isVisible(), true)
   await page.close()
 })
 

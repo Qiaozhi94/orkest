@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 
 import type { Page } from 'playwright'
 
-import { createNativeSession, lastDispatch, newTask, send, SKIP, useEnv } from './support/orkest.ts'
+import { openSoloDraft, createNativeSession, lastDispatch, newTask, send, SKIP, useEnv } from './support/orkest.ts'
 import { callRemote, createTaskDirect, startSoloRoom, startTaskRoom } from './support/remote.ts'
 
 const env = useEnv()
@@ -18,6 +18,13 @@ test('J4 Ctrl+Shift+. 搜索命中任务并打开（US-005 / AC-006）', { skip:
   await page.locator('[data-rail-search]').focus()
   await page.keyboard.press('Control+Shift+.')
   await page.locator('[data-command-search]').waitFor({ timeout: 10_000 })
+  const panel = await page.locator('[data-command-search]').boundingBox()
+  const viewport = page.viewportSize()
+  assert.ok(panel && viewport)
+  assert.equal(panel.width, 460)
+  assert.ok(Math.abs(panel.x * 2 + panel.width - viewport.width) <= 1)
+  assert.ok(Math.abs(panel.y * 2 + panel.height - viewport.height) <= 1)
+  assert.equal((await page.locator('[data-command-search-input]').boundingBox())?.height, 40)
   await page.fill('[data-command-search-input]', 'README')
   await page.locator('[data-command-search-hit]').first().waitFor({ timeout: 5_000 })
   await page.keyboard.press('Enter')
@@ -42,7 +49,7 @@ test('J4 搜索命中会话并切到会话面选中（US-005 / AC-006）', { ski
   await page.click('[data-rail-item="session"]')
   await page.locator('[data-threads-surface]').waitFor({ timeout: 10_000 })
   await page.click('[data-threads-tab="solo"]')
-  await page.click('[data-threads-new]')
+  await openSoloDraft(page)
   await page.locator('[data-new-entry-card]').waitFor({ timeout: 10_000 })
   const title = `搜索会话 ${String(Date.now())}`
   await page.fill('[data-new-entry-goal]', title)

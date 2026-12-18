@@ -24,10 +24,10 @@ const read = (name: string): string => readFileSync(new URL(name, dir), 'utf8')
 const sources = (readdirSync(DIR, { recursive: true }) as string[]).filter(f => /\.tsx?$/u.test(f)).sort()
 const views = sources.filter(f => f.endsWith('.tsx')).map(f => [f, read(f)] as const)
 
-test('样式表照搬基线：左栏选中行、pane-bar 下划线强调色 tab、文件区 290px 树、卡片表单、代码仓数据表；只用 dsh token', () => {
+test('样式表照搬基线：左栏选中行、pane-bar 下划线强调色 tab、文件区 210px 树、卡片表单、代码仓数据表；只用 dsh token', () => {
   assert.match(PROJECT_CSS, /\.sp-item\.active \{[^}]*border-left-color/, '左栏选中行左侧强调边（基线 .sp-item.active）')
-  assert.match(PROJECT_CSS, /\.pane-tabs button\.active \{[^}]*border-bottom-color: var\(--dsw-alias-state-business-primary\)/, '选中 tab 是强调色下划线（基线 .pane-tabs button.active）')
-  assert.match(PROJECT_CSS, /\.project-pane\.files \{[^}]*grid-template-columns: 290px/, '文件区左树 290px（基线 .project-pane.files）')
+  assert.match(PROJECT_CSS, /\.pane-tabs button\.active \{[^}]*border-bottom-color: color-mix\(in srgb, var\(--dsw-alias-link\) 72%, var\(--dsw-alias-label-primary\)\)/, '选中 tab 是强调色下划线（基线 .pane-tabs button.active）')
+  assert.match(PROJECT_CSS, /\.project-pane\.files \{[^}]*grid-template-columns: 210px/, '文件区左树 210px（基线 .project-pane.files）')
   assert.match(PROJECT_CSS, /\.tree-node \{[^}]*var\(--tn-depth\b/, '树节点按深度缩进（基线 .tree-node）')
   assert.match(PROJECT_CSS, /\.fm-card \{[^}]*border-radius: 12px/, '设置各段在卡片里（基线 .fm-card）')
   assert.match(PROJECT_CSS, /\.project-repo-list \.dl-row \{[^}]*grid-template-columns:/, '代码仓是数据表（基线 .project-repo-list）')
@@ -85,6 +85,13 @@ const PROJECT_CONTROL_EXCEPTIONS: readonly { readonly file: string; readonly anc
 
 /** 项目视图从 `views/project/` 之外导入的本包值（`import type` 不算）：模块 → 允许的名字。 */
 const OUTSIDE_IMPORTS: Readonly<Record<string, readonly string[]>> = {
+  // F056 项目概览和任务列表共用状态文案及相对时间格式。
+  'copy.ts': ['agoText', 'memberNameOf', 'TASK_STATUS_COPY'],
+  // 项目概览从任务端共用待答订阅和只读摘要。应答及确认控件只在原会话内提供。
+  // 项目交付入口与任务资源页共用实时能力状态。
+  'plugin-host.ts': ['capabilityFactsOf', 'createCapabilityListWatch'],
+  'views/out-of-scope-model.ts': ['inboxRequestRowsOf'],
+  'views/out-of-scope-pending.tsx': ['useTaskInbox'],
   'data/api.ts': ['RemoteCallError', 'isRejection'],
   'data/directory-picker-api.ts': [],
   'data/store.ts': ['createStore'],
@@ -93,7 +100,8 @@ const OUTSIDE_IMPORTS: Readonly<Record<string, readonly string[]>> = {
   'views/dispatch-row.tsx': ['MARKDOWN_LABELS'],
   'views/runtime/runtime-model.ts': ['homeShortOf'],
   'views/split-surface-style.ts': ['SPLIT', 'splitListRules'],
-  'views/styles.ts': ['T'],
+  'views/workbench-icon.tsx': ['WorkbenchIcon'],
+  'views/styles.ts': ['T', 'activeTabColor'],
   'views/wide-modal.tsx': ['WIDE_MODAL', 'WideModalStyle'],
 }
 

@@ -1,7 +1,7 @@
 /**
  * Orkest 竖栏（`sidebar` single slot 的占用者）—— F033 T023 按基线 `VS-05` 重写（`FR-007`、`UX-002`，D-005）。
  *
- * - 九项固定区：任务 / 会话 / 项目 / 自动化 ┆ 记忆 / 能力 / 运行时 / 统计；两类置灰文案见 `rail-model.ts`，点击只提示不跳转。
+ * - 九项固定区：工作台 / 任务 / 会话 / 项目 ┆ 自动化 / 记忆 / 能力 ┆ 运行时 / 统计；两类置灰文案见 `rail-model.ts`，点击只提示不跳转。
  * - 插件区：`main` 的 keyed 面板 ∪ `sidebar.panellist` 图标条目，排除 Orkest 自己的工作面；有图标条目的逐面板
  *   `renderSlot(…, { only })`，没有的渲染带名字的兜底按钮——不对它调 renderSlot，免得落成空 div（静默失效 #3）。
  * - 底部：`sidebar.footer.action`、`sidebar.settings`（竖栏形态，打开 dsh 原设置，Q-003）、`sidebar.toggle.badge`。
@@ -20,8 +20,9 @@ import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
 import type { UsePanelInfo } from '@deepseek-ai/dsh-client-ui-layout/client'
 
 import { ORKEST_PANEL_KEY } from './panel-key.ts'
-import { OrkestMark } from './orkest-mark.tsx'
-import { collapsedColumnHiddenOf, createCollapseGuard, createInitialPanelGuard, RAIL_GAP_AFTER, RAIL_ITEMS, railActive, railTarget, railWidthOf, RAIL_TRACK_WIDTH } from './rail-model.ts'
+import { WorkbenchIcon } from './views/workbench-icon.tsx'
+import { navigationState } from './navigation-state.ts'
+import { collapsedColumnHiddenOf, createCollapseGuard, createInitialPanelGuard, RAIL_ITEMS, railActive, railTarget, railWidthOf, RAIL_TRACK_WIDTH } from './rail-model.ts'
 import { surfaceState } from './surface-state.ts'
 import { RAIL_STYLE_CSS } from './rail-style.ts'
 import type { InitialPanelGuard, PluginPanel, RailItem } from './rail-model.ts'
@@ -48,25 +49,14 @@ const label = 'var(--dsw-alias-label-primary, #e6e6e6)'
 
 /** 版式；颜色、底色与悬停在 `RAIL_STYLE_CSS`（BUG-20261025003：照基线 VS-05，内联样式会压过样式表，这里不写颜色与光标）。 */
 const buttonStyle: Readonly<Record<string, string | number>> = {
-  position: 'relative', display: 'grid', placeItems: 'center', gap: 2, width: '100%', minHeight: 44, padding: '4px 0', flexShrink: 0,
-  border: 'none', borderRadius: 10, font: 'inherit', fontSize: 11,
+  position: 'relative', display: 'grid', justifyItems: 'center', gap: 3, width: '100%', padding: '7px 2px 6px', flexShrink: 0,
+  border: '1px solid transparent', borderRadius: 8, font: 'inherit',
 }
 
-/** 基线 `.main-rail` 的线性图标（只取路径，颜色随 currentColor）。 */
-const ICONS: Readonly<Record<string, ReactNode>> = {
-  task: <path d="M4 6h16M4 12h16M4 18h10" />,
-  session: <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-3.8-.8L3 21l1.9-5a8.4 8.4 0 0 1 3.3-11.4 8.9 8.9 0 0 1 11.6 3.2 8.4 8.4 0 0 1 1.2 3.7z" />,
-  project: <><rect x="3" y="4" width="7" height="7" rx="1" /><rect x="14" y="4" width="7" height="7" rx="1" /><rect x="3" y="15" width="7" height="5" rx="1" /><rect x="14" y="15" width="7" height="5" rx="1" /></>,
-  automation: <path d="m13 2-9 12h7l-1 8 9-12h-7z" />,
-  memory: <><path d="M12 3a4 4 0 0 0-4 4v1a3 3 0 0 0 0 6v1a4 4 0 0 0 8 0v-1a3 3 0 0 0 0-6V7a4 4 0 0 0-4-4Z" /><path d="M12 3v18" /></>,
-  library: <><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v16H6.5A2.5 2.5 0 0 0 4 21z" /><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H13v16h4.5A2.5 2.5 0 0 1 20 21z" /></>,
-  runtime: <><rect x="3" y="4" width="18" height="7" rx="1.5" /><rect x="3" y="13" width="18" height="7" rx="1.5" /><path d="M7 7.5h.01M7 16.5h.01" /></>,
-  stats: <><path d="M4 20V10" /><path d="M10 20V4" /><path d="M16 20v-7" /><path d="M22 20H2" /></>,
-}
-
-function Icon({ name }: { name: string }) {
-  return <svg viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONS[name]}</svg>
-}
+const ICONS = {
+  home: 'home', task: 'task', session: 'chat', project: 'folder',
+  automation: 'zap', memory: 'book', library: 'box', runtime: 'server', stats: 'stat',
+} as const
 
 function FixedItem({ item, active, onOpen, onHint }: { item: RailItem; active: boolean; onOpen: () => void; onHint: (text: string) => void }) {
   const off = item.kind === 'future_version'
@@ -76,7 +66,7 @@ function FixedItem({ item, active, onOpen, onHint }: { item: RailItem; active: b
       aria-current={active ? 'page' : undefined} aria-label={item.label} title={item.title} style={buttonStyle}
       onClick={() => { if (off) onHint(item.title); else onOpen() }}
     >
-      <Icon name={item.key} />
+      <WorkbenchIcon name={ICONS[item.key]} size={17} />
       <small>{item.label}</small>
     </button>
   )
@@ -121,38 +111,43 @@ export function Rail({ collapsed, drawer, selectPanel: selectRaw, toggleSidebar,
   const open = (item: RailItem): void => {
     const target = railTarget(item)
     if (target === undefined) return
+    navigationState.switchPrimarySurface(target.surface)
     surfaceState.set(target.surface)
     selectPanel(target.panel)
   }
   const activeOf = (item: RailItem): boolean => railActive(item, activePanel, surface)
-  const gapAt = RAIL_ITEMS.findIndex(i => i.key === RAIL_GAP_AFTER)
   const item = (i: RailItem) => <FixedItem key={i.key} item={i} active={activeOf(i)} onOpen={() => { open(i) }} onHint={setHint} />
+  const primaryItems = RAIL_ITEMS.filter(i => i.group === 'primary')
+  const plannedItems = RAIL_ITEMS.filter(i => i.group === 'planned')
+  const systemItems = RAIL_ITEMS.filter(i => i.group === 'system')
   return (
     <nav
       data-orkest-rail="" aria-label="Orkest 主切换"
       style={{
-        position: 'relative', display: 'flex', flexDirection: 'column', gap: 2, boxSizing: 'border-box', width: railWidthOf(hiddenWhenCollapsed), height: '100%', padding: '8px 4px',
+        position: 'relative', display: 'flex', flexDirection: 'column', gap: 2, boxSizing: 'border-box', width: railWidthOf(hiddenWhenCollapsed), height: '100%', padding: '8px 0', borderRight: '1px solid var(--dsw-alias-border-l2)',
         background: 'var(--dsw-specific-sidebar-fill, #16181d)', color: label,
       }}
     >
       <style>{RAIL_STYLE_CSS}</style>
-      <div data-rail-main="" style={{ display: 'flex', flexDirection: 'column', flex: '1 1 0', minHeight: 0, gap: 2, overflowY: 'auto', scrollbarWidth: 'none' }}>
-        <div title="Orkest" style={{ display: 'grid', placeItems: 'center', flexShrink: 0, height: 28 }}>
-          <OrkestMark />
-        </div>
-        {RAIL_ITEMS.slice(0, gapAt + 1).map(item)}
-        <span data-rail-gap="" style={{ flex: '1 1 0', minHeight: 8 }} />
-        {RAIL_ITEMS.slice(gapAt + 1).map(item)}
+      <div data-rail-main="" style={{ display: 'flex', flexDirection: 'column', flex: '1 1 0', minHeight: 0, gap: 2, paddingInline: 5, overflowY: 'auto', scrollbarWidth: 'none' }}>
+        <div data-rail-group="primary" style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>{primaryItems.map(item)}</div>
+        <span className="rail-gap" />
+        <div data-rail-group="planned" style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>{plannedItems.map(item)}</div>
+        <span className="rail-gap" data-rail-gap="" />
+        <div data-rail-group="system" style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>{systemItems.map(item)}</div>
         {panels.length > 0 && (
           <div data-rail-plugins="" aria-label="插件入口" style={{ display: 'flex', flexDirection: 'column', gap: 2, flex: '0 1 auto', minHeight: 48, paddingTop: 6, overflowY: 'auto', borderTop: '1px solid var(--dsw-alias-border-l1, #2a2d34)' }}>
             {panels.map(p => <PluginRow key={p.id} panel={p} usePanelInfo={usePanelInfo} selectPanel={selectPanel} renderSlot={renderSlot} />)}
           </div>
         )}
       </div>
-      <div data-rail-foot="" style={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 2, flexShrink: 0 }}>
+      <div data-rail-foot="" style={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 2, flexShrink: 0, paddingInline: 5 }}>
         {renderSlot('sidebar.footer.action', { wide: false })}
-        {/* BUG-20261025004：dsh 的竖栏形态设置行固定 36px 宽，要居中才与上面各项图标同一条中线。 */}
-        <div data-rail-settings="" style={{ display: 'flex', justifyContent: 'center' }}>{renderSlot('sidebar.settings', { wide: false })}</div>
+        {/* 设置仍由宿主按钮承接键盘、账号菜单和焦点，入口外观与主导航共用。 */}
+        <div data-rail-settings="">
+          {renderSlot('sidebar.settings', { wide: false })}
+          <span data-settings-face="" aria-hidden="true" style={buttonStyle}><WorkbenchIcon name="gear" size={17} /><small>设置</small></span>
+        </div>
         {renderSlot('sidebar.toggle.badge', {})}
       </div>
       {hint !== undefined && (

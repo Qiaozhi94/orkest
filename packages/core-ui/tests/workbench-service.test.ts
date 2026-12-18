@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs'
 
 import { createWorkbenchService } from '../src/client/workbench-service.ts'
 import type { WorkbenchServiceDeps } from '../src/client/workbench-service.ts'
+import { navigationState } from '../src/client/navigation-state.ts'
 import { createSurfaceState } from '../src/client/surface-state.ts'
 import { createValueCell, sameViewing } from '../src/client/threads-nav.ts'
 import { tasksViewingOf } from '../src/client/tasks-viewing.ts'
@@ -18,7 +19,14 @@ import type { TasksShown } from '../src/client/tasks-viewing.ts'
 import type { ThreadsTarget, ThreadsViewing } from '../src/client/threads-nav.ts'
 import type { Selection } from '../src/client/data/store-types.ts'
 
-function harness(opts: { panel?: string | null; views?: Record<string, unknown>; failRoomView?: boolean; gates?: Record<string, Promise<void>> } = {}) {
+function harness(opts: {
+  rows?: readonly { taskId: string; roomId: string; needsAttention: boolean; attentionDispatchId: string }[]
+  panel?: string | null
+  views?: Record<string, unknown>
+  failRoomView?: boolean
+  gates?: Record<string, Promise<void>>
+  actionInbox?: () => Promise<readonly { readonly approvals?: readonly { readonly requestId: string }[]; readonly inputs?: readonly { readonly requestId: string }[] }[]>
+} = {}) {
   const panel = createValueCell<{ activePanelId: string | null }>({ activePanelId: opts.panel === undefined ? 'orkest-workbench' : opts.panel })
   const surface = createSurfaceState('tasks')
   const pending = createValueCell<ThreadsTarget | undefined>(undefined)
@@ -28,7 +36,7 @@ function harness(opts: { panel?: string | null; views?: Record<string, unknown>;
   const storeListeners = new Set<() => void>()
   const selects: Selection[] = []
   const store = {
-    getState: () => ({ selection }),
+    getState: () => ({ selection, taskList: { status: 'ready', value: opts.rows ?? [] } }),
     subscribe: (l: () => void) => { storeListeners.add(l); return () => { storeListeners.delete(l) } },
     select: (s: Selection) => { selects.push(s); selection = s; for (const l of storeListeners) l() },
   }
@@ -38,6 +46,7 @@ function harness(opts: { panel?: string | null; views?: Record<string, unknown>;
       if (opts.failRoomView === true) throw new Error('roomView 调用失败')
       return opts.views?.[roomId] ?? { room: null, dispatches: [], coordinatorCalls: [] }
     },
+    ...(opts.actionInbox === undefined ? {} : { actionInbox: opts.actionInbox }),
   }
   const panels: string[] = []
   const service = createWorkbenchService({
@@ -134,6 +143,19 @@ test('current：会话面取会话面发布的选中会话（不看工作台 sto
   h.surface.set('tasks')
   assert.deepEqual(h.service.current.getSnapshot(), { active: true, taskId: 'T1', roomId: 'R1' })
   assert.equal(notified, 4)
+})
+
+test('按任务待办打开只定位当前会话，不创建旧通知提示或误选其他会话', async () => {
+  const rows = [{ taskId: 'T1', roomId: 'R1', needsAttention: true, attentionDispatchId: 'D2' }]
+  const h = harness({ rows, views: { R1: taskRoom(), R2: taskRoom({ room: { room_id: 'R2', task_id: 'T1', state: 'active' } }) } })
+  assert.equal(await h.service.open({ roomId: 'R1', focusTaskAttention: true }), 'opened')
+  assert.deepEqual(h.selects, [{ taskId: 'T1', roomId: 'R1', focusDispatchId: 'D2', openRoom: true }])
+  assert.equal(navigationState.get().focusNotice, undefined)
+  assert.equal(await h.service.open({ roomId: 'R2', focusTaskAttention: true }), 'not_found')
+  assert.equal(h.selects.length, 1)
+  rows[0]!.needsAttention = false
+  await h.service.open({ roomId: 'R1', focusTaskAttention: true })
+  assert.deepEqual(h.selects.at(-1), { taskId: 'T1', roomId: 'R1', openRoom: true })
 })
 
 test('open：任务里的会话 → 选中工作面、切到任务面、选中任务与会话并定位派工，返回 opened', async () => {
@@ -244,6 +266,36 @@ test('open（F020-CODE-007）：两次 open 交错完成——只有后发起的
     assert.equal(await h.service.open({ roomId: 'R2' }), 'opened')
     assert.deepEqual(h.selects.map(s => s.roomId), ['R1', 'R2'])
   }
+})
+
+test('open（F056-CODE-017）：actionInbox 慢响应晚到时绝不覆盖更新的 open 导航、焦点与返回栈', async () => {
+  navigationState.reset()
+  const inboxGate = gate()
+  const views = {
+    R1: taskRoom({ room: { room_id: 'R1', task_id: 'T1', state: 'active' } }),
+    R2: taskRoom({ room: { room_id: 'R2', task_id: 'T2', state: 'active' } }),
+  }
+  const h = harness({
+    views,
+    actionInbox: async () => {
+      await inboxGate.wait
+      return [{ approvals: [{ requestId: 'req_A' }] }]
+    },
+  })
+  // 1. 先发起带 requestId 的 A（roomView 立即返回，挂起在 actionInbox）
+  const first = h.service.open({ roomId: 'R1', requestId: 'req_A' })
+  await Promise.resolve()
+  await Promise.resolve()
+  // 2. 用户转而打开 B（不带 requestId，立即完成）
+  assert.equal(await h.service.open({ roomId: 'R2' }), 'opened')
+  assert.deepEqual(h.selects, [{ taskId: 'T2', roomId: 'R2', openRoom: true }])
+  // 3. 释放 A 的迟到 actionInbox：不得修改焦点、不得压栈、不得选回 R1
+  inboxGate.open()
+  assert.equal(await first, 'opened')
+  assert.deepEqual(h.selects, [{ taskId: 'T2', roomId: 'R2', openRoom: true }], '迟到的 actionInbox 不得把选中项改回 R1')
+  assert.equal(navigationState.get().focusRequestId, undefined, '迟到的 actionInbox 不得写入旧请求的焦点')
+  assert.equal(navigationState.get().returnStack.length, 0)
+  navigationState.reset()
 })
 
 test('接线（F020-CODE-008）：open 打开任务里的会话（选中带 openRoom）时，Main 切到会话 tab 并收起「＋ 新会话」草稿与新建任务页', () => {

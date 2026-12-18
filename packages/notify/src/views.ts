@@ -45,6 +45,7 @@ export function inboxViewOf(records: readonly NotificationRecord[], channels: Ch
     unread, requiresAction, delivery: r.delivery, deliveryReason: r.delivery_reason,
     ...(r.ack_result === undefined ? {} : { ackResult: r.ack_result }), ...(r.ack_reason === undefined ? {} : { ackReason: r.ack_reason }),
     target: targetOf(r),
+    ...(r.requests === undefined || r.requests.length === 0 ? {} : { requests: r.requests }),
   }))
   return { ok: true, items, unreadCount: unreadCount(records), channels, core: coreReady ? 'ready' : 'not_ready' }
 }

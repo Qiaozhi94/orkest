@@ -85,6 +85,7 @@ export interface RoomMessage {
   readonly body: string
   readonly mentions: readonly string[]
   readonly body_digest: string
+  readonly reply_to?: { readonly kind: 'message' | 'execution'; readonly id: string }
   readonly created_at: string
 }
 

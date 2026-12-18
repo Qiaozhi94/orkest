@@ -16,7 +16,7 @@ test('F018 T030 / T031：徽标打开「审批规则」——改档即生效；�
   const badge = page.locator('[data-task-tier-badge]')
   await badge.waitFor({ timeout: 10_000 })
   assert.equal(await badge.getAttribute('data-task-tier-badge'), 'auto', '新建任务缺省自动档')
-  assert.match(await badge.innerText(), /自动档 · 红线 2/)
+  assert.match(await badge.getAttribute('title') ?? '', /自动档 · 红线 2/)
   await badge.click()
   const panel = page.locator('[data-approval-rules]')
   await panel.waitFor({ timeout: 5_000 })
@@ -28,7 +28,7 @@ test('F018 T030 / T031：徽标打开「审批规则」——改档即生效；�
   await page.locator('[data-redline-row="force_push"]').waitFor({ state: 'detached', timeout: 10_000 })
   await page.locator('[data-redline-remove="delete_outside_workspace"]').click()
   await page.locator('[data-redlines-empty]').waitFor({ timeout: 10_000 })
-  assert.match(await badge.innerText(), /无红线/)
+  assert.match(await badge.getAttribute('title') ?? '', /无红线/)
   // F018-CODE-001：写法残缺当场提示、不提交
   await page.fill('[data-redline-input]', 'Bash(git reset --hard *')
   await page.click('[data-redline-add]')

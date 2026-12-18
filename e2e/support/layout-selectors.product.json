@@ -55,7 +55,6 @@
   "newTask.behavior": "[data-new-entry-behavior-menu]",
   "newTask.combo": "[data-new-entry-combo-menu]",
   "newTask.send": "[data-new-entry-send]",
-  "newTask.more": "[data-new-entry-more]",
   "threads.open": "[data-orkest-rail] [data-rail-item=\"session\"]",
   "project.open": "[data-orkest-rail] [data-rail-item=\"project\"]",
   "project.tab.files": "[data-project-surface] [data-project-tab=\"files\"]",

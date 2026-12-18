@@ -4,12 +4,13 @@
  * 提交或跳过后整卡只读、保留每题答案或「已跳过」；适配器已替它结算的（原文重复）只读呈现原因。
  * @module @qiaozhi/orkest-core-ui/client/views/question-card
  */
-import { useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Button } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { ExecutionStreamItem } from '@qiaozhi/orkest-core-service/types'
 
 import { isRejection } from '../data/api.ts'
 import type { CoreApi } from '../data/api.ts'
+import { matchesFocusRequest, navigationState } from '../navigation-state.ts'
 import { OTHER, answerText, answersOf, canSubmit, questionsOf, setOther, toggle } from '../question-model.ts'
 import type { Draft, QuestionStatus } from '../question-model.ts'
 import { card, muted, T } from './styles.ts'
@@ -26,6 +27,12 @@ export function QuestionCard(props: {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | undefined>()
   const requestId = item.requestId ?? ''
+  const cardRef = useRef<HTMLElement>(null)
+  const nav = useSyncExternalStore(navigationState.subscribe, navigationState.get)
+  const focusedRequest = matchesFocusRequest(nav.focusRequest, { kind: 'input', executionId: props.executionId, requestId: item.requestId })
+  useEffect(() => {
+    if (focusedRequest) cardRef.current?.scrollIntoView?.({ block: 'center' })
+  }, [focusedRequest])
   const submit = (answer: Answered): void => {
     setBusy(true)
     setError(undefined)
@@ -36,7 +43,7 @@ export function QuestionCard(props: {
   }
   const pending = status === 'pending'
   return (
-    <section data-question-card={requestId} data-question-status={status}
+    <section ref={cardRef} data-question-card={requestId} data-request-id={requestId} data-execution-id={props.executionId} data-focused={focusedRequest ? 'true' : undefined} data-question-status={status}
       style={{ ...card, borderColor: pending ? T.warn : T.border, background: pending ? T.warnBg : T.layer1, margin: '6px 0' }}>
       <header style={{ fontWeight: 600, marginBottom: 4 }}>？提问 · {props.memberName} 需要你回答</header>
       {item.origin !== undefined && <div data-question-origin="" style={{ ...muted, fontSize: 12 }}>{item.origin}</div>}

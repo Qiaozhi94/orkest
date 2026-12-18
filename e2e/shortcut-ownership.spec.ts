@@ -1,7 +1,7 @@
 /** F038-CODE-041 / T029–T106: shipped dsh DOM/native adapters and public command registry. */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { newTask, SKIP, useEnv } from './support/orkest.ts'
+import { openSoloDraft, newTask, SKIP, useEnv } from './support/orkest.ts'
 import { openPlatform, pressCandidate, pressCommand, PROFILES } from './support/shortcut-platform.ts'
 import type { ShortcutProbe } from './support/shortcut-platform.ts'
 const env = useEnv()
@@ -55,7 +55,7 @@ for (const profile of PROFILES) test(`CODE-041 ${profile}: independent Orkest co
     assert.equal((await runs(page))['session.search'] ?? 0, 0)
 
     await page.locator('[data-rail-item="session"]').focus(); await page.keyboard.press('Enter')
-    await page.locator('[data-threads-new]').focus()
+    await page.locator('[data-threads-search]').focus()
     await pressCommand(page, profile, 'orkest.new')
     await page.locator('[data-new-entry-card][data-new-entry-context="room"]').waitFor({ timeout: 5000 })
     await page.locator('[data-new-entry-goal]').focus()
@@ -85,7 +85,7 @@ for (const profile of PROFILES) test(`CODE-041 ${profile}: independent Orkest co
         if (baseline.rows.find(row => row.id === id)?.binding == null) continue
         await page.evaluate(() => { (Reflect.get(globalThis, '__orkestPlatformProbe') as ShortcutProbe).selectPanel('orkest-workbench') })
         await page.locator('[data-threads-surface]').waitFor({ timeout: 5000 })
-        await page.locator('[data-threads-new]').click()
+        await openSoloDraft(page)
         await page.locator(focus).focus()
         const before = (await runs(page))[id] ?? 0
         await pressCommand(page, profile, id)

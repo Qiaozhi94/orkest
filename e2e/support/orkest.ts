@@ -2,6 +2,7 @@
  * 浏览器 E2E 的页面助手：起 dsh（`dsh.ts`）+ Chromium，打开 Orkest 工作面，封装建任务 / @ / 发送。
  * 选择器只用界面上稳定的 `data-*` 锚点与可见文案，不依赖样式。
  */
+import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { after, before } from 'node:test'
 import { chromium } from 'playwright'
@@ -17,28 +18,28 @@ export interface Env {
   readonly dsh: Dsh
   readonly browser: Browser
   /** 新开一页并进入 Orkest 工作面（等到 Core 连上）；`beforeGoto` 在导航前执行（如 `routeWebSocket` 只拦截之后新建的连接）。 */
-  open(options?: { readonly beforeGoto?: (page: Page) => Promise<void> }): Promise<Page>
+  open(options?: { readonly locale?: string; readonly beforeGoto?: (page: Page) => Promise<void> }): Promise<Page>
 }
 
 /**
  * 每个 spec 文件一套 dsh + 浏览器（用例之间靠各自新建的任务隔离）。
  * @returns 在 `before` 之后可用的环境句柄。
  */
-export function useEnv(options: StartOptions = {}): { readonly current: Env } {
+export function useEnv(options: StartOptions = {}, browserArgs: readonly string[] = []): { readonly current: Env } {
   const holder: { current: Env } = { current: undefined as unknown as Env }
   if (SKIP !== undefined) return holder
   let dsh: Dsh | undefined
   let browser: Browser | undefined
   before(async () => {
     dsh = await startDsh(options)
-    browser = await chromium.launch()
+    browser = await chromium.launch({ args: [...browserArgs] })
     const d = dsh
     const b = browser
     holder.current = {
       dsh: d,
       browser: b,
       async open(options) {
-        const page = await b.newPage({ viewport: { width: 1400, height: 900 } })
+        const page = await b.newPage({ ...(options?.locale === undefined ? {} : { locale: options.locale }), viewport: { width: 1400, height: 900 } })
         await options?.beforeGoto?.(page)
         await page.addInitScript(() => {
           // 记下出现过的列表 / 时间线状态：loading 转瞬即逝，事后查不到。
@@ -77,6 +78,31 @@ export async function newTask(page: Page, goal: string, projectId?: string): Pro
   const { task } = await createTaskDirect(page, goal, projectId)
   await page.locator(`[data-task-row="${task.task_id}"]`).click()
   await page.waitForSelector(`[data-task-title]:has-text("${goal.slice(0, 20)}")`)
+}
+
+/** 还原升级前保存的任务内草稿，然后通过现有入口打开。 */
+export async function resumeTaskRoomDraft(page: Page): Promise<void> {
+  const row = page.locator('[data-task-row][aria-current="true"]')
+  await row.waitFor()
+  const id = await row.getAttribute('data-task-row')
+  assert.ok(id)
+  await page.evaluate(taskId => localStorage.setItem(`orkest:new-entry:in-task:${taskId}`, '待续写的任务草稿'), id)
+  await page.locator('[data-tab="overview"]').click()
+  await page.locator('[data-tab="room"]').click()
+  await page.locator('[data-room-continue]').click()
+  await page.locator('[data-room-draft-note]').waitFor()
+}
+
+/** 在已有独立会话时从列表新建；首次进入可能已打开草稿。 */
+export async function openSoloDraft(page: Page): Promise<void> {
+  const surface = page.locator('[data-threads-surface]')
+  await surface.waitFor()
+  if (await surface.getAttribute('data-threads-category') !== 'solo') await page.locator('[data-threads-tab="solo"]').click()
+  const draft = page.locator('[data-new-entry-card][data-new-entry-context="room"]')
+  const button = page.locator('[data-threads-new]')
+  await draft.or(button).first().waitFor()
+  if (!await draft.isVisible()) await button.click()
+  await draft.waitFor()
 }
 
 /**
@@ -120,6 +146,13 @@ export async function send(page: Page, body: string, targets: readonly string[])
   return before
 }
 
+/** 普通请求先展开摘要，红线请求和通知定位已展示完整操作。 */
+export async function openApprovalDetails(card: Locator): Promise<void> {
+  await card.waitFor({ timeout: 20_000 })
+  const summary = card.locator('[data-approval-disclosure]:not([open]) > summary')
+  if (await summary.isVisible()) await summary.click()
+}
+
 /** 有待处理动作时才显示卡片，后台核对不占正文行。 */
 export const PENDING_APPROVAL_CARD = '[data-approval-card][data-approval-status="pending"]'
 
@@ -142,6 +175,19 @@ export async function openDshSettings(page: Page): Promise<Locator> {
 /** 最新一条 Dispatch 行（按时间线顺序最后一条）。 */
 export function lastDispatch(page: Page) {
   return page.locator('[data-dispatch-row]').last()
+}
+
+/** 从回复头唯一的「过程」进入对应派工，兼容任务侧栏、窄屏抽屉和会话面。 */
+export async function openMemberProcess(row: Locator) {
+  const id = await row.getAttribute('data-dispatch-row')
+  const header = row.locator('[data-member-reply-header]').last()
+  await header.locator('.reply-timing > time + [data-room-view="ProcessButton"]').click()
+  if (await row.locator('[data-tool-events], [data-context-given]').count()) throw new Error('时间线重复渲染了过程或上下文')
+  const panel = row.page().locator('[data-trajectory-panel], [data-room-process]').filter({
+    has: row.page().locator(`[data-process-records="${id}"]`),
+  })
+  await panel.locator('[data-context-given]').waitFor()
+  return panel
 }
 
 /** 通过输入框的轻量行为菜单切换。检视自动展开高级上下文设置。 */

@@ -17,6 +17,7 @@ import type { ProjectDirEntry, ProjectFileDiffView, ProjectGitStatus, ProjectVie
 
 import { isRejection } from '../../data/api.ts'
 import type { ProjectsApi } from '../../data/api.ts'
+import { WorkbenchIcon } from '../workbench-icon.tsx'
 import { FilePreview } from './project-file-preview.tsx'
 import type { Preview } from './project-file-preview.tsx'
 import { TREE_MARK_TITLE, treeMarksOf } from './project-git-model.ts'
@@ -154,7 +155,7 @@ export function ProjectFilesTab({ project, projects, refresh }: { project: Proje
       <button key={entry.path} type="button" className={cls} style={depthStyle(row.depth)} data-tree-node={entry.kind} data-tree-path={entry.path} data-tree-link={entry.link} disabled={!row.openable} title={row.hint}
         onClick={() => { if (isDir) toggle(entry); else void open(entry) }}>
         <span className="tn-twisty">{isDir ? (row.expanded ? '▾' : '▸') : ''}</span>
-        <span className="tn-icon" aria-hidden="true">{isDir ? '📁' : '📄'}</span>
+        <span className="tn-icon" aria-hidden="true"><WorkbenchIcon name={isDir ? 'folder' : 'file'} size={16} /></span>
         <span className="tn-name">{entry.name}{entry.kind === 'symlink' ? ' ↗' : ''}</span>
         {mark !== undefined && <span className={`tn-badge ${MARK_CLASS[mark]}`} data-tree-change={mark} data-tree-mark={mark} title={TREE_MARK_TITLE[mark]}>{mark === 'dot' ? '' : mark}</span>}
       </button>

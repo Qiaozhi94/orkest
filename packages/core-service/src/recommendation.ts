@@ -10,7 +10,7 @@
  */
 import {
   assignComboDirect, assignComboViaEdge, behaviorProfileIdOf, confirmMessageIdOf, contextPolicyOf, defaultMemberIdOf, dispatchStartOperationIdOf, executionIdOf, inFlightDispatchOf, isFreshMode,
-  mapLegacyMode, numberedMemberIdOf, primitivesSnapshotOf, recommendationDispatchIdOf, recommendationTransition, resolveTarget,
+  mapLegacyMode, sendOperationIdOf, numberedMemberIdOf, primitivesSnapshotOf, recommendationDispatchIdOf, recommendationTransition, resolveTarget,
 } from '@qiaozhi/orkest-core-domain'
 import type { ComboAssignment, ContextOverride, Dispatch, DispatchRecommendation, Operation, ScheduleCheckResult, WorkMode } from '@qiaozhi/orkest-core-domain'
 
@@ -21,6 +21,7 @@ import { reject } from './rejection.ts'
 import { scopeWritable } from './scope-gate.ts'
 import { tierDenialOf, tierGate } from './tier-gate.ts'
 import { RoomWriter, putIfAbsent } from './room-writer.ts'
+import { checkConfirmationSources, conflictingSend, reserveConfirmation } from './send-confirmation.ts'
 import { snapshotOf } from './send.ts'
 
 export interface ProposeInput {
@@ -35,14 +36,9 @@ export interface ProposeInput {
   readonly recommendation: DispatchRecommendation
   /** `pause_until_quota`：真实重置时间（epoch ms）。 */
   readonly notBefore?: number
-  /**
-   * F033：指定目标成员（回到实现时改写为被检视派工的作者，design §2「回到实现」）；缺省按成员身份规则（resolveTarget）。
-   */
+  /** F033：指定目标成员，缺省按成员身份规则。 */
   readonly targetParticipantId?: string
-  /**
-   * F016：落推荐时就定好的行为组合归属（系统出边：同一行为可能对应多条出边，确认时按行为猜不出），写进 proposed 记录；
-   * 确认时行为未改即沿用（`behaviorComboOf`）。proposed 不算实例成员（combo-state 跳过）。
-   */
+  /** F016：行为未改时沿用推荐时的组合归属。proposed 不算实例成员。 */
   readonly behaviorCombo?: ComboAssignment
   /** F016：随派工下发的 Finding 摘要（能力推荐）。 */
   readonly findingBrief?: { readonly ids: readonly string[]; readonly text: string }
@@ -51,6 +47,7 @@ export interface ProposeInput {
 }
 
 export interface ConfirmInput {
+  readonly send?: import('./dispatch-types.ts').SendInput
   readonly idempotencyKey: string
   /** 修改后确认：改后的组合 / 模式 / 指令 / 上下文范围（F033 草稿即确认带上输入框里的范围覆盖；缺省 = 原样确认）。 */
   readonly overrides?: {
@@ -82,7 +79,7 @@ export interface ConfirmIntent {
      * F033 T042：以用户名义写下的确认消息（id 由派工 id 派生、正文 = 最终指令），先入 intent、先于转移写下；
      * 对账在 proposed 与 pending_start 两个分支都按它补写（静默失效清单 #12）。旧版本 intent 没有。
      */
-    readonly message?: { readonly message_id: string; readonly body: string }
+    readonly message?: { readonly message_id: string; readonly body: string; readonly replyTo?: import('./dispatch-types.ts').SendInput['replyTo'] }
     /** F033 T042：输入框里的上下文范围覆盖（计入 modified）。 */
     readonly context_override?: ContextOverride
     readonly instruction_origin?: 'member_draft'
@@ -134,6 +131,7 @@ export async function startProposed(
   const { store, operations, now } = deps
   const d = store.get('dispatches', dispatchId)
   if (d === undefined) return reject('dispatch_not_found', `派工不存在：${dispatchId}`)
+  if (input.send && conflictingSend(deps, input.send)) return reject('idempotency_conflict', '同一客户端消息 id 已用于另一条消息或推荐')
   const opId = dispatchStartOperationIdOf(dispatchId)
   const op = operations.get(opId)
   const recorded = (op?.intent as ConfirmIntent | undefined)?.confirm
@@ -159,7 +157,14 @@ export async function startProposed(
     if (inFlightDispatchOf(built.confirm.target_participant_id, store.list('dispatches')) !== undefined) {
       return reject('member_in_flight', '目标成员正在执行，等它结束后再确认')
     }
+    const invalid = checkConfirmationSources(deps, d, input)
+    if (invalid) return invalid
     intent = built
+    if (input.send !== undefined) {
+      const reserved = await reserveConfirmation(deps, d, input.send, built)
+      if ('ok' in reserved) return reserved
+      intent = reserved
+    }
     await operations.begin({
       operation_id: opId, kind: 'dispatch_start', room_id: d.room_id, dispatch_id: dispatchId,
       participant_id: intent.confirm.target_participant_id, intent,
@@ -167,6 +172,7 @@ export async function startProposed(
   }
   const confirmed = await applyConfirm(deps, d, intent, now())
   if ('ok' in confirmed) return confirmed
+  if (input.send !== undefined) await operations.settle(sendOperationIdOf(d.room_id, input.idempotencyKey), 'settled', now())
   if (confirmed.state === 'pending_start') onPendingStart(confirmed)
   return confirmed
 }
@@ -205,7 +211,7 @@ function confirmIntentOf(deps: DispatchDeps, d: Dispatch, input: ConfirmInput): 
       member, combo_ref: comboRef, mode, instruction, combo_snapshot: comboSnapshot,
       ...(edited ? { modified_from: { combo_ref: originalRef, mode: d.mode ?? 'implement', instruction: d.instruction } } : {}),
       ...(combo === undefined ? {} : { behavior_combo: combo }),
-      message: { message_id: confirmMessageIdOf(d.dispatch_id), body: instruction },
+      message: { message_id: confirmMessageIdOf(d.dispatch_id), body: instruction, ...(input.send?.replyTo && { replyTo: input.send.replyTo }) },
       ...(scoped ? { context_override: { removed: [...scope.removed], expanded: scope.expanded } } : {}),
       ...(d.origin === 'member_recommended' && mode === 'verify' ? { instruction_origin: 'member_draft' as const } : {}),
       ...(input.overrides?.dropFindingBrief === true && d.finding_brief !== undefined ? { drop_finding_brief: true as const } : {}),
@@ -291,7 +297,7 @@ export async function applyConfirm(deps: DispatchDeps, d: Dispatch, intent: Conf
 export async function writeConfirmMessage(deps: DispatchDeps, d: Dispatch, intent: ConfirmIntent): Promise<void> {
   const m = intent.confirm.message
   if (m === undefined || deps.store.get('messages', m.message_id) !== undefined) return
-  await new RoomWriter(deps).appendMessage({ roomId: d.room_id, messageId: m.message_id, body: m.body, mentions: [intent.confirm.target_participant_id] })
+  await new RoomWriter(deps).appendMessage({ roomId: d.room_id, messageId: m.message_id, body: m.body, replyTo: m.replyTo, mentions: [intent.confirm.target_participant_id] })
 }
 
 /** 拒绝 / 过期：整条重写为 cancelled + outcome + settled_at；不开 operation；同一动作重复幂等；不登记终态钩子（推荐从未运行）。 */

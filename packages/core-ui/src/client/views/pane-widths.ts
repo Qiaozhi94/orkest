@@ -1,6 +1,6 @@
 /**
  * BUG-20261004006 — 任务工作面三栏宽度：左栏（任务列表）与右栏（活动 / 轨迹副栏）可拖动，会话占剩余宽度。
- * 默认宽度沿用基线（左 248px、右 320px，BUG-20260927006 / F009 FR-007）；三栏各有最小宽度。
+ * 默认宽度按 v2.0（左 258px、右 310px，BUG-20260927006 / F009 FR-007）；三栏各有最小宽度。
  * 纯函数，node 单测覆盖；视图只负责测量容器、渲染分隔线与读写本机记忆。
  * @module @qiaozhi/orkest-core-ui/client/views/pane-widths
  */
@@ -10,7 +10,7 @@ export interface PaneWidths {
   readonly right: number
 }
 
-export const DEFAULT_WIDTHS: PaneWidths = { left: 248, right: 320 }
+export const DEFAULT_WIDTHS: PaneWidths = { left: 258, right: 310 }
 export const MIN_WIDTHS = { left: 200, center: 480, right: 260 } as const
 
 /** 本机记忆的键（每个浏览器各一份；读写失败按默认宽度处理）。 */

@@ -708,6 +708,30 @@
           "properties": {
             "all": {
               "const": true
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "executionId": {
+                    "type": "string"
+                  },
+                  "requestId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "executionId",
+                  "requestId"
+                ]
+              }
+            },
+            "taskIds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
             }
           },
           "required": [
@@ -717,6 +741,24 @@
         {
           "type": "object",
           "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "executionId": {
+                    "type": "string"
+                  },
+                  "requestId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "executionId",
+                  "requestId"
+                ]
+              }
+            },
             "roomId": {
               "type": "string"
             }
@@ -1434,6 +1476,30 @@
         "defaultApprovalTier",
         "keyPrefix",
         "workspace"
+      ]
+    },
+    "DeliverySummary": {
+      "title": "DeliverySummary",
+      "type": "object",
+      "properties": {
+        "createdAt": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "number"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "createdAt",
+        "id",
+        "revision",
+        "title"
       ]
     },
     "Dispatch": {
@@ -3728,6 +3794,12 @@
         "projectTitle": {
           "type": "string"
         },
+        "recentOutputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DeliverySummary"
+          }
+        },
         "roomId": {
           "type": "string"
         },
@@ -3795,6 +3867,24 @@
         },
         "message_id": {
           "type": "string"
+        },
+        "reply_to": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "execution",
+                "message"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "kind"
+          ]
         },
         "room_id": {
           "type": "string"
@@ -4073,6 +4163,12 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/StaleApprovalProcess"
+          }
+        },
+        "steerFollowups": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SteerFollowupView"
           }
         },
         "taskLifecycle": {
@@ -4874,6 +4970,12 @@
         "dropFindingBrief": {
           "type": "boolean"
         },
+        "findingVersions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
         "mentions": {
           "type": "array",
           "items": {
@@ -4920,6 +5022,24 @@
         },
         "recommendationId": {
           "type": "string"
+        },
+        "replyTo": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "execution",
+                "message"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "kind"
+          ]
         },
         "roomId": {
           "type": "string"
@@ -5292,6 +5412,50 @@
       "required": [
         "executionId",
         "reason"
+      ]
+    },
+    "SteerFollowupView": {
+      "title": "SteerFollowupView",
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "dispatchId": {
+          "type": "string"
+        },
+        "executionId": {
+          "type": "string"
+        },
+        "messageId": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "participantId": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "delivered",
+            "failed",
+            "pending"
+          ]
+        }
+      },
+      "required": [
+        "body",
+        "createdAt",
+        "dispatchId",
+        "executionId",
+        "messageId",
+        "operationId",
+        "participantId",
+        "status"
       ]
     },
     "SteerRegistration": {

@@ -4,7 +4,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { lastDispatch, newTask, send, SKIP, useEnv } from './support/orkest.ts'
+import { openSoloDraft, lastDispatch, newTask, send, SKIP, useEnv } from './support/orkest.ts'
 
 const env = useEnv()
 
@@ -12,7 +12,7 @@ test('BUG-20261017006：独立会话默认讨论；任务会话默认实现', { 
   const page = await env.current.open()
   await page.click('[data-rail-item="session"]')
   await page.locator('[data-threads-surface]').waitFor({ timeout: 10_000 })
-  await page.click('[data-threads-new]')
+  await openSoloDraft(page)
   await page.locator('[data-new-entry-card]').waitFor({ timeout: 10_000 })
   await page.fill('[data-new-entry-goal]', `聊聊缓存 ${String(Date.now())}`)
   await page.locator('[data-new-entry-send]').click()

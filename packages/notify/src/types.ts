@@ -45,8 +45,15 @@ export const DEFAULT_SETTINGS: NotifySettings = {
   desktopDetail: 'minimal',
 }
 
+/** F056 T031：提醒记录关联的具体请求身份。 */
+export interface NotifyRequestRef {
+  readonly kind: 'approval' | 'input'
+  readonly executionId: string
+  readonly requestId: string
+}
+
 /** Core 推给插件的提醒视图（IR-001 `AttentionView`）。 */
-export type AttentionView = AttentionItem & { readonly taskTitle?: string; readonly roomTitle?: string }
+export type AttentionView = AttentionItem & { readonly taskTitle?: string; readonly roomTitle?: string; readonly requests?: readonly NotifyRequestRef[] }
 
 /** 一次出现 = 一条通知记录（design §3 `notifications` 表）。 */
 export interface NotificationRecord {
@@ -79,6 +86,8 @@ export interface NotificationRecord {
   readonly ack_reason?: string
   readonly read_at?: string
   readonly read_via?: 'open' | 'viewing' | 'mark'
+  /** F056 T031（optional，兼容历史派工级通知）：该次出现携带的具体待答请求身份清单。 */
+  readonly requests?: readonly NotifyRequestRef[]
 }
 
 /** 冷却合并组（内存，重启清零；design §5「冷却与合并」）。 */
@@ -122,6 +131,9 @@ export interface NotifyTarget {
   readonly roomId: string
   readonly taskId?: string
   readonly ref: { readonly kind: 'dispatch' | 'coordinator_call'; readonly id: string }
+  readonly requestId?: string
+  readonly executionId?: string
+  readonly requestKind?: 'approval' | 'input'
 }
 
 /** 投递流的一项：只推给被选中的那个页面。 */
@@ -162,6 +174,7 @@ export interface InboxItem {
   readonly ackResult?: 'shown' | 'failed' | 'unconfirmed'
   readonly ackReason?: string
   readonly target: NotifyTarget
+  readonly requests?: readonly NotifyRequestRef[]
 }
 
 /** 本页面的渠道状态：设置开关 + 该页最近一次上报的桌面能力（未上报过则缺省）。 */

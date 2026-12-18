@@ -1,0 +1,260 @@
+{
+  "version": "f056-delivery-v2",
+  "designSourceCommit": "2158f395",
+  "fixtureVersion": "project-evidence-inbox-runtime-v12",
+  "allowedDiffPixels": 0,
+  "requiredMutations": [
+    "shift-button-1px",
+    "wrong-font-family",
+    "native-select-replacement",
+    "transparent-overlay-hit-block",
+    "drop-required-scenario"
+  ],
+  "scenarios": [
+    {
+      "id": "task-room-standard-1440-dark",
+      "surface": "task-room",
+      "mode": "standard",
+      "theme": "dark",
+      "viewport": {"width": 1440, "height": 900},
+      "netWidth": 1440,
+      "plugins": ["core", "notify", "artifact", "evidence"],
+      "captureRegion": "body"
+    },
+    {
+      "id": "task-room-standard-1440-light",
+      "surface": "task-room",
+      "mode": "standard",
+      "theme": "light",
+      "viewport": {"width": 1440, "height": 900},
+      "netWidth": 1440,
+      "plugins": ["core", "notify", "artifact", "evidence"],
+      "captureRegion": "body"
+    },
+    {
+      "id": "task-room-inspect-1440-dark",
+      "surface": "task-room",
+      "mode": "inspect",
+      "theme": "dark",
+      "viewport": {"width": 1440, "height": 900},
+      "netWidth": 1440,
+      "plugins": ["core", "notify", "artifact", "evidence"],
+      "captureRegion": "body"
+    },
+    {
+      "id": "task-room-focus-1440-dark",
+      "surface": "task-room",
+      "mode": "focus",
+      "theme": "dark",
+      "viewport": {"width": 1440, "height": 900},
+      "netWidth": 1440,
+      "plugins": ["core", "notify", "artifact", "evidence"],
+      "captureRegion": "body"
+    },
+    {
+      "id": "task-room-notify-send-1366-dark",
+      "surface": "task-room",
+      "mode": "standard",
+      "theme": "dark",
+      "viewport": {"width": 1366, "height": 768},
+      "netWidth": 1366,
+      "plugins": ["core", "notify", "artifact", "evidence"],
+      "captureRegion": "body"
+    },
+    {
+      "id": "task-room-drawer-390-dark",
+      "surface": "task-room",
+      "mode": "drawer",
+      "theme": "dark",
+      "viewport": {"width": 390, "height": 844},
+      "netWidth": 390,
+      "plugins": ["core", "notify", "artifact", "evidence"],
+      "captureRegion": "[data-orkest-workbench]"
+    },
+    {
+      "id": "task-room-drawer-390-light",
+      "surface": "task-room",
+      "mode": "drawer",
+      "theme": "light",
+      "viewport": {"width": 390, "height": 844},
+      "netWidth": 390,
+      "plugins": ["core", "notify", "artifact", "evidence"],
+      "captureRegion": "[data-orkest-workbench]"
+    },
+    {
+      "id": "settings-dual-pane-1440-dark",
+      "surface": "settings",
+      "mode": "dialog",
+      "theme": "dark",
+      "viewport": {"width": 1440, "height": 900},
+      "netWidth": 1024,
+      "plugins": ["core", "notify", "artifact", "evidence"],
+      "captureRegion": "[role=\"dialog\"]"
+    },
+    {
+      "id": "settings-dual-pane-1440-light",
+      "surface": "settings",
+      "mode": "dialog",
+      "theme": "light",
+      "viewport": {"width": 1440, "height": 900},
+      "netWidth": 1024,
+      "plugins": ["core", "notify", "artifact", "evidence"],
+      "captureRegion": "[role=\"dialog\"]"
+    },
+    {
+      "id": "settings-tiered-390-dark",
+      "surface": "settings",
+      "mode": "dialog",
+      "theme": "dark",
+      "viewport": {"width": 390, "height": 844},
+      "netWidth": 390,
+      "plugins": ["core", "notify", "artifact", "evidence"],
+      "captureRegion": "[role=\"dialog\"]"
+    },
+    {
+      "id": "task-overview-1440-dark",
+      "surface": "task-overview",
+      "mode": "standard",
+      "theme": "dark",
+      "viewport": {"width": 1440, "height": 900},
+      "netWidth": 1440,
+      "plugins": ["core", "notify", "artifact", "evidence"],
+      "captureRegion": "body"
+    },
+    {
+      "id": "threads-surface-1440-dark",
+      "surface": "threads",
+      "mode": "standard",
+      "theme": "dark",
+      "viewport": {"width": 1440, "height": 900},
+      "netWidth": 1384,
+      "plugins": ["core", "notify", "artifact", "evidence"],
+      "captureRegion": "[data-threads-surface]"
+    },
+    {
+      "id": "project-overview-1440-dark",
+      "surface": "project-overview",
+      "mode": "standard",
+      "theme": "dark",
+      "viewport": {"width": 1440, "height": 900},
+      "netWidth": 1384,
+      "plugins": ["core", "notify", "artifact", "evidence"],
+      "captureRegion": "[data-project-surface]"
+    },
+    {
+      "id": "task-new-1440-dark",
+      "surface": "task-new",
+      "mode": "standard",
+      "theme": "dark",
+      "viewport": {"width": 1440, "height": 900},
+      "netWidth": 1440,
+      "plugins": ["core", "notify", "artifact", "evidence"],
+      "captureRegion": "body"
+    },
+    {
+      "id": "task-acceptance-1440-dark",
+      "surface": "task-acceptance",
+      "mode": "standard",
+      "theme": "dark",
+      "viewport": {"width": 1440, "height": 900},
+      "netWidth": 1440,
+      "plugins": ["core", "notify", "artifact", "evidence"],
+      "captureRegion": "body"
+    },
+    {
+      "id": "task-resources-1440-dark",
+      "surface": "task-resources",
+      "mode": "standard",
+      "theme": "dark",
+      "viewport": {"width": 1440, "height": 900},
+      "netWidth": 1440,
+      "plugins": ["core", "notify", "artifact", "evidence"],
+      "captureRegion": "body"
+    },
+    {
+      "id": "threads-overview-1440-dark",
+      "surface": "threads-overview",
+      "mode": "standard",
+      "theme": "dark",
+      "viewport": {"width": 1440, "height": 900},
+      "netWidth": 1384,
+      "plugins": ["core", "notify", "artifact", "evidence"],
+      "captureRegion": "[data-threads-surface]"
+    },
+    {
+      "id": "threads-room-1440-dark",
+      "surface": "threads-room",
+      "mode": "standard",
+      "theme": "dark",
+      "viewport": {"width": 1440, "height": 900},
+      "netWidth": 1384,
+      "plugins": ["core", "notify", "artifact", "evidence"],
+      "captureRegion": "[data-threads-surface]"
+    },
+    {
+      "id": "project-files-1440-dark",
+      "surface": "project-files",
+      "mode": "standard",
+      "theme": "dark",
+      "viewport": {"width": 1440, "height": 900},
+      "netWidth": 1384,
+      "plugins": ["core", "notify", "artifact", "evidence"],
+      "captureRegion": "[data-project-surface]"
+    },
+    {
+      "id": "project-settings-1440-dark",
+      "surface": "project-settings",
+      "mode": "standard",
+      "theme": "dark",
+      "viewport": {"width": 1440, "height": 900},
+      "netWidth": 1384,
+      "plugins": ["core", "notify", "artifact", "evidence"],
+      "captureRegion": "[data-project-surface]"
+    },
+    {
+      "id": "runtime-1440-dark",
+      "surface": "runtime",
+      "mode": "standard",
+      "theme": "dark",
+      "viewport": {"width": 1440, "height": 900},
+      "netWidth": 1384,
+      "plugins": ["core", "notify", "artifact", "evidence"],
+      "captureRegion": "[data-runtime-surface]"
+    },
+    {
+      "id": "inbox-1440-dark",
+      "surface": "inbox",
+      "mode": "standard",
+      "theme": "dark",
+      "viewport": {"width": 1440, "height": 900},
+      "netWidth": 416,
+      "plugins": ["core", "notify", "artifact", "evidence"],
+      "captureRegion": "[data-ntf-inbox]"
+    },
+    {
+      "id": "search-1440-dark",
+      "surface": "search",
+      "mode": "standard",
+      "theme": "dark",
+      "viewport": {"width": 1440, "height": 900},
+      "netWidth": 1440,
+      "plugins": ["core", "notify", "artifact", "evidence"],
+      "captureRegion": "[data-command-search]"
+    }
+  ],
+  "environment": {
+    "browser": "151.0.7922.34",
+    "browserArgs": ["--disable-gpu", "--disable-gpu-rasterization", "--disable-lcd-text", "--font-render-hinting=none", "--disable-partial-raster", "--disable-skia-runtime-opts", "--num-raster-threads=1", "--force-color-profile=srgb"],
+    "locale": "zh-CN",
+    "timezone": "Asia/Hong_Kong",
+    "dpr": 1,
+    "clock": "2026-12-15T04:00:00Z",
+    "fonts": {
+      "Arial": "075e71be4c58beda172ecb574a799308f04c3d054c6a5b7434954d3b0f1b28d8",
+      "Arial:style=Bold": "b72c65e551d653b54217ffad0d1454ce0657e4e8d4a28bcc79e0acd2598f4bf3",
+      ":lang=zh-cn": "b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a",
+      ":lang=zh-cn:style=Bold": "faa5f3656a78b2e2d450d27fe8382c778bc2b6bb5ea29c986664a6a435056ceb",
+      "monospace": "a54dca07c76d6289e717e75e0a58c0128f6d7269ef3faf76417c9d7d3bba37ab"
+    }
+  }
+}

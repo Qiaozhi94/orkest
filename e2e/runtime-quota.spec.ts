@@ -74,7 +74,8 @@ const readerAt = async (credentialsDir: string, url?: string): Promise<void> => 
 const composerText = (text: string): string => [...text.matchAll(/[^\s:：]+:\d+%(\([^)]*\))?|∞|—/gu)].map(m => m[0]).join(' ')
 
 const usedPercent = (text: string): string[] => [...text.matchAll(/([^\s:]+):(\d+)%/gu)].map(([, name, percent]) => `${name} ${percent}%`)
-const remainingAsUsed = (text: string): string[] => [...text.matchAll(/(\S+) 剩余 (\d+)%/gu)].map(([, name, percent]) => `${name} ${100 - Number(percent)}%`)
+// F056（FR-012 / AC-014 / T031）：运行时概览额度口径统一为「已用 N%」。
+const remainingAsUsed = (text: string): string[] => [...text.matchAll(/(\S+) 已用 (\d+)%/gu)].map(([, name, percent]) => `${name} ${percent}%`)
 
 const adapterQuota = (page: Page, id: string) => page.locator(`[data-runtime-adapter-row="${id}"] [data-quota]`)
 
@@ -105,10 +106,10 @@ test('AC-005 / AC-006：真实读取器读出两个窗口（多出的字段忽�
   await openRuntime(page)
   await recheckAll(page)
   const q = adapterQuota(page, 'e2e-maxed')
-  await waitText(page, '[data-runtime-adapter-row="e2e-maxed"] [data-quota]', /5H 剩余 63%/)
+  await waitText(page, '[data-runtime-adapter-row="e2e-maxed"] [data-quota]', /5H 已用 37%/)
   const overview = await q.innerText()
-  assert.match(overview, /5H 剩余 63%\s+重置[^\n]*\d{2}:\d{2}/)
-  assert.match(overview, /7D 剩余 88%\s+重置[^\n]*\d{2}:\d{2}/)
+  assert.match(overview, /5H 已用 37%\s+重置[^\n]*\d{2}:\d{2}/)
+  assert.match(overview, /7D 已用 12%\s+重置[^\n]*\d{2}:\d{2}/)
   assert.doesNotMatch(overview, /99/, '多出的代号字段一律忽略')
   assert.equal(lastAuth, `Bearer ${TOKEN}`, '用 CLI 凭据里的 access token 请求')
 
@@ -160,7 +161,7 @@ test('AC-006：失败逐类降级——凭据缺失 / token 过期（不发请�
   // spec 边界场景：缺一个窗口只不显示那一个（F014-CODE-005）。
   respond = { status: 200, body: JSON.stringify({ five_hour: { utilization: 3, resets_at: new Date(FUTURE).toISOString() } }) }
   await recheckAll(page)
-  await waitText(page, '[data-runtime-adapter-row="e2e-maxed"] [data-quota]', /^5H 剩余 97%/)
+  await waitText(page, '[data-runtime-adapter-row="e2e-maxed"] [data-quota]', /^5H 已用 3%/)
   // 两个都缺才是结构不符。
   respond = { status: 200, body: JSON.stringify({ five_hour: null, seven_day: null }) }
   await expectUnreadable(page, /响应里没有 5 小时 \/ 7 天窗口/)
@@ -223,16 +224,16 @@ test('AC-005：额度形态——两窗口 / 一窗口 / ∞ / 不足 / 不可�
   // 一窗口（窗口数随 CLI 动态，不写死两段）。
   await dsh.setControl({ rateLimits: { 'e2e-full': [{ label: '5h', usedPercent: 41, resetsAt: resetAt }] } })
   await recheckAll(page)
-  await waitText(page, '[data-runtime-adapter-row="e2e-full"] [data-quota]', /^5H 剩余 59%/)
+  await waitText(page, '[data-runtime-adapter-row="e2e-full"] [data-quota]', /^5H 已用 41%/)
   const one = await adapterQuota(page, 'e2e-full').innerText()
   await expandComboGroups(page)
   assert.deepEqual(usedPercent(await page.locator('[data-runtime-table="combos-all"] [data-runtime-combo-row^="e2e-full/"] [data-quota]').first().innerText()), remainingAsUsed(one))
 
   // 不足：任一窗口打满。e2e-maxed 替身的 5H 是 100%。
   const maxed = adapterQuota(page, 'e2e-maxed')
-  await waitText(page, '[data-runtime-adapter-row="e2e-maxed"] [data-quota]', /5H 剩余 0%/)
+  await waitText(page, '[data-runtime-adapter-row="e2e-maxed"] [data-quota]', /5H 已用 100%/)
   assert.equal(await page.locator('[data-runtime-adapter-row="e2e-maxed"] [data-quota-short]').count(), 1, '不足态（基线只把打满的段标红，不另写字，BUG-20261109003）')
-  assert.match(await page.locator('[data-runtime-adapter-row="e2e-maxed"] [data-quota-window="full"]').innerText(), /^5H 剩余 0%/)
+  assert.match(await page.locator('[data-runtime-adapter-row="e2e-maxed"] [data-quota-window="full"]').innerText(), /^5H 已用 100%/)
   const maxedText = await maxed.innerText()
 
   // 不可读：e2e-limited 替身没有只读额度。
@@ -374,7 +375,7 @@ test('AC-007：实时读数比失败更新且未打满时不叠加；失败晚�
   const page = await env.current.open()
   await openRuntime(page)
   await recheckAll(page)
-  await waitText(page, '[data-runtime-adapter-row="e2e-maxed"] [data-quota]', /5H 剩余 80%/)
+  await waitText(page, '[data-runtime-adapter-row="e2e-maxed"] [data-quota]', /5H 已用 20%/)
   await backToTasks(page)
 
   await newTask(page, '撞限额：实时读数')
@@ -384,13 +385,13 @@ test('AC-007：实时读数比失败更新且未打满时不叠加；失败晚�
 
   await openRuntime(page)
   // 读数还在 60 秒缓存里（早于失败）：账户级观测叠加到该执行器。
-  await waitText(page, '[data-runtime-adapter-row="e2e-maxed"] [data-quota]', /观测 剩余 0%/, 35_000)
-  assert.match(await adapterQuota(page, 'e2e-maxed').innerText(), /5H 剩余 80%.*观测 剩余 0%/s, '实时窗口仍在，观测叠加其上')
+  await waitText(page, '[data-runtime-adapter-row="e2e-maxed"] [data-quota]', /观测 已用 100%/, 35_000)
+  assert.match(await adapterQuota(page, 'e2e-maxed').innerText(), /5H 已用 20%.*观测 已用 100%/s, '实时窗口仍在，观测叠加其上')
 
   // 重新检查穿透缓存：实时读数比失败更新且未打满 → 不叠加（额度可能已提前恢复）。
   await recheckAll(page)
   await page.waitForFunction(() => !/观测/.test(document.querySelector('[data-runtime-adapter-row="e2e-maxed"] [data-quota]')?.textContent ?? '观测'), undefined, { timeout: 15_000 })
-  assert.match(await adapterQuota(page, 'e2e-maxed').innerText(), /5H 剩余 80%/)
+  assert.match(await adapterQuota(page, 'e2e-maxed').innerText(), /5H 已用 20%/)
   await dsh.setControl({ quotaReader: {} })
   await page.close()
 })
@@ -407,9 +408,9 @@ test('J2 / AC-007：替身成员撞账户级限额 → 组合额度出现观测�
 
   await openRuntime(page)
   await recheckAll(page)
-  await waitText(page, '[data-runtime-adapter-row="e2e-limited"] [data-quota]', /观测 剩余 0%/)
+  await waitText(page, '[data-runtime-adapter-row="e2e-limited"] [data-quota]', /观测 已用 100%/)
   const observed = await adapterQuota(page, 'e2e-limited').innerText()
-  assert.match(observed, /观测 剩余 0%\s+重置[^\n]*\d{2}:\d{2}/)
+  assert.match(observed, /观测 已用 100%\s+重置[^\n]*\d{2}:\d{2}/)
   assert.equal(await page.locator('[data-runtime-adapter-row="e2e-limited"] [data-quota-short]').count(), 1, '打满 → 不足')
   await expandComboGroups(page) // F048：组合表按模型折叠，按组合定位前先展开
   for (const combo of await page.locator('[data-runtime-table="combos-all"] [data-runtime-combo-row^="e2e-limited/"] [data-quota]').all()) {

@@ -50,7 +50,8 @@ test('F038-CODE-007：居中页标题——调用方给了就用（新建任务�
 
 test('F038-CODE-007 接线：HeroHeadline 经 headlineTitleOf 取标题，新建页把 copy.title 传进去', async () => {
   const read = (rel: string) => readFileSync(new URL(`../src/client/${rel}`, import.meta.url), 'utf8')
-  assert.match(read('views/room-hero.tsx'), /◆ \{headlineTitleOf\(title\)\}/u)
+  assert.doesNotMatch(read('views/room-hero.tsx'), /◆/u)
+  assert.match(read('views/room-hero.tsx'), /fontSize: 26, lineHeight: '36px', fontWeight: 600.*\{headlineTitleOf\(title\)\}/u)
   assert.match(read('views/new-entry/new-entry-pane.tsx'), /<HeroHeadline title=\{copy\.title\}/u)
 })
 

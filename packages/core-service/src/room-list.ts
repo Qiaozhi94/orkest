@@ -26,6 +26,8 @@ export interface RoomListRow {
   readonly hasRunningExecution?: boolean
   /** 最近一条实际派工的 ID。旧 Host 可省略。 */
   readonly latestDispatchId?: string
+  /** 本会话最近三件交付的最新版本。仅摘要，不传路径和正文。旧 Host 可省略。 */
+  readonly recentOutputs?: readonly DeliverySummary[]
   /** 有效任务（独立会话没有）。 */
   readonly taskId?: string
   readonly taskTitle?: string
@@ -87,6 +89,40 @@ function closingOf(store: Reader, roomId: string): { readonly action: string } |
   return typeof action === 'string' ? { action } : undefined
 }
 
+interface DeliverySummary {
+  readonly id: string
+  readonly title: string
+  readonly revision: number
+  readonly createdAt: string
+}
+
+/** 一次扫描交付引用。按任务和持久引用区分同名文件，跨会话修订只保留最新版本。 */
+function deliveriesOf(store: Reader, byRoom: Map<string, Dispatch[]>, index: ReadonlyMap<string, string | undefined>) {
+  const dispatchRooms = new Map<string, string>()
+  for (const [id, rows] of byRoom) for (const row of rows) dispatchRooms.set(row.dispatch_id, id)
+  const latest = new Map<string, { roomId: string; summary: DeliverySummary }>()
+  for (const output of store.list('outputs')) {
+    if (output.owner_capability !== 'artifact' || !output.dispatch_id) continue
+    const roomId = dispatchRooms.get(output.dispatch_id)
+    if (!roomId || index.get(roomId) !== output.task_id || (output.room_id && output.room_id !== roomId)) continue
+    const match = /^(.+)@(\d+)$/u.exec(output.target_ref)
+    if (!match) continue
+    const revision = Number(match[2])
+    const key = JSON.stringify([output.task_id, match[1]])
+    const prev = latest.get(key)?.summary
+    if (prev && (prev.revision > revision || (prev.revision === revision && prev.createdAt >= output.created_at))) continue
+    latest.set(key, { roomId, summary: { id: output.id, title: output.title, revision, createdAt: output.created_at } })
+  }
+  const result = new Map<string, DeliverySummary[]>()
+  for (const { roomId, summary } of latest.values()) {
+    const rows = result.get(roomId) ?? []
+    rows.push(summary)
+    result.set(roomId, rows)
+  }
+  for (const rows of result.values()) rows.sort((a, b) => b.createdAt.localeCompare(a.createdAt) || a.title.localeCompare(b.title))
+  return result
+}
+
 /** 会话列表（全部 Room；按最近活动降序）。 */
 export function roomListOf(store: Reader): RoomListRow[] {
   const byRoom = new Map<string, Dispatch[]>()
@@ -99,6 +135,7 @@ export function roomListOf(store: Reader): RoomListRow[] {
   for (const m of store.list('messages')) lastMessage.set(m.room_id, later(lastMessage.get(m.room_id) ?? '', m.created_at))
   const tasks = new Map(store.list('tasks').map(t => [t.task_id, t]))
   const index = roomTaskIndexOf(store.list('rooms'))
+  const deliveries = deliveriesOf(store, byRoom, index)
   const roomById = new Map(store.list('rooms').map(r => [r.room_id, r]))
   const scope = { rooms: index, roomOf: (id: string) => roomById.get(id), taskOf: (id: string) => tasks.get(id) }
   const rows = store.list('rooms').map((room): RoomListRow => {
@@ -109,8 +146,10 @@ export function roomListOf(store: Reader): RoomListRow[] {
     const last = latestDispatch?.combo_snapshot
     const task = tasks.get(index.get(room.room_id) ?? '')
     const closing = closingOf(store, room.room_id)
+    const recentOutputs = deliveries.get(room.room_id)
     return {
       roomId: room.room_id, title: room.title, state: room.state, ...(room.end_reason === undefined ? {} : { endReason: room.end_reason }), createdAt: room.created_at,
+      ...(task && recentOutputs ? { recentOutputs: recentOutputs.slice(0, 3) } : {}),
       lastActivityAt: activity, ...(last?.combo_ref === undefined ? {} : { lastCombo: { comboRef: last.combo_ref, label: last.combo_label ?? last.combo_ref } }),
       inFlight: dispatches.some(d => d.state === 'pending_start' || d.state === 'submitted'),
       hasRunningExecution: dispatches.some(d => d.state === 'submitted' && executions.get(d.dispatch_id)?.observed_state === 'running'),

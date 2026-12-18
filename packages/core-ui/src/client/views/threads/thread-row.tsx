@@ -8,7 +8,9 @@ import { memo } from 'react'
 import { Button } from '@deepseek-ai/dsh-client-ui-primitives'
 
 import { ThreadRowMenu, ThreadRowRename } from './thread-row-menu.tsx'
-import { muted, T } from '../styles.ts'
+import { WorkbenchIcon } from '../workbench-icon.tsx'
+import { agoText } from '../../copy.ts'
+import { T } from '../styles.ts'
 import { rowControlsOf, sameThreadRowInput } from './surface-model.ts'
 import type { ThreadRowInput } from './surface-model.ts'
 import { RAIL_HOVER_ATTR, RAIL_ROW_ATTR } from '../rail/rail-hover.ts'
@@ -33,21 +35,25 @@ export interface ThreadRowProps extends ThreadRowInput {
 function ThreadRowView({ row: r, current, renaming, error, sort, nativePin, actions }: ThreadRowProps) {
   const controls = rowControlsOf(r, { nativePin })
   const native = r.kind === 'native'
-  const rowAttr = native ? { 'data-native-row': r.key } : { 'data-room-row': r.key, 'data-room-ended': r.ended === true ? 'true' : undefined }
+  const rowAttr = native ? { 'data-native-row': r.key, 'data-thread-row': r.key } : { 'data-room-row': r.key, 'data-thread-row': r.key, 'data-room-ended': r.ended === true ? 'true' : undefined }
   const tail = native
     ? `${r.running === true ? ' · 运行中' : ''}${r.archived ? ' · 已归档' : ''}${sort === 'created' && r.createdAt === undefined ? ' · 创建时间未知' : ''}`
     : `${r.stateLabel === undefined ? '' : ` · ${r.stateLabel}`}${r.archiveReason === undefined ? '' : ` · ${r.archiveReason === 'both' ? '会话与任务都已归档' : r.archiveReason === 'task' ? '随任务归档' : '会话已归档'}`}`
   return (
-    <div {...{ [RAIL_ROW_ATTR]: '' }} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'stretch', background: current ? T.hover : 'transparent' }}>
+    <div {...{ [RAIL_ROW_ATTR]: '' }} className="task-list-row">
       {!native && renaming
         ? <ThreadRowRename rowKey={r.key} title={r.title} onDone={() => { actions.current.endRename() }}
             onSave={next => actions.current.saveRename(r.key, next)} />
         : (
       <button type="button" {...rowAttr} aria-current={current ? 'true' : undefined} onClick={() => { actions.current.select(r.key) }}
-        style={{ flex: '1 1 0', minWidth: 0, display: 'grid', gap: 2, textAlign: 'left', padding: '8px 12px', border: 'none', background: 'transparent', color: T.label, font: 'inherit', cursor: 'pointer' }}>
-        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.title}</span>
-        {/* BUG-20261017013：副标题不在词中间断行，放不下就整体省略；置顶由「置顶」分节表达，不再用 📌。 */}
-        <span style={{ ...muted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={`${r.subtitle}${tail}`}>{r.subtitle}{tail}</span>
+        className={`plain entry room-entry${current ? ' selected' : ''}`}>
+        <span className={`room-status${r.running ? ' blue running' : r.ended ? ' green' : ''}`}>
+          <WorkbenchIcon name={r.archived ? 'archive' : r.running ? 'spinner' : r.ended ? 'done' : 'chat'} />
+        </span>
+        <span className="entry-copy">
+          <strong>{r.title}</strong>
+          <small title={`${r.subtitle}${tail}`}>{native ? r.subtitle : `${r.projectTitle ?? '未归属'} · ${agoText(r.lastActivityAt)}`}{tail}</small>
+        </span>
       </button>
         )}
       <ThreadRowMenu rowKey={r.key} native={native} pinned={r.pinned} controls={controls}

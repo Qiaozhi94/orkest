@@ -21,7 +21,7 @@ import { join } from 'node:path'
 import { chromium } from 'playwright'
 import type { Browser, Page } from 'playwright'
 
-import { clearComposer, mention, mentionDefaults, mentionKeysOf, newTask, pickMode } from '../../e2e/support/orkest.ts'
+import { openMemberProcess, clearComposer, mention, mentionDefaults, mentionKeysOf, newTask, pickMode } from '../../e2e/support/orkest.ts'
 import { e2eBuildMissing, startDsh } from '../../e2e/support/dsh.ts'
 import type { Dsh } from '../../e2e/support/dsh.ts'
 import { waitOrExplain } from './diagnostics.ts'
@@ -114,9 +114,9 @@ test('实现（claude）→ 检视（codex）→ 不通过回到实现（claude�
   // F033（ADR-0013）：「返工」不再是可选行为——检视给出不通过（handoff next_member + 实现），确认后回到原作者。
   const verify = await sendAndSettle(page, 'verify', `只用文字回答、不要改任何文件：检查上面给出的安装命令是否可用，回答「通过」或「不通过：原因」。${VERIFY_MARKER} 回答之后无论结论如何，都调用 handoff 工具：action 为 next_member，combo_ref 为 ${claudeRef}，mode 为 implement，instruction 写「按检视意见改进安装命令，若已可用就说明无需修改」，reason 写「请原作者按检视意见修订」。`)
   assert.equal(await verify.locator('[data-answer]').getAttribute('data-answer'), 'complete')
-  await verify.locator('[data-context-given] summary').click()
-  assert.equal(await verify.locator('[data-given-role="history"] [data-given-item]').count(), 0, '验证不给历史')
-  assert.equal(await verify.locator('[data-independence]').getAttribute('data-independence'), 'independent')
+  const verifyPanel = await openMemberProcess(verify)
+  assert.equal(await verifyPanel.locator('[data-given-role="history"] [data-given-item]').count(), 0, '验证不给历史')
+  assert.equal(await verifyPanel.locator('[data-independence]').getAttribute('data-independence'), 'independent')
 
   // 从 Core 的持久记录核对「下发了什么」与会话：验证派工的 rendered 来源里没有实现派工的触发消息，也没有任何历史消息；会话不同。
   const records = coreRecords() as Rec[]
@@ -144,7 +144,7 @@ test('实现（claude）→ 检视（codex）→ 不通过回到实现（claude�
   assert.equal(await rework.getAttribute('data-dispatch-mode'), 'implement')
   assert.equal(await rework.locator('[data-answer]').getAttribute('data-answer'), 'complete')
   assert.doesNotMatch(await rework.locator('[data-member-name]').innerText(), /#/, '回到原作者（claude 默认成员，不是编号成员）')
-  await rework.locator('[data-context-given] summary').click()
-  assert.equal(await rework.locator('[data-given-role="verdict"] [data-given-item]').count(), 1, '回到实现拿到了检视意见')
+  const reworkPanel = await openMemberProcess(rework)
+  assert.equal(await reworkPanel.locator('[data-given-role="verdict"] [data-given-item]').count(), 1, '回到实现拿到了检视意见')
   await page.close()
 })

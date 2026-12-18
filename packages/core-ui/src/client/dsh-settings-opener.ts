@@ -44,3 +44,22 @@ export function openDshSettings(doc: OpenerDocument = document, later: (fn: () =
   pick(20)
   return true
 }
+
+/** 通知插件只发出导航意图。由工作台等待宿主设置挂载，选中已注册的通知分类。 */
+export function listenForNotifySettings(): () => void {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const pick = (left: number): void => {
+    const item = document.querySelector<HTMLButtonElement>('[role="dialog"] nav button:has([data-pref-notify])')
+    if (item) item.click()
+    else if (left > 0) timer = setTimeout(() => { pick(left - 1) }, 50)
+  }
+  const open = () => {
+    clearTimeout(timer)
+    if (openDshSettings()) pick(40)
+  }
+  document.addEventListener('orkest:open-notify-settings', open)
+  return () => {
+    clearTimeout(timer)
+    document.removeEventListener('orkest:open-notify-settings', open)
+  }
+}

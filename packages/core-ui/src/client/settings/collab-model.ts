@@ -1,7 +1,7 @@
 /**
  * F013 T019（`FR-001`、`FR-002`；design §2 / §6「任务与协作」；文档检视 F013-DOC-018）—— 「任务与协作」设置页的纯模型。
  *
- * 编辑 `orkest-core-service` 行的三个 volatile 字段：任务编号前缀、新建默认审批档、协调者默认载体。读经 `configForms`
+ * 编辑 `orkest-core-service` 行的三个 volatile 字段：任务编号前缀、新建默认审批档、默认载体。读经 `configForms`
  * 的投影（`ConfigFormSnapshot.value`），写经 contracts 的 `writeSettingsField`。只算数据，不渲染。
  * @module @qiaozhi/orkest-core-ui/client/settings/collab-model
  */
@@ -22,15 +22,15 @@ const TIERS: readonly ApprovalTier[] = ['strict', 'standard', 'auto']
 export const COLLAB_COPY = {
   showKeyLabel: '显示任务编号',
   prefixLabel: '任务编号前缀',
-  prefixEffect: '新建任务按「前缀-序号」编号；改了只影响之后新建的任务，已有任务的编号不变',
+  prefixEffect: '仅影响新建任务',
   prefixRule: '字母开头，只用字母或数字，最多 10 个字符',
   tierLabel: '新任务默认审批档',
-  tierEffect: '新建任务与新会话的初始档；只影响之后新建的，已有任务与会话的档位不变',
-  carrierLabel: '协调者默认载体',
-  carrierEffect: '下一次协调起生效；会话里单独设过载体的以会话为准',
+  tierEffect: '同样适用于新建独立会话',
+  carrierLabel: '默认载体',
+  carrierEffect: '下次协调生效，优先使用会话单独指定的载体',
   carrierNative: 'dsh 缺省模型',
   carrierMissing: '（不在当前协调载体清单）',
-  presetNote: 'dsh 设置里的「权限预设」只管 dsh 自己的 agent，与这里的默认审批档无关',
+  presetNote: '与 Orkest 任务审批档独立',
   tier: { strict: '严格', standard: '标准', auto: '自动' } as Readonly<Record<ApprovalTier, string>>,
 } as const
 

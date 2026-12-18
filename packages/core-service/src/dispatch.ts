@@ -30,7 +30,7 @@ import { closeRecommendation, proposeRecommendation, recordScheduleCheck, startP
 import { expireMissed, terminalsToReplay } from './replay.ts'
 import { notReady, reject } from './rejection.ts'
 import { previewContext, type ContextPreview, type PreviewInput } from './preview.ts'
-import { precheckSend, sendInQueue } from './send.ts'
+import { precheckSend, sendInQueue, sendRecommendationWithIdempotency } from './send.ts'
 import { applySummaryOutcome, cancelRotationInQueue, rotateInQueue, type CancelRotationInput, type RotateInput } from './session-rotation.ts'
 import { endUndelivered } from './undelivered.ts'
 import { scanStale } from './staleness-scan.ts'
@@ -167,10 +167,8 @@ export class DispatchService {
 
   async send(input: SendInput): Promise<SendResult> {
     if (!this.ready) return notReady()
-    // F033 T042：带推荐关联 = 确认那条推荐（协调服务装配后挂上；确认本身会进本服务的串行队列）。
     if (input.recommendationId !== undefined) {
-      const confirmer = this.recommendationConfirmer
-      return confirmer === undefined ? reject('not_ready', '协调服务未就绪：暂时不能按推荐发送') : confirmer(input)
+      return sendRecommendationWithIdempotency(this.deps, this.recommendationConfirmer, input)
     }
     return this.queue.run(() => sendInQueue(this.deps, input, d => { this.openWindow(d) }))
   }

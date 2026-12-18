@@ -12,8 +12,11 @@ import type { WorkbenchStore } from '../../data/store.ts'
 import { composerLockOf } from './lifecycle-model.ts'
 import type { ComposerLock } from './lifecycle-model.ts'
 
-/** 草稿的占位会话 id（只在本页，不进 Core）。 */
+/** 草稿的占位会话 id 前缀（只在本页，不进 Core）。 */
 export const DRAFT_ROOM_ID = '__draft_room'
+
+/** F056-CODE-005：按任务隔离未创建新会话的草稿室键，防止任务 A 的新会话草稿串入任务 B。 */
+export const draftRoomKeyOf = (taskId: string): string => `${DRAFT_ROOM_ID}:${taskId}`
 
 /**
  * 空会话视图：没有成员、消息、派工（成员选择只列执行组合，推荐草稿不出现）。行为组合实例**保留**：实例按任务范围派生，新会话首派

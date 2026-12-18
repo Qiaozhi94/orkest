@@ -115,3 +115,10 @@ export function roomCountsOf(rows: readonly RoomListRowLike[]): Readonly<Record<
     task: rows.filter(r => r.taskId !== undefined && !hiddenByArchive(r)).length,
   }
 }
+
+/** F056-CODE-022（设计 §6）：会话面净宽低于 820px 时收起左栏为抽屉，单列留给会话正文与输入区。 */
+export const THREADS_SINGLE_COL_WIDTH = 820
+
+export function threadsSingleColumnOf(netWidth: number): boolean {
+  return netWidth > 0 && netWidth < THREADS_SINGLE_COL_WIDTH
+}

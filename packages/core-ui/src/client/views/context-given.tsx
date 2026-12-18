@@ -27,7 +27,7 @@ function jump(kind: string, id: string): void {
   if (selector !== undefined) document.querySelector(selector)?.scrollIntoView({ block: 'center' })
 }
 
-export function ContextGiven({ dispatch, view }: { dispatch: Dispatch; view: RoomView }) {
+export function ContextGiven({ dispatch, view, panel }: { dispatch: Dispatch; view: RoomView; panel?: boolean }) {
   if (dispatch.state === 'pending_start' || dispatch.state === 'cancelled') return null
   // 交付前就失败（装配缺项 / 不可读 / F002 同步拒绝…）：什么都没下发，不渲染来源表——否则像是交付了空上下文（F004-CODE-010）。
   if (dispatch.state === 'failed' && dispatch.submitted_at === undefined) {
@@ -38,6 +38,7 @@ export function ContextGiven({ dispatch, view }: { dispatch: Dispatch; view: Roo
     )
   }
   if (dispatch.mode === undefined) {
+    if (panel) return <small data-context-given="legacy">同会话既有消息（{dispatch.context_sources.length} 项）</small>
     return (
       <details data-context-given="legacy" style={{ fontSize: 12 }}>
         <summary style={{ ...muted, cursor: 'pointer' }}>▸ 派工 · {clockText(dispatch.created_at)}</summary>
@@ -66,10 +67,13 @@ export function ContextGiven({ dispatch, view }: { dispatch: Dispatch; view: Roo
     if (kind === 'reference_repos') return referenceReposLabelOf(dispatch, view.referenceRepos)
     return '协作元信息'
   }
+  const Container = panel ? 'div' : 'details'
   return (
-    <details data-context-given={dispatch.mode} style={{ fontSize: 12, border: `1px solid ${T.border}`, borderRadius: 6, padding: '4px 8px' }}>
-      <summary style={{ ...muted, cursor: 'pointer' }}>这次给了它什么 · {clockText(dispatch.submitted_at ?? dispatch.created_at)} · {modeLabelOf(dispatch.mode, view)}</summary>
-      <div style={{ display: 'grid', gridTemplateColumns: '64px 1fr', gap: '2px 8px', marginTop: 4 }}>
+    <Container data-context-given={dispatch.mode} style={panel ? { fontSize: 12 } : { fontSize: 12, border: `1px solid ${T.border}`, borderRadius: 6, padding: '4px 8px' }}>
+      {panel ? <small>上下文</small> : <summary style={{ ...muted, cursor: 'pointer' }}>
+        这次给了它什么 · {clockText(dispatch.submitted_at ?? dispatch.created_at)} · {modeLabelOf(dispatch.mode, view)}
+      </summary>}
+      <div style={{ display: 'grid', gridTemplateColumns: '64px minmax(0, 1fr)', gap: '2px 8px', marginTop: 4 }}>
         {files.length > 0 && [
           <span key="files-l" style={muted}>被检视文件</span>,
           <div key="files-v" data-given-files="">
@@ -115,6 +119,6 @@ export function ContextGiven({ dispatch, view }: { dispatch: Dispatch; view: Roo
           <div key="xt-v" data-cross-track-same-combo="">{crossTrack.label}<div style={muted}>ⓘ {crossTrack.note}</div></div>,
         ]}
       </div>
-    </details>
+    </Container>
   )
 }

@@ -63,7 +63,7 @@ test('AC-001：竖栏「运行时」可用，左栏一行本机，「添加机�
   const keys = await tabKeysOf(page)
   assert.deepEqual(keys, ['overview', 'dsh-native', 'e2e-full', 'e2e-limited', 'e2e-maxed', 'codex', 'claude-code'], 'tab 顺序：概览 → dsh 原生 → 注册顺序 → 已安装未加载')
   for (const absent of ['opencode', 'zcode']) assert.ok(!keys.includes(absent), `未安装的 ${absent} 没有 tab`)
-  assert.equal(await page.locator('[data-rt-tab="e2e-full"] [data-rt-dot]').count(), 0, '已启用的 tab 不带状态点')
+  assert.equal(await page.locator('[data-rt-tab="e2e-full"] [data-rt-dot="online"]').count(), 1, '已启用的 tab 显示实际在线状态')
   await page.close()
 })
 
@@ -96,10 +96,20 @@ test('AC-002：概览展示机器、CLI 与账号，派工框可查看额度读�
   await openRuntime(page)
   await page.locator('[data-rt-tab="codex"]').waitFor({ timeout: 10_000 })
   const tabs = (await tabKeysOf(page)).filter(key => key !== 'overview')
-  assert.deepEqual(await page.locator('[data-runtime-adapter-row]').evaluateAll(rows => rows.map(row => row.getAttribute('data-runtime-adapter-row'))), tabs)
-  assert.match(await page.locator('[data-runtime-machine-count]').innerText(), /1 台已接入.*1 台在线/u)
-  assert.match(await page.locator('[data-runtime-account-overview="e2e-full"]').innerText(), /5H 剩余 78%/u)
-  assert.match(await page.locator('[data-runtime-account-overview="e2e-maxed"]').innerText(), /5H 剩余 0%/u)
+  assert.deepEqual(await page.locator('[data-runtime-adapter-row]').evaluateAll(rows => rows.map(row => row.getAttribute('data-runtime-adapter-row'))),
+    ['e2e-full', 'e2e-limited', 'e2e-maxed', 'dsh-native', 'codex', 'claude-code'], '在线 CLI 账号优先，随后是内置载体与不可用项')
+  assert.equal(await page.locator('[data-runtime-adapter-row]').count(), tabs.length)
+  assert.equal(await page.locator('[data-runtime-machine-count]').innerText(), '1 台在线')
+  for (const name of ['管理执行主机', '暂停派工', '添加 CLI']) {
+    assert.ok(await page.getByRole('button', { name, exact: true }).isDisabled())
+  }
+  assert.equal(await page.locator('[data-runtime-head] [data-runtime-recheck="all"]').innerText(), '重新检查')
+  // F056（FR-012 / AC-014 / T031）：额度窗口口径统一为「已用 N%」（不再折算「剩余」）。
+  const window = page.locator('[data-runtime-account-overview="e2e-full"] .quota-row').first()
+  assert.equal(await window.locator('.quota-label').innerText(), '5H 已用')
+  assert.equal(await window.locator('.quota-pct').innerText(), '22%')
+  assert.equal(await window.locator('.quota-meter span').evaluate(el => (el as HTMLElement).style.width), '22%')
+  assert.equal(await page.locator('[data-runtime-account-overview="e2e-maxed"] .quota-pct').first().innerText(), '100%')
   assert.equal(await page.locator('[data-runtime-ratings]').getAttribute('open'), null)
   assert.equal(await page.locator('[data-runtime-machine-diagnostics]').getAttribute('open'), null)
   await backToTasks(page)
@@ -463,6 +473,10 @@ test('边界：状态未知写「状态未知：<原因>」，不写成离线；
     await openRuntime(page)
     const row = page.locator('[data-runtime-adapter-row="e2e-limited"]')
     await row.locator('[data-rt-status="unknown"]').waitFor({ timeout: 20_000 })
+    const pending = page.locator('[data-group-section="pending"]')
+    await pending.getByRole('button', { name: '查看' }).click()
+    assert.match(await pending.innerText(), /e2e-limited.*状态未知/u)
+    await pending.getByRole('button', { name: '收起' }).click()
     const status = await row.locator('[data-rt-status]').innerText()
     assert.match(status, /^状态未知：.*探测抖动/)
     assert.doesNotMatch(status, /离线/)
@@ -518,7 +532,8 @@ test('AC-005（J1 部分）：组合已选时输入框额度与运行时同一�
   const composerQuota = (await page.locator('[data-quota]').first().innerText()).replace(/^额度\s*/u, '')
   await openRuntime(page)
   assert.match(composerQuota, /5H:22%/u)
-  assert.match(await page.locator('[data-runtime-account-overview="e2e-full"] [data-quota]').innerText(), /5H 剩余 78%/u)
+  // F056（FR-012 / AC-014 / T031）：运行时概览与派工框统一展示「已用 22%」。
+  assert.match(await page.locator('[data-runtime-account-overview="e2e-full"] [data-quota]').innerText(), /5H 已用 22%/u)
   await page.close()
 })
 

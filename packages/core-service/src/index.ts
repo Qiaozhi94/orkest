@@ -202,6 +202,10 @@ export function apply(ctx: Context, config: CoreConfig = {}): void {
       }),
       isClosed: () => gate.closed,
       policies,
+      verifyFindingBrief: (taskId, brief, versions) => {
+        const evidence = ctx.get('orkestEvidence' as never) as { verifyFindingBrief?: import('./dispatch-types.ts').DispatchDeps['verifyFindingBrief'] } | undefined
+        return evidence?.verifyFindingBrief?.(taskId, brief, versions) === true
+      },
       // F015：attachments 是可选服务（不在时覆盖范围外的交付件记 store_unavailable）；结算落盘后发进程内事件。
       attachments: () => ctx.get('attachments' as never) as AttachmentsLike | undefined,
       emitOutputsDeclared: event => { (ctx as unknown as { emit(name: string, payload: unknown): void }).emit(OUTPUTS_DECLARED_EVENT, event) },

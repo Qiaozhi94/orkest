@@ -201,9 +201,20 @@ export function draftKeyOf(d: {
   readonly subject: string | undefined; readonly marks: readonly { readonly start: number; readonly end: number }[]
   /** F033：检视文件路径（改了就是新草稿）。 */
   readonly paths?: readonly string[]
+  /** F056-CODE-009：组合实例归属、推荐关联与移除发现摘要（改了其中任一项必须换新提交键）。 */
+  readonly comboInstanceId?: string | undefined
+  readonly recommendationId?: string | undefined
+  readonly dropFindingBrief?: boolean | undefined
+  readonly replyTo?: import('@qiaozhi/orkest-core-service/types').RoomMessage['reply_to']
 }): string {
   const base = [d.roomId, d.body, d.targets, d.mode ?? null, d.override.removed.map(k => [k.kind, k.id]), d.override.expanded, d.subject ?? null, d.marks.map(m => [m.start, m.end])]
-  return JSON.stringify(d.paths === undefined || d.paths.length === 0 ? base : [...base, d.paths])
+  const tail: unknown[] = []
+  if (d.paths !== undefined && d.paths.length > 0) tail.push(['paths', d.paths])
+  if (d.comboInstanceId !== undefined) tail.push(['instance', d.comboInstanceId])
+  if (d.recommendationId !== undefined) tail.push(['rec', d.recommendationId])
+  if (d.dropFindingBrief === true) tail.push(['drop_brief', true])
+  if (d.replyTo) tail.push(['reply', d.replyTo.kind, d.replyTo.id])
+  return JSON.stringify(tail.length === 0 ? base : [...base, ...tail])
 }
 
 /** F033：输入框里的检视文件路径（换行或逗号分隔）→ 去空、去重的路径表。 */

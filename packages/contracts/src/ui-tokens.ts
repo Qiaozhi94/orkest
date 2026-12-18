@@ -78,6 +78,9 @@ export const UI_Z = {
   submenu: 1101,
 } as const
 
+// v2.0 工作面字体栈，保持设计页与宿主下相同的字体回退顺序。
+export const UI_FONT_TEXT = '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif'
+
 /** 标准等宽字体栈（代码、路径、命令、哈希统一使用）。 */
 export const UI_FONT_MONO = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace'
 

@@ -9,7 +9,7 @@ import { PROJECT_SECTION_COPY, projectSectionsOf } from './project-sections.ts'
 import { sortRailRows } from './rail-view-state.ts'
 import type { RailSort } from './rail-view-state.ts'
 
-export type TaskRailSectionKey = 'pinned' | 'tasks' | `project:${string}`
+export type TaskRailSectionKey = 'pinned' | 'tasks' | 'closed' | `project:${string}`
 
 export interface TaskRailSection {
   readonly key: TaskRailSectionKey
@@ -35,7 +35,9 @@ export const TASK_RAIL_COPY = {
 } as const
 
 /** 按当前排序排任务（复用共用的 `sortRailRows`；`TaskListRow` 的稳定键是 `taskId`）。 */
-function sortTasks(rows: readonly TaskListRow[], sort: RailSort): readonly TaskListRow[] {
+export type TaskSort = RailSort | 'name'
+function sortTasks(rows: readonly TaskListRow[], sort: TaskSort): readonly TaskListRow[] {
+  if (sort === 'name') return [...rows].sort((a, b) => a.title.localeCompare(b.title, 'zh-CN'))
   const wrapped = rows.map(row => ({ key: row.taskId, lastActivityAt: row.lastActivityAt, createdAt: row.createdAt, row }))
   return sortRailRows(wrapped, sort).map(w => w.row)
 }
@@ -51,7 +53,7 @@ function groupedTasks(rows: readonly TaskListRow[]): readonly TaskRailSection[] 
 }
 
 /** 任务面左栏模型：正常视图「置顶 / 任务」两节；归档视图单节 + 标题计数（AC-004 的创建时间排序由 `sortRailRows` 保证）。 */
-export function taskRailModel(rows: readonly TaskListRow[], view: { readonly sort: RailSort; readonly archived: boolean }): TaskRailModel {
+export function taskRailModel(rows: readonly TaskListRow[], view: { readonly sort: TaskSort; readonly archived: boolean }): TaskRailModel {
   const visible = rows.filter(r => (r.lifecycle === 'archived') === view.archived)
   const sorted = sortTasks(visible, view.sort)
   if (view.archived) {
@@ -68,6 +70,18 @@ export function taskRailModel(rows: readonly TaskListRow[], view: { readonly sor
       ...groupedTasks(rest),
     ],
   }
+}
+
+/** v2.0 默认按置顶、最近、已关闭分节。项目分组和移动端仍使用原来的项目模型。 */
+export function taskListingModel(rows: readonly TaskListRow[], view: { sort: TaskSort; archived: boolean; byProject: boolean }): TaskRailModel {
+  if (view.archived || view.byProject) return taskRailModel(rows, view)
+  const visible = sortTasks(rows.filter(row => row.lifecycle !== 'archived'), view.sort)
+  const sections: TaskRailSection[] = [
+    { key: 'pinned', title: '置顶', rows: visible.filter(row => row.pinned) },
+    { key: 'tasks', title: '最近', rows: visible.filter(row => !row.pinned && row.lifecycle === 'open') },
+    { key: 'closed', title: '已关闭', rows: visible.filter(row => !row.pinned && row.lifecycle === 'closed') },
+  ]
+  return { sections: sections.filter(s => s.rows.length > 0) }
 }
 
 /** 行菜单里的置顶切换：文案与要写入的标记（收藏已下线，行菜单只此一项标记）。 */

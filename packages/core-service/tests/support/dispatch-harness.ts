@@ -54,7 +54,7 @@ export interface F005Options {
 /** F015：工作区快照服务的工厂（每次「重启」用重开的存储新建一个；后端替身跨重启保留）。 */
 export type SnapshotsFactory = (deps: { readonly store: CoreFixture['store']; readonly now: () => string; readonly fallbackWorkspace: string }) => WorkspaceSnapshotsPort
 
-export async function dispatchHarness(options: { rebuild?: (executionId: string) => Promise<void>; availabilityTtlMs?: number; f005?: F005Options; wrapStore?: (store: CoreFixture['store']) => CoreFixture['store']; snapshots?: SnapshotsFactory; policies?: PolicyRegistry; scratch?: ScratchPort } = {}) {
+export async function dispatchHarness(options: { verifyFindingBrief?: NonNullable<import('../../src/dispatch-types.ts').DispatchDeps['verifyFindingBrief']>; rebuild?: (executionId: string) => Promise<void>; availabilityTtlMs?: number; f005?: F005Options; wrapStore?: (store: CoreFixture['store']) => CoreFixture['store']; snapshots?: SnapshotsFactory; policies?: PolicyRegistry; scratch?: ScratchPort } = {}) {
   const fixture = await coreFixture()
   // F043：草稿端口代表文件系统，「重启」前后共用同一个；缺省内存假端口（根 /scratch），需要真实落盘的用例注入 createScratchPort。
   const scratch = options.scratch ?? fakeScratch()
@@ -69,6 +69,7 @@ export async function dispatchHarness(options: { rebuild?: (executionId: string)
   const snapshots = snapshotsOf(base)
   const read = f005?.read === undefined ? {} : { readComboFacts: f005.read }
   const dispatch = new DispatchService({
+    ...(options.verifyFindingBrief && { verifyFindingBrief: options.verifyFindingBrief }),
     ...base, store: wrap(base.store), executors, timers, fallbackWorkspace: '/repo', scratch, resolveCombo: ref => COMBOS.get(ref), resubscribeDelayMs: 1,
     readSessionEvents: executors.readSessionEvents, readWorkspaceFile: executors.readWorkspaceFile, runtimes: executors,
     ...(options.rebuild === undefined ? {} : { rebuild: options.rebuild }),

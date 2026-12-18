@@ -100,6 +100,7 @@ const participants = z.object({
 const messages = z.object({
   message_id: id, room_id: id, seq: z.number().int().min(0), author_participant_id: id, body: z.string(),
   mentions: ids, body_digest: z.string().min(1), created_at: at,
+  reply_to: z.object({ kind: z.enum(['message', 'execution']), id }).strict().optional(),
 })
 
 /** F004（design §3）：派工的上下文策略、装配引用、独立性结论与粘贴标记。 */

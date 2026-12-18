@@ -49,7 +49,8 @@ test('项目焦点带 tab：项目面按 tab 落位、取走后清空；任务�
   focus.set({ projectId: 'p', tab: 'settings' })
   assert.deepEqual(focus.get(), { projectId: 'p', tab: 'settings' })
   const surface = readFileSync(new URL('../src/client/views/project/project-surface.tsx', import.meta.url), 'utf8')
-  assert.match(surface, /setSelected\(focused\.projectId\); setTab\(focused\.tab \?\? 'files'\); projectFocus\.set\(undefined\)/u)
+  // F056 T030 (FR-010)：替换 F013 默认落到 'files' 的行为，普通进入默认落到 'overview'，显式 `focused.tab` 仍直达目标 tab。
+  assert.match(surface, /setSelected\(focused\.projectId\); setTab\(focused\.tab \?\? 'overview'\); projectFocus\.set\(undefined\)/u)
   const header = readFileSync(new URL('../src/client/views/task/task-project.tsx', import.meta.url), 'utf8')
   assert.match(header, /projectFocus\.set\(\{ projectId \}\)/u)
 })

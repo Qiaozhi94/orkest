@@ -8,7 +8,10 @@ import type { ReactNode } from 'react'
 import { Button } from '@deepseek-ai/dsh-client-ui-primitives'
 
 import type { CoreReadiness, CoreReadinessState } from '../core-readiness.ts'
+import { GeneralPreferences } from './general-preferences.tsx'
 import { OrkestMark } from '../orkest-mark.tsx'
+import { applyTheme, readStoredTheme, subscribeTheme } from '../theme-sync.ts'
+import type { ThemeChoice } from '../theme-sync.ts'
 import { T, muted } from '../views/styles.ts'
 import { ABOUT_COPY, aboutOf } from './about-model.ts'
 import type { FactsState } from './about-model.ts'
@@ -23,6 +26,8 @@ export function aboutItemOf(deps: SectionDeps & { readonly readiness?: CoreReadi
     const readiness = useSyncExternalStore(deps.readiness?.subscribe ?? noSubscribe, deps.readiness?.get ?? (() => CHECKING))
     const [facts, setFacts] = useState<FactsState>({ status: 'loading' })
     const [copied, setCopied] = useState(false)
+    const [themeError, setThemeError] = useState<string | undefined>()
+    const theme = useSyncExternalStore(subscribeTheme, readStoredTheme)
     useEffect(() => {
       if (session === undefined) { setFacts({ status: 'error' }); return }
       let live = true
@@ -34,6 +39,8 @@ export function aboutItemOf(deps: SectionDeps & { readonly readiness?: CoreReadi
       void globalThis.navigator?.clipboard?.writeText(view.copyText).then(() => { setCopied(true); setTimeout(() => { setCopied(false) }, 1500) }, () => undefined)
     }
     return (
+      <>
+      <GeneralPreferences deps={deps} />
       <div data-settings-about="" data-settings-about-core={view.core.state} style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: '12px 0' }}>
         <span style={{ display: 'inline-flex', flexShrink: 0, color: T.label }}><OrkestMark /></span>
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -43,9 +50,27 @@ export function aboutItemOf(deps: SectionDeps & { readonly readiness?: CoreReadi
             {view.core.details.length > 0 && <>（{view.core.details.join('；')}）</>}
           </span>
           <span style={{ ...muted, wordBreak: 'break-all' }}>{ABOUT_COPY.dataRoot}：<code data-settings-about-data="">{view.dataRoot}</code></span>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginTop: 6, fontSize: 12, color: T.secondary }}>
+            <span>外观</span>
+            <select
+              data-theme-select=""
+              aria-label="外观模式"
+              value={theme}
+              onChange={e => {
+                const res = applyTheme(e.target.value === 'light' ? 'light' : 'dark' satisfies ThemeChoice)
+                setThemeError(res.ok ? undefined : `外观保存失败：${res.error}`)
+              }}
+              style={{ font: 'inherit', fontSize: 12, padding: '2px 6px', borderRadius: 6, border: `1px solid ${T.border2}`, background: T.bg, color: T.label }}
+            >
+              <option value="dark">深色</option>
+              <option value="light">浅色</option>
+            </select>
+          </label>
+          {themeError !== undefined && <span role="alert" data-theme-error="" style={{ color: T.error, fontSize: 12 }}>{themeError}</span>}
         </div>
         <Button size="sm" variant="outline" data-settings-about-copy="" onClick={copy}>{copied ? ABOUT_COPY.copied : ABOUT_COPY.copy}</Button>
       </div>
+      </>
     )
   }
 }

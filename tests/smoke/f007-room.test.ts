@@ -11,7 +11,7 @@ import { join } from 'node:path'
 import { chromium } from 'playwright'
 import type { Browser, Page } from 'playwright'
 
-import { clearComposer, lastDispatch, mention, mentionDefaults, mentionKeysOf, newTask, PENDING_APPROVAL_CARD, pickMode } from '../../e2e/support/orkest.ts'
+import { openApprovalDetails, clearComposer, lastDispatch, mention, mentionDefaults, mentionKeysOf, newTask, PENDING_APPROVAL_CARD, pickMode } from '../../e2e/support/orkest.ts'
 import { e2eBuildMissing, startDsh } from '../../e2e/support/dsh.ts'
 import type { Dsh } from '../../e2e/support/dsh.ts'
 import { SMOKE_DISABLED_REASON, SMOKE_ENABLED } from './f002-harness.ts'
@@ -89,6 +89,7 @@ test('OpenCode 成员：@ 派工完整读回 → 审批卡两选且始终允许�
     if (/Cannot connect to API|socket connection was closed|stream error/iu.test(row)) { t.skip(`模型服务不可达（环境阻塞，非产品缺陷）：${row.slice(0, 300)}`); return }
     assert.fail(`${String(ANSWER_MS)}ms 内没有出现审批卡；派工行：${row.slice(0, 500)}`)
   }
+  await openApprovalDetails(card)
   assert.match(await card.innerText(), /审批 · OpenCode 请求执行命令/u)
   assert.equal(await card.locator('[data-approval-option]').count(), 3, '按执行器的三个选项渲染')
   const always = card.locator('[data-approval-option="always"]')

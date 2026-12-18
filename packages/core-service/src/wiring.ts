@@ -33,7 +33,7 @@ import type { ComboFact, ComboFactsOptions } from './dispatch-types.ts'
 import { guardHookWrites } from './hook-scope.ts'
 import { parseComboRef } from './combo-ref.ts'
 import { startDispatch } from './dispatch-startup.ts'
-import { ProjectionService } from './projection.ts'
+import { ProjectionService, steerFollowupsOf } from './projection.ts'
 import { RoomService } from './rooms.ts'
 import { roomLifecycleViewOf } from './room-list.ts'
 import { TaskService } from './tasks.ts'
@@ -115,6 +115,7 @@ export async function createCoreFacade(host: CoreHost): Promise<CoreFacade> {
     ...(host.emitOutputsDeclared === undefined ? {} : { emit: host.emitOutputsDeclared }),
   })
   const dispatch = new DispatchService({
+    ...(host.verifyFindingBrief && { verifyFindingBrief: host.verifyFindingBrief }),
     ...deps, executors: host.executors, runtimes: host.runtimes, readSessionEvents: host.readSessionEvents, fallbackWorkspace: host.fallbackWorkspace, scratch: host.scratch, resolveCombo, scopeRootFor,
     comboFacts: deliveryFacts, workspaceSnapshots: snapshots, ...(host.stalenessScanMs === undefined ? {} : { stalenessScanMs: host.stalenessScanMs }),
     reprobeComboFacts: async () => { await probeOnce() }, // F040 T031：启动被拒 incompatible_version 后重探
@@ -171,6 +172,7 @@ export async function createCoreFacade(host: CoreHost): Promise<CoreFacade> {
       // BUG-20261202003：先做要等待的查询，再同步读存储拼视图——反过来时，等待期间结束的执行会以旧状态推给页面（「执行中」滞后）。
       const [staleApprovalProcesses, claimFailures] = await Promise.all([staleApprovalProcessesOf(host, roomId), startupClaimFailuresOf(host, roomId)])
       const room = host.store.get('rooms', roomId)
+      const steerFollowups = steerFollowupsOf(host.store, roomId)
       return {
         room: room ?? null,
         ...(room === undefined ? {} : { approvalTier: tierOfScope(host, roomId) }), // F052 FR-011：输入框的组合选择按作用域档位置灰
@@ -189,10 +191,9 @@ export async function createCoreFacade(host: CoreHost): Promise<CoreFacade> {
         comboInstances: projection.comboInstances(roomId),
         staleApprovalProcesses,
         claimFailures,
-        // F015：本 Room 派工的产出引用、所属任务的 facet（插件写；卸载后照样读得到，FR-012）。
         ...roomOutputsOf(host.store, roomId),
-        // F011：生命周期事件、任务生命周期摘要、同任务会话、正在处理的动作。
         ...roomLifecycleViewOf(host.store, roomId),
+        ...(steerFollowups.length > 0 ? { steerFollowups } : {}),
       }
     },
     async executors(options) {

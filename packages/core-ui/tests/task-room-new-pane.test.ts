@@ -21,7 +21,8 @@ test('工作台：草稿态渲染 TaskRoomHeadline + TaskRoomComposer（不再�
 
 test('任务内新建页：沿用任务会话的草稿适配（startRoom 带 taskId、同任务预览）；输入框是 Composer，工具行前置「附加」与只读「随任务」', () => {
   const pane = read('views/new-entry/task-room-new-pane.tsx')
-  assert.match(pane, /<Composer key=\{DRAFT_ROOM_ID\} roomId=\{DRAFT_ROOM_ID\}/u)
+  assert.match(pane, /const draftRoomId = draftRoomKeyOf\(taskId\)/u)
+  assert.match(pane, /<Composer key=\{draftRoomId\} roomId=\{draftRoomId\}/u)
   assert.match(pane, /data-new-entry-tier="follow"/u)
   assert.match(pane, /data-new-entry-attach=""/u)
   assert.match(pane, /newEntryCopy\(\{ kind: 'room', taskId, taskTitle \}\)/u)
@@ -51,12 +52,12 @@ test('F038-CODE-040：任务内新建页发送成功后显式清本机草稿（�
   assert.equal(clearDraftAfterSend({ ok: true }), true)
   assert.equal(clearDraftAfterSend({ ok: false }), false, '首派被拒：草稿保留，原样重发命中同一会话')
   const pane = read('views/new-entry/task-room-new-pane.tsx')
-  assert.match(pane, /if \(clearDraftAfterSend\(result\)\) \{ current\.current = ''; writeDraft\(storage\(\), context, ''\) \}/u)
+  assert.match(pane, /if \(clearDraftAfterSend\(result\)\) \{ current\.current = ''; writeDraft\(storage\(\), context, ''\); writeRoomDraft\(draftRoomId, ''\) \}/u)
 })
 
 test('任务内新建页沿用 Composer 的归入实例选择：草稿视图保留 comboInstances，Composer 渲染 InstancePickRow', () => {
   const composer = read('views/composer.tsx')
   assert.match(composer, /<InstancePickRow pick=\{instancePick\}/u)
-  assert.match(read('views/new-entry/task-room-new-pane.tsx'), /<Composer key=\{DRAFT_ROOM_ID\} roomId=\{DRAFT_ROOM_ID\} view=\{view\}/u)
+  assert.match(read('views/new-entry/task-room-new-pane.tsx'), /<Composer key=\{draftRoomId\} roomId=\{draftRoomId\} view=\{view\}/u)
   assert.match(read('workbench.tsx'), /view=\{draftViewOf\(view\)\}/u)
 })

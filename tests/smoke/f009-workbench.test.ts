@@ -12,7 +12,7 @@ import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import type { Browser, Page } from 'playwright'
 
-import { mention, mentionDefaults, mentionKeysOf, newTask, pickMode } from '../../e2e/support/orkest.ts'
+import { openApprovalDetails, mention, mentionDefaults, mentionKeysOf, newTask, pickMode } from '../../e2e/support/orkest.ts'
 import { e2eBuildMissing, startDsh } from '../../e2e/support/dsh.ts'
 import type { Dsh } from '../../e2e/support/dsh.ts'
 import { waitOrExplain } from './diagnostics.ts'
@@ -77,12 +77,17 @@ test('T031：claude 调用 handoff 建议交给 codex 验证 → 推荐卡 → �
   const fallback = page.locator('[data-attention-row="member_done_no_suggestion"]')
   // 模型偶尔先跑只读命令看工作区（指令写了「只用文字回答」也会，2026-10-06 haiku 连续两次 `ls`）：审批与本用例要验的
   // handoff → 推荐 → 确认链无关，等待期间出现待批准的审批卡就允许（命令都在临时工作区里），不让它把整轮挂到超时。
-  const approve = page.locator('[data-approval-card][data-approval-status="pending"] [data-approval-action="allow"]')
+  const pending = page.locator('[data-approval-card][data-approval-status="pending"]').first()
+  const approve = async () => {
+    if (await pending.count() === 0) return
+    await openApprovalDetails(pending)
+    await pending.locator('[data-approval-action="allow"]').click().catch(() => undefined)
+  }
   await waitOrExplain(page, async () => {
     const deadline = Date.now() + ANSWER_MS
     while (Date.now() < deadline) {
       if (await card.count() > 0 || await fallback.count() > 0) return
-      if (await approve.count() > 0) await approve.first().click().catch(() => undefined)
+      await approve()
       await page.waitForTimeout(2000)
     }
     throw new Error(`${ANSWER_MS}ms 内没有出现推荐卡或退化行`)
@@ -101,7 +106,7 @@ test('T031：claude 调用 handoff 建议交给 codex 验证 → 推荐卡 → �
     const deadline = Date.now() + ANSWER_MS
     while (Date.now() < deadline) {
       if (await row.locator('[data-answer]').count() > 0) return
-      if (await approve.count() > 0) await approve.first().click().catch(() => undefined)
+      await approve()
       await page.waitForTimeout(2000)
     }
     throw new Error(`${ANSWER_MS}ms 内 codex 没有回答`)

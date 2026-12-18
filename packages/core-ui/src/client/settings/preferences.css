@@ -1,0 +1,224 @@
+/* 由 node tools/sync-settings-style.mjs 从 v2.0 生成，挂载时限定在 Orkest 设置内。 */
+  --bg: var(--dsw-alias-bg-base);
+  --surface: var(--dsw-alias-bg-layer-2);
+  --ink: var(--dsw-alias-label-primary);
+  --muted: var(--dsw-alias-label-secondary);
+  --quiet: var(--dsw-alias-label-tertiary);
+  --edge: var(--dsw-alias-border-l2);
+  --hair: var(--dsw-alias-border-l1);
+  --hover: var(--dsw-alias-interactive-bg-hover);
+  --soft: var(--dsw-alias-bg-module-platform);
+  --side: var(--dsw-specific-sidebar-fill);
+  --select: var(--dsw-specific-sidebar-nav-item-active-accent);
+  --blue: var(--dsw-alias-link);
+  --amber: var(--dsw-alias-state-warn-label);
+  --green: var(--dsw-alias-state-success-primary);
+  --red: var(--dsw-alias-state-error-primary);
+.panel {
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--bg);
+}
+.tag,
+.count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  padding: 0 7px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 20px;
+  border-radius: 6px;
+  background: var(--soft);
+  color: var(--muted);
+}
+.dsh-btn {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: none;
+  border-radius: var(--dsw-radius-md);
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 500;
+  color: var(--dsw-alias-label-primary);
+  background: transparent;
+  padding: 0 14px;
+  height: 36px;
+  white-space: nowrap;
+  transition: background-color 120ms ease, opacity 120ms ease, border-color 120ms ease;
+}
+
+.dsh-btn svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+.dsh-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.dsh-btn--sm {
+  height: 28px;
+  font-size: 12px;
+  line-height: 18px;
+  padding: 0 10px;
+  border-radius: var(--dsw-radius-sm);
+}
+.dsh-btn--outline {
+  border: 0.5px solid transparent;
+  background: transparent;
+  box-shadow: inset 0 0 0 var(--dsh-hairline-width) var(--dsw-alias-border-l3);
+}
+
+.dsh-btn--outline:hover:not(:disabled) {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+.pref-body {
+  padding: 20px var(--pad) 32px;
+}
+.pref-group {
+  margin-bottom: 22px;
+}
+.pref-group h3 {
+  margin-bottom: 10px;
+  font-size: 15px;
+}
+.pref-group .panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.pref-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 42%);
+  align-items: center;
+  column-gap: 18px;
+  padding: 16px 18px;
+}
+.pref-row + .pref-row,
+.repo-item + .repo-item {
+  border-top: 1px solid var(--hair);
+}
+.pref-text {
+  font-weight: 500;
+}
+.pref-text small,
+.repo-item small {
+  font-weight: 400;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+.pref-value {
+  justify-self: end;
+  max-width: 100%;
+  font-size: 13px;
+  color: var(--muted);
+}
+.pref-value:not(:has(input, select)) {
+  overflow-wrap: anywhere;
+}
+.pref-value :is(select, input:not([type='checkbox'])) {
+  width: 222px;
+  max-width: 100%;
+  height: 34px;
+  padding: 5px 10px;
+  border: 1px solid var(--dsw-alias-border-l3);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 7px;
+  font-size: 13px;
+}
+.pref-value [type='number'],
+.pref-value #orkest-settings-key-prefix {
+  width: 116px !important;
+}
+.pref-value input[aria-invalid='true'],
+.pref-value select[aria-invalid='true'] {
+  border-color: var(--red);
+}
+.pref-error:empty {
+  display: none;
+}
+.pref-error {
+  grid-column: 1/-1;
+  color: var(--red);
+  font-size: 12px;
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+.pref-hint {
+  font-size: 13px;
+  color: var(--amber);
+  margin: -12px 0 20px;
+}
+.pref-value :disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.pref-value input[role='switch'] {
+  appearance: none;
+  display: block;
+  width: 34px;
+  height: 20px;
+  margin: 0;
+  padding: 2px;
+  background: var(--quiet);
+  border-radius: 20px;
+  cursor: pointer;
+}
+.pref-value input[role='switch']::before {
+  content: '';
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--dsw-static-neutral-bluish-00);
+  transition: transform 120ms;
+}
+.pref-value input[role='switch']:checked {
+  background: var(--blue);
+}
+.pref-value input[role='switch']:checked::before {
+  transform: translateX(14px);
+}
+@media (max-width: 860px) {
+  .pref-row {
+    padding: 12px;
+  }
+  .pref-row:has(select, input:not([type='checkbox'])) {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 8px;
+  }
+  .pref-row:has(select, input:not([type='checkbox'])) .pref-value {
+    justify-self: stretch;
+  }
+  .pref-value :is(select, input:not([type='checkbox'])) {
+    width: 100%;
+  }
+  .pref-row:has(input[type='checkbox']) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+@media (width <= 700px) {
+  .pref-value .dsh-btn {
+    padding: 0 7px;
+  }
+  .pref-error {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 380px) {
+  .pref-row:has(.dsh-btn) {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}

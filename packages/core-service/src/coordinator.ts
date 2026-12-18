@@ -116,7 +116,7 @@ export class CoordinatorService {
   }
 
   /** 修改后确认：改组合 / 模式 / 指令（缺省项沿用原推荐）。 */
-  confirmModified(dispatchId: string, input: ConfirmModifiedInput): Promise<Dispatch | Rejection> {
+  confirmModified(dispatchId: string, input: ConfirmModifiedInput, send?: SendInput): Promise<Dispatch | Rejection> {
     const overrides: Overrides = {
       ...(input.comboRef === undefined ? {} : { comboRef: input.comboRef }), ...(input.mode === undefined ? {} : { mode: input.mode }),
       ...(input.instruction === undefined ? {} : { instruction: input.instruction }),
@@ -124,12 +124,12 @@ export class CoordinatorService {
       ...(input.participantId === undefined ? {} : { participantId: input.participantId }),
       ...(input.dropFindingBrief === true ? { dropFindingBrief: true } : {}),
     }
-    return this.#confirm(dispatchId, input.idempotencyKey, overrides)
+    return this.#confirm(dispatchId, input.idempotencyKey, overrides, send)
   }
 
   /** F033 T042：带推荐关联的发送 = 修改后确认（草稿即确认，指令以输入框为准）。 */
   confirmBySend(input: SendInput): Promise<SendResult> {
-    return confirmBySend(this.#deps, (id, i) => this.confirmModified(id, i), input)
+    return confirmBySend(this.#deps, (id, i) => this.confirmModified(id, i, input), input)
   }
 
   /** 拒绝：幂等；已被确认 / 过期的返回 not_proposed 或当前记录（closeRecommendation 的口径）。 */
@@ -259,11 +259,11 @@ export class CoordinatorService {
     return this.#dispatch.closeRecommendation(dispatchId, 'reject')
   }
 
-  async #confirm(dispatchId: string, idempotencyKey: string, overrides: Overrides | undefined): Promise<Dispatch | Rejection> {
+  async #confirm(dispatchId: string, idempotencyKey: string, overrides: Overrides | undefined, send?: SendInput): Promise<Dispatch | Rejection> {
     const { store, operations } = this.#deps
     const d = store.get('dispatches', dispatchId)
     if (d === undefined) return reject('dispatch_not_found', `派工不存在：${dispatchId}`)
-    const input = { idempotencyKey, ...(overrides === undefined ? {} : { overrides }) }
+    const input = { idempotencyKey, ...(send === undefined ? {} : { send }), ...(overrides === undefined ? {} : { overrides }) }
     if (d.state !== 'proposed' || operations.get(dispatchStartOperationIdOf(dispatchId)) !== undefined) return this.#dispatch.startProposed(dispatchId, input)
     const blocked = await this.#precondition(d, overrides)
     if (blocked !== undefined) return blocked

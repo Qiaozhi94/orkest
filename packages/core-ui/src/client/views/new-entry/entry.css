@@ -1,0 +1,166 @@
+/* 运行 node tools/sync-task-style.mjs 从 v2.0 更新新建任务和会话卡片。 */
+@scope ([data-new-entry-stack]) to ([role="dialog"], [role="menu"]) {
+:scope {
+  --bg: var(--dsw-alias-bg-base);
+  --surface: var(--dsw-alias-bg-layer-2);
+  --ink: var(--dsw-alias-label-primary);
+  --muted: var(--dsw-alias-label-secondary);
+  --quiet: var(--dsw-alias-label-tertiary);
+  --edge: var(--dsw-alias-border-l2);
+  --hair: var(--dsw-alias-border-l1);
+  --hover: var(--dsw-alias-interactive-bg-hover);
+  --soft: var(--dsw-alias-bg-module-platform);
+  --side: var(--dsw-specific-sidebar-fill);
+  --select: var(--dsw-specific-sidebar-nav-item-active-accent);
+  --blue: var(--dsw-alias-link);
+  --amber: var(--dsw-alias-state-warn-label);
+  --green: var(--dsw-alias-state-success-primary);
+  --red: var(--dsw-alias-state-error-primary);
+  --ork-tab-active-text: color-mix(in srgb, var(--dsw-alias-link) 72%, var(--dsw-alias-label-primary));
+  --ork-error-text: color-mix(in srgb, var(--dsw-alias-state-error-primary) 72%, var(--dsw-alias-label-primary));
+  --ork-warn-text: color-mix(in srgb, var(--dsw-alias-state-warn-label) 55%, var(--dsw-alias-label-primary));
+}
+.dsh-btn {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: none;
+  border-radius: var(--dsw-radius-md);
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 500;
+  color: var(--dsw-alias-label-primary);
+  background: transparent;
+  padding: 0 14px;
+  height: 36px;
+  white-space: nowrap;
+  transition: background-color 120ms ease, opacity 120ms ease, border-color 120ms ease;
+}
+
+.dsh-btn svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+.dsh-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.dsh-btn--sm {
+  height: 28px;
+  font-size: 12px;
+  line-height: 18px;
+  padding: 0 10px;
+  border-radius: var(--dsw-radius-sm);
+}
+.dsh-btn--icon-sm {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: var(--dsw-radius-sm);
+}
+.dsh-btn--outline {
+  border: 0.5px solid transparent;
+  background: transparent;
+  box-shadow: inset 0 0 0 var(--dsh-hairline-width) var(--dsw-alias-border-l3);
+}
+
+.dsh-btn--outline:hover:not(:disabled) {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.dsh-btn--ghost {
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.dsh-btn--ghost:hover:not(:disabled) {
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-primary);
+}
+
+.dsh-btn--ghost:active:not(:disabled) {
+  background: var(--dsw-alias-interactive-bg-active);
+}
+.tools,
+.tools .line {
+  gap: 4px;
+}
+.tools .dsh-btn--sm:not(:where(.picker *)) {
+  padding: 0 6px;
+}
+:scope .tools .dsh-btn:not(:where(.picker *)) {
+  font-size: 13px;
+  color: var(--muted);
+}
+:scope .tools .dsh-btn:not(:where(.picker *)):hover {
+  color: var(--ink);
+}
+:is(:scope, .rule-paper) .send {
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+}
+.entry-starts {
+  display: flex;
+  align-items: center;
+  justify-content: safe center;
+  gap: 16px;
+  overflow: auto;
+  scrollbar-width: none;
+  margin-top: 12px;
+  padding: 4px;
+}
+.entry-starts .dsh-btn {
+  flex: none;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.entry-starts .dsh-btn:hover {
+  color: var(--ink);
+}
+:scope .filelink,
+.tools .model-combo {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  height: auto;
+  min-height: 28px;
+  text-align: left;
+}
+.tools .model-combo span {
+  min-width: 0;
+}
+@container (max-width:600px) {
+  h1 {
+    font-size: 22px;
+  }
+  .tools [data-new-entry-options] {
+    order: 1;
+    max-width: calc(100% - 75px);
+    font-size: 12px;
+  }
+  .tools .end {
+    order: 2;
+  }
+  .tools::after {
+    content: '';
+    width: 100%;
+    height: 0;
+  }
+  .entry-starts {
+    gap: 8px;
+  }
+}
+:is(button, a, input, select, textarea, summary, [tabindex='0']):focus-visible {
+  outline: 2px solid var(--ork-tab-active-text);
+  outline-offset: -2px;
+}
+}

@@ -6,7 +6,7 @@
  * @module @qiaozhi/orkest-core-ui/client/plugin-host
  */
 import type { PluginCapabilityAvailability, PluginCapabilityState } from '@qiaozhi/orkest-contracts'
-import type { TaskActionView } from '@qiaozhi/orkest-contracts/client'
+import type { OrkestWorkbenchTarget, TaskActionView } from '@qiaozhi/orkest-contracts/client'
 
 import type { ArchiveKeeper } from './archive-keeper.ts'
 import type { InitialPanelGuard } from './rail-model.ts'
@@ -61,7 +61,7 @@ export interface WorkbenchHost {
    */
   openPluginBundle?(packageName: string, beforeOpen?: () => void): boolean
   /** F014：打开某个 Room / 派工（运行中清单）。 */
-  openTarget?(target: { readonly roomId: string; readonly dispatchId?: string }): void
+  openTarget?(target: OrkestWorkbenchTarget & { readonly dispatchId?: string }): void
 }
 
 export interface RenderErrors {

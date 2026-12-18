@@ -5,6 +5,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
+import type { SendInput } from '@qiaozhi/orkest-core-service/types'
 import { lastDispatch, mention, mentionKeysOf, newTask, pickMode, send, SKIP, useEnv } from './support/orkest.ts'
 
 const env = useEnv()
@@ -20,6 +21,26 @@ test('没有 @：就地提示「先 @ 一位成员」，不产生消息也不产
   await page.waitForTimeout(500)
   assert.equal(await page.locator('[data-message]').count(), 0)
   assert.equal(await page.locator('[data-dispatch-row]').count(), 0)
+  await page.close()
+})
+
+test('F056：连续改选组合只发给最后一位，保留原草稿', { skip: SKIP }, async () => {
+  const page = await env.current.open()
+  await newTask(page, '输入框：单选收件人')
+  await page.fill('[data-orkest-composer-input]', '只发给最后选中的成员')
+  await mention(page, 'c:e2e-full')
+  await mention(page, 'c:e2e-limited')
+  assert.equal(await page.locator('[data-mention-chip]').count(), 1)
+  assert.match(await page.locator('[data-mention-chip]').innerText(), /limited/u)
+  assert.equal(await page.inputValue('[data-orkest-composer-input]'), '只发给最后选中的成员')
+  const chosen = await page.locator('[data-mention-chip]').getAttribute('data-mention-chip')
+  const request = page.waitForRequest('**/api/orkestDispatch/send')
+  await page.click('[data-send]')
+  const payload = (await request).postDataJSON() as { payload: { args: { input: SendInput } } }
+  assert.deepEqual(payload.payload.args.input.mentions, [{ comboRef: chosen?.slice(2) }])
+  await lastDispatch(page).locator('[data-answer="complete"]').waitFor({ timeout: 20_000 })
+  assert.equal(await page.locator('[data-dispatch-row]').count(), 1)
+  assert.match(await lastDispatch(page).locator('[data-member-name]').innerText(), /limited/u)
   await page.close()
 })
 

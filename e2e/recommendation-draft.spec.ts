@@ -227,6 +227,7 @@ test('BUG-20261004003：从列表进入需要介入的任务时派工行有描�
   await rec.page.locator('[data-tab="room"] [data-tab-count]').waitFor({ state: 'detached', timeout: 10_000 })
   assert.equal(await row.getAttribute('data-focused'), null, '处理完不再标聚焦')
   assert.equal(await row.evaluate(el => getComputedStyle(el).outlineStyle), 'none', '处理完不再有黄色描边')
+  if (await rec.page.locator('[data-trajectory-panel]').count() === 0) await rec.page.click('[data-layout-mode="inspect"]')
   assert.equal(await rec.page.locator('[data-trajectory-panel]').getAttribute('data-trajectory-dispatch'), rec.id, '轨迹副栏仍指向该派工')
   await rec.page.close()
 })

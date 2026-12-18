@@ -63,7 +63,7 @@ function sendShapeError(input: SendFindingsInput): EvidenceRejection | undefined
   return undefined
 }
 
-export async function sendFindings(rt: EvidenceRuntime, core: FindingsSendCore, input: SendFindingsInput): Promise<{ readonly dispatch_id: string } | EvidenceRejection> {
+export async function sendFindings(rt: EvidenceRuntime, core: FindingsSendCore, input: SendFindingsInput): Promise<{ readonly dispatch_id: string; readonly room_id: string } | EvidenceRejection> {
   const shape = sendShapeError(input)
   if (shape !== undefined) return shape
   if (input.findingIds.length === 0) return rejectWith('no_findings', '没有选中 Finding')
@@ -82,10 +82,12 @@ export async function sendFindings(rt: EvidenceRuntime, core: FindingsSendCore, 
   const roomId = subject?.roomId ?? views[0]?.roomId
   if (roomId === undefined) return rejectWith('no_room', '任务还没有派工，找不到会话')
   const target = input.targetParticipantId ?? subject?.targetParticipantId
-  return core.proposeForCapability({
+  const out = await core.proposeForCapability({
     requestId: input.requestId, roomId, behavior: 'implement', instruction: input.instruction?.trim() || '按下列 Finding 返工', findingBrief: renderFindingBrief(chosen),
     ...(target === undefined ? {} : { targetParticipantId: target }), ...(subjectId === undefined ? {} : { subjectDispatchId: subjectId }),
   })
+  if (isRejection(out)) return out
+  return { dispatch_id: out.dispatch_id, room_id: roomId }
 }
 
 /**
@@ -132,4 +134,17 @@ export async function amendAfterReview(
   if (rec === undefined) return notProposed('no_proposed_implement')
   const r = await core.amendProposed({ taskId: input.taskId, dispatchId: rec.dispatchId, findingBrief: renderFindingBrief(open) })
   return isRejection(r) ? notProposed(r.code) : 'amended'
+}
+
+/** 发现正文不可变，追加事件数是版本。按推荐中的顺序重新生成摘要，连同归属一并核实。 */
+export function verifyFindingBrief(rt: EvidenceRuntime, taskId: string, brief: Brief, versions?: Readonly<Record<string, number>>): boolean {
+  const byId = new Map(findingsOf(rt, taskId).map(f => [f.id, f]))
+  if (!brief.ids.length || (versions !== undefined && Object.keys(versions).length !== brief.ids.length)) return false
+  const selected = []
+  for (const id of brief.ids) {
+    const f = byId.get(id)
+    if (!f || isClosed(f.folded.state) || (versions !== undefined && versions[id] !== f.events.length)) return false
+    selected.push(f)
+  }
+  return renderFindingBrief(selected).text === brief.text
 }

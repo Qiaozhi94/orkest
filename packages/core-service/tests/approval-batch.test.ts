@@ -157,3 +157,48 @@ test(`快照数有上限（${MAX_APPROVAL_BATCH_SNAPSHOTS}）：超出先淘汰�
     }
   } finally { await h.f.close() }
 })
+
+test('F056-CODE-001：taskIds 与 items 过滤严格限定预览与提交快照，绝不越界应答其他项目或独立会话请求', async () => {
+  const h = await dispatchHarness()
+  try {
+    h.executors.setCapabilities('codex', { approvals: true, approvals_active: true })
+    const a1 = await h.dispatched()
+    await requestApproval(h, a1.sessionId, 'a1-1', bash('npm test', 'a1-1'))
+    await requestApproval(h, a1.sessionId, 'a1-2', bash('npm run lint', 'a1-2'))
+
+    const a2Task = await new TaskService(h.f).createTask({ goal: '项目A任务2', idempotencyKey: 'k-a2' })
+    const rA2 = await h.dispatch.send({ roomId: a2Task.room.room_id, clientMessageId: 'a2-1', body: '@codex 做', mentions: [{ comboRef: CODEX.comboRef }], mode: 'implement' })
+    assert.ok(rA2.ok)
+    await h.elapse()
+    const a2Exec = h.f.store.list('executions').find(e => e.dispatch_id === rA2.dispatches[0]!.dispatch_id)!
+    await requestApproval(h, a2Exec.executor_session_id, 'a2-1', bash('npm run build', 'a2-1'))
+
+    const b = await secondTask(h)
+    await requestApproval(h, b.sessionId, 'b-1', bash('make deploy', 'b-1'))
+
+    // 仅预览项目 A 的两个任务（taskIds 限定）：不得包含任务 B 的 b-1
+    const scoped = await h.dispatch.previewApprovalBatch({ all: true, taskIds: [h.task.task_id, a2Task.task.task_id] })
+    assert.ok(scoped.ok)
+    assert.deepEqual(
+      scoped.items.map(i => [i.executionId, i.requestId]).sort(),
+      [[a1.executionId, 'a1-1'], [a1.executionId, 'a1-2'], [a2Exec.execution_id, 'a2-1']].sort(),
+      'taskIds 限定后不得混入范围外任务的请求',
+    )
+
+    // 即使客户端误提交快照外的 b-1，服务端也必须拒绝为 not_in_snapshot，只应答 A 的请求
+    const ans = await h.dispatch.answerApprovalsBatch({
+      token: scoped.token,
+      items: [...scoped.items.map(i => ({ executionId: i.executionId, requestId: i.requestId })), { executionId: b.executionId, requestId: 'b-1' }],
+      decision: 'deny',
+    })
+    assert.ok(ans.ok)
+    assert.equal(ans.results.find(r => r.requestId === 'b-1')?.outcome, 'not_in_snapshot')
+    assert.equal(h.executors.calls.approve.some(c => c.sessionId === b.sessionId), false, '任务 B 的审批不得被提交')
+
+    // 仅预览明确勾选的 items 子集（F056-CODE-023 共用底座）
+    await requestApproval(h, b.sessionId, 'b-2', bash('make check', 'b-2'))
+    const picked = await h.dispatch.previewApprovalBatch({ roomId: b.roomId, items: [{ executionId: b.executionId, requestId: 'b-2' }] })
+    assert.ok(picked.ok)
+    assert.deepEqual(picked.items.map(i => i.requestId), ['b-2'], 'items 子集限定只拍所选请求')
+  } finally { await h.f.close() }
+})

@@ -9,7 +9,7 @@
  * - 渠道状态行：设置开关以服务端 `channels` 为准，桌面能力优先取本页实时读数（刚点完「允许」就反映）。
  * @module @qiaozhi/orkest-notify/client/inbox-model
  */
-import type { ChannelState, DesktopState, InboxItem, InboxView, NotifyKind, NotifyTarget } from '../types.ts'
+import type { ChannelState, DesktopState, InboxItem, InboxView, NotifyKind, NotifyRequestRef, NotifyTarget } from '../types.ts'
 import { COPY, DELIVERY_LABEL, KIND_LABEL, codeLabelOf } from './copy.ts'
 
 /** 收件箱流在浏览器侧的状态：订阅中 / 收到一项 / 流失败（重试耗尽或手动重试前）。 */
@@ -42,6 +42,7 @@ export interface InboxRow {
   readonly codeLabel: string
   readonly title: string
   readonly summary: string
+  readonly day: string
   readonly time: string
   readonly unread: boolean
   readonly needs: boolean
@@ -49,6 +50,7 @@ export interface InboxRow {
   readonly why: string
   readonly delivery: InboxItem['delivery']
   readonly target: NotifyTarget
+  readonly requests?: readonly NotifyRequestRef[]
 }
 
 export interface InboxPanel {
@@ -92,16 +94,28 @@ export function whyOf(item: InboxItem): string {
 }
 
 function titleOf(item: InboxItem): string {
-  const t = [item.taskTitle, item.roomTitle].filter((s): s is string => s !== undefined && s.trim().length > 0).join(' · ')
+  const names = [item.taskTitle, item.roomTitle].filter((s): s is string => s !== undefined && s.trim().length > 0)
+  const t = [...new Set(names)].join(' · ')
   return t.length > 0 ? t : KIND_LABEL[item.kind] ?? COPY.title
+}
+
+export function dayLabel(at: number, now: number): string {
+  if (!Number.isFinite(at)) return '时间未知'
+  const today = new Date(now)
+  const then = new Date(at)
+  if (then.toDateString() === today.toDateString()) return '今天'
+  today.setDate(today.getDate() - 1)
+  if (then.toDateString() === today.toDateString()) return '昨天'
+  return then.toLocaleDateString('zh-CN')
 }
 
 export function rowOf(item: InboxItem, now: number): InboxRow {
   const at = Date.parse(item.openedAt)
   return {
     id: item.id, kind: item.kind, code: item.code, codeLabel: codeLabelOf(item.code), title: titleOf(item), summary: item.summary,
-    time: Number.isFinite(at) ? relTime(at, now) : '', unread: item.unread, needs: item.requiresAction,
+    day: dayLabel(at, now), time: Number.isFinite(at) ? relTime(at, now) : '', unread: item.unread, needs: item.requiresAction,
     ...(item.requiresAction ? { needsText: COPY.needs } : {}), why: whyOf(item), delivery: item.delivery, target: item.target,
+    ...(item.requests === undefined || item.requests.length === 0 ? {} : { requests: item.requests }),
   }
 }
 

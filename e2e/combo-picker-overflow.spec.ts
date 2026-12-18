@@ -1,7 +1,7 @@
 /** BUG-20261211006: the approved panel stays in the viewport and keeps the full catalog scrollable. */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { newTask, SKIP, useEnv } from './support/orkest.ts'
+import { openSoloDraft, newTask, SKIP, useEnv } from './support/orkest.ts'
 
 const env = useEnv({ bulkModels: { 'e2e-limited': 53 } })
 const panel = '[data-combo-panel]'
@@ -31,7 +31,7 @@ test('模型目录全部可滚动，账号筛选与深度选择使用同一容�
 test('新建会话窄屏面板保留搜索与关闭，筛选框可键盘操作', { skip: SKIP }, async () => {
   const page = await env.current.open()
   await page.click('[data-rail-item="session"]')
-  await page.click('[data-threads-new]')
+  await openSoloDraft(page)
   await page.setViewportSize({ width: 390, height: 844 })
   await page.locator('[data-new-entry-combo-menu]').click()
   await page.locator(input).fill('bulk-model-52')

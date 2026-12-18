@@ -10,9 +10,11 @@
  * - 调用目录只显示归一化摘要里可信的 cwd；ACP 的 `detail.input.cwd` 是会话目录，不当成调用目录显示。
  * @module @qiaozhi/orkest-core-ui/client/views/approval-card
  */
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Button } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { ApprovalActionInput, ApprovalCardInfo, ApprovalSettlement, ApprovalTier, ExecutionStreamItem } from '@qiaozhi/orkest-core-service/types'
+
+import { matchesFocusRequest, navigationState } from '../navigation-state.ts'
 
 import { isRejection } from '../data/api.ts'
 import type { WorkbenchStore } from '../data/store.ts'
@@ -21,6 +23,7 @@ import type { ApprovalStatus } from '../approval-model.ts'
 import { answerOutcomeOf, askReasonKindOf, askReasonText, orkestOptionsOf, autoAllowLineOf, callCwdOf, cardInfoNextOf, subjectSummaryOf, tierLabel } from '../approval-card-model.ts'
 import type { OrkestOptions } from '../approval-card-model.ts'
 import type { CoreApi } from '../data/api.ts'
+import { WorkbenchIcon } from './workbench-icon.tsx'
 import { card, muted, T } from './styles.ts'
 
 const KIND_COPY: Readonly<Record<string, string>> = { command_execution: '执行命令', file_write: '写文件', network: '访问网络', other: '执行操作' }
@@ -127,6 +130,12 @@ export function ApprovalCard(props: {
   const requestId = item.requestId
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<{ readonly text: string; readonly detail?: string } | undefined>()
+  const cardRef = useRef<HTMLElement>(null)
+  const nav = useSyncExternalStore(navigationState.subscribe, navigationState.get)
+  const focusedRequest = matchesFocusRequest(nav.focusRequest, { kind: 'approval', executionId, requestId })
+  useEffect(() => {
+    if (focusedRequest) cardRef.current?.scrollIntoView?.({ block: 'center' })
+  }, [focusedRequest])
   const info = useCardInfo(props.api, executionId, requestId, props.status === 'pending', props.taskTier)
   // 流上判为待处理、Core 账本里却已没有：以 Core 为准，按已应答呈现（F018-CODE-004）
   const status: ApprovalStatus = props.status === 'pending' && info.status === 'gone' ? 'answered' : props.status
@@ -166,15 +175,14 @@ export function ApprovalCard(props: {
   if ((props.status === 'pending' && info.status === 'gone') || (status === 'pending' && info.status === 'loading') || (status === 'answered' && settlement === undefined && props.note === undefined)) return null
   if (status === 'allow' || status === 'deny') {
     return (
-      <div data-approval-card={requestId ?? ''} data-approval-status={status} style={{ ...muted, margin: '4px 0' }}>
+      <div data-approval-card={requestId ?? ''} data-request-id={requestId ?? ''} data-execution-id={executionId} data-approval-status={status} style={{ ...muted, margin: '4px 0' }}>
         {status === 'allow' ? '✓ 已允许 · 执行继续' : '✕ 已拒绝 · 该操作不会执行'}
         {props.note !== undefined && <span data-approval-note="" style={{ marginLeft: 6 }}>{props.note}</span>}
       </div>
     )
   }
-  return (
-    <section data-approval-card={requestId ?? ''} data-approval-status={status} data-approval-red-line={red ? '' : undefined}
-      style={{ ...card, borderColor: red ? T.error : status === 'pending' ? T.warn : T.border, background: status === 'pending' ? T.warnBg : T.layer1, margin: '6px 0' }}>
+  const details = (
+    <div style={{ ...card, borderColor: red ? T.error : status === 'pending' ? T.warn : T.border, background: status === 'pending' ? T.warnBg : T.layer1, margin: '6px 0' }}>
       <header style={{ fontWeight: 600, marginBottom: 4 }}>⚠ 审批 · {executorName} 请求{KIND_COPY[item.approvalKind ?? 'other'] ?? '执行操作'}</header>
       {status === 'pending' && ready !== undefined && reasonKind !== undefined && (
         <div data-approval-reason={reasonKind} style={{ fontSize: 12, marginBottom: 4 }}>
@@ -198,7 +206,7 @@ export function ApprovalCard(props: {
               const decision = choice.decision
               return (
                 <Button key={choice.key} variant={choice === firstAllow ? 'primary' : 'outline'} size="sm" disabled={busy || decision === undefined}
-                  data-approval-action={decision ?? ''} data-approval-option={choice.key} {...(choice.unavailable === undefined ? {} : { title: choice.unavailable })}
+                  data-approval-action={decision ?? ''} data-approval-allow={decision === 'allow' ? '' : undefined} data-approval-option={choice.key} {...(choice.unavailable === undefined ? {} : { title: choice.unavailable })}
                   onClick={() => { if (decision !== undefined) answer(decision) }}>{choice.label}</Button>
               )
             })}
@@ -217,6 +225,22 @@ export function ApprovalCard(props: {
       {error !== undefined && (
         <span role="alert" data-approval-error="" {...(error.detail === undefined ? {} : { title: error.detail })} style={{ display: 'block', color: T.error, fontSize: 12 }}>{error.text}</span>
       )}
+    </div>
+  )
+  const compact = status === 'pending' && !red && !focusedRequest && info.status === 'ready'
+  return (
+    <section ref={cardRef} data-approval-card={requestId ?? ''} data-request-id={requestId ?? ''} data-execution-id={executionId}
+      data-focused={focusedRequest ? 'true' : undefined} data-approval-status={status} data-approval-red-line={red ? '' : undefined}>
+      {compact ? (
+        <details data-approval-disclosure="">
+          <summary className="inline-request subtle" title={summary}>
+            <WorkbenchIcon name="shield" size={14} />
+            <span>{summary || tool || KIND_COPY[item.approvalKind ?? 'other']}</span>
+            <WorkbenchIcon name="next" size={13} />
+          </summary>
+          {details}
+        </details>
+      ) : details}
     </section>
   )
 }

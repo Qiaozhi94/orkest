@@ -22,6 +22,7 @@ import type { AttentionView, CooldownGroup, NotificationRecord, NotifySettings, 
 /** Core `orkestAttention` 的最小面（结构类型，不 value-import Core，#5）。 */
 export interface AttentionSource {
   current(): readonly AttentionView[]
+  requestsByDispatch?(): ReadonlyMap<string, readonly NonNullable<AttentionView['requests']>[number][]>
   changes(signal?: AbortSignal): AsyncIterable<void>
 }
 
@@ -97,7 +98,16 @@ export function createWatcher(deps: WatcherDeps): Watcher {
     }
   }
 
-  const strongItems = (): AttentionView[] => deps.attention.current().filter(item => item.weak !== true)
+  const strongItems = (): AttentionView[] => {
+    const reqMap = deps.attention.requestsByDispatch?.()
+    return deps.attention.current()
+      .filter(item => item.weak !== true)
+      .map(item => {
+        if (item.requests !== undefined || item.ref.kind !== 'dispatch') return item
+        const reqs = reqMap?.get(item.ref.id)
+        return reqs === undefined || reqs.length === 0 ? item : { ...item, requests: reqs }
+      })
+  }
 
   const close = async (present: ReadonlySet<string>): Promise<void> => {
     for (const [key, entry] of keys) {
@@ -131,6 +141,7 @@ export function createWatcher(deps: WatcherDeps): Watcher {
       ...(item.taskTitle === undefined ? {} : { task_title: item.taskTitle }), ...(item.roomTitle === undefined ? {} : { room_title: item.roomTitle }),
       opened_at: at, created_at: at, delivery: decided.delivery, delivery_reason: decided.reason,
       ...(decided.target === undefined ? {} : { delivered_to: decided.target }), ...(decided.mergedInto === undefined ? {} : { merged_into: decided.mergedInto }),
+      ...(item.requests === undefined || item.requests.length === 0 ? {} : { requests: item.requests }),
       ...initialReadOf(decided.delivery, at),
     }
     let written: boolean
@@ -159,11 +170,25 @@ export function createWatcher(deps: WatcherDeps): Watcher {
     }, ACK_TIMEOUT_MS)
   }
 
+  const mergeRequests = async (openId: string, incoming: AttentionView['requests']): Promise<void> => {
+    if (incoming === undefined || incoming.length === 0) return
+    const existing = deps.store.notification(openId)
+    if (existing === undefined) return
+    const prev = existing.requests ?? []
+    const seen = new Set(prev.map(r => `${r.kind}:${r.executionId}:${r.requestId}`))
+    const added = incoming.filter(r => !seen.has(`${r.kind}:${r.executionId}:${r.requestId}`))
+    if (added.length > 0) await deps.store.update(openId, { requests: [...prev, ...added] })
+  }
+
   const tick = async (baseline: boolean): Promise<void> => {
     const items = strongItems()
     await close(new Set(items.map(i => i.sourceKey)))
     for (const item of items) {
-      if (keys.get(item.sourceKey)?.openId !== undefined) continue
+      const openId = keys.get(item.sourceKey)?.openId
+      if (openId !== undefined) {
+        await mergeRequests(openId, item.requests).catch(error => log.warn(`notify: 合并请求身份失败：${String(error)}`))
+        continue
+      }
       // 逐条兜住：一条写不进（如 Core 比本插件新、带来未知提醒码而过不了 schema）只跳过它，不拖累同一拍里的其它提醒。
       await open(item, baseline).catch(error => log.warn(`notify: 提醒 ${item.sourceKey} 未能记录：${String(error)}`))
     }

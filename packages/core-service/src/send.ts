@@ -21,6 +21,7 @@ import { tierGate } from './tier-gate.ts'
 import { RoomWriter, putIfAbsent } from './room-writer.ts'
 import { confirmPolicyRejectionOf } from './policies.ts'
 import { assignTargets } from './send-assignment.ts'
+import { invalidReply } from './reply-source.ts'
 import { classify, steerOne } from './send-steer.ts'
 
 export interface Target {
@@ -44,6 +45,9 @@ export type DispatchFields = Pick<Dispatch, 'mode' | 'mode_source' | 'context_po
  * 全部内容（正文、组合快照、被引导目标的派工与会话）——对账不调用 F002，只凭它补记录（design §5）。
  */
 export interface SendIntent {
+  readonly replyTo?: SendInput['replyTo']
+  /** 推荐确认先以 send 占键。启动对账按此快照恢复 dispatch_start，不能按普通发送补写。 */
+  readonly confirmation?: import('./recommendation.ts').ConfirmIntent
   readonly fingerprint: string
   readonly body: string
   readonly targets: readonly SendIntentTarget[]
@@ -68,7 +72,7 @@ export interface SendIntentTarget {
 }
 
 /** 幂等指纹用原始 @ 描述（不需要先解析目标）：同一 id 但正文、@ 目标、模式或被验证对象不同 → 结构化拒绝。 */
-function fingerprintOf(input: SendInput): string {
+export function fingerprintOf(input: SendInput): string {
   const mentions = input.mentions.map(m => ('comboRef' in m ? `combo:${m.comboRef}` : `participant:${m.participantId}`))
   // 覆盖与粘贴标记同样决定派工的内容：重试时改了它们不能静默拿回旧派工（F004-CODE-007）。空覆盖视同没有覆盖。
   const removed = input.override?.removed ?? []
@@ -79,6 +83,11 @@ function fingerprintOf(input: SendInput): string {
     ...(removed.length === 0 && !expanded ? [] : [`override:${JSON.stringify({ removed: removed.map(k => [k.kind, k.id]), expanded })}`]),
     ...(input.pasteMarks === undefined || input.pasteMarks.length === 0 ? [] : [`paste:${JSON.stringify(input.pasteMarks.map(m => [m.start, m.end]))}`]),
     ...(input.subjectPaths === undefined || input.subjectPaths.length === 0 ? [] : [`paths:${JSON.stringify(input.subjectPaths)}`]),
+    // F056-CODE-009：行为组合实例归属、推荐关联与移除发现材料均属派工意图，改选后同键重放必判 idempotency_conflict（三者缺省时兼容旧指纹）。
+    ...(input.comboInstanceId === undefined ? [] : [`instance:${input.comboInstanceId}`]),
+    ...(input.recommendationId === undefined ? [] : [`rec:${input.recommendationId}`]),
+    ...(input.dropFindingBrief === true ? ['drop_brief:1'] : []),
+    ...(input.replyTo === undefined ? [] : ['reply:' + JSON.stringify([input.replyTo?.kind, input.replyTo?.id])]),
   ]
   return sendFingerprintOf(input.body, [...mentions, ...extras])
 }
@@ -225,7 +234,7 @@ export async function sendInQueue(deps: DispatchDeps, input: SendInput, onDispat
   }
   // S0：服务端校验（任何写入之前，只对新请求）。
   if (input.mentions.length === 0) return reject('no_mention', '需要 @ 一个成员才能派工；自动路由将在后续版本提供')
-  const invalid = invalidInputOf(input)
+  const invalid = invalidInputOf(input) ?? invalidReply(deps, input.roomId, input.replyTo)
   if (invalid !== undefined) return reject('invalid_input', invalid)
   const room = store.get('rooms', input.roomId)
   if (room === undefined) return reject('room_not_found', `会话不存在：${input.roomId}`)
@@ -255,6 +264,7 @@ export async function sendInQueue(deps: DispatchDeps, input: SendInput, onDispat
   const intent: SendIntent = {
     fingerprint,
     body: input.body,
+    ...(input.replyTo === undefined ? {} : { replyTo: input.replyTo }),
     dispatchFields,
     targets: [
       ...plan.map(t => ({
@@ -274,7 +284,7 @@ export async function sendInQueue(deps: DispatchDeps, input: SendInput, onDispat
   const writer = new RoomWriter(deps)
   for (const t of plan) await ensureMember(writer, input.roomId, messageId, t)
   // S3：mentions 覆盖全部被 @ 的成员（派工的与引导的）
-  await writer.appendMessage({ roomId: input.roomId, messageId, body: input.body, mentions: targets.map(t => t.participantId) })
+  await writer.appendMessage({ roomId: input.roomId, messageId, body: input.body, replyTo: intent.replyTo, mentions: targets.map(t => t.participantId) })
   // S4：每个未在飞的目标一个 pending_start Dispatch（启动窗口从这里开始）
   for (const t of plan) {
     const at = now()
@@ -304,4 +314,28 @@ export async function ensureMember(writer: RoomWriter, roomId: string, messageId
   if (t.comboRef === undefined) return
   if (t.member === 'numbered') await writer.ensureNumberedMember(roomId, t.comboRef, messageId)
   else await writer.ensureDefaultMember(roomId, t.comboRef)
+}
+
+/**
+ * F056-CODE-009：推荐确认与普通发送共用同一 `send` operation 幂等记录。
+ * 无论「先普通发送再带推荐」还是「先接受推荐再移除 recommendationId 普通发送」，双向改意图均拒绝（idempotency_conflict）；
+ * 完全同意图重放则幂等返回原回执。
+ */
+export async function sendRecommendationWithIdempotency(
+  deps: DispatchDeps,
+  confirmer: ((input: SendInput) => Promise<SendResult>) | undefined,
+  input: SendInput,
+): Promise<SendResult> {
+  const opId = sendOperationIdOf(input.roomId, input.clientMessageId)
+  const fp = fingerprintOf(input)
+  const existing = deps.operations.get(opId)
+  if (existing !== undefined) {
+    if ((existing.intent as SendIntent | undefined)?.fingerprint !== fp) {
+      return reject('idempotency_conflict', '同一客户端消息 id 已用于另一条消息或推荐')
+    }
+    if (existing.state !== 'pending') return resultOf(deps, existing)
+  }
+  if (confirmer === undefined) return reject('not_ready', '协调服务未就绪：暂时不能按推荐发送')
+  // 此处仅快速重放。最终占键与写入在 startProposed 的同一队列任务内。
+  return confirmer(input)
 }

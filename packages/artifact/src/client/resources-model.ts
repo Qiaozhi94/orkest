@@ -211,6 +211,57 @@ export function revisionRowsOf(artifact: ArtifactView, labelOf: LabelOf, now: Da
   }))
 }
 
+/** F056-CODE-025：仅当已展开的 revision 中包含非最新版（历史版本）时返回 true；仅展开当前最新版返回 false。 */
+export function hasHistoricalRevisionOpen(artifacts: readonly ArtifactView[], openRevisions: ReadonlySet<string>): boolean {
+  if (openRevisions.size === 0) return false
+  for (const a of artifacts) {
+    const max = Math.max(0, ...a.revisions.map(r => r.rev))
+    for (const r of a.revisions) {
+      if (r.rev < max && openRevisions.has(`${a.id}@${String(r.rev)}`)) return true
+    }
+  }
+  return false
+}
+
+/** F056-CODE-025：历史版本或变更差异任一展开时展示不可引用提示；仅展开当前最新版不误显示。 */
+export function shouldShowQuoteBlockedNotice(input: { readonly hasHistoricalRevision: boolean; readonly openDiffCount: number }): boolean {
+  return input.hasHistoricalRevision || input.openDiffCount > 0
+}
+
+export interface DiffEndpoints {
+  readonly base: string
+  readonly target: string
+  readonly baseRevisionId?: string
+  readonly targetRevisionId?: string
+  readonly baseRev?: number
+  readonly targetRev?: number
+}
+
+/**
+ * F056-CODE-025：变更差异两端身份描述。
+ * 当变更路径命中多版本产出（如 r1 → r2）时，显式携带两端 revision 序号与 outputRefId；否则退回派工前基线快照与目标执行。
+ */
+export function diffEndpointsOf(
+  set: Pick<WorkspaceChangeSet, 'dispatch_id' | 'execution_id' | 'state'>,
+  dispatchLabel: string,
+  artifact?: Pick<ArtifactView, 'path' | 'revisions'>,
+): DiffEndpoints {
+  const revs = artifact === undefined ? [] : [...artifact.revisions].sort((a, b) => a.rev - b.rev)
+  const targetRev = revs.find(r => r.executionId === set.execution_id || r.dispatchId === set.dispatch_id)
+  const prevRev = targetRev === undefined ? undefined : [...revs].reverse().find(r => r.rev < targetRev.rev)
+  const baseFallback = set.state === 'ok' ? '派工前基线快照' : `派工前基准（${set.state}）`
+  const base = prevRev === undefined ? baseFallback : `r${String(prevRev.rev)} (${prevRev.outputRefId}) · ${baseFallback}`
+  const target = targetRev === undefined
+    ? `${dispatchLabel} · 执行 ${set.execution_id}`
+    : `r${String(targetRev.rev)} (${targetRev.outputRefId}) · ${dispatchLabel} · 执行 ${set.execution_id}`
+  return {
+    base,
+    target,
+    ...(prevRev === undefined ? {} : { baseRevisionId: prevRev.outputRefId, baseRev: prevRev.rev }),
+    ...(targetRev === undefined ? {} : { targetRevisionId: targetRev.outputRefId, targetRev: targetRev.rev }),
+  }
+}
+
 export interface ReceiptRow {
   readonly key: keyof typeof COPY.receipt.fields | 'same'
   readonly label: string

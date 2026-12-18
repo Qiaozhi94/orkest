@@ -5,16 +5,14 @@
  * 去掉原「dsh」分类；不提供 dsh 原生会话的新建（BUG-20261025001，取代 F038 T020 的 ▾ 入口）。右侧沿用原会话 / 原生会话两种主区。
  * @module @qiaozhi/orkest-core-ui/client/views/threads/threads-surface
  */
-import { ThreadRow } from './thread-row.tsx'
-import type { ThreadRowActions } from './thread-row.tsx'
+import { ThreadRow, type ThreadRowActions } from './thread-row.tsx'
 import { coalesceNotify, SESSION_LIST_COALESCE_MS } from './coalesce-notify.ts'
 import { ShortcutHint } from '../shortcut-hint.tsx'
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import type { ComponentType, ReactNode } from 'react'
-import { Button, IconArchiveOutlineRegular, IconChevronsUpDownOutlineRegular, IconPlusOutlineRegular, IconSearchOutlineRegular, IconUnarchiveOutlineRegular, Menu } from '@deepseek-ai/dsh-client-ui-primitives'
-
-import type { CoreApi, ProjectsApi } from '../../data/api.ts'
-import { isRejection } from '../../data/api.ts'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from 'react'
+import { ListingStyle } from '../task-titlebar.tsx'
+import { WorkbenchIcon } from '../workbench-icon.tsx'
+import { Button, Menu } from '@deepseek-ai/dsh-client-ui-primitives'
+import { isRejection, type CoreApi, type ProjectsApi } from '../../data/api.ts'
 import { createWorkbenchStore } from '../../data/store.ts'
 import type { ActionRunner } from '../task/action-model.ts'
 import { OrkestRoomPane, ConvertToTaskDialog } from './orkest-room-pane.tsx'
@@ -22,35 +20,34 @@ import { NewEntryPane } from '../new-entry/new-entry-pane.tsx'
 import type { RoomListState } from './room-list.ts'
 import { ROOM_LIST_COPY, roomCountsOf } from './threads-model.ts'
 import { muted, stateBox, T } from '../styles.ts'
-import { NATIVE_COPY, nativeOpenable, nativeRowsOf } from './native-model.ts'
+import { NATIVE_COPY, nativeOpenable, nativeRowsOf, type NativeSessionList, type NativeWorkspaceSnapshot } from './native-model.ts'
 import { useProfileDir } from './profile-dir.ts'
 import { gateMemberByProfileDir } from './member-gate.ts'
-import type { NativeSessionList, NativeWorkspaceSnapshot } from './native-model.ts'
 import type { NativeServices, NativeSessionRef } from './native-services.ts'
 import { useMemberIds } from './member-ids.ts'
 import { useNativeCreatedAt } from './use-native-created-at.ts'
-import { readRemembered, writeRemembered } from './remembered.ts'
-import type { Remembered, ThreadsCategory } from './remembered.ts'
+import { readRemembered, writeRemembered, type Remembered, type ThreadsCategory } from './remembered.ts'
 import { useShortcut, useShortcutHint } from '../use-shortcut.ts'
 import { mainViewOf, nativeNoticeOf, restorePlanOf } from './surface-model.ts'
 import { NativePane } from './native-pane.tsx'
 import { MIN_WIDTHS } from '../pane-widths.ts'
-import { useThreadsPaneWidth } from './threads-pane-width.tsx'
+import { useEscapeClose, useThreadsPaneWidth } from './threads-pane-width.tsx'
 import { RailPane } from '../rail/rail-pane.tsx'
-import { THREAD_RAIL_CATEGORIES, threadRailModel } from '../rail/thread-rail-model.ts'
-import type { ThreadRailRow } from '../rail/thread-rail-model.ts'
-import { readRailSort, writeRailSort } from '../rail/rail-view-state.ts'
-import type { RailSort } from '../rail/rail-view-state.ts'
+import { threadSections } from './thread-sections.tsx'
+import { threadRailModel, type ThreadRailRow } from '../rail/thread-rail-model.ts'
+import { readRailSort, writeRailSort, type RailSort } from '../rail/rail-view-state.ts'
 import type { ArchiveKeeper } from '../../archive-keeper.ts'
 import type { OnOpenTask } from '../open-task.ts'
-import { threadsViewing } from '../../threads-nav.ts'
-import type { ThreadsTarget } from '../../threads-nav.ts'
+import { threadsViewing, type ThreadsTarget } from '../../threads-nav.ts'
 import { randomId } from '../../random-id.ts'
+import { hasPendingPrimaryNav, matchesProjectScope, navigationState } from '../../navigation-state.ts'
+import { surfaceState } from '../../surface-state.ts'
+import { resolveThreadSelectedRoom } from '../out-of-scope-model.ts'
+import { ProjectScopeBar } from '../project-scope-bar.tsx'
 
 export type { ThreadsCategory } from './remembered.ts'
 
 const storageOf = (): Storage | undefined => { try { return globalThis.localStorage } catch { return undefined } }
-
 const noSubscribe = (): (() => void) => () => {}
 const emptyList = (): NativeSessionList | undefined => undefined
 const emptyWorkspaces = (): NativeWorkspaceSnapshot | undefined => undefined
@@ -61,40 +58,35 @@ export function sourceOf<T>(snapshot: { getSnapshot(): T; subscribe(listener: ()
   return { subscribe: listener => snapshot.subscribe(listener), get: () => snapshot.getSnapshot() }
 }
 
-/**
- * 成员会话清单：挂载时读一次，dsh 会话目录变化时再读（新派工会出现新的成员会话）。读失败 → unknown。
- * F011-CODE-002：每次请求记下当时目录里的会话 id（`covered`），清单只对它们有效；请求按世代编号，晚到的旧响应丢弃。
- */
 export interface ThreadsSurfaceProps {
   readonly api: CoreApi
-  /** 会话列表状态：工作台根部订阅一次，与全局搜索共用（不在这里另开推送流，CODE-027）。 */
   readonly roomList: RoomListState
   readonly native: NativeServices
   readonly SessionProvider: ComponentType<{ session: NativeSessionRef; children: ReactNode }> | undefined
-  /** 渲染 `orkest.threads.native` 座位（缺席 = 宿主没有该座位，右侧给兜底）。 */
   readonly renderNative: (() => ReactNode) | undefined
-  /** 推荐卡的动作执行器（协调命名空间可选，缺席时推荐卡只读）。 */
   readonly runner?: ActionRunner
-  /** 主区被清空时选回工作台（F011-CODE-012，`archive-keeper.ts`）。 */
   readonly archiveKeeper?: ArchiveKeeper
-  /** F038（FR-006）：打开工作台根部的全局搜索弹层。 */
   readonly onSearch?: () => void
-  /** F038（FR-006）/ F020（IR-002）：搜索结果或 `orkestWorkbench.open` 要选中的会话（跨面选中，可带定位派工；消费后回调清除）。 */
   readonly pendingSelect?: ThreadsTarget
   readonly onPendingConsumed?: () => void
-  /** 打开某任务的会话（切到任务面并在工作台 store 上选中；会话头「随任务」用，CODE-032）。 */
   readonly onOpenTask: OnOpenTask
-  /** F053：新建独立会话页的项目选择（项目服务不在 = 按读取失败处理，照样能建无项目会话）。 */
   readonly projects?: ProjectsApi | undefined
 }
 
 export function ThreadsSurface({ api, roomList, native, SessionProvider, renderNative, runner, archiveKeeper, onSearch, pendingSelect, onPendingConsumed, onOpenTask, projects }: ThreadsSurfaceProps) {
   const store = useMemo(() => createWorkbenchStore(api), [api])
   useEffect(() => { void store.refreshExecutors(); return () => { store.dispose() } }, [store])
-  const [draft, setDraft] = useState(false)
+  const nav = useSyncExternalStore(navigationState.subscribe, navigationState.get)
   const [converting, setConverting] = useState(false)
   const [remembered, setRemembered] = useState<Remembered>(() => readRemembered(storageOf()))
+  const [draft, setDraft] = useState(() => pendingSelect === undefined && (hasPendingPrimaryNav(navigationState.get(), 'threads') || remembered.selected[remembered.category] === undefined))
   const update = (next: Remembered): void => { setRemembered(next); writeRemembered(storageOf(), next) }
+  // F056-CODE-019：点击竖栏「会话」一级导航（含卸载后二次进入）一律落到新建独立会话页，不自动恢复旧会话详情。
+  useEffect(() => {
+    if (!navigationState.consumePrimaryNav('threads')) return
+    setDraft(true)
+    if (remembered.category !== 'solo') setRemembered(prev => { const next: Remembered = { ...prev, category: 'solo' }; writeRemembered(storageOf(), next); return next })
+  }, [nav.primaryNavTick, nav.primaryNavSurface]) // eslint-disable-line react-hooks/exhaustive-deps -- 只响应新主导航点击
   // F020（IR-002）：跨面选中带来的定位派工，只对那个会话有效（用户在左栏另选会话即作废）。
   const [focus, setFocus] = useState<{ readonly roomId: string; readonly dispatchId: string } | undefined>()
   // F038（FR-006）：消费搜索结果带来的跨面选中——切到对应档位并选中该会话（消费后回调清除）。
@@ -112,7 +104,10 @@ export function ThreadsSurface({ api, roomList, native, SessionProvider, renderN
   const newHint = useShortcutHint('new'), searchHint = useShortcutHint('search')
   const [sort, setSort] = useState<RailSort>(() => readRailSort('thread'))
   const [sortOpen, setSortOpen] = useState(false)
+  const [focusRoom, setFocusRoom] = useState<string>()
+  const [drawerOpen, setDrawerOpen] = useState(false)
   const pane = useThreadsPaneWidth()
+  useEscapeClose(drawerOpen, () => { setDrawerOpen(false) })
   const [notice, setNotice] = useState<string | undefined>()
   const [archiveActive, setArchiveActive] = useState<string | undefined>()
   const [rowError, setRowError] = useState<{ readonly key: string; readonly message: string } | undefined>()
@@ -134,28 +129,63 @@ export function ThreadsSurface({ api, roomList, native, SessionProvider, renderN
   const nativeCreatedAt = useNativeCreatedAt(api, list, member)
   const category = remembered.category
   const selectedKey = remembered.selected[category]
-  const allRooms = roomList.status === 'ready' ? roomList.rows : []
+  const rawRooms = roomList.status === 'ready' ? roomList.rows : []
+  const allRooms = useMemo(() => rawRooms.filter(r => matchesProjectScope(r.projectId, nav.scope)), [rawRooms, nav.scope])
   const archivedView = remembered.archived
+  const scopedList = nav.scope === 'all' ? list : undefined
   // BUG-20261121002：工作台根部重渲染（与本面无关的推送）时不重算左栏模型。
-  const model = useMemo(() => threadRailModel({ rooms: allRooms, list, workspaces: spaces, member, category, nativeCreatedAt, ...(profileDir === undefined ? {} : { profileDir }), view: { sort, archived: archivedView, ...(selectedKey === undefined ? {} : { selectedId: selectedKey }) } }),
-    [allRooms, list, spaces, member, category, nativeCreatedAt, profileDir, sort, archivedView, selectedKey])
+  const models = useMemo(() => {
+    const build = (kind: ThreadsCategory) => {
+      const selectedId = remembered.selected[kind]
+      return threadRailModel({ rooms: allRooms, list: scopedList, workspaces: spaces, member, category: kind, nativeCreatedAt,
+        ...(profileDir === undefined ? {} : { profileDir }), view: { sort, archived: archivedView, ...(selectedId === undefined ? {} : { selectedId }) } })
+    }
+    return { solo: build('solo'), task: build('task') }
+  }, [allRooms, scopedList, spaces, member, nativeCreatedAt, profileDir, sort, archivedView, remembered.selected])
+  const model = models[category]
   // 选中的原生会话要过成员判定（AC-003）：不可打开就当没选。
-  const openNative = category === 'solo' && selectedKey !== undefined && list?.byId[selectedKey] !== undefined && nativeOpenable(selectedKey, member, list.byId[selectedKey]?.origin) ? selectedKey : undefined
-  const selectedRoom = draft ? undefined : allRooms.find(r => r.roomId === selectedKey && (category === 'solo' ? r.taskId === undefined : r.taskId !== undefined))
+  const openNative = nav.scope === 'all' && category === 'solo' && selectedKey !== undefined && list?.byId[selectedKey] !== undefined && nativeOpenable(selectedKey, member, list.byId[selectedKey]?.origin) ? selectedKey : undefined
+  const selectedRoom = draft ? undefined : resolveThreadSelectedRoom(rawRooms, allRooms, selectedKey, category, nav.tempVisit?.targetRoomId)
+  useEffect(() => {
+    // 转任务时分类和列表快照可能先后到达。仅在已确认选中会话被项目范围排除时回到草稿。
+    if (!draft && selectedRoom === undefined && selectedKey !== undefined
+      && rawRooms.some(r => r.roomId === selectedKey && !matchesProjectScope(r.projectId, nav.scope))) setDraft(true)
+  }, [draft, nav.scope, rawRooms, selectedKey, selectedRoom])
+  const onThreadBack = (): void => {
+    const prev = navigationState.popReturn()
+    if (prev === undefined) { startDraft(); return }
+    if (prev.searchQuery !== undefined) navigationState.requestReopenSearch(prev.searchQuery, prev.searchExpandAll === true)
+    if (prev.surface !== 'threads') {
+      navigationState.setPendingReturnRestore(prev)
+      surfaceState.set(prev.surface)
+      return
+    }
+    if (prev.wasNewEntry === true || prev.roomId === undefined) { startDraft(); return }
+    setDraft(false)
+    update({ ...remembered, selected: { ...remembered.selected, [category]: prev.roomId } })
+  }
   const view = mainViewOf({ draft, openNative, selectedRoom })
   // F020（IR-002）：右侧正打开的 Orkest 会话发布给 `orkestWorkbench.current`（原生会话 / 新会话页 / 未选不算；离开会话面即清空）。
   const viewing = view === 'room' ? selectedRoom : undefined
+  const focused = focusRoom !== undefined && focusRoom === viewing?.roomId
+  useEffect(() => { if (!focused) setFocusRoom(undefined) }, [focused])
   useEffect(() => { threadsViewing.set(viewing === undefined ? undefined : { roomId: viewing.roomId, ...(viewing.taskId === undefined ? {} : { taskId: viewing.taskId }) }) }, [viewing?.roomId, viewing?.taskId])
   useEffect(() => () => { threadsViewing.set(undefined) }, [])
-  const nativeNotice = nativeNoticeOf({ category, sessionsPresent: sessions !== undefined, member })
-  const nativeCount = nativeRowsOf(list, spaces, member, { archived: false, ...(profileDir === undefined ? {} : { profileDir }) }).length
+  const nativeNotice = nav.scope === 'all' ? nativeNoticeOf({ category, sessionsPresent: sessions !== undefined, member }) : undefined
+  const nativeCount = nav.scope === 'all' ? nativeRowsOf(list, spaces, member, { archived: false, ...(profileDir === undefined ? {} : { profileDir }) }).length : 0
   const roomCounts = roomCountsOf(allRooms)
   const counts: Record<ThreadsCategory, number | undefined> = {
     solo: roomList.status === 'ready' ? roomCounts.solo + (member.state === 'ready' ? nativeCount : 0) : undefined,
     task: roomList.status === 'ready' ? roomCounts.task : undefined,
   }
 
-  const select = (key: string): void => { setDraft(false); setFocus(undefined); update({ ...remembered, selected: { ...remembered.selected, [category]: key } }) }
+  const select = (key: string): void => {
+    const kind = allRooms.some(r => r.roomId === key && r.taskId !== undefined) ? 'task' : 'solo'
+    setDraft(false)
+    setDrawerOpen(false)
+    setFocus(undefined)
+    update({ ...remembered, category: kind, selected: { ...remembered.selected, [kind]: key } })
+  }
   const toggleArchive = (): void => { update({ ...remembered, archived: !remembered.archived }) }
   const chooseSort = (next: RailSort): void => { setSort(next); writeRailSort('thread', next) }
 
@@ -209,35 +239,26 @@ export function ThreadsSurface({ api, roomList, native, SessionProvider, renderN
 
   const actions = (
     <>
-      {/* BUG-20261025001：只新建 Orkest 会话，不再有「dsh 原生会话」下拉（取代 F038 FR-007 / F011 FR-012 的新建入口）。 */}
-      <Button title={newHint.title} aria-keyshortcuts={newHint['aria-keyshortcuts']} data-threads-new="" variant="ghost" onClick={startDraft}><IconPlusOutlineRegular size={14} /> 新会话 {pane.left <= MIN_WIDTHS.left ? null : <ShortcutHint hint={newHint} />}</Button>
-      <Button title={searchHint.title} aria-keyshortcuts={searchHint['aria-keyshortcuts']} data-threads-search="" variant="ghost" onClick={() => { onSearch?.() }}><IconSearchOutlineRegular size={14} /> 搜索 {pane.left <= MIN_WIDTHS.left ? null : <ShortcutHint hint={searchHint} />}</Button>
+      <button type="button" className="dsh-btn dsh-btn--ghost dsh-btn--icon-sm" title={searchHint.title} aria-label="搜索" aria-keyshortcuts={searchHint['aria-keyshortcuts']} data-threads-search="" onClick={() => { onSearch?.() }}><WorkbenchIcon name="search" />{pane.left <= MIN_WIDTHS.left ? null : <ShortcutHint hint={searchHint} />}</button>
+      {category === 'solo' && !draft && !remembered.archived && (<button type="button" className="dsh-btn dsh-btn--ghost dsh-btn--icon-sm" title={newHint.title} aria-keyshortcuts={newHint['aria-keyshortcuts']} data-threads-new="" aria-label="新建独立会话" onClick={startDraft}><WorkbenchIcon name="plus" />{pane.left <= MIN_WIDTHS.left ? null : <ShortcutHint hint={newHint} />}</button>)}
     </>
   )
   const viewRow: ReactNode = remembered.archived
     ? (
-      <div data-threads-archive-header="" style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%' }}>
+      <div data-threads-archive-header="" style={{ display: 'flex', alignItems: 'center', gap: 4, flex: 'none' }}>
         <Button size="sm" variant="ghost" data-threads-archive-back="" onClick={toggleArchive}>← 返回</Button>
         <span>{model.archiveHeader}</span>
       </div>
     )
     : (
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, width: '100%' }}>
-        <div role="tablist" aria-label="会话分类" style={{ display: 'flex', gap: 4 }}>
-          {THREAD_RAIL_CATEGORIES.map(c => (
-            <button key={c.id} type="button" role="tab" aria-selected={category === c.id} data-threads-tab={c.id} onClick={() => { update({ ...remembered, category: c.id }) }}
-              style={{ padding: '2px 8px', border: 'none', borderRadius: 10, background: category === c.id ? T.hover : 'transparent', color: category === c.id ? T.label : T.tertiary, font: 'inherit', cursor: 'pointer' }}>
-              {c.label}{counts[c.id] === undefined ? null : <i data-threads-count={c.id} style={{ fontStyle: 'normal', marginLeft: 4, color: T.tertiary }}>{counts[c.id]}</i>}
-            </button>
-          ))}
-        </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 4, flex: 'none' }}>
         <span style={{ marginLeft: 'auto', display: 'inline-flex', gap: 2 }}>
           <Menu
             open={sortOpen} align="end" portal onClose={() => { setSortOpen(false) }} onSelect={id => { chooseSort(id as RailSort); setSortOpen(false) }}
             items={[{ id: 'updated', label: `更新时间${sort === 'updated' ? ' ✓' : ''}` }, { id: 'created', label: `创建时间${sort === 'created' ? ' ✓' : ''}` }]}
-            anchor={<Button size="sm" variant="ghost" aria-label="排序与筛选" data-threads-sort="" aria-expanded={sortOpen} onClick={() => { setSortOpen(!sortOpen) }}><IconChevronsUpDownOutlineRegular size={16} /></Button>}
+            anchor={<button type="button" className="dsh-btn dsh-btn--ghost dsh-btn--icon-sm" aria-label="排序与筛选" data-threads-sort="" aria-expanded={sortOpen} onClick={() => { setSortOpen(!sortOpen) }}><WorkbenchIcon name="filter" /></button>}
           />
-          <Button size="sm" variant="ghost" aria-label="归档" aria-pressed={remembered.archived} data-threads-archived="" onClick={toggleArchive}>{remembered.archived ? <IconUnarchiveOutlineRegular size={16} /> : <IconArchiveOutlineRegular size={16} />}</Button>
+          <button type="button" className="dsh-btn dsh-btn--ghost dsh-btn--icon-sm" aria-label="归档" aria-pressed={remembered.archived} data-threads-archived="" onClick={toggleArchive}><WorkbenchIcon name="archive" /></button>
         </span>
       </div>
     )
@@ -257,7 +278,7 @@ export function ThreadsSurface({ api, roomList, native, SessionProvider, renderN
   const nativePin = uiWorkspace?.pinSession !== undefined
   const renderRow = (r: ThreadRailRow): ReactNode => (
     <ThreadRow key={r.key} row={r} actions={actionsRef} sort={sort} nativePin={nativePin}
-      current={r.kind === 'native' ? r.key === openNative : r.key === selectedRoom?.roomId}
+      current={r.kind === 'native' ? !draft && r.key === openNative : r.key === selectedRoom?.roomId}
       renaming={renaming === r.key} error={rowError?.key === r.key ? rowError.message : undefined} />
   )
 
@@ -267,26 +288,43 @@ export function ThreadsSurface({ api, roomList, native, SessionProvider, renderN
           ? <div data-threads-state="loading" aria-busy="true" style={stateBox}><span>{ROOM_LIST_COPY.loading}</span></div>
           : <div data-threads-state="error" role="alert" style={stateBox}><span>{ROOM_LIST_COPY.error}</span><span style={muted}>{roomList.message}</span></div>,
       }]
-    : model.sections.map(s => ({ key: s.key, title: s.title, rows: s.rows.length === 0 ? undefined : s.rows.map(renderRow), empty: s.empty }))
+    : archivedView ? model.sections.map(s => ({ key: s.key, title: s.title, rows: s.rows.map(renderRow), empty: s.empty }))
+      : threadSections(models, category, sort, counts, renderRow, id => { setDraft(remembered.selected[id] === undefined); setFocus(undefined); update({ ...remembered, category: id }) })
 
+  const railBody = (
+    <>
+      <RailPane face="thread" actions={actions} scope={<ProjectScopeBar projects={projects} listing />} viewRow={viewRow} sections={sections} />
+      {notice !== undefined && <div role="alert" data-threads-notice="" style={{ color: T.warnLabel, fontSize: 12, padding: '0 12px 6px' }}>{notice}</div>}
+      {nativeNotice !== undefined && <div role="status" data-threads-state={`filter-${nativeNotice.kind}`} style={{ ...muted, fontSize: 12, padding: '0 12px 6px' }}>{nativeNotice.text}</div>}
+      {archiveActive !== undefined && (
+        <div role="alert" data-native-archive-active={archiveActive} style={{ display: 'flex', flexDirection: 'column', gap: 4, color: T.warnLabel, fontSize: 12, padding: '0 12px 6px' }}>
+          <span>{NATIVE_COPY.archiveActive}</span>
+          <span style={{ display: 'flex', gap: 6 }}>
+            <Button size="sm" variant="primary" data-native-archive-stop="" onClick={() => { void archiveNative(archiveActive, true) }}>停止并归档</Button>
+            <Button size="sm" onClick={() => { setArchiveActive(undefined) }}>取消</Button>
+          </span>
+        </div>
+      )}
+    </>
+  )
   return (
-    <div ref={pane.ref} data-threads-surface="" data-threads-category={category} data-native-filter={member.state} style={{ display: 'flex', flex: '1 1 0', minWidth: 0, minHeight: 0 }}>
-      <aside data-threads-pane="" style={{ boxSizing: 'border-box', width: pane.left, flex: `0 0 ${String(pane.left)}px`, display: 'flex', flexDirection: 'column', minHeight: 0, borderRight: `1px solid ${T.border}` }}>
-        <RailPane face="thread" actions={actions} viewRow={viewRow} sections={sections} />
-        {notice !== undefined && <div role="alert" data-threads-notice="" style={{ color: T.warnLabel, fontSize: 12, padding: '0 12px 6px' }}>{notice}</div>}
-        {nativeNotice !== undefined && <div role="status" data-threads-state={`filter-${nativeNotice.kind}`} style={{ ...muted, fontSize: 12, padding: '0 12px 6px' }}>{nativeNotice.text}</div>}
-        {archiveActive !== undefined && (
-          <div role="alert" data-native-archive-active={archiveActive} style={{ display: 'flex', flexDirection: 'column', gap: 4, color: T.warnLabel, fontSize: 12, padding: '0 12px 6px' }}>
-            <span>{NATIVE_COPY.archiveActive}</span>
-            <span style={{ display: 'flex', gap: 6 }}>
-              <Button size="sm" variant="primary" data-native-archive-stop="" onClick={() => { void archiveNative(archiveActive, true) }}>停止并归档</Button>
-              <Button size="sm" onClick={() => { setArchiveActive(undefined) }}>取消</Button>
-            </span>
+    <div ref={pane.ref} data-threads-surface="" data-threads-single-column={pane.singleColumn ? 'true' : 'false'} data-threads-category={category} data-native-filter={member.state} style={{ position: 'relative', display: 'flex', flex: '1 1 0', minWidth: 0, minHeight: 0 }}>
+      <ListingStyle />
+      {!focused && !pane.singleColumn && (
+        <>
+          <aside data-threads-pane="" style={{ boxSizing: 'border-box', width: pane.left, flex: `0 0 ${String(pane.left)}px`, display: 'flex', flexDirection: 'column', minHeight: 0, borderRight: `1px solid ${T.border2}` }}>{railBody}</aside>
+          {pane.splitter}
+        </>
+      )}
+      {!focused && pane.singleColumn && drawerOpen && (
+        <aside data-threads-pane="" data-threads-drawer="true" style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: Math.min(304, pane.total * 0.88), zIndex: 30, background: T.layer1, borderRight: `1px solid ${T.border2}`, display: 'flex', flexDirection: 'column', boxShadow: T.elevationProminent }}>{railBody}</aside>
+      )}
+      <main data-threads-main="" data-task-paper={viewing ? '' : undefined} data-layout-current={focused ? 'focus' : 'standard'} style={{ flex: '1 1 0', minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+        {!focused && pane.singleColumn && (
+          <div style={{ padding: '6px 12px', borderBottom: `1px solid ${T.border}`, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Button size="sm" variant="ghost" data-threads-drawer-open="" onClick={() => { setDrawerOpen(o => !o) }}>会话列表</Button>
           </div>
         )}
-      </aside>
-      {pane.splitter}
-      <main data-threads-main="" style={{ flex: '1 1 0', minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
         {view === 'draft'
           ? <NewEntryPane context={{ kind: 'room' }} store={store} api={api} projects={projects} onDone={sel => { onCreated(sel.roomId) }} />
           : view === 'native' && openNative !== undefined
@@ -294,7 +332,13 @@ export function ThreadsSurface({ api, roomList, native, SessionProvider, renderN
           : view === 'room' && selectedRoom !== undefined
           ? (
             <>
-              <OrkestRoomPane key={selectedRoom.roomId} row={selectedRoom} api={api} store={store} runner={runner} focusDispatchId={focus?.roomId === selectedRoom.roomId ? focus.dispatchId : undefined} onConvert={() => { setConverting(true) }} onOpenTask={onOpenTask} />
+              {nav.tempVisit !== undefined && nav.tempVisit.targetRoomId === selectedRoom.roomId && (
+                <div data-temp-visit-banner="" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 12px', borderBottom: `1px solid ${T.border}`, background: T.warnBg, color: T.warnLabel, fontSize: 12 }}>
+                  <button type="button" data-detail-back="" onClick={onThreadBack} style={{ border: `1px solid ${T.border2}`, borderRadius: 6, background: T.layer1, color: T.label, padding: '2px 8px', font: 'inherit', cursor: 'pointer' }}>← 返回</button>
+                  <span>正在临时查看范围外会话（{nav.tempVisit.projectTitle}）</span>
+                </div>
+              )}
+              <OrkestRoomPane focused={focused} onFocus={() => { setFocusRoom(focused ? undefined : selectedRoom.roomId) }} key={selectedRoom.roomId} row={selectedRoom} api={api} store={store} runner={runner} focusDispatchId={focus?.roomId === selectedRoom.roomId ? focus.dispatchId : undefined} onConvert={() => { setConverting(true) }} onOpenTask={onOpenTask} />
               <ConvertToTaskDialog open={converting} row={selectedRoom} api={api} onClose={() => { setConverting(false) }} onDone={onConverted} />
             </>
           )

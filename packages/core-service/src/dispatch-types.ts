@@ -11,6 +11,8 @@ import type { ScratchPort } from './scratch-port.ts'
 export type Mention = { readonly participantId: string } | { readonly comboRef: string }
 
 export interface SendInput {
+  /** 显式回复的同会话来源。只用于消息定位，不改变收件人或上下文范围。 */
+  readonly replyTo?: RoomMessage['reply_to']
   readonly roomId: string
   readonly clientMessageId: string
   readonly body: string
@@ -31,6 +33,7 @@ export interface SendInput {
    * F033 T042：带推荐关联发送 = 确认这条推荐（草稿即确认）。一律走修改后确认，指令以正文为准；须恰好 @ 一位成员。
    */
   readonly recommendationId?: string
+  readonly findingVersions?: Readonly<Record<string, number>>
   /**
    * F016 T042：归入哪个进行中的行为组合实例（`'new'` = 新开）。候选里有「验证」实例、或非验证候选多于一个时必填，
    * 否则以 `combo_instance_mismatch` 拒绝；选了非候选同样拒绝。
@@ -228,6 +231,7 @@ export interface ComboFactsRead {
 }
 
 export interface DispatchDeps extends CoreDeps {
+  readonly verifyFindingBrief?: (taskId: string, brief: NonNullable<Dispatch['finding_brief']>, versions: SendInput['findingVersions']) => boolean
   readonly executors: ExecutorService
   /** 执行组合 ref → 组合快照；不可解析返回 undefined（S0 拒绝）。 */
   readonly resolveCombo: (comboRef: string) => ComboSnapshot | undefined

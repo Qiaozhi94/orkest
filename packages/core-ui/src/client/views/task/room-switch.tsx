@@ -1,7 +1,7 @@
 /**
  * F011 T026（`FR-005`、`FR-006`、`UX-003`；基线 `VS-08` 会话切换条、`f011-room-switch-*`）——任务会话 tab 的会话切换条：
- * 多会话逐个列出（活跃 / 已结束，当前的高亮），行菜单「重命名 / 结束会话…」（不提供删除）；只有一个会话时只给「＋ 新会话」；
- * 任务已关闭 / 已归档 / 正在关闭时「＋ 新会话」与「结束会话…」置灰并写明原因。结束会话走先停再关确认框（wind-down-dialog.tsx）。
+ * 多会话逐个列出（活跃 / 已结束，当前的高亮），行菜单「重命名 / 结束会话…」（不提供删除）；单个活跃会话不显示切换条。
+ * 可以从旧草稿继续，或在所有会话都结束后继续任务。结束会话走先停再关确认框（wind-down-dialog.tsx）。
  * @module @qiaozhi/orkest-core-ui/client/views/task/room-switch
  */
 import { useState } from 'react'
@@ -49,15 +49,17 @@ function RenameChip({ chip, api, onDone }: { chip: RoomChip; api: Pick<CoreApi, 
   )
 }
 
-export function RoomSwitch({ view, selectedRoomId, draft, api, onPick, onNew }: {
-  view: RoomView; selectedRoomId: string; draft: boolean; api: Pick<CoreApi, 'renameRoom' | 'previewWindDown' | 'closeTask' | 'archiveTask' | 'endRoom'>
+export function RoomSwitch({ compact, view, selectedRoomId, draft, savedDraft, api, onPick, onNew }: {
+  compact?: boolean; view: RoomView; selectedRoomId: string; draft: boolean; savedDraft: boolean; api: Pick<CoreApi, 'renameRoom' | 'previewWindDown' | 'closeTask' | 'archiveTask' | 'endRoom'>
   onPick: (roomId: string) => void; onNew: () => void
 }) {
   const [renaming, setRenaming] = useState<string | undefined>()
   const [ending, setEnding] = useState<RoomChip | undefined>()
   const s = roomSwitchOf(view, selectedRoomId, draft)
+  const canContinue = !s.newRoom.disabled && (savedDraft || view.taskRooms?.every(r => r.state === 'ended') === true)
+  if (s.chips.length === 0 && !draft && !canContinue) return null
   return (
-    <div data-room-switch="" role="tablist" aria-label="任务的会话" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, padding: '6px 12px', borderBottom: `1px solid ${T.border}` }}>
+    <div data-room-switch="" role="tablist" aria-label="任务的会话" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, padding: compact ? 0 : '6px 12px', borderBottom: compact ? undefined : `1px solid ${T.border}` }}>
       {s.chips.map(c => (
         <span key={c.roomId} data-room-chip={c.roomId} data-room-state={c.stateText === '活跃' ? 'active' : 'ended'} data-room-active={c.active ? 'true' : 'false'}
           style={{ display: 'inline-flex', alignItems: 'center', gap: 2, borderRadius: 12, border: `1px solid ${c.active ? T.brand : T.border2}`, padding: '0 2px 0 8px' }}>
@@ -72,12 +74,12 @@ export function RoomSwitch({ view, selectedRoomId, draft, api, onPick, onNew }: 
           <ChipMenu chip={c} onRename={() => { setRenaming(c.roomId) }} onEnd={() => { setEnding(c) }} />
         </span>
       ))}
-      {draft && (
-        <span data-room-chip-draft="" style={{ borderRadius: 12, border: `1px solid ${T.brand}`, padding: '2px 8px', fontSize: 12 }}>新会话 <small style={muted}>草稿</small></span>
+      {draft && s.chips.length === 0 && (
+        <Button size="sm" variant="ghost" onClick={() => { onPick(selectedRoomId) }}>返回会话</Button>
       )}
-      <Button size="sm" variant="ghost" data-room-new="" disabled={s.newRoom.disabled} title={s.newRoom.why} onClick={onNew}>
-        ＋ 新会话{s.newRoom.why !== undefined && <small data-room-new-why="" style={{ ...muted, marginLeft: 4 }}>{s.newRoom.why}</small>}
-      </Button>
+      {canContinue && (
+        <Button size="sm" variant="ghost" data-room-continue="" onClick={onNew}>{savedDraft ? '继续写草稿' : '继续任务'}</Button>
+      )}
       {ending !== undefined && (
         <WindDownDialog open api={api} scope={{ roomId: ending.roomId }} action="end_room" label={ending.title} onClose={() => { setEnding(undefined) }} onDone={() => undefined} />
       )}

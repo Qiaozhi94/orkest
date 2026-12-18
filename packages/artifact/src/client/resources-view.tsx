@@ -8,7 +8,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { WorkspaceChangeSet } from '@qiaozhi/orkest-contracts'
-import type { TaskViewFocus } from '@qiaozhi/orkest-contracts/client'
+import type { TaskViewFocus, TaskViewNavigation } from '@qiaozhi/orkest-contracts/client'
 
 import { ChangesPart } from './changes-part.tsx'
 import type { ChangesHandlers, ChangesState } from './changes-part.tsx'
@@ -17,14 +17,15 @@ import { saveBase64, saveText } from './download.ts'
 import { focusKeyOf, resolveFocus } from './focus-model.ts'
 import { OutputsPart } from './outputs-part.tsx'
 import type { ContentQuery, OutputsHandlers, OutputsState } from './outputs-part.tsx'
-import { diffBodyOf, patchTooLargeText, registerNoticeOf, rejectedNotesOf, restoreViewOf } from './resources-model.ts'
+import { diffBodyOf, hasHistoricalRevisionOpen, patchTooLargeText, registerNoticeOf, rejectedNotesOf, restoreViewOf, shouldShowQuoteBlockedNotice } from './resources-model.ts'
 import type { DiffBody, RestoreView } from './resources-model.ts'
-import { S } from './styles.ts'
+import { S, T } from './styles.ts'
 import { useResources } from './use-resources.ts'
 
 export interface ResourcesViewProps {
   readonly taskId: string
   readonly focus?: TaskViewFocus
+  readonly navigate?: (to: TaskViewNavigation) => void
   readonly connection: ConnectionStore
 }
 
@@ -36,6 +37,9 @@ export function ResourcesView(props: ResourcesViewProps) {
   const conn = useSyncExternalStore(props.connection.subscribe, props.connection.getSnapshot)
   const { taskId } = props
   const data = useResources(conn, taskId)
+  const [showHistory, setShowHistory] = useState(false)
+  const [showChanges, setShowChanges] = useState(false)
+  const [selectedId, setSelectedId] = useState<string>()
   const [openRevisions, setOpenRevisions] = useState<ReadonlySet<string>>(new Set())
   const [contents, setContents] = useState<ReadonlyMap<string, ContentQuery>>(new Map())
   const [openFiles, setOpenFiles] = useState<ReadonlySet<string>>(new Set())
@@ -80,32 +84,44 @@ export function ResourcesView(props: ResourcesViewProps) {
     setFocusMissed(r.kind === 'missed' ? r.text : undefined)
     if (r.kind === 'revision') {
       const key = `${r.artifactId}@${String(r.rev)}`
+      setSelectedId(r.artifactId)
+      setShowHistory(true)
       setHighlight({ revision: key })
-      setOpenRevisions(s => new Set(s).add(key))
-      const rev = data.outputs.status === 'ready' ? data.outputs.value.artifacts.flatMap(a => a.revisions).find(x => x.outputRefId === r.outputRefId) : undefined
-      if (rev !== undefined && !contents.has(rev.ref)) loadContent(rev.ref)
+      setOpenRevisions(new Set([key]))
       requestAnimationFrame(() => { nodes.current.get(`rev:${key}`)?.scrollIntoView({ block: 'center' }) })
     } else if (r.kind === 'dispatch') {
+      setShowHistory(true)
+      setShowChanges(true)
       setHighlight({ dispatch: r.dispatchId })
       requestAnimationFrame(() => { nodes.current.get(`grp:${r.dispatchId}`)?.scrollIntoView({ block: 'center' }) })
     } else {
       setHighlight({})
     }
-  }, [focusKey, focus, data.outputs, data.changes, contents, loadContent])
+  }, [focusKey, focus, data.outputs, data.changes])
 
   const sets: readonly WorkspaceChangeSet[] = data.changes.status === 'ready' ? data.changes.value : []
   const rejected = useMemo(() => rejectedNotesOf(sets, data.outputs.status === 'ready' ? data.outputs.value.unregistered : [], data.labelOf),
     [sets, data.outputs, data.labelOf])
+
+  const openDispatch = props.navigate === undefined ? undefined : (dispatchId: string, executionId?: string, outputRefId?: string): void => {
+    props.navigate?.({
+      kind: 'room',
+      dispatchId,
+      ...(executionId === undefined ? {} : { executionId }),
+      returnFocus: outputRefId !== undefined ? { kind: 'output', outputRefId } : { kind: 'dispatch', dispatchId },
+    })
+  }
+  const files = data.outputs.status === 'ready' ? data.outputs.value.artifacts : []
+  const selected = files.find(file => file.id === selectedId) ?? files[0]
+  const hasHistorical = selected !== undefined && hasHistoricalRevisionOpen([selected], openRevisions)
+  const quoteBlocked = shouldShowQuoteBlockedNotice({ hasHistoricalRevision: hasHistorical, openDiffCount: openFiles.size })
 
   const outputsState: OutputsState = {
     openRevisions, contents, focusedRevision: highlight.revision,
     overlapWith: executionId => sets.find(s => s.execution_id === executionId)?.overlaps.map(d => data.labelOf(d).ref).join('、') ?? '',
   }
   const outputsOn: OutputsHandlers = {
-    toggleRevision: (key, ref) => {
-      setOpenRevisions(s => toggled(s, key))
-      if (!openRevisions.has(key) && contents.get(ref)?.status !== 'done') loadContent(ref)
-    },
+    selectRevision: key => { setOpenRevisions(new Set([key])); setHighlight({}) },
     download: ref => {
       const api = conn.artifacts
       if (api === undefined) return
@@ -113,6 +129,7 @@ export function ResourcesView(props: ResourcesViewProps) {
         if (r.status === 'ready') { saveBase64(r.name, r.base64); setToast(`已下载 ${r.name}`) } else setToast(`没有下载：${r.message}`)
       }, (error: unknown) => { setToast(`没有下载：${describe(error)}`) })
     },
+    ...(openDispatch === undefined ? {} : { openDispatch }),
     refused: reason => { setToast(reason) },
     retry: () => { data.reloadOutputs() },
     revisionRef: (key, el) => { if (el === null) nodes.current.delete(`rev:${key}`); else nodes.current.set(`rev:${key}`, el) },
@@ -120,6 +137,7 @@ export function ResourcesView(props: ResourcesViewProps) {
 
   const changesState: ChangesState = {
     openFiles, diffs, restoreKey: restore?.key, restore, patchTooLarge, focusedDispatch: highlight.dispatch,
+    ...(data.outputs.status === 'ready' ? { artifacts: data.outputs.value.artifacts } : {}),
   }
   const changesOn: ChangesHandlers = {
     toggleFile: (executionId, path) => {
@@ -163,17 +181,33 @@ export function ResourcesView(props: ResourcesViewProps) {
         else setToast(`没有导出：${r.message}`)
       }, (error: unknown) => { setToast(`没有导出：${describe(error)}`) })
     },
+    ...(openDispatch === undefined ? {} : { openDispatch }),
     refused: reason => { setToast(reason) },
     retry: () => { data.reloadChanges() },
     groupRef: (dispatchId, el) => { if (el === null) nodes.current.delete(`grp:${dispatchId}`); else nodes.current.set(`grp:${dispatchId}`, el) },
   }
 
+  const changes = <ChangesPart query={data.changes} labelOf={data.labelOf} now={now} state={changesState} on={changesOn} />
   return (
     <div data-resources-root={taskId} style={S.root}>
       {focusMissed !== undefined && <p role="status" data-focus-missed="" style={S.note}>{focusMissed}</p>}
       {toast !== undefined && <p role="status" data-toast="" style={S.toast}>{toast}</p>}
-      <OutputsPart query={data.outputs} rejected={rejected} labelOf={data.labelOf} now={now} state={outputsState} on={outputsOn} />
-      <ChangesPart query={data.changes} labelOf={data.labelOf} now={now} state={changesState} on={changesOn} />
+      {quoteBlocked && !hasHistorical && (
+        <div data-artifact-quote-blocked="" role="note" style={{ fontSize: 12, padding: '6px 8px', borderRadius: 6, marginBottom: 6, background: T.warnBg, color: T.warnLabel }}>
+          历史版本与差异的派工装配暂未开放，当前不可直接引用进派工，不会以最新路径替代。
+        </div>
+      )}
+      <OutputsPart selected={selected} onSelect={id => {
+        if (selected?.id !== id) { setShowHistory(false); setShowChanges(false) }
+        setSelectedId(id); setOpenRevisions(new Set()); setHighlight({})
+      }} loadContent={loadContent} query={data.outputs} rejected={rejected} labelOf={data.labelOf} now={now}
+        state={outputsState} on={outputsOn} historyOpen={showHistory} onHistory={setShowHistory} />
+      {selected && selected.revisions.length > 0 && data.changes.status === 'ready' ? (
+        <details data-workspace-changes="" hidden={!showHistory} open={showChanges} onToggle={e => { setShowChanges(e.currentTarget.open) }}>
+          <summary style={{ cursor: 'pointer', fontSize: 13 }}>工作区变更 · {sets.length}</summary>
+          {changes}
+        </details>
+      ) : changes}
     </div>
   )
 }

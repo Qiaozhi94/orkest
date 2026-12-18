@@ -36,7 +36,7 @@ import path from 'node:path'
 import type { Locator, Page } from 'playwright'
 
 import { SKIP, useEnv } from './support/orkest.ts'
-import { createProjectDirect, listProjects, openProjects, pickProject } from './support/project-f042.ts'
+import { openProjectManagement, createProjectDirect, listProjects, openProjects, pickProject } from './support/project-f042.ts'
 import { browseTo } from './support/dir-picker.ts'
 import { callRemote } from './support/remote.ts'
 
@@ -163,7 +163,7 @@ test('设置与清除项目图标：左栏与页头显示 emoji，清除回落�
   await pickProject(page, project.project_id, 'f042-icon')
   await expectBadge(page, project.project_id, { kind: 'symbol' })
 
-  await page.click('[data-project-tab="settings"]')
+  await openProjectManagement(page)
   await page.locator('[data-project-info]').waitFor({ timeout: 10_000 })
   const option = page.locator('[data-project-info] [data-project-icon-option]').first()
   try {
@@ -213,7 +213,7 @@ test('最近目录：三入口选过的目录按入口规则列出（新建排�
 
   // 添加参考仓（两次）：打开的是同一个目录选择，带浏览（面包屑）。
   await pickProject(page, p1, 'f042-recent-1')
-  await page.click('[data-project-tab="settings"]')
+  await openProjectManagement(page)
   for (const target of [dirB, dirE]) {
     await page.click('[data-repo-add-open]')
     await pickDir(page, 'add_repo', target)
@@ -227,7 +227,7 @@ test('最近目录：三入口选过的目录按入口规则列出（新建排�
   await page.reload()
   await openProjects(page)
   await pickProject(page, p2.project_id, 'f042-recent-2')
-  await page.click('[data-project-tab="settings"]')
+  await openProjectManagement(page)
   await page.click('[data-repo-change][data-repo-change-kind="free"]')
   await pickDir(page, 'set_primary', dirC)
   assert.ok(await page.locator('[data-dir-picker="set_primary"] [data-dir-crumb]').count() > 0, '改主目录的目录选择有浏览入口（面包屑）')
@@ -253,7 +253,7 @@ test('最近目录：三入口选过的目录按入口规则列出（新建排�
 
   // 添加参考仓（在 p2）：别的项目的主目录 dir-a 照常列出；本项目主目录 dir-c 排除。
   await pickProject(page, p2.project_id, 'f042-recent-2')
-  await page.click('[data-project-tab="settings"]')
+  await openProjectManagement(page)
   await page.click('[data-repo-add-open]')
   const forAdd = await recentsOf(page, 'add_repo', [dirB])
   assert.deepEqual(forAdd.map(r => r.path), [dirE, dirB, dirA], '添加参考仓只排除本项目的主目录与参考仓')

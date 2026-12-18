@@ -15,7 +15,7 @@ import assert from 'node:assert/strict'
 
 import type { Page } from 'playwright'
 
-import { SKIP, useEnv } from './support/orkest.ts'
+import { resumeTaskRoomDraft, SKIP, useEnv } from './support/orkest.ts'
 import {
   CLOCK_SKEW_MS, closePagesAfterEach, answerAll, clickNotice, desktopNotices, envCounters, fullCombo, idleFor, inboxRows, installNotifyEnv, ofDispatch, openNewTask, routeLines,
   sendDirect, setFocus, setVisible, waitDispatch, waitNotices, waitNotifyReady, waitRecords,
@@ -192,7 +192,7 @@ test('F020-CODE-001 / 008 任务 A 里开着「＋ 新会话」草稿：A 的提
   const root = env.current.dsh.root
   const { roomId } = await openNewTask(page, 'CODE-008 开着草稿的任务')
   const combo = await fullCombo(page)
-  await page.locator('[data-room-new]').click() // 主区换成新会话草稿，选中项仍是 A 的 Room
+  await resumeTaskRoomDraft(page) // 主区换成新会话草稿，选中项仍是 A 的 Room
   await page.locator('[data-room-draft-note]').waitFor({ timeout: 10_000 })
   await page.waitForTimeout(1000) // 在场状态一变即上报：等它落到宿主
   const sent = await sendDirect(page, roomId, '[approval] 开着草稿时来的审批', { comboRef: combo })

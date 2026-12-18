@@ -48,13 +48,13 @@ export function GoalEditor({ goal, task, api, editing, onEditing, onSaved, reloa
   }
   if (!editing) {
     return (
-      <>
-        <div data-overview-goal="" style={{ whiteSpace: 'pre-wrap' }}>{goal}</div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+      <div className="line wrap">
+        <p data-overview-goal="" style={{ whiteSpace: 'pre-wrap' }}>目标　{goal}</p>
+        <div className="line">
           {task !== undefined && <small data-goal-revision="" style={muted}>{revisionText(revision)}</small>}
           {task !== undefined && api !== undefined && <Button size="sm" variant="ghost" data-goal-edit="" onClick={() => { onEditing(true) }}>改目标</Button>}
         </div>
-      </>
+      </div>
     )
   }
   return (

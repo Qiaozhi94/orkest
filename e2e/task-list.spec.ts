@@ -11,12 +11,13 @@ import { lastDispatch, newTask, send, SKIP, useEnv } from './support/orkest.ts'
 
 const env = useEnv()
 
-test('首次使用：empty 态写「还没有任务」，左栏只有动作行一个「新建任务」（BUG-20261031001）', { skip: SKIP }, async () => {
+test('首次使用：v2.0 空态可清除筛选，左栏只有动作行一个「新建任务」（BUG-20261031001）', { skip: SKIP }, async () => {
   const page = await env.current.open()
   const empty = page.locator('[data-issue-first]')
   await empty.waitFor()
-  assert.match(await empty.innerText(), /还没有任务/)
-  assert.equal(await empty.locator('button').count(), 0, '空态不另放按钮：新建入口只在动作行')
+  assert.match(await empty.innerText(), /没有匹配结果/u)
+  await empty.getByRole('button', { name: '清除筛选' }).click()
+  assert.equal(await page.locator('[data-project-scope]').getAttribute('data-project-scope-value'), 'all')
   const rail = page.locator('[data-rail-pane="task"]')
   assert.equal(await rail.getByRole('button', { name: /新建任务/u }).count(), 1, '左栏只有一个「新建任务」')
   await rail.locator('[data-task-new]').click()
@@ -24,11 +25,12 @@ test('首次使用：empty 态写「还没有任务」，左栏只有动作行�
   await page.close()
 })
 
-test('未选任务时主区直接是新建任务页（BUG-20261031002）；新建页照 dsh 输入框、输入框在屏幕上下居中（BUG-20261031003）', { skip: SKIP }, async () => {
+test('未选任务时显示居中的新建页，输入卡片只有一层焦点提示（BUG-20261031002 / BUG-20261031003）', { skip: SKIP }, async () => {
   const page = await env.current.open()
   const card = page.locator('[data-new-entry-card][data-new-entry-context="task"]')
   await card.waitFor({ timeout: 10_000 })
-  await page.locator('[data-new-entry-goal]').fill('第一行\n第二行')
+  const goal = card.locator('[data-new-entry-goal]')
+  await goal.fill('第一行\n第二行')
   // 左栏宽度初始化时主区会挪动一下：等两次测量的布局不再变化再比较
   const measure = () => page.evaluate(() => {
     const r = (sel: string) => { const b = document.querySelector(sel)!.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height } }
@@ -36,7 +38,10 @@ test('未选任务时主区直接是新建任务页（BUG-20261031002）；新�
     const card = cs('[data-new-entry-card]'), goal = cs('[data-new-entry-goal]'), send = cs('[data-new-entry-send]')
     return {
       main: r('main:has([data-new-entry-card])'), card: r('[data-new-entry-card]'), quick: r('[data-quick-starts]'), project: r('[data-new-entry-chip="project"]'), send: r('[data-new-entry-send]'),
-      style: { cardBorder: card.borderTopWidth, cardShadow: card.boxShadow, goalBorder: goal.borderTopWidth, goalResize: goal.resize, goalOutline: goal.outlineStyle, sendRadius: send.borderTopLeftRadius },
+      style: {
+        cardBorder: card.borderTopWidth, cardShadow: card.boxShadow, cardOutline: card.outlineStyle, cardOutlineWidth: card.outlineWidth,
+        goalBorder: goal.borderTopWidth, goalResize: goal.resize, goalOutline: goal.outlineStyle, sendRadius: send.borderTopLeftRadius,
+      },
     }
   })
   let m = await measure()
@@ -50,33 +55,41 @@ test('未选任务时主区直接是新建任务页（BUG-20261031002）；新�
   const rel = (m.card.y + m.card.h / 2 - m.main.y) / m.main.h
   assert.ok(rel > 0.4 && rel < 0.6, `输入卡片在屏幕上下居中，实际中心在 ${rel.toFixed(2)}`)
   assert.ok(Math.abs((m.card.x + m.card.w / 2) - (m.main.x + m.main.w / 2)) < 4, '输入卡片水平居中')
-  assert.equal(m.style.cardBorder, '0px', '卡片无描边（dsh 用阴影）')
+  assert.equal(m.style.goalOutline, 'none', '编辑区聚焦时没有内框')
+  assert.equal(m.style.cardBorder, '0px', '卡片使用轻阴影')
+  assert.equal(m.style.cardOutline, 'solid', '编辑区聚焦时由外层卡片显示轮廓')
+  assert.equal(m.style.cardOutlineWidth, '1px', '外层焦点线宽 1px')
+  assert.equal(m.send.w, 34)
+  assert.equal(m.card.w, 720)
   assert.notEqual(m.style.cardShadow, 'none', '卡片有 dsh 的柔和阴影')
   assert.equal(m.style.goalBorder, '0px', '文本框不再套一层描边（框中框）')
   assert.equal(m.style.goalResize, 'none', '文本框随内容长高，不出拖拽把手')
   assert.ok(m.quick.y >= m.card.y + m.card.h, '快捷起手在卡片下方')
   assert.ok(m.project.y + m.project.h <= m.card.y, '项目在卡片上方（照 dsh 工作区行）')
   assert.ok(Math.abs(m.send.w - m.send.h) < 1 && Number.parseFloat(m.style.sendRadius) >= m.send.h / 2, '发送键是圆形')
+  await page.keyboard.press('Tab')
+  const attach = card.locator('[data-new-entry-attach]')
+  assert.equal(await attach.evaluate(el => document.activeElement === el && el.matches(':focus-visible') && getComputedStyle(el).outlineStyle === 'solid'), true, 'Tab 到附件按钮时有自己的焦点轮廓')
+  assert.equal(await card.evaluate(el => getComputedStyle(el).outlineStyle), 'none', '工具栏获得焦点后外框恢复轻阴影')
   await page.close()
 })
 
-test('F038：左栏照新结构——列表宽 248px、RailPane 三段（动作行 / 视图行 / 分节「置顶」「任务」）、无分组 tab；首次使用不放开发态解释文字（BUG-20261017008）', { skip: SKIP }, async () => {
+test('F056：列表宽 258px、原稿分组（无置顶时只显示最近）、无分组 tab；首次使用不放开发态解释文字（BUG-20261017008）', { skip: SKIP }, async () => {
   const page = await env.current.open()
   const empty = page.locator('[data-issue-first]')
   await empty.waitFor()
   assert.doesNotMatch(await empty.innerText(), /最小可验收的工作单位|标题会由第一次执行总结/)
   const pane = page.locator('[data-task-pane]')
   const box = await pane.boundingBox()
-  assert.ok(box !== null && Math.round(box.width) === 248, `列表宽 248px（基线 app.css），实际 ${box?.width}`)
+  assert.ok(box !== null && Math.round(box.width) === 258, `列表宽 258px（v2.0），实际 ${box?.width}`)
   await newTask(page, '结构：甲')
   const rail = page.locator('[data-rail-pane="task"]')
   await rail.locator('[data-rail-actions]').waitFor({ timeout: 10_000 })
   await rail.locator('[data-rail-view-row]').waitFor()
-  assert.equal(await rail.locator('[data-rail-section="pinned"]').count(), 1)
+  assert.equal(await rail.locator('[data-rail-section="pinned"]').count(), 0)
   assert.equal(await rail.locator('[data-rail-section="tasks"]').count(), 1)
-  // 原断言「列表标题 = 任务」（F038-CODE-017 恢复）：新结构里标题在分节小标题上，次序固定为 置顶 → 任务，且没有「最近 / 收藏」。
-  assert.deepEqual((await rail.locator('[data-rail-section-title]').allInnerTexts()).map(t => t.trim()), ['置顶', '任务'])
-  assert.doesNotMatch(await rail.innerText(), /最近|收藏/u)
+  assert.deepEqual(await rail.locator('[data-rail-section-title]').allInnerTexts(), ['最近'])
+  assert.doesNotMatch(await rail.innerText(), /收藏/u)
   assert.equal(await pane.locator('[data-task-group]').count(), 0, 'F038：三分组 tab 已移除')
   await page.close()
 })
@@ -185,4 +198,69 @@ test('F038 / AC-009：行菜单五项（收藏下线）；打标签 / 删除置�
   await again.press(`[data-rename="${id}"] input`, 'Enter')
   await again.locator(`[data-task-row="${id}"]:has-text("重命名前的目标首行")`).waitFor({ timeout: 10_000 })
   await again.close()
+})
+
+test('F056 桌面标题栏与任务列表对齐，搜索、设置、主题和运行时入口可操作，窄屏交还宿主', { skip: SKIP }, async () => {
+  const page = await env.current.open()
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const header = page.locator('[data-task-titlebar]')
+  await header.waitFor({ timeout: 10000 })
+  assert.deepEqual(await header.boundingBox(), { x: 0, y: 0, width: 1440, height: 42 })
+  assert.equal(await page.locator('body').evaluate(el => getComputedStyle(el).fontFamily), await header.evaluate(el => getComputedStyle(el).fontFamily))
+  assert.equal((await page.locator('[data-orkest-rail]').boundingBox())?.y, 42)
+  assert.equal((await page.locator('[data-task-pane]').boundingBox())?.y, 42)
+  assert.equal((await page.locator('[data-task-pane] .sidehead').boundingBox())?.height, 48)
+  assert.equal(await header.locator('.brand').isDisabled(), true)
+  const search = await header.getByRole('button', { name: '搜索' }).boundingBox()
+  assert.ok(search && search.y >= 0 && search.y + search.height <= 42, '搜索须完整显示在标题栏内')
+  assert.equal(search.x + search.width / 2, 720, '搜索居中')
+  await header.getByRole('button', { name: '搜索' }).click()
+  await page.locator('[data-command-search-input]').waitFor({ timeout: 5000 })
+  await page.keyboard.press('Escape')
+  await header.getByRole('button', { name: '个人设置' }).click()
+  await page.locator('[data-settings-frame]').waitFor({ timeout: 5000 })
+  await page.keyboard.press('Escape')
+  const dark = await page.locator('body').evaluate(el => el.hasAttribute('data-ds-dark-theme'))
+  const toggle = header.getByRole('button', { name: '切换主题' })
+  for (const mode of [!dark, dark]) {
+    await toggle.click()
+    await page.waitForFunction(expected => document.body.hasAttribute('data-ds-dark-theme') === expected, mode, { timeout: 5000 })
+  }
+  await page.locator('[data-rail-sort]').click()
+  await page.getByRole('menuitem', { name: '按名称' }).click()
+  assert.equal(await page.locator('[data-rail-sort]').getAttribute('aria-pressed'), 'true')
+  await page.setViewportSize({ width: 390, height: 844 })
+  const open = page.locator('[data-list-drawer-open]')
+  await open.click()
+  const drawer = page.locator('[data-task-drawer]')
+  assert.deepEqual(await drawer.boundingBox(), { x: 0, y: 0, width: 304, height: 844 })
+  const mask = page.locator('[data-task-mask]')
+  assert.equal(await mask.evaluate(el => getComputedStyle(el).backdropFilter), 'blur(2px)')
+  await mask.click({ position: { x: 370, y: 400 } })
+  assert.equal(await open.evaluate(el => document.activeElement === el), true)
+  await open.click()
+  await drawer.getByRole('button', { name: '关闭列表' }).click()
+  assert.equal(await page.locator('[data-task-drawer]').count(), 0)
+  assert.equal(await open.evaluate(el => document.activeElement === el), true)
+  await page.setViewportSize({ width: 767, height: 844 })
+  assert.equal(await header.isVisible(), false)
+  await page.setViewportSize({ width: 768, height: 844 })
+  assert.equal(await header.isVisible(), true)
+  await header.locator('.local-state').click()
+  await page.locator('[data-rail-item="runtime"][aria-current="page"]').waitFor()
+  for (const surface of ['session', 'project', 'task']) {
+    await page.locator(`[data-rail-item="${surface}"]`).click()
+    assert.deepEqual(await header.boundingBox(), { x: 0, y: 0, width: 768, height: 42 })
+    assert.equal(await header.count(), 1)
+  }
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.locator('[data-rail-plugin="plugins"]').click()
+  await page.locator('[data-orkest-workbench]').waitFor({ state: 'detached' })
+  assert.deepEqual(await header.boundingBox(), { x: 0, y: 0, width: 1440, height: 42 })
+  await header.getByRole('button', { name: '搜索' }).click()
+  await page.locator('[data-command-search-input]').waitFor({ timeout: 5000 })
+  await page.keyboard.press('Escape')
+  await header.locator('.local-state').click()
+  assert.equal(await page.locator('[data-rail-item="runtime"]').getAttribute('aria-current'), 'page')
+  await page.close()
 })

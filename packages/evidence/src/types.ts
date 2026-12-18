@@ -18,7 +18,7 @@ export interface EvidenceNotReady {
 }
 
 /** 用户动作的结果：成功只回 id（浏览器随后重读视图），失败原样带拒绝码与说明。 */
-export type EvidenceActionResult = { readonly ok: true; readonly id?: string } | { readonly ok: false; readonly code: string; readonly message: string }
+export type EvidenceActionResult = { readonly ok: true; readonly id?: string; readonly roomId?: string } | { readonly ok: false; readonly code: string; readonly message: string }
 
 export interface NoteInput { readonly claimId: string; readonly text: string; readonly requestId: string }
 export interface FindingResolveInput { readonly findingId: string; readonly requestId: string; readonly note?: string }

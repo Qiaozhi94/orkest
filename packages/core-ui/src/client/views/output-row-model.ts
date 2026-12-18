@@ -18,11 +18,13 @@ export interface OutputRow {
 const OPENABLE = new Set<PluginCapabilityState>(['available', 'degraded'])
 
 export function outputRowsOf(view: { readonly outputs?: readonly OutputRef[] }, dispatchId: string, state: PluginCapabilityState): readonly OutputRow[] {
-  return (view.outputs ?? []).filter(o => o.dispatch_id === dispatchId).map(o => {
-    const rev = /@(\d+)$/u.exec(o.target_ref)?.[1]
-    return {
-      id: o.id, title: o.title, kind: o.kind, ...(rev === undefined ? {} : { rev: Number(rev) }),
-      open: OPENABLE.has(state) ? { kind: 'focus', focus: { kind: 'output', outputRefId: o.id } } : { kind: 'unavailable', text: '能力当前不可用' },
-    }
-  })
+  return (view.outputs ?? []).filter(o => o.dispatch_id === dispatchId).map(o => outputRowOf(o, state))
+}
+
+export function outputRowOf(o: OutputRef, state: PluginCapabilityState): OutputRow {
+  const rev = /@(\d+)$/u.exec(o.target_ref)?.[1]
+  return {
+    id: o.id, title: o.title, kind: o.kind, ...(rev === undefined ? {} : { rev: Number(rev) }),
+    open: OPENABLE.has(state) ? { kind: 'focus', focus: { kind: 'output', outputRefId: o.id } } : { kind: 'unavailable', text: '能力当前不可用' },
+  }
 }

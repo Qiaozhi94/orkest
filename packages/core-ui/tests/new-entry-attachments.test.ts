@@ -5,7 +5,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
-import { ATTACHMENT_LIMITS, attachmentSignature, bodyWithAttachments, mergeAttachments, onlyCreateDisabledReason, rejectedNoticeOf, removeAttachment, taskStartTextOf } from '../src/client/views/new-entry/attachments.ts'
+import { ATTACHMENT_LIMITS, attachmentSignature, bodyWithAttachments, mergeAttachments, rejectedNoticeOf, removeAttachment, taskStartTextOf } from '../src/client/views/new-entry/attachments.ts'
 
 const file = (name: string, text = '内容', bytes = text.length) => ({ name, text, bytes })
 
@@ -71,13 +71,7 @@ test('F038-CODE-039：新建任务时目标只放用户写的目标，附件只�
   assert.match(t.instruction ?? '', /附件 a\.md/u)
 })
 
-test('F038-CODE-039：有附件时「仅创建」置灰并写明原因；没有附件可用；新建页发送路径不再把附件并进目标', () => {
-  assert.equal(onlyCreateDisabledReason([]), undefined)
-  assert.match(onlyCreateDisabledReason([{ name: 'a', text: 'x', bytes: 1 }]) ?? '', /仅创建不带附件/u)
-  const read = (rel: string) => readFileSync(new URL(`../src/client/views/new-entry/${rel}`, import.meta.url), 'utf8')
-  const pane = read('new-entry-pane.tsx')
+test('F038-CODE-039：发送时任务目标和带附件的首派指令分别提交', () => {
+  const pane = readFileSync(new URL('../src/client/views/new-entry/new-entry-pane.tsx', import.meta.url), 'utf8')
   assert.match(pane, /store\.startTask\(\{ \.\.\.taskStartTextOf\(goal, attachments\), comboRef/u)
-  assert.match(pane, /api\.createTask\(goal\.trim\(\), key, choice\.send, projectId\)/u, '仅创建只用目标')
-  assert.match(pane, /createBlocked !== undefined\) \{ setError\(createBlocked\); return \}/u)
-  assert.match(read('new-entry-card.tsx'), /disabled: p\.createDisabledReason !== undefined/u)
 })

@@ -94,8 +94,3 @@ export function taskStartTextOf(goal: string, attachments: readonly Attachment[]
   const g = goal.trim()
   return attachments.length === 0 ? { goal: g } : { goal: g, instruction: bodyWithAttachments(g, attachments) }
 }
-
-export const ONLY_CREATE_WITH_ATTACHMENTS = '附件随发送下发，仅创建不带附件：先移除附件，或点发送'
-
-/** 「仅创建」不派工，没有地方带附件：有附件时置灰并写明原因（没有附件返回 undefined）。 */
-export const onlyCreateDisabledReason = (attachments: readonly Attachment[]): string | undefined => (attachments.length === 0 ? undefined : ONLY_CREATE_WITH_ATTACHMENTS)

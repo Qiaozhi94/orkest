@@ -9,8 +9,8 @@
 export type SearchKind = 'task' | 'room' | 'native'
 export type SearchMatch = 'key' | 'title' | 'goal'
 
-export interface SearchTask { readonly taskId: string; readonly title: string; readonly goal: string; readonly lifecycle: string; readonly lastActivityAt: string; readonly key?: string }
-export interface SearchRoom { readonly roomId: string; readonly title: string; readonly taskId?: string; readonly taskTitle?: string; readonly lastActivityAt: string; readonly archivedAt?: string; readonly taskLifecycle?: string }
+export interface SearchTask { readonly taskId: string; readonly title: string; readonly goal: string; readonly lifecycle: string; readonly lastActivityAt: string; readonly key?: string; readonly projectId?: string; readonly projectTitle?: string }
+export interface SearchRoom { readonly roomId: string; readonly title: string; readonly taskId?: string; readonly taskTitle?: string; readonly lastActivityAt: string; readonly archivedAt?: string; readonly taskLifecycle?: string; readonly projectId?: string; readonly projectTitle?: string }
 export interface SearchNative { readonly id: string; readonly title: string; readonly lastActivityAt: string }
 
 export interface SearchResult {
@@ -26,6 +26,9 @@ export interface SearchResult {
   readonly snippet?: Snippet
   /** F013：任务编号（有才带；结果列表显示在标题前）。 */
   readonly key?: string
+  /** F056-CODE-020：项目归属身份（区分同名任务/会话及支持跨范围临时访问）。 */
+  readonly projectId?: string
+  readonly projectTitle?: string
 }
 
 /** 命中片段：前文 / 命中词 / 后文（命中词原样大小写）。 */
@@ -98,13 +101,25 @@ export function searchAll(input: SearchInput): readonly SearchResult[] {
     const matched: SearchMatch | undefined = keyHit(t.key, q) ? 'key' : has(t.title, q) ? 'title' : has(t.goal, q) ? 'goal' : undefined
     if (matched !== undefined) {
       const snippet = matched === 'goal' ? snippetOf(t.goal, q) : undefined
-      out.push({ kind: 'task', id: t.taskId, title: t.title, matched, at: t.lastActivityAt, ...(snippet === undefined ? {} : { snippet }), ...(t.key === undefined ? {} : { key: t.key }) })
+      out.push({
+        kind: 'task', id: t.taskId, title: t.title, matched, at: t.lastActivityAt,
+        ...(snippet === undefined ? {} : { snippet }),
+        ...(t.key === undefined ? {} : { key: t.key }),
+        ...(t.projectId === undefined ? {} : { projectId: t.projectId }),
+        ...(t.projectTitle === undefined ? {} : { projectTitle: t.projectTitle }),
+      })
     }
   }
   for (const r of input.rooms) {
     if (r.archivedAt !== undefined || r.taskLifecycle === 'archived') continue
     if (!has(r.title, q)) continue
-    out.push({ kind: 'room', id: r.roomId, title: r.title, matched: 'title', at: r.lastActivityAt, ...(r.taskId === undefined || r.taskTitle === undefined ? {} : { subtitle: `任务 · ${r.taskTitle}` }), ...(r.taskId === undefined ? {} : { taskId: r.taskId }) })
+    out.push({
+      kind: 'room', id: r.roomId, title: r.title, matched: 'title', at: r.lastActivityAt,
+      ...(r.taskId === undefined || r.taskTitle === undefined ? {} : { subtitle: `任务 · ${r.taskTitle}` }),
+      ...(r.taskId === undefined ? {} : { taskId: r.taskId }),
+      ...(r.projectId === undefined ? {} : { projectId: r.projectId }),
+      ...(r.projectTitle === undefined ? {} : { projectTitle: r.projectTitle }),
+    })
   }
   for (const n of input.native) {
     if (!has(n.title, q)) continue

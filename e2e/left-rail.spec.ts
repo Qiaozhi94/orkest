@@ -6,7 +6,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { createNativeSession, lastDispatch, newTask, send, SKIP, useEnv, openThreadMenu } from './support/orkest.ts'
+import { openSoloDraft, createNativeSession, lastDispatch, newTask, send, SKIP, useEnv, openThreadMenu } from './support/orkest.ts'
 import { createTaskDirect, endRoomDirect, startSoloRoom } from './support/remote.ts'
 
 const env = useEnv()
@@ -29,7 +29,7 @@ test('J1 左栏三段同构 + 无「收藏」（US-001 / AC-001）', { skip: SKI
   const pane = page.locator('[data-rail-pane="task"]')
   await pane.locator('[data-rail-actions]').waitFor({ timeout: 10_000 })
   await pane.locator('[data-rail-view-row]').waitFor()
-  assert.equal(await pane.locator('[data-rail-section="pinned"]').count(), 1, '置顶节')
+  assert.equal(await pane.locator('[data-rail-section="pinned"]').count(), 0, '无置顶时省略空节')
   assert.equal(await pane.locator('[data-rail-section="tasks"]').count(), 1, '任务节')
   assert.doesNotMatch(await pane.innerText(), /收藏/u, '界面不再有收藏')
   await page.close()
@@ -71,24 +71,28 @@ test('J1 排序按面记本机（US-004 / AC-004）', { skip: SKIP }, async () =
  * `<svg data-icon="dsw-icon-<glyph>-regular"><use href="#dsw-icon-…"/></svg>`，线宽与填充在 ui-theme 挂的图标 sprite 的
  * `<symbol>` 上（`ui-theme/src/client/icon-sprite.ts` 把原 svg 根属性除尺寸外原样搬到 symbol）。两种都按「实际生效的那个元素」判。
  */
-async function outlineIcons(page: import('playwright').Page, sel: string): Promise<number> {
-  return page.evaluate(s => [...document.querySelectorAll(`${s} svg`)].filter(svg => {
+async function outlineIcons(page: import('playwright').Page, sel: string, stroke = '1'): Promise<number> {
+  return page.evaluate(([s, width]) => [...document.querySelectorAll(`${s} svg`)].filter(svg => {
     const href = svg.querySelector(':scope > use')?.getAttribute('href') ?? undefined
     const art = href?.startsWith('#') === true ? document.getElementById(href.slice(1)) : svg
-    return art !== null && art.getAttribute('fill') === 'none' && art.getAttribute('stroke-width') === '1'
-  }).length, sel)
+    return art !== null && art.getAttribute('fill') === 'none' && art.getAttribute('stroke-width') === width
+  }).length, [sel, stroke] as const)
 }
 
-test('J1 线框图标：两面的动作行与视图行按钮都是 dsh Outline 线框图标（细线、无填充），不是 emoji 文字（UX-001 / F038-CODE-011）', { skip: SKIP }, async () => {
+test('J1 线框图标：任务、会话面按 v2.0 线宽，不是 emoji 文字（UX-001 / F038-CODE-011）', { skip: SKIP }, async () => {
   const page = await env.current.open()
   for (const sel of ['[data-task-new]', '[data-rail-search]', '[data-rail-sort]', '[data-rail-archive]']) {
-    assert.equal(await outlineIcons(page, sel), 1, `任务面 ${sel} 是线框图标`)
+    assert.equal(await outlineIcons(page, sel, '1.7'), 1, `任务面 ${sel} 是线框图标`)
   }
   await page.click('[data-rail-item="session"]')
   await page.locator('[data-rail-pane="thread"]').waitFor({ timeout: 10_000 })
-  for (const sel of ['[data-threads-new]', '[data-threads-search]', '[data-threads-sort]', '[data-threads-archived]']) {
-    assert.equal(await outlineIcons(page, sel), 1, `会话面 ${sel} 是线框图标`)
+  for (const sel of ['[data-threads-search]', '[data-threads-sort]', '[data-threads-archived]']) {
+    assert.equal(await outlineIcons(page, sel, '1.7'), 1, `会话面 ${sel} 是线框图标`)
   }
+  const rail = page.locator('[data-rail-pane="thread"]')
+  assert.deepEqual(await rail.locator('h3 [data-threads-tab]').allTextContents(), ['独立会话', '任务会话'])
+  assert.equal((await rail.locator('.sidehead').boundingBox())?.height, 48)
+  assert.equal(await rail.locator('.sidefilters [data-project-scope]').count(), 1)
   assert.doesNotMatch(await page.locator('[data-rail-pane="thread"] [data-rail-actions]').innerText(), /[\u{1F300}-\u{1FAFF}]/u, '动作行没有 emoji')
   await page.close()
 })
@@ -125,7 +129,7 @@ test('J1 会话置顶：Orkest 会话与原生会话都能置顶 → 入「置�
   await page.click('[data-rail-item="session"]')
   await page.locator('[data-rail-pane="thread"]').waitFor({ timeout: 10_000 })
   await page.click('[data-threads-tab="solo"]')
-  await page.click('[data-threads-new]')
+  await openSoloDraft(page)
   await page.fill('[data-new-entry-goal]', `置顶会话 ${String(Date.now())}`)
   await page.locator('[data-new-entry-send]').click()
   const room = page.locator('[data-room-row][aria-current="true"]')
@@ -144,6 +148,8 @@ test('J1 会话置顶：Orkest 会话与原生会话都能置顶 → 入「置�
 
   // 原生会话（dsh Host 级置顶）
   const nativeId = await createNativeSession(page, '原生置顶旅程')
+  await page.locator(`[data-rail-section="native"] [data-native-row="${nativeId}"]`).waitFor({ timeout: 10_000 })
+  assert.equal(await page.locator('[data-rail-section="native"] h3').innerText(), 'dsh 原生')
   await openThreadMenu(page, nativeId)
   await page.locator(`[data-native-pin="${nativeId}"]`).click()
   await page.locator(`[data-rail-section="pinned"] [data-native-row="${nativeId}"]`).waitFor({ timeout: 10_000 })
@@ -167,6 +173,8 @@ test('J1 置顶真重启：重启 dsh 后任务仍在「置顶」节（US-002 / 
   await page.locator(`[data-room-pin="${roomId}"]`).click()
   await page.locator(`[data-rail-section="pinned"] [data-room-row="${roomId}"]`).waitFor({ timeout: 10_000 })
   const nativeId = await createNativeSession(page, '重启置顶原生')
+  await page.locator(`[data-rail-section="native"] [data-native-row="${nativeId}"]`).waitFor({ timeout: 10_000 })
+  assert.equal(await page.locator('[data-rail-section="native"] h3').innerText(), 'dsh 原生')
   await openThreadMenu(page, nativeId)
   await page.locator(`[data-native-pin="${nativeId}"]`).click()
   await page.locator(`[data-rail-section="pinned"] [data-native-row="${nativeId}"]`).waitFor({ timeout: 10_000 })
@@ -190,7 +198,7 @@ test('J1 Ctrl+Shift+,：任务面打开新建任务页、会话面打开新会�
   assert.match(await page.locator('[data-room-hero-headline]').innerText(), /开始一个任务/u)
   await page.click('[data-rail-item="session"]')
   await page.locator('[data-rail-pane="thread"]').waitFor({ timeout: 10_000 })
-  await page.locator('[data-threads-new]').focus()
+  await page.locator('[data-threads-search]').focus()
   await page.keyboard.press('Control+Shift+,')
   await page.locator('[data-new-entry-card][data-new-entry-context="room"]').waitFor({ timeout: 10_000 })
   assert.match(await page.locator('[data-room-hero-headline]').innerText(), /开始一个会话/u)
@@ -231,6 +239,7 @@ test('F038-CODE-041 快捷键：web 口径 独立新建 / 搜索命令；模态�
   await page.click('[data-rail-item="session"]')
   await page.click('[data-threads-tab="solo"]')
   await page.locator(`[data-room-row="${roomId}"]`).click()
+  await page.click('[data-room-menu-toggle]')
   await page.locator('[data-room-convert]').waitFor({ timeout: 10_000 })
   await page.locator('[data-room-convert]').click()
   await page.locator('[data-convert-dialog]').waitFor({ timeout: 5_000 })
@@ -245,8 +254,8 @@ test('J1 会话面默认落「独立」档（FR-003）', { skip: SKIP }, async (
   const page = await env.current.open()
   await page.click('[data-rail-item="session"]')
   await page.locator('[data-threads-surface][data-threads-category="solo"]').waitFor({ timeout: 10_000 })
-  assert.equal(await page.locator('[data-threads-tab="solo"]').getAttribute('aria-selected'), 'true')
-  assert.equal(await page.locator('[data-threads-tab="task"]').getAttribute('aria-selected'), 'false')
+  assert.equal(await page.locator('[data-threads-tab="solo"]').getAttribute('aria-pressed'), 'true')
+  assert.equal(await page.locator('[data-threads-tab="task"]').getAttribute('aria-pressed'), 'false')
   await page.close()
 })
 

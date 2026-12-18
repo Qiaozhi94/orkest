@@ -57,6 +57,7 @@ export function activate(ctx: Context, config: NotifyConfig | undefined): Notify
   // 每次调用都经本插件 ctx 现取 `orkestAttention`（不把服务代理存进别的对象再调，#37 同类做法；该服务不按调用方判身份）。
   const attention: AttentionSource = {
     current: () => host.orkestAttention.current(),
+    requestsByDispatch: () => host.orkestAttention.requestsByDispatch?.() ?? new Map(),
     changes: signal => host.orkestAttention.changes(signal),
   }
   const hub = createHub({ attention, settings: () => settingsOf(config), log })

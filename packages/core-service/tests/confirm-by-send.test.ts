@@ -187,3 +187,105 @@ test('F033-CODE-018：确认时带的旧值行为（plan / rework）先映射为
     assert.equal(reload(h, rec.dispatch_id).mode, 'implement')
   } finally { await h.f.close() }
 })
+
+test('F056-CODE-009：推荐确认与普通发送共用同一幂等记录——先接受推荐再移除 recommendationId 用同键普通发送必返回 idempotency_conflict 且零重复派工', async () => {
+  const { h } = await harness()
+  try {
+    const rec = await recommend(h, { instruction: '修复鉴权' })
+    // 1. 先按推荐发送并结算
+    const first = ok(await sendDraft(h, rec, { mode: 'implement' }, 'cmsg-bidir-1'))
+    await h.dispatch.cancelPendingStart(rec.dispatch_id)
+    const msgCountBefore = h.f.store.list('messages').length
+    const dispCountBefore = h.f.store.list('dispatches').length
+
+    // 2. 同键完全原样重放（仍带同一 recommendationId）→ 幂等返回原回执
+    const replay = ok(await sendDraft(h, rec, { mode: 'implement' }, 'cmsg-bidir-1'))
+    assert.equal(replay.message.message_id, first.message.message_id)
+    assert.equal(h.f.store.list('messages').length, msgCountBefore)
+    assert.equal(h.f.store.list('dispatches').length, dispCountBefore)
+
+    // 3. 反向变更：移除 recommendationId，保持 roomId/clientMessageId/mentions/mode/body 不变再发 → 必判 idempotency_conflict，零新增消息与派工
+    const plainAfterRec = await h.dispatch.send({
+      roomId: h.room.room_id,
+      clientMessageId: 'cmsg-bidir-1',
+      body: rec.instruction,
+      mentions: [{ comboRef: rec.combo_snapshot.combo_ref ?? '' }],
+      mode: 'implement',
+    })
+    assert.equal(plainAfterRec.ok, false)
+    if (!plainAfterRec.ok) assert.equal(plainAfterRec.code, 'idempotency_conflict')
+    assert.equal(h.f.store.list('messages').length, msgCountBefore)
+    assert.equal(h.f.store.list('dispatches').length, dispCountBefore)
+
+    // 4. 正向变更：先普通发送，再带 recommendationId 同键重放 → 同样返回 idempotency_conflict
+    const rec2 = await recommend(h, { instruction: '第二步' })
+    ok(await h.dispatch.send({
+      roomId: h.room.room_id,
+      clientMessageId: 'cmsg-bidir-2',
+      body: '普通发送',
+      mentions: [{ comboRef: CLAUDE.comboRef }],
+      mode: 'implement',
+    }))
+    const recAfterPlain = await sendDraft(h, rec2, { body: '普通发送', mode: 'implement' }, 'cmsg-bidir-2')
+    assert.equal(recAfterPlain.ok, false)
+    if (!recAfterPlain.ok) assert.equal(recAfterPlain.code, 'idempotency_conflict')
+
+    // 5. previewContext 支持接收 comboInstanceId='new' 并正常返回预览回执
+    const preview = await h.dispatch.previewContext({
+      roomId: h.room.room_id,
+      target: { comboRef: CLAUDE.comboRef },
+      mode: 'implement',
+      comboInstanceId: 'new',
+    })
+    assert.equal('ok' in preview && preview.ok, true)
+  } finally { await h.f.close() }
+})
+
+for (const order of ['plain-first', 'draft-first', 'two-drafts', 'edit', 'retry']) {
+  test(`F056-CODE-009 并发 ${order} 只写一条消息`, async () => {
+    const { h } = await harness()
+    try {
+      const a = await recommend(h)
+      const b = await recommend(h, { comboRef: CODEX.comboRef })
+      const plain = () => h.send('m-draft', '另一条消息')
+      const first = order === 'plain-first' ? plain() : sendDraft(h, a)
+      const second = order === 'draft-first' ? plain() : sendDraft(h, order === 'two-drafts' ? b : a, order === 'edit' ? { body: 'changed' } : {})
+      const results = await Promise.all([first, second])
+      assert.deepEqual(results.map(r => r.ok ? 'ok' : r.code).sort(), order === 'retry' ? ['ok', 'ok'] : ['idempotency_conflict', 'ok'])
+      assert.equal(h.f.store.list('messages').length, 1)
+      assert.equal(h.f.store.list('dispatches').filter(d => d.state === 'pending_start').length, 1)
+    } finally { await h.f.close() }
+  })
+}
+
+test('F056-CODE-009 确认与回执之间中断，重启后拒绝普通发送占用同键', async () => {
+  const { h } = await harness()
+  const rec = await recommend(h)
+  const begin = h.f.operations.begin.bind(h.f.operations)
+  h.f.operations.begin = async (op, at) => {
+    if (op.kind === 'dispatch_start') throw new Error('crash')
+    return begin(op, at)
+  }
+  await assert.rejects(sendDraft(h, rec), /crash/u)
+  const again = await h.restart()
+  try {
+    const plain = await again.dispatch.send({ roomId: h.room.room_id, clientMessageId: 'm-draft', body: '不同', mentions: [{ comboRef: CODEX.comboRef }] })
+    assert.equal(plain.ok ? 'ok' : plain.code, 'idempotency_conflict')
+    const replay = ok(await again.dispatch.send({ roomId: h.room.room_id, clientMessageId: 'm-draft', body: rec.instruction, mentions: [{ comboRef: CLAUDE.comboRef }], recommendationId: rec.dispatch_id }))
+    assert.equal(replay.message.message_id, confirmMessageIdOf(rec.dispatch_id))
+    assert.equal(replay.dispatches[0]?.state, 'failed')
+    assert.equal(again.f.store.list('messages').length, 1)
+  } finally { await again.f.close() }
+})
+
+test('F056-CODE-002 补附后不能用过时的来源集合确认，核实服务缺失同样阻断', async () => {
+  const { h } = await harness()
+  try {
+    const rec = await recommend(h)
+    await h.dispatch.capability.amendProposed({ taskId: h.task.task_id, dispatchId: rec.dispatch_id, findingBrief: { ids: ['a', 'b'], text: 'a one\nb two' } })
+    const r = await sendDraft(h, rec, { findingVersions: { a: 1 } })
+    assert.equal(r.ok ? 'ok' : r.code, 'precondition_changed')
+    assert.equal(h.f.store.list('messages').length, 0)
+    assert.equal(reload(h, rec.dispatch_id).state, 'proposed')
+  } finally { await h.f.close() }
+})

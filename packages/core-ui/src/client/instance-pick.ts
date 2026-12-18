@@ -12,6 +12,7 @@
 import { COMBO_PICK_DIVERGENT_TEXT, canonicalBehaviorOf, jointDirectPickOf } from '@qiaozhi/orkest-core-domain'
 import type { ComboInstanceView, Mention, RoomView } from '@qiaozhi/orkest-core-service/types'
 
+import { stampTextOf } from './views/task/task-header-model.ts'
 import type { WorkMode } from './dispatch-model.ts'
 
 export type InstancePick =
@@ -39,15 +40,39 @@ function candidatesOf(view: Pick<RoomView, 'comboInstances'>, behavior: WorkMode
   return b === undefined ? [] : (view.comboInstances ?? []).filter(i => !i.ended && canonicalBehaviorOf(i.nextBehavior) === b && isAuthor(i, target))
 }
 
+type PickView = Pick<RoomView, 'comboInstances'> & {
+  readonly dispatches?: readonly Pick<RoomView['dispatches'][number], 'dispatch_id' | 'instruction'>[]
+}
+
+/** 同一任务的其他会话也可能有候选，只使用当前会话可见的派工内容。 */
+function instanceOptions(instances: readonly ComboInstanceView[], view: PickView) {
+  const names = instances.map(i => `${i.comboLabel} · ${i.nextNodeLabel ?? i.nextNodeId ?? ''}`)
+  const labels = instances.map((instance, index) => {
+    const name = names[index]!
+    if (names.indexOf(name) === names.lastIndexOf(name)) return name
+    const lastId = instance.dispatchIds.at(-1)
+    const instruction = view.dispatches?.find(d => d.dispatch_id === lastId)?.instruction
+    const chars = Array.from(instruction?.trim().replace(/\s+/gu, ' ') ?? '')
+    const brief = chars.length > 16 ? chars.slice(0, 16).join('') + '…' : chars.join('')
+    const stamp = instance.lastActivityAt && stampTextOf(instance.lastActivityAt)
+    return [name, stamp, brief].filter(Boolean).join(' · ')
+  })
+  return instances.map(({ id }, index) => {
+    const label = labels[index]!
+    // 同秒、相同摘要或历史缺失时保留可辨认的选择顺序，提交仍按实例身份。
+    return { id, label: labels.indexOf(label) === labels.lastIndexOf(label) ? label : `${label}（选项 ${index + 1}）` }
+  })
+}
+
 /** `targets`：这条消息 @ 的全部目标（单个目标也可直接传）。 */
-export function instancePickOf(view: Pick<RoomView, 'comboInstances'>, behavior: WorkMode, targets: PickTarget | readonly PickTarget[]): InstancePick {
+export function instancePickOf(view: PickView, behavior: WorkMode, targets: PickTarget | readonly PickTarget[]): InstancePick {
   const list: readonly PickTarget[] = Array.isArray(targets) ? targets : [targets as PickTarget]
   const joint = jointDirectPickOf(behavior, list.map(t => candidatesOf(view, behavior, t)))
   if (!joint.required) return { required: false }
   return {
     required: true,
     options: [
-      ...joint.common.map(i => ({ id: i.id, label: `${i.comboLabel} · ${i.nextNodeLabel ?? i.nextNodeId ?? ''}` })),
+      ...instanceOptions(joint.common, view),
       ...(joint.canStartNew ? [{ id: NEW_INSTANCE, label: '新开' }] : []),
     ],
     ...(joint.divergent ? { divergent: true as const } : {}),

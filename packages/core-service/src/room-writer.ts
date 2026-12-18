@@ -73,7 +73,7 @@ export class RoomWriter {
   }
 
   /** 追加一条用户消息：seq = 该 Room 最大 seq + 1；同一消息 id 重放返回已写记录。 */
-  async appendMessage(input: { roomId: string; messageId: string; body: string; mentions: readonly string[] }): Promise<RoomMessage> {
+  async appendMessage(input: { roomId: string; messageId: string; replyTo?: RoomMessage['reply_to']; body: string; mentions: readonly string[] }): Promise<RoomMessage> {
     this.requireRoom(input.roomId)
     const found = this.deps.store.get('messages', input.messageId)
     if (found !== undefined) return found
@@ -85,6 +85,7 @@ export class RoomWriter {
       body: input.body,
       mentions: [...input.mentions],
       body_digest: bodyDigestOf(input.body),
+      ...(input.replyTo === undefined ? {} : { reply_to: input.replyTo }),
       created_at: this.deps.now(),
     }
     await this.deps.store.put('messages', message)

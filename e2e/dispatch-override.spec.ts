@@ -4,7 +4,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { lastDispatch, mention, newTask, pickMode, send, SKIP, useEnv } from './support/orkest.ts'
+import { openMemberProcess, lastDispatch, mention, newTask, pickMode, send, SKIP, useEnv } from './support/orkest.ts'
 
 const env = useEnv()
 
@@ -37,11 +37,11 @@ test('验证态：新开会话预告、同组合注记；扩大覆盖就地出�
   await page.click('[data-send]')
   await page.locator('[data-dispatch-row][data-dispatch-mode="verify"] [data-answer="complete"]').waitFor({ timeout: 20_000 })
   const verify = page.locator('[data-dispatch-row][data-dispatch-mode="verify"]')
-  await verify.locator('[data-context-given] summary').click()
-  assert.equal(await verify.locator('[data-independence]').getAttribute('data-independence'), 'correlated')
+  const verifyPanel = await openMemberProcess(verify)
+  assert.equal(await verifyPanel.locator('[data-independence]').getAttribute('data-independence'), 'correlated')
   // F004-CODE-008：提交带上的正是弹窗里显示的那条被验证对象（不只断言「有下拉框」）。
   assert.ok(shownSubject.length > 0)
-  assert.equal(await verify.locator('[data-given-role="result"] [data-given-item]').getAttribute('data-given-item'), shownSubject)
+  assert.equal(await verifyPanel.locator('[data-given-role="result"] [data-given-item]').getAttribute('data-given-item'), shownSubject)
   await page.close()
 })
 
@@ -67,8 +67,8 @@ test('收窄：去掉一项后写明后果；提交后派工记录为收窄（�
   await page.click('[data-send]')
   const row = page.locator('[data-dispatch-row][data-dispatch-mode="discuss"]')
   await row.locator('[data-answer="complete"]').waitFor({ timeout: 20_000 })
-  await row.locator('[data-context-given] summary').click()
-  assert.equal(await row.locator(`[data-given-item="${removedId}"]`).count(), 0)
+  const rowPanel = await openMemberProcess(row)
+  assert.equal(await rowPanel.locator(`[data-given-item="${removedId}"]`).count(), 0)
   await page.close()
 })
 
@@ -91,7 +91,7 @@ test('F004-CODE-004：切换模式清空覆盖——讨论模式勾的「扩大�
   await page.click('[data-send]')
   const verify = page.locator('[data-dispatch-row][data-dispatch-mode="verify"]')
   await verify.locator('[data-answer="complete"]').waitFor({ timeout: 20_000 })
-  await verify.locator('[data-context-given] summary').click()
-  assert.notEqual(await verify.locator('[data-independence]').getAttribute('data-independence'), 'degraded')
+  const verifyPanel = await openMemberProcess(verify)
+  assert.notEqual(await verifyPanel.locator('[data-independence]').getAttribute('data-independence'), 'degraded')
   await page.close()
 })

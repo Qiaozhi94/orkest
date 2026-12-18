@@ -11,10 +11,14 @@ import type { Surface } from './surface-state.ts'
 /** F011：原 `conversation`（切回 dsh 会话页）取消——「会话」进 Orkest 会话面，dsh 原生会话在会话面的 dsh 分类里（ADR-0007 修订）。 */
 export type RailItemKind = 'workbench' | 'future_version'
 
+/** F056 FR-001 竖栏分组：主工作面（工作台/任务/会话/项目）、规划（自动化/记忆/能力）、系统（运行时/统计）。 */
+export type RailGroup = 'primary' | 'planned' | 'system'
+
 export interface RailItem {
-  readonly key: string
+  readonly key: 'home' | 'task' | 'session' | 'project' | 'automation' | 'memory' | 'library' | 'runtime' | 'stats'
   readonly label: string
   readonly kind: RailItemKind
+  readonly group: RailGroup
   /** 悬停说明；置灰项即置灰原因。 */
   readonly title: string
   /** `workbench` 条目切到的工作面（F011 FR-001）。 */
@@ -22,21 +26,22 @@ export interface RailItem {
 }
 
 /** 竖栏里的分隔（基线 `.rail-gap`）：放在 `gapAfter` 指定的条目之后。 */
-export const RAIL_GAP_AFTER = 'automation'
+export const RAIL_GAP_AFTER = 'library'
 
 // BUG-20261017008 第 3 组（用户 2026-10-18 选 B）：保留置灰入口，提示只写「暂未开放」，不写版本排期。
-const future = (key: string, label: string): RailItem => ({ key, label, kind: 'future_version', title: `${label} · 暂未开放` })
+const future = (key: RailItem['key'], label: string, group: RailGroup): RailItem => ({ key, label, kind: 'future_version', group, title: `${label} · 暂未开放` })
 
-/** 九项固定区（插件区与设置另行渲染）。 */
+/** 固定区（插件区与通知/设置另行渲染）：工作台、任务、会话、项目 ｜ 自动化、记忆、能力 ｜ 运行时、统计。 */
 export const RAIL_ITEMS: readonly RailItem[] = [
-  { key: 'task', label: '任务', kind: 'workbench', surface: 'tasks', title: '任务' },
-  { key: 'session', label: '会话', kind: 'workbench', surface: 'threads', title: '会话' },
-  { key: 'project', label: '项目', kind: 'workbench', surface: 'projects', title: '项目' },
-  future('automation', '自动化'),
-  future('memory', '记忆'),
-  future('library', '能力'),
-  { key: 'runtime', label: '运行时', kind: 'workbench', surface: 'runtime', title: '运行时' },
-  future('stats', '统计'),
+  future('home', '工作台', 'primary'),
+  { key: 'task', label: '任务', kind: 'workbench', group: 'primary', surface: 'tasks', title: '任务' },
+  { key: 'session', label: '会话', kind: 'workbench', group: 'primary', surface: 'threads', title: '会话' },
+  { key: 'project', label: '项目', kind: 'workbench', group: 'primary', surface: 'projects', title: '项目' },
+  future('automation', '自动化', 'planned'),
+  future('memory', '记忆', 'planned'),
+  future('library', '能力', 'planned'),
+  { key: 'runtime', label: '运行时', kind: 'workbench', group: 'system', surface: 'runtime', title: '运行时' },
+  future('stats', '统计', 'system'),
 ]
 
 /** 插件区的一个面板：`hasIcon` = 它在 `sidebar.panellist` 里有图标条目。 */

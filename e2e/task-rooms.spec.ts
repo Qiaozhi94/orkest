@@ -1,24 +1,23 @@
 /**
  * F011 T026（`FR-005`、`FR-006`、`UX-003`、`AC-005`；基线 `f011-room-switch-*`）——任务会话 tab 的会话切换条：
- * 单会话只有「＋ 新会话」；点它进草稿（发出首条消息前不建会话），首条消息经 startRoom 建出第二个会话并切过去、任务列表不变；
+ * 单个活跃会话隐藏切换条；可继续已有草稿（发出首条消息前不建会话），首条消息经 startRoom 建出第二个会话并切过去、任务列表不变；
  * 多会话逐个列出活跃 / 已结束；行菜单重命名、结束会话（先停再关确认框）；已结束的会话输入框只读。
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { newTask, send, SKIP, useEnv } from './support/orkest.ts'
+import { resumeTaskRoomDraft, newTask, send, SKIP, useEnv } from './support/orkest.ts'
 
 const env = useEnv()
 
-test('单会话只给「＋ 新会话」；草稿发出首条消息后切换条多一个会话（标题取首行），任务列表不变；重命名；结束会话后只读', { skip: SKIP }, async () => {
+test('单个活跃会话隐藏切换条；草稿发出首条消息后切换条多一个会话（标题取首行），任务列表不变；重命名；结束会话后只读', { skip: SKIP }, async () => {
   const page = await env.current.open()
   let releasePreview: () => void = () => {}
   try {
     await newTask(page, '多会话：调研与实现分开')
     const tasksBefore = await page.locator('[data-task-row]').count()
-    await page.locator('[data-room-switch]').waitFor({ timeout: 10_000 })
-    assert.equal(await page.locator('[data-room-chip]').count(), 0, '单会话不列会话行')
-    await page.locator('[data-room-new]').click()
+    assert.equal(await page.locator('[data-room-switch]').count(), 0, '普通单会话没有切换条与新建入口')
+    await resumeTaskRoomDraft(page)
     await page.locator('[data-room-draft-note]').waitFor({ timeout: 5_000 })
     await send(page, '先调研一下缓存失效\n细节之后补', ['c:e2e-full'])
     await page.locator('[data-room-chip]').nth(1).waitFor({ timeout: 20_000 })
@@ -66,7 +65,7 @@ test('单会话只给「＋ 新会话」；草稿发出首条消息后切换条�
 test('结束有成员在跑的会话：确认框列出在跑成员，「停止并结束」后成员停下、会话结束；主会话不受影响', { skip: SKIP }, async () => {
   const page = await env.current.open()
   await newTask(page, '多会话：结束在跑的会话')
-  await page.locator('[data-room-new]').click()
+  await resumeTaskRoomDraft(page)
   await send(page, '[hold] 一直在调研', ['c:e2e-full'])
   await page.locator('[data-dispatch-row][data-observed="running"]').waitFor({ timeout: 20_000 })
   const room = await page.locator('[data-room-chip][data-room-active="true"]').getAttribute('data-room-chip')

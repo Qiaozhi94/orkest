@@ -12,6 +12,25 @@ import { WorkbenchIcon } from '../workbench-icon.tsx'
 const icon = 'dsh-btn dsh-btn--ghost dsh-btn--icon-sm'
 const small = 'dsh-btn dsh-btn--ghost dsh-btn--sm'
 
+export function RoomLeadMenu({ members, lead, pending, onPick }: {
+  members: readonly Target[]; lead: Target; pending: boolean; onPick: (participantId: string) => void
+}) {
+  const [open, setOpen] = useState(false)
+  if (members.length < 2) return null
+  return <Menu open={open} portal align="start" selectedId={lead.key} onClose={() => { setOpen(false) }}
+    items={members.map(m => ({ id: m.key, label: <span data-lead-option={m.key}>{m.label}</span> }))}
+    onSelect={key => {
+      setOpen(false)
+      const chosen = members.find(m => m.key === key)
+      if (!pending && chosen && key !== lead.key && 'participantId' in chosen.mention) onPick(chosen.mention.participantId)
+    }}
+    anchor={<button type="button" className={small} data-room-lead="" aria-label={`会话主理人 · ${lead.label}`}
+      aria-expanded={open} disabled={pending} onClick={() => { setOpen(!open) }} style={{ maxWidth: 180 }}>
+      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{pending ? '正在切换主理人…' : '主理人 · ' + lead.label}</span>
+      <WorkbenchIcon name="down" />
+    </button>} />
+}
+
 export function RoomRecipients({ members, recipients, steer, onPick }: {
   members: readonly Target[]; recipients: readonly Target[]; steer: boolean; onPick: (target: Target) => void
 }) {
@@ -19,7 +38,7 @@ export function RoomRecipients({ members, recipients, steer, onPick }: {
   if (!members.length) return null
   const target = recipients.map(t => t.label).join('、')
   return <Menu open={open} portal align="start" onClose={() => { setOpen(false) }}
-    items={members.map(m => ({ id: m.key, label: m.label }))}
+    items={members.map(m => ({ id: m.key, label: m.role === 'reviewer' ? <span aria-label={m.label + '成员'}>{m.label}</span> : m.label }))}
     onSelect={id => { const m = members.find(item => item.key === id); if (m) onPick(m); setOpen(false) }}
     anchor={<button type="button" className={small} aria-label="选择成员" aria-expanded={open} onClick={() => { setOpen(!open) }}>
       <WorkbenchIcon name="people" /><span>{target ? (steer ? '追加给 ' : '发送给 ') + target : '选择成员'}</span><WorkbenchIcon name="down" />

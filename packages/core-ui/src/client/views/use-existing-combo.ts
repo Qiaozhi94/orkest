@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { ComboOption, ExecutorStatus, RoomView } from '@qiaozhi/orkest-core-service/types'
 import type { CoreApi } from '../data/api.ts'
 import type { Target } from '../targets.ts'
-import { memberOriginOf } from '../dispatch-model.ts'
+import { isLeadCandidate } from '../targets.ts'
 import { locateOf, mentionTreeOf } from './combo-picker/combo-picker-model.ts'
 import { rememberedExistingTargetOf, rememberExistingWorkCombo, syncComboScopeFromFacts } from './composer-model.ts'
 import type { ComboMemoryScope } from './task/new-task-model.ts'
@@ -28,7 +28,7 @@ export function useExistingCombo(api: CoreApi | undefined, view: RoomView, targe
     else pending.current = ref
   }
   const preferred = scope && view.room && !view.room.lead_participant_id
-    ? rememberedExistingTargetOf(targets.filter(t => 'comboRef' in t.mention || !memberOriginOf(view, t.mention.participantId)), scope)
+    ? rememberedExistingTargetOf(targets.filter(t => 'comboRef' in t.mention || isLeadCandidate(t)), scope)
     : undefined
   if (!preferred || !combos.some(c => c.comboRef === preferred.comboRef)) return { preferred: undefined, remember }
   const tree = mentionTreeOf(targets, combos, executors, Date.now(), view.approvalTier)

@@ -8,7 +8,7 @@
  */
 import type { Dispatch, RoomView } from '@qiaozhi/orkest-core-service/types'
 
-import type { WorkMode } from './dispatch-model.ts'
+import { participantLabelOf, participantRoleOf, type WorkMode } from './dispatch-model.ts'
 import type { Target } from './targets.ts'
 
 /** BUG-20261012006：推荐草稿在输入框里时，推荐行与发送键说明「发送 = 接受」（F033 FR-013：行上只有「拒绝」）。 */
@@ -43,13 +43,13 @@ export function pendingRecommendationsOf(view: Pick<RoomView, 'dispatches'>, now
 }
 
 /** 推荐的目标成员：Room 里已有的活跃成员按成员 @；否则按组合 @（确认时由 Core 建默认成员）。 */
-export function draftTargetOf(d: Dispatch, view: Pick<RoomView, 'participants'>): Target {
+export function draftTargetOf(d: Dispatch, view: Pick<RoomView, 'participants' | 'dispatches'>): Target {
   const member = view.participants.find(p => p.participant_id === d.target_participant_id && p.kind === 'agent' && p.state === 'active')
   const comboRef = d.combo_snapshot.combo_ref ?? ''
   const label = d.combo_snapshot.combo_label ?? comboRef
   const executorId = d.combo_snapshot.executor_id
   return member !== undefined
-    ? { key: `p:${member.participant_id}`, label, executorId, comboRef: member.combo_ref, mention: { participantId: member.participant_id } }
+    ? { key: `p:${member.participant_id}`, label: participantLabelOf(view, member.participant_id, label), role: participantRoleOf(view, member), executorId, comboRef: member.combo_ref, mention: { participantId: member.participant_id } }
     : { key: `c:${comboRef}`, label, executorId, comboRef, mention: { comboRef } }
 }
 

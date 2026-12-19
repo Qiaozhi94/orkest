@@ -21,11 +21,11 @@ import type { Draft as RecommendationDraft } from '../draft-model.ts'
 import { isRunning, isSendEnter, sendKeyOf } from '../send-key-model.ts'
 import type { InflightItem } from '../send-key-model.ts'
 import { useExistingCombo } from './use-existing-combo.ts'
-import { currentRecipientsOf, roomLeadOf, targetsOf } from '../targets.ts'
+import { currentRecipientsOf, isLeadCandidate, roomLeadOf, targetsOf } from '../targets.ts'
 import type { FollowedRecipients, Target } from '../targets.ts'
 import { DispatchPanel } from './dispatch-panel.tsx'
 import { RoomProcess } from './task/room-style.tsx'
-import { RoomRecipients, RoomToolbar, ModeControl } from './task/room-toolbar.tsx'
+import { RoomLeadMenu, RoomRecipients, RoomToolbar, ModeControl } from './task/room-toolbar.tsx'
 import { SendKey } from './send-key.tsx'
 import { useAutoHeight } from './composer-autosize.ts'
 import { useElapsed, waitingCopy } from './use-elapsed.ts'
@@ -191,7 +191,7 @@ export function Composer({ roomId, view, combos, executors, executorsLoaded, sto
     markEdited()
     // 收件人和模型组合共用单选。换人时，原成员的推荐不能随正文转发。
     if (!t || t.key !== picked[0]?.key) { setLinked(undefined); filled.current = undefined }
-    if (t?.comboRef !== undefined) remember(t.comboRef)
+    if (t?.comboRef !== undefined && ('comboRef' in t.mention || isLeadCandidate(t))) remember(t.comboRef)
     // 明确选中正在运行的成员时绑定本次执行，换人或选组合时解除。
     const id = t && 'participantId' in t.mention ? t.mention.participantId : undefined
     const active = id && inflight.find(item => item.dispatch.target_participant_id === id && isRunning(item))
@@ -292,7 +292,7 @@ export function Composer({ roomId, view, combos, executors, executorsLoaded, sto
             <div data-mention-chips="" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               {picked.map(t => (
                 <span key={t.key} data-mention-chip={t.key} style={{ padding: '2px 8px', borderRadius: 10, background: T.tint, fontSize: 12 }}>
-                  @{t.label} <button type="button" aria-label={`移除 ${t.label}`} onClick={() => { chooseRecipient() }} style={{ border: 'none', background: 'none', color: T.secondary, cursor: 'pointer' }}>×</button>
+                  @{t.label} <button type="button" aria-label={`移除 ${t.label}${t.role === 'reviewer' ? '成员' : ''}`} onClick={() => { chooseRecipient() }} style={{ border: 'none', background: 'none', color: T.secondary, cursor: 'pointer' }}>×</button>
                 </span>
               ))}
             </div>
@@ -316,12 +316,7 @@ export function Composer({ roomId, view, combos, executors, executorsLoaded, sto
             onOpen={() => { void store.refreshExecutors() }} onPick={chooseRecipient} />}
           extra={(!taskRoom || panelOpen || (quota.state === 'readable' && quota.exhausted)) && <>
             {recipients.length === 1 && <Quota executor={quotaExecutor} />}
-            {lead !== undefined && members.length > 1 && api !== undefined && (
-              <select aria-label="会话主理人" data-room-lead="" value={lead.key.slice(2)} disabled={settingLead} onChange={e => { changeLead(e.currentTarget.value) }}
-                style={{ maxWidth: 180, font: 'inherit', fontSize: 12, color: T.secondary, background: T.bg, border: `1px solid ${T.border2}`, borderRadius: 6 }}>
-                {members.map(t => <option key={t.key} value={t.key.slice(2)}>主理人 · {t.label}</option>)}
-              </select>
-            )}
+            {lead && api && <RoomLeadMenu members={members.filter(isLeadCandidate)} lead={lead} pending={settingLead} onPick={changeLead} />}
           </>}>
           <SendKey taskRoom={taskRoom}
             model={sendKeyOf({ body, pickedCount: picked.length, pickedParticipantIds: picked.flatMap(t => (t.key.startsWith('p:') ? [t.key.slice(2)] : [])), inflight, executors, executorsLoaded })}

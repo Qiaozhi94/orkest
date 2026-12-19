@@ -104,17 +104,31 @@ export function draftPrecheckOf(mode: WorkMode, preview: ContextPreview | undefi
 export function memberOriginOf(view: Pick<RoomView, 'dispatches'>, participantId: string): string | undefined {
   const first = view.dispatches.filter(d => d.target_participant_id === participantId).sort((a, b) => a.created_at.localeCompare(b.created_at))[0]
   if (first?.mode === 'verify') return '由检视派工创建'
+  if (first?.mode === 'execute') return '由执行派工创建'
   if (first?.mode === 'research') return '由调研派工创建'
   return undefined
 }
 
-/**
- * 编号成员：验证 / 并行调研一律映射为编号成员（spec FR-001），所以「首条派工是验证或调研」恰好刻画了它。
- * 浏览器侧不重算成员 id（那要 sha256，且 UI 不得 value-import core-domain）。
- */
+/** F062：新投影优先，旧 Host 仅能从首条派工恢复历史编号，不能推断专职检视身份。 */
+export function participantRoleOf(view: Pick<RoomView, 'dispatches'>, participant: RoomParticipant): 'default' | 'reviewer' | 'numbered' {
+  if ('role' in participant) {
+    const role = participant.role
+    if (role === 'reviewer' || role === 'numbered' || role === 'default') return role
+  }
+  return memberOriginOf(view, participant.participant_id) === undefined ? 'default' : 'numbered'
+}
+
+/** 显式 @、历史消息和成员筛选使用同一个名称。角色取自投影，不根据模型名推断。 */
+export function participantLabelOf(view: Pick<RoomView, 'dispatches' | 'participants'>, id: string, name: string): string {
+  const participant = view.participants.find(p => p.participant_id === id)
+  if (participant && participantRoleOf(view, participant) === 'reviewer') return name + ' · 检视'
+  const n = memberOrdinalOf(view, id)
+  return n === undefined ? name : `${name} #${n}`
+}
+
 function numberedOf(view: Pick<RoomView, 'dispatches' | 'participants'>, comboRef: string | undefined): RoomParticipant[] {
   return view.participants
-    .filter(x => x.kind === 'agent' && x.combo_ref === comboRef && memberOriginOf(view, x.participant_id) !== undefined)
+    .filter(x => x.kind === 'agent' && x.combo_ref === comboRef && participantRoleOf(view, x) === 'numbered')
     .sort((a, b) => a.joined_at.localeCompare(b.joined_at) || a.participant_id.localeCompare(b.participant_id))
 }
 
@@ -124,7 +138,7 @@ function numberedOf(view: Pick<RoomView, 'dispatches' | 'participants'>, comboRe
  */
 export function memberOrdinalOf(view: Pick<RoomView, 'dispatches' | 'participants'>, participantId: string): number | undefined {
   const p = view.participants.find(x => x.participant_id === participantId)
-  if (p === undefined || memberOriginOf(view, participantId) === undefined) return undefined
+  if (p === undefined || participantRoleOf(view, p) !== 'numbered') return undefined
   return numberedOf(view, p.combo_ref).findIndex(x => x.participant_id === participantId) + 2
 }
 

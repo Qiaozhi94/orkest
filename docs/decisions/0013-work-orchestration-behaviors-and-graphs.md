@@ -183,3 +183,9 @@ SDD 流程是 skill 提供的行为组合示例，节点是子图：需求设计
    执行节点的具名结果持久为 `Dispatch.node_outcome`，只经 Core 的 `recordOutcome` 写入（插件核对原始事件后上报），
    实例状态仍由派工记录派生（决策 4 的 derive-don't-store 不变）。
 
+## 修订记录（F062，2026-12-19）
+
+1. **决策 5「默认下一步」与输入框默认发送行为解耦**：行为组合实例的下一节点只服务于成员 `handoff` 出边校验、推荐卡生成与采纳流转及直接派工归属，**不再写入或覆写输入框默认行为**。Host 侧 `defaultBehaviorFor` 改为仅取本 Room 最近一次非摘要（`isSubjectCandidate`）常规派工（`discuss` / `implement`），无则按 `effectiveTaskOf` 判任务=`implement` / 独立会话=`discuss`；返回值域严格封闭在 `{'discuss', 'implement'}`，永不自动切入 `verify` 或 `execute`。
+2. **决策 5 内置「开发」组合升级为 `builtin:develop@2`**：`implement` 节点新增合法出边 `done -> end`（允许一次性实现直接结束实例，不再强制进入检视）；`implement -> verify` 出边目标改为 `target: 'reviewer'`。`DEFS` 同步保留 `builtin:develop@1` 供历史实例解析与 F016 绑定兼容，历史派工不回填。
+3. **决策 2 / 3 会话策略原语细分为三态**：`SESSION_PRIMITIVES` 追加 `'reviewer'`（`['continue', 'fresh', 'reviewer']`），供开发轨 `verify` 按 `(room_id, combo_ref)` 固定复用独立于实现者的专职检视成员（第 1 轮冷启动、第 2+ 轮续接检视会话且独立性不降级）。F016 测试轨 `review` 节点（`track === 'test'`）与 `execute` 行为继续走 `'fresh'`（每次冷启动新建 `numbered` 参与者），守住轨道隔离。
+

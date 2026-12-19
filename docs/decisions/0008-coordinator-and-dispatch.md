@@ -116,3 +116,10 @@ Coordinator 决策 ──▶ Core 校验（成员可用、执行组合可用、�
 独立性的冷启动检视视同可支撑（F016 design §5「检视的验收含义」）。三档的档位与依据只在 Core 的「这次给了它什么」呈现，验收
 视图不复述（F006 DQ-012、基线稿 §3.3，F016 文档检视 DOC-014 用户裁定）。
 
+## 修订记录（F062，2026-12-19）
+
+**§4「验证（检视）强制每次新建 `RoomParticipant` 与新执行器会话」对开发轨修订，测试轨与其余约束保持不变。**
+1. **开发轨多轮检视复用专职检视成员**：同一 Room 内、同一执行组合的非测试轨检视（`track !== 'test'`）按 `(room_id, combo_ref)` 确定性派生唯一的专职检视参与者 `reviewerMemberIdOf(roomId, comboRef)`（与实现者 `defaultMemberIdOf` 恒不相等）。首轮冷启动新会话，第 2+ 轮续接该检视成员自己的历史检视会话；入口硬闸禁止向专职检视成员派发非 `verify` 行为、禁止与常规成员混发、禁止设为 Room 主理人。
+2. **独立性判据不变质**：独立性仍以「与实现者上下文隔离」为准——只要检视会话历史上未承载被检视派工或任何实现类派工（只承载 `verify` 与自身 `session_summary`）且未扩大上下文覆盖，第 2+ 轮续接仍判为 `independent` / `correlated`（纯文件检视经 `reviewerIsolated` 继续支撑 F016 验收 `✓ verified`）。
+3. **继续有效的条款**：F016 测试轨 `review` 节点（`track === 'test'`）与 `execute` 节点仍每次冷启动新建 `numbered` 参与者；只有一个可用执行组合时不做自动推荐指派（`verify_single_combo`）；`overridden` 记录与独立性三档口径不变。
+

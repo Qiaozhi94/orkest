@@ -21,6 +21,7 @@ export interface PickerInput { readonly id: string; readonly combo: ComboOption 
 
 /** 已有成员（只输入框有）：选它即续派原会话。 */
 export interface PickerMember {
+  readonly reviewer?: boolean
   readonly id: string
   readonly label: string
   readonly executorId: string | undefined
@@ -174,7 +175,7 @@ export function unavailableReasonOf(e: PickerExecutor): string | undefined {
 }
 
 /** 输入框的 target（`targetsOf` 的结果，结构子集）。 */
-export interface MentionTargetLike { readonly key: string; readonly label: string; readonly executorId: string | undefined; readonly comboRef: string | undefined; readonly disabledReason?: string }
+export interface MentionTargetLike { readonly role?: string; readonly key: string; readonly label: string; readonly executorId: string | undefined; readonly comboRef: string | undefined; readonly disabledReason?: string }
 
 /** 输入框：`p:` target 进成员组，`c:` target 按它的组合进模型树（id = target key）；找不到组合的 target 不列。 */
 export function mentionTreeOf(targets: readonly MentionTargetLike[], combos: readonly ComboOption[], executors: readonly PickerExecutor[], now: number = Date.now(), tier?: ApprovalTier): PickerTree {
@@ -185,7 +186,7 @@ export function mentionTreeOf(targets: readonly MentionTargetLike[], combos: rea
     const executor = executors.find(e => e.executorId === t.executorId)
     const offline = executor === undefined ? undefined : unavailableReasonOf(executor)
     const reason = t.disabledReason ?? (leaf?.disabled === true ? leaf.note ?? '当前不可用' : offline)
-    return { id: t.key, label: t.label, executorId: t.executorId, ...(reason === undefined ? {} : { disabledReason: reason }) }
+    return { id: t.key, label: t.label, executorId: t.executorId, ...(t.role === 'reviewer' ? { reviewer: true } : {}), ...(reason === undefined ? {} : { disabledReason: reason }) }
   })
   const inputs = targets.filter(t => t.key.startsWith('c:')).flatMap((t): PickerInput[] => {
     const combo = t.comboRef === undefined ? undefined : byRef.get(t.comboRef)

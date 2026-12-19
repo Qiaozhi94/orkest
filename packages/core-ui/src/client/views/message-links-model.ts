@@ -1,7 +1,7 @@
 import type { Dispatch, ExecutionRef, RoomMessage, RoomView } from '@qiaozhi/orkest-core-service/types'
 import type { WorkbenchState } from '../data/store.ts'
 import { memberNameOf, observedCopyOf } from '../copy.ts'
-import { memberOrdinalOf } from '../dispatch-model.ts'
+import { participantLabelOf } from '../dispatch-model.ts'
 import type { TimelineEntry } from '../timeline-model.ts'
 
 export type ReplySource = NonNullable<RoomMessage['reply_to']>
@@ -9,8 +9,7 @@ export type Delivery = Extract<TimelineEntry, { kind: 'dispatch' }>
 
 export function memberLabelOf(dispatch: Dispatch, view: RoomView | undefined): string {
   const label = memberNameOf(dispatch.combo_snapshot) || dispatch.combo_snapshot.combo_label || dispatch.target_participant_id
-  const n = view && memberOrdinalOf(view, dispatch.target_participant_id)
-  return n === undefined ? label : `${label} #${n}`
+  return view ? participantLabelOf(view, dispatch.target_participant_id, label) : label
 }
 
 // 唯一的来源键是派工记录上的消息 ID。筛选只影响阅读，保留系统事件和无派工的消息。

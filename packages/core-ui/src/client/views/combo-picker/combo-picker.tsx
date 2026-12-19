@@ -140,6 +140,7 @@ export function ComboPicker(p: ComboPickerProps) {
     return <button key={row.id} className="model dsh-menu-item" type="button" data-model={row.id}
       {...{ [model?.submenu === true ? p.modelAttr : p.optionAttr]: id }} data-availability={model?.availability}
       data-picked={p.selected.includes(id) || model?.leaves.some(leaf => p.selected.includes(leaf.id)) ? '' : undefined}
+      aria-label={member?.reviewer ? `${row.name}成员，${row.detail}，续聊` : undefined}
       aria-pressed={row.id === draftId} aria-description={member?.disabledReason ?? model?.note}
       disabled={disabled} onClick={() => { chooseRow(row) }}>
       <span><strong>{row.name}</strong><small>{row.detail}</small></span>

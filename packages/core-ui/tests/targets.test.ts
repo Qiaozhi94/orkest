@@ -7,7 +7,8 @@ import assert from 'node:assert/strict'
 
 import type { ComboOption, Dispatch, RoomParticipant, RoomView } from '@qiaozhi/orkest-core-service/types'
 
-import { roomLeadOf, targetsOf } from '../src/client/targets.ts'
+import { draftTargetOf } from '../src/client/draft-model.ts'
+import { currentRecipientsOf, isLeadCandidate, roomLeadOf, targetsOf } from '../src/client/targets.ts'
 
 const T = (s: number) => new Date(Date.UTC(2026, 8, 25, 10, 0, s)).toISOString()
 const X = 'codex/cli/gpt/high'
@@ -45,4 +46,38 @@ test('BUG-20261211010：主理人默认是首位收件人，可显式改为其�
 test('组合已有 active 的默认成员：不再作为新组合出现（再次 @ 走成员）', () => {
   const keys = targetsOf(view([par('par_d')], [{ dispatch_id: 'd1', target_participant_id: 'par_d', mode: 'implement' }]), combos).map(t => t.key)
   assert.deepEqual(keys, ['p:par_d'])
+})
+
+test('F062：检视与历史编号可显式 @，不会成为主理人、默认续聊或挤占普通组合', () => {
+  const reviewer = { ...par('par_review'), role: 'reviewer' as const }
+  const history = par('par_old')
+  const v = view([reviewer, history], [
+    { target_participant_id: 'par_review', mode: 'verify' },
+    { target_participant_id: 'par_old', mode: 'verify' },
+  ])
+  const choices = targetsOf(v, combos)
+  assert.deepEqual(choices.map(t => t.label), ['gpt high · 检视', 'gpt high #2', 'Codex · gpt high'])
+  const draft = draftTargetOf(v.dispatches[0]!, v)
+  assert.equal(draft.role, 'reviewer')
+  assert.match(draft.label, / · 检视$/u)
+  assert.equal(roomLeadOf(v, choices), undefined)
+  assert.deepEqual(currentRecipientsOf({ messageId: 'm', targets: choices.slice(0, 2) }, v, choices), [])
+  const mixed = { ...v, participants: [...v.participants, par('par_main')],
+    room: { room_id: 'r', title: '会话', state: 'active' as const, created_at: T(0), lead_participant_id: 'par_review' } }
+  const targets = targetsOf(mixed, combos)
+  assert.deepEqual(targets.filter(isLeadCandidate).map(t => t.key), ['p:par_main'])
+  assert.equal(roomLeadOf(mixed, targets)?.key, 'p:par_main')
+})
+
+test('F062：投影角色优先，历史 execute 参与者不成为主理人，已退出成员保留原因', () => {
+  const regular = { ...par('par_default'), role: 'default' as const }
+  const left = { ...par('par_left', 'left'), role: 'reviewer' as const }
+  const v = view([regular, left, par('par_test')], [
+    { target_participant_id: 'par_default', mode: 'verify' },
+    { target_participant_id: 'par_test', mode: 'execute' },
+  ])
+  const choices = targetsOf(v, combos)
+  assert.deepEqual(choices.filter(isLeadCandidate).map(t => t.label), ['gpt high'])
+  assert.equal(choices[1]?.disabledReason, '成员已退出此会话')
+  assert.equal(choices[2]?.label, 'gpt high #2')
 })

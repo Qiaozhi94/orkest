@@ -106,7 +106,7 @@
             },
             "behavior_combo_instance_id": "bci:dsp_2a34cba3da621121abff42304f3b5e2eacd79a53fbcb48463def1ba2ff2fe76f",
             "behavior_node_id": "implement",
-            "behavior_combo_def_version": "builtin:develop@1"
+            "behavior_combo_def_version": "builtin:develop@2"
           }
         ]
       },

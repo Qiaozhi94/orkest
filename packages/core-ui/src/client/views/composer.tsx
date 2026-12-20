@@ -13,7 +13,7 @@ import { quotaOf, withComboObserved } from '../copy.ts'
 import { instancePickOf } from '../instance-pick.ts'
 import { InstancePickRow } from './instance-pick-row.tsx'
 import { FindingBriefBar } from './finding-brief-bar.tsx'
-import { currentPreviewOf, defaultModeOf, draftFor, draftPrecheckOf, normalizePasted, pasteMarksOf, subjectPathsOf, verifySubjectOf } from '../dispatch-model.ts'
+import { currentPreviewOf, defaultModeOf, draftFor, draftPrecheckOf, isFreshMode, normalizePasted, pasteMarksOf, subjectPathsOf, verifySubjectOf } from '../dispatch-model.ts'
 import type { Draft, WorkMode } from '../dispatch-model.ts'
 import { expectFirstPaint } from '../metrics.ts'
 import { ACCEPT_SEND, draftOf, liveLinkOf, pendingRecommendationsOf, recommendationIdForSend } from '../draft-model.ts'
@@ -31,7 +31,7 @@ import { useAutoHeight } from './composer-autosize.ts'
 import { useElapsed, waitingCopy } from './use-elapsed.ts'
 import { composerFrameCss, T } from './styles.ts'
 import { Quota } from './composer-quota.tsx'
-import { briefDroppedOf, linkExtrasOf, previewBriefOf, previewDispatchKeyOf, readComposerMode, rememberComposerMode, sendBlockOf } from './composer-model.ts'
+import { briefDroppedOf, linkExtrasOf, previewBriefOf, previewDispatchKeyOf, sendBlockOf } from './composer-model.ts'
 import { ComposerWarnings } from './composer-warnings.tsx'
 import { MentionPicker } from './combo-picker/mention-picker.tsx'
 import { randomId } from '../random-id.ts'
@@ -72,7 +72,7 @@ export function Composer({ roomId, view, combos, executors, executorsLoaded, sto
   const recipients = picked.length > 0 ? picked : fallback ? [fallback] : []
   const [panelOpen, setPanelOpen] = useState(false)
   const [modeMenu, setModeMenu] = useState(false)
-  const [chosenMode, setChosenMode] = useState(() => initialDraft.chosenMode ?? (view.room === null ? undefined : readComposerMode(roomId)))
+  const [chosenMode, setChosenMode] = useState(() => initialDraft.chosenMode)
   const [draftMode, setDraftMode] = useState<WorkMode | undefined>(() => initialDraft.draftMode)
   const [linked, setLinked] = useState<string | undefined>(() => initialDraft.linked)
   const [hidden, setHidden] = useState<ReadonlySet<string>>(() => new Set())
@@ -94,15 +94,15 @@ export function Composer({ roomId, view, combos, executors, executorsLoaded, sto
   const [pastes, setPastes] = useState<readonly { start: number; text: string }[]>([])
   const [serverDefault, setServerDefault] = useState<WorkMode | undefined>()
   const defaultMode = serverDefault ?? defaultModeOf(view)
-  const startedMode = view.dispatches.filter(d => d.origin === 'user' && d.mode_source === 'user').sort((a, b) => b.created_at.localeCompare(a.created_at))[0]?.mode
-  const normalMode = chosenMode ?? startedMode ?? (view.room === null ? 'discuss' : undefined)
+  const normalMode = chosenMode ?? (view.room === null ? 'discuss' : undefined)
   const sendMode = recommendationId === undefined ? normalMode : draftMode
   const mode = sendMode ?? defaultMode
-  const { scope: { override, subject, pathsText, instance, briefDroppedFor }, clear: clearScope, update: editScope } =
-    useComposerScope(JSON.stringify([recipients.map(t => t.key), mode, recommendationId]), markEdited, { instance: initialDraft.instance, briefDroppedFor: initialDraft.briefDroppedFor })
-  useEffect(() => { patchRoomDraftState(roomId, { body, pickedKeys: missingTargetNotice ? initialDraft.pickedKeys : selection?.map(t => t.key), chosenMode, draftMode, linked, instance, briefDroppedFor, steerExecId }, false) }, [roomId, body, selection, chosenMode, draftMode, linked, instance, briefDroppedFor, steerExecId, missingTargetNotice, initialDraft])
-  const subjectPaths = mode === 'verify' ? subjectPathsOf(pathsText) : []
   const first = recipients[0]
+  const effectiveMode: WorkMode = recommendationId === undefined && sendMode === undefined && first?.role === 'reviewer' ? 'verify' : mode
+  const { scope: { override, subject, pathsText, instance, briefDroppedFor }, clear: clearScope, update: editScope } =
+    useComposerScope(JSON.stringify([recipients.map(t => t.key), effectiveMode, recommendationId]), markEdited, { instance: initialDraft.instance, briefDroppedFor: initialDraft.briefDroppedFor })
+  useEffect(() => { patchRoomDraftState(roomId, { body, pickedKeys: missingTargetNotice ? initialDraft.pickedKeys : selection?.map(t => t.key), chosenMode, draftMode, linked, instance, briefDroppedFor, steerExecId }, false) }, [roomId, body, selection, chosenMode, draftMode, linked, instance, briefDroppedFor, steerExecId, missingTargetNotice, initialDraft])
+  const subjectPaths = effectiveMode === 'verify' ? subjectPathsOf(pathsText) : []
   /** 仍留在正文里的粘贴片段：按片段重新定位（之后在前面补字也不丢），被改掉的不再算粘贴（F004-CODE-005）。 */
   const liveMarks = pasteMarksOf(body, pastes)
   // F038（任务内新建页）：外部填入——快捷起手 / 本机草稿；正文变化回报给外部。
@@ -115,7 +115,7 @@ export function Composer({ roomId, view, combos, executors, executorsLoaded, sto
   const resetDispatch = (): void => { clearScope(); setDraftMode(undefined); setPastes([]); setPanelOpen(false); setModeMenu(false) }
   const chooseMode = (m: WorkMode): void => {
     markEdited()
-    if (recommendationId === undefined) { setChosenMode(m); if (view.room !== null) rememberComposerMode(roomId, m) }
+    if (recommendationId === undefined) setChosenMode(m)
     else setDraftMode(m)
     clearScope(); setModeMenu(false)
     if (m === 'verify') setPanelOpen(true)
@@ -155,19 +155,19 @@ export function Composer({ roomId, view, combos, executors, executorsLoaded, sto
     setLinked(cur => cur === linked ? undefined : cur)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 只在关联失效时撤掉未编辑的草稿
   }, [linked, linkedLive])
-  const instancePick = recommendationId === undefined ? instancePickOf(view, mode, recipients) : { required: false as const }
+  const instancePick = recommendationId === undefined ? instancePickOf(view, effectiveMode, recipients) : { required: false as const }
   const pickedInstance = instancePick.required && instancePick.options.some(o => o.id === instance) ? instance : undefined
   const previewBrief = previewBriefOf(recommendationId, briefDroppedFor)
   const previewExtras = linkExtrasOf({ pickedInstance, recommendationId, briefDroppedFor })
-  const previewKey = JSON.stringify([roomId, first?.key, mode, override, subject, subjectPaths, recommendationId, pickedInstance, previewBrief, previewDispatchKeyOf(view.dispatches)])
-  const previewIdentity = JSON.stringify([roomId, first?.key, mode, subject, subjectPaths, recommendationId, pickedInstance])
-  const wantPreview = first !== undefined && (panelOpen || mode === 'verify')
+  const previewKey = JSON.stringify([roomId, first?.key, effectiveMode, override, subject, subjectPaths, recommendationId, pickedInstance, previewBrief, previewDispatchKeyOf(view.dispatches)])
+  const previewIdentity = JSON.stringify([roomId, first?.key, effectiveMode, subject, subjectPaths, recommendationId, pickedInstance])
+  const wantPreview = first !== undefined && (panelOpen || effectiveMode === 'verify')
   useEffect(() => {
     if (first === undefined || !wantPreview) { setPreview(undefined); setPreviewFor(undefined); return undefined }
     let live = true
     const requested = previewIdentity
     store.previewContext({
-      roomId, target: first.mention, mode, override, ...(mode === 'verify' && subject !== undefined ? { subjectDispatchId: subject } : {}),
+      roomId, target: first.mention, mode: effectiveMode, override, ...(effectiveMode === 'verify' && subject !== undefined ? { subjectDispatchId: subject } : {}),
       ...(subjectPaths.length > 0 ? { subjectPaths } : {}),
       ...(recommendationId === undefined ? {} : { recommendationId }),
       ...previewExtras,
@@ -192,9 +192,9 @@ export function Composer({ roomId, view, combos, executors, executorsLoaded, sto
     // 收件人和模型组合共用单选。换人时，原成员的推荐不能随正文转发。
     if (!t || t.key !== picked[0]?.key) { setLinked(undefined); filled.current = undefined }
     if (t?.comboRef !== undefined && ('comboRef' in t.mention || isLeadCandidate(t))) remember(t.comboRef)
-    // 明确选中正在运行的成员时绑定本次执行，换人或选组合时解除。
+    // 明确选中正在运行的常规成员时绑定本次执行（F062：专职检视成员禁止 steer，不绑定 steerExecId）。
     const id = t && 'participantId' in t.mention ? t.mention.participantId : undefined
-    const active = id && inflight.find(item => item.dispatch.target_participant_id === id && isRunning(item))
+    const active = id && t?.role !== 'reviewer' ? inflight.find(item => item.dispatch.target_participant_id === id && isRunning(item)) : undefined
     setSteerExecId(active ? active.execution?.execution_id : undefined)
     setMissingTargetNotice(undefined)
     setPicked(t ? [t] : [])
@@ -211,7 +211,7 @@ export function Composer({ roomId, view, combos, executors, executorsLoaded, sto
     if (!first) { setNotice({ code: 'no_mention', text: '此会话还没有可续聊的主理人，请先 @ 一位成员' }); return }
     if (sendingRef.current) return
     // 被验证对象总是显式传入弹窗里显示的那一条（默认值也传），窗口内新结算的实现不会顶替它（DOC-023）；
-    const verifying = recommendationId !== undefined ? { ready: mode !== 'verify' || preview !== undefined, subject: undefined } : verifySubjectOf(mode, subject, preview?.status === 'ready' ? preview.value : undefined)
+    const verifying = recommendationId !== undefined ? { ready: effectiveMode !== 'verify' || preview !== undefined, subject: undefined } : verifySubjectOf(effectiveMode, subject, preview?.status === 'ready' ? preview.value : undefined)
     const block = sendBlockOf({ draftMissing, instanceRequired: instancePick.required, instanceDivergent: instancePick.required && instancePick.divergent === true, pickedInstance, verifyReady: verifying.ready })
     if (block !== undefined) { setNotice(block); return }
     const shownSubject = verifying.subject
@@ -229,7 +229,7 @@ export function Composer({ roomId, view, combos, executors, executorsLoaded, sto
     const extra = {
       ...(sendMode === undefined ? {} : { mode: sendMode }),
       ...(override.removed.length > 0 || override.expanded ? { override } : {}),
-      ...(mode === 'verify' && draft.subject !== undefined ? { subjectDispatchId: draft.subject } : {}),
+      ...(effectiveMode === 'verify' && draft.subject !== undefined ? { subjectDispatchId: draft.subject } : {}),
       ...(subjectPaths.length > 0 ? { subjectPaths } : {}),
       ...(marks.length > 0 ? { pasteMarks: marks } : {}),
       ...linkExtrasOf({ pickedInstance, recommendationId, briefDroppedFor }),
@@ -247,10 +247,11 @@ export function Composer({ roomId, view, combos, executors, executorsLoaded, sto
             if (recommendationId === undefined) {
               const id = result.message.mentions[0]
               const target = id === undefined ? first : { ...first, key: `p:${id}`, mention: { participantId: id } }
-              setFollowing({ messageId: result.message.message_id, targets: [target] })
+              const followsRecipient = effectiveMode !== 'verify' && !isFreshMode(effectiveMode, view)
+              setFollowing(followsRecipient ? { messageId: result.message.message_id, targets: [target] } : undefined)
             }
             filled.current = undefined; setBody(''); setRoomBrief(roomId, undefined)
-            setPicked(undefined); setSteerExecId(undefined); setLinked(undefined); resetDispatch(); return
+            setPicked(undefined); setSteerExecId(undefined); setLinked(undefined); setChosenMode(undefined); resetDispatch(); return
           }
           if (readRoomDraftState(roomId).revision === submittedRevision) setNotice({ code: result.code, text: result.message })
         }, (e: unknown) => { if (readRoomDraftState(roomId).revision === submittedRevision) setNotice({ code: 'transport', text: e instanceof Error ? e.message : String(e) }) })
@@ -275,10 +276,10 @@ export function Composer({ roomId, view, combos, executors, executorsLoaded, sto
   return (
     <section className={taskRoom ? 'dock' : undefined} aria-label="输入框" data-composer="" data-composer-fixed="" data-composer-hero={hero ? '' : undefined} style={taskRoom ? undefined : { padding: hero ? 0 : '8px clamp(12px, 3vw, 28px) 18px', display: 'flex', flexDirection: 'column', gap: 6 }}>
       <BoundBriefBanner roomId={roomId} {...(view.room?.task_id === undefined ? {} : { taskId: view.room.task_id })} onRemove={() => { const eff = removeBoundBriefEffect({ recommendationId, body }); markEdited(); draftId.current = undefined; if (draftMode !== undefined) setChosenMode(draftMode); setLinked(eff.linked); setDraftMode(eff.draftMode); editScope({ briefDroppedFor: eff.briefDroppedFor }) }} />
-      <ComposerWarnings view={view} mode={mode} modeChosen={draft === undefined && (chosenMode !== undefined || startedMode !== undefined)} picked={recipients} onContinue={chooseMode} />
+      <ComposerWarnings view={view} mode={effectiveMode} modeChosen={draft === undefined && chosenMode !== undefined} picked={recipients} onContinue={chooseMode} />
       {panelOpen && (
         <DispatchPanel
-          view={view} targetLabel={first?.label} targetComboRef={first?.comboRef} mode={mode} defaultMode={defaultMode}
+          view={view} targetLabel={first?.label} targetComboRef={first?.comboRef} mode={effectiveMode} defaultMode={defaultMode}
           onMode={chooseMode} preview={preview} override={override} onOverride={value => { editScope({ override: value }) }}
           subjectDispatchId={subject} onSubject={value => { editScope({ subject: value }) }} subjectPathsText={pathsText} onSubjectPaths={value => { editScope({ pathsText: value }) }} onClose={() => { setPanelOpen(false) }}
         />

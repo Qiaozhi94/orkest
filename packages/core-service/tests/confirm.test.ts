@@ -9,13 +9,13 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { defaultMemberIdOf, dispatchStartOperationIdOf, numberedMemberIdOf } from '@qiaozhi/orkest-core-domain'
+import { defaultMemberIdOf, dispatchStartOperationIdOf, numberedMemberIdOf, reviewerMemberIdOf } from '@qiaozhi/orkest-core-domain'
 import type { Dispatch, WorkMode } from '@qiaozhi/orkest-core-domain'
 
 import { CoordinatorService, TaskService } from '../src/logic.ts'
 import type { ComboFact, Rejection } from '../src/logic.ts'
 import { CLAUDE, CODEX, DEFAULT_FACTS, dispatchHarness } from './support/dispatch-harness.ts'
-import { answered, delivered, reload } from './support/mode-harness.ts'
+import { answered, delivered, executionOf, reload } from './support/mode-harness.ts'
 
 type H = Awaited<ReturnType<typeof dispatchHarness>>
 
@@ -55,7 +55,7 @@ test('原样确认：pending_start + accepted_as_is + mode_source user + confirm
   } finally { await h.f.close() }
 })
 
-test('修改后确认：accepted_modified + modified_from 记原推荐；改成验证 → 目标重新解析为编号成员', async () => {
+test('修改后确认：accepted_modified + modified_from 记原推荐；改成验证 → 目标重新解析为专职检视成员（F062）', async () => {
   const { h, coordinator } = await harness()
   try {
     const impl = await answered(h, 'm-1', 'implement', '好了。')
@@ -63,7 +63,50 @@ test('修改后确认：accepted_modified + modified_from 记原推荐；改成�
     const d = accepted(await coordinator.confirmModified(rec.dispatch_id, { mode: 'verify', instruction: '只验证安装段', idempotencyKey: 'c-1' }))
     assert.deepEqual([d.recommendation_outcome, d.mode, d.instruction], ['accepted_modified', 'verify', '只验证安装段'])
     assert.deepEqual(d.recommendation?.modified_from, { combo_ref: CLAUDE.comboRef, mode: 'implement', instruction: '接着做' })
-    assert.equal(d.target_participant_id, numberedMemberIdOf(h.room.room_id, CLAUDE.comboRef, rec.dispatch_id))
+    assert.equal(d.target_participant_id, reviewerMemberIdOf(h.room.room_id, CLAUDE.comboRef))
+  } finally { await h.f.close() }
+})
+
+test('F062 FR-006：采纳升级前待确认的开发轨检视推荐时，续用同组合专职检视成员', async () => {
+  const { h, coordinator } = await harness()
+  try {
+    const roomId = h.room.room_id
+    const impl = await answered(h, 'm-upgrade-impl', 'implement', '已实现')
+    const review = await answered(h, 'm-upgrade-review', 'verify', '已检视', [CODEX.comboRef], { subjectDispatchId: impl.dispatch_id })
+    const rec = await recommend(h, { parent: impl.dispatch_id, comboRef: CODEX.comboRef, mode: 'verify' })
+    const oldTarget = numberedMemberIdOf(roomId, CODEX.comboRef, rec.dispatch_id)
+    await h.f.store.put('dispatches', { ...rec, target_participant_id: oldTarget })
+
+    const confirmed = accepted(await coordinator.confirm(rec.dispatch_id, { idempotencyKey: 'c-upgrade' }))
+    assert.deepEqual([confirmed.target_participant_id, confirmed.recommendation_outcome], [review.target_participant_id, 'accepted_as_is'])
+    assert.equal(h.f.store.get('participants', oldTarget), undefined, '旧推荐确认时不再创建编号成员')
+    await h.elapse()
+    assert.equal(reload(h, rec.dispatch_id).state, 'submitted')
+    assert.equal(executionOf(h, rec.dispatch_id)!.executor_session_id, executionOf(h, review.dispatch_id)!.executor_session_id)
+  } finally { await h.f.close() }
+})
+
+test('F062 FR-004 / FR-006：落推荐与确认沿用同一个专职检视成员边界', async () => {
+  const { h, coordinator } = await harness()
+  try {
+    const roomId = h.room.room_id
+    const impl = await answered(h, 'm-rec-impl', 'implement', '已实现')
+    const reviewerId = reviewerMemberIdOf(roomId, CODEX.comboRef)
+    const input = {
+      roomId, origin: 'member_recommended' as const, sourceId: 'verify-explicit', parentDispatchId: impl.dispatch_id,
+      comboRef: CODEX.comboRef, targetParticipantId: impl.target_participant_id, mode: 'verify' as const, instruction: '独立检视',
+      recommendation: { source: 'member', suggestion_id: 'verify-explicit', action: 'next_member', rule: 'member_handoff', reason: '复核实现' } as const,
+    }
+    const proposed = accepted(await h.dispatch.propose(input))
+    assert.equal(proposed.target_participant_id, reviewerId)
+
+    await answered(h, 'm-rec-review', 'verify', '已检视', [CODEX.comboRef], { subjectDispatchId: impl.dispatch_id })
+    const rejectedProposal = rejected(await h.dispatch.propose({ ...input, sourceId: 'implement-reviewer', mode: 'implement', targetParticipantId: reviewerId }))
+    assert.equal(rejectedProposal.code, 'invalid_input')
+    const pending = await recommend(h, { comboRef: CODEX.comboRef, mode: 'implement' })
+    const refused = rejected(await coordinator.confirmModified(pending.dispatch_id, { idempotencyKey: 'c-reviewer', participantId: reviewerId }))
+    assert.equal(refused.code, 'invalid_input')
+    assert.equal(reload(h, pending.dispatch_id).state, 'proposed')
   } finally { await h.f.close() }
 })
 

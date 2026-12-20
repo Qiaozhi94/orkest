@@ -18,6 +18,9 @@ import type { ClaimRecord, ClaimRevisionRecord, CommandCheckRecord, EvidenceLink
 export interface DispatchFacts {
   readonly mode?: string
   readonly coldStart?: boolean
+  /** F062：纯净的开发轨专职检视会话（第 2+ 轮续接检视自身会话、未扩大覆盖），用于纯文件检视支撑 ✓。 */
+  readonly reviewerIsolated?: boolean
+  readonly reviewContextExpanded?: boolean
   readonly independence?: 'independent' | 'correlated' | 'degraded'
   readonly settledAt?: string
 }
@@ -83,9 +86,9 @@ export function conclusionDispatchOf(link: Pick<EvidenceLinkRecord, 'ref' | 'sel
 /** 检视通过的验收含义。 */
 function supportOf(f: DispatchFacts): ConclusionReason {
   if (f.mode === undefined) return 'no_independence_record'
+  if (f.reviewContextExpanded === true || f.independence === 'degraded') return 'awaiting_independent'
   if (f.independence === 'independent' || f.independence === 'correlated') return 'independent_pass'
-  if (f.independence === 'degraded') return 'awaiting_independent'
-  return f.coldStart === true ? 'independent_pass_files' : 'no_independence_record'
+  return f.coldStart === true || f.reviewerIsolated === true ? 'independent_pass_files' : 'no_independence_record'
 }
 
 export function deriveClaimStatus(input: ClaimStatusInput): DerivedClaimStatus {

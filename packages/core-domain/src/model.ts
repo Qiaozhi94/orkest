@@ -66,12 +66,15 @@ export interface Room extends ScratchPathField {
 
 /** F011（DR-002）：`user` = 用户结束（永不恢复）；`task_lifecycle` = 随任务关闭 / 归档结束，任务回到 open 时恢复。 */
 export type RoomEndReason = 'user' | 'task_lifecycle'
+/** F062：参与者角色（只对 agent 写入；历史记录无此字段，投影层按确定性 ID 反推，不回填）。 */
+export const PARTICIPANT_ROLES = ['default', 'reviewer', 'numbered'] as const
+export type ParticipantRole = (typeof PARTICIPANT_ROLES)[number]
 export interface RoomParticipant extends ParticipantF014Fields {
   readonly participant_id: string
   readonly room_id: string
-  /** Coordinator 不是参与者（ADR-0011）。 */
-  readonly kind: 'user' | 'agent'
+  readonly kind: 'user' | 'agent' // Coordinator 不是参与者（ADR-0011）
   readonly combo_ref?: string
+  readonly role?: ParticipantRole
   readonly state: 'active' | 'left'
   readonly joined_at: string
   readonly left_at?: string
@@ -197,11 +200,7 @@ export interface Dispatch extends DispatchF014Fields, DispatchF012Fields {
   readonly submitted_at?: string
   readonly settled_at?: string
   readonly failure_code?: DispatchFailureCode
-  /**
-   * BUG-20261009001：执行器同步拒绝（`start_rejected`）时给出的原因原文（`ExecutorServiceError.message`，截断到
-   * {@link FAILURE_DETAIL_MAX} 字）。optional：之前的失败派工没有它，读取时不回填（静默失效清单 #2）。
-   */
-  readonly failure_detail?: string
+  readonly failure_detail?: string // BUG-20261009001：执行器同步拒绝原因（截断至 FAILURE_DETAIL_MAX），optional 不回填
   // ---- F004（全部 optional：F003 历史派工没有它们，读取时不回填，静默失效清单 #2 / #7）
   /** 提交时写入。 */
   readonly mode?: WorkMode
@@ -214,6 +213,8 @@ export interface Dispatch extends DispatchF014Fields, DispatchF012Fields {
   readonly context_refs?: readonly ContextRef[]
   readonly independence?: Independence
   readonly context_manual?: boolean
+  /** 检视或检视交接摘要投递时冻结的扩大上下文事实，含复用会话和交接摘要带入的上下文。 */
+  readonly review_context_expanded?: boolean
   // ---- F005（全部 optional；历史派工不回填 origin / recommendation / recommendation_outcome，静默失效清单 #7）
   readonly parent_dispatch_id?: string
   readonly recommendation?: DispatchRecommendation
@@ -303,11 +304,7 @@ export interface ExecutionRef extends ExecutionF014Fields, ExecutionF043Fields {
   // 缺省 = 没查（非 OpenCode 或 F040 之前）或查到没有。来自事件 `orkest/saved-allow-rules`，Room 在该执行下方提示一行。
   readonly saved_allow_rules?: readonly { readonly action: string; readonly resource: string }[]
   readonly saved_allow_unknown?: string
-  /**
-   * F035 FR-007（DR-001）：停止的原因。`dsh_archive` = 用户在 dsh 会话列表「停止并归档」了运行中的成员会话；缺省 = 用户在 Orkest
-   * 里停止或执行器自身停止。optional，历史记录不回填（静默失效 #2 / #7）。
-   */
-  readonly stop_cause?: StopCause
+  readonly stop_cause?: StopCause // F035 FR-007（DR-001）：dsh_archive = dsh 会话归档停止，optional 不回填
 }
 
 /** 执行被停止的原因（F035）：目前只区分「被 dsh 归档停止」。 */

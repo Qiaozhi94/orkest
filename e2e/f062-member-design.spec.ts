@@ -1,35 +1,15 @@
-/** F062 设计态。只在隔离浏览器收到的 RoomView 补上未来的 role，服务端仍按旧协议派工。 */
+/** F062 UX-002：真实 Host 投影（无 WebSocket 样本注入）——同组合多轮检视复用同一「· 检视」成员、无 #2 刷屏，主理人只列常规成员。 */
 import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import type { Page } from 'playwright'
-import type { RoomView } from '@qiaozhi/orkest-core-service/types'
 import { FULL, LIMITED, sendVia, waitTerminal } from './support/evidence.ts'
 import { openNewTask } from './support/notify.ts'
 import { SKIP, useEnv } from './support/orkest.ts'
 
 const env = useEnv()
 
-async function projectReviewer(page: Page) {
-  await page.routeWebSocket(url => url.pathname === '/api/remote.mux', socket => {
-    const server = socket.connectToServer()
-    server.onMessage(frame => {
-      if (typeof frame !== 'string' || !frame.includes('"participants"')) return socket.send(frame)
-      const sample: unknown = JSON.parse(frame, (_key, value: unknown) => {
-        if (!value || typeof value !== 'object' || !('participants' in value) || !('dispatches' in value)) return value
-        const room = value as RoomView
-        const reviewer = room.dispatches.find(d => d.instruction === '核对订单号是否唯一')?.target_participant_id
-        if (!reviewer) return value
-        return { ...room, participants: room.participants.map(p =>
-          p.participant_id === reviewer ? { ...p, role: 'reviewer' } : p) }
-      })
-      socket.send(JSON.stringify(sample))
-    })
-  })
-}
-
 test('F062 UX-002 · 同组合检视可单独选择，主理人只列常规成员', { skip: SKIP }, async t => {
-  const page = await env.current.open({ beforeGoto: projectReviewer })
+  const page = await env.current.open()
   t.after(async () => { await page.close() })
   const capture = async (name: string) => {
     const dir = process.env.ORKEST_E2E_SHOTS
@@ -61,7 +41,7 @@ test('F062 UX-002 · 同组合检视可单独选择，主理人只列常规成�
   await rows.first().waitFor()
   const reviewer = rows.filter({ hasText: '· 检视' })
   assert.equal(await reviewer.count(), 1, JSON.stringify(await rows.allInnerTexts()))
-  assert.equal(await rows.filter({ hasText: '#2' }).count(), 1)
+  assert.equal(await rows.filter({ hasText: '#2' }).count(), 0, '真实 Host 下开发轨多轮检视不再派生 #2')
   const reviewKey = await reviewer.getAttribute('data-mention-option')
   assert.ok(reviewKey)
   assert.match(await reviewer.getAttribute('aria-label') ?? '', /检视成员/u)

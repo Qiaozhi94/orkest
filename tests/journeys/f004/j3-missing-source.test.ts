@@ -32,14 +32,14 @@ test('J3.1 检视对象不在候选里（F033：返工不再新派）→ missing
   } finally { await h.close() }
 })
 
-test('J3.2 没有可验证结果的验证 → missing_source，编号成员置 left', async () => {
+test('J3.2 没有可验证结果的验证 → missing_source，F062 专职检视成员保持 active', async () => {
   const h = await createJourneyHarness()
   try {
     const { room } = await openTaskRoom(h)
     const verify = await sendAndDeliver(h, { roomId: room.room_id, clientMessageId: 'v', body: '@claude 验证', mentions: [CLAUDE], mode: 'verify' })
     assertFailedVisibly(h, room.room_id, verify, 'missing_source')
     const member = h.rooms.listParticipants(room.room_id).find(p => p.participant_id === verify.target_participant_id)
-    assert.equal(member?.state, 'left', '失败的验证派工不留下空成员')
+    assert.equal(member?.state, 'active', 'F062 专职检视成员不因 missing_source 置 left')
   } finally { await h.close() }
 })
 

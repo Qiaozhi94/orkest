@@ -8,7 +8,7 @@ import type { ContextPreview, Dispatch, RoomParticipant } from '@qiaozhi/orkest-
 
 import {
   assembledCountOf, behaviorOptionsOf, defaultModeOf, givesTextOf, INDEPENDENCE_COPY, isFreshMode, memberOrdinalOf, memberOriginOf, missingCopyOf, MODES, modeLabelOf,
-  currentPreviewOf, draftFor, draftKeyOf, draftPrecheckOf, normalizePasted, pasteMarksOf, removedSourceLabelOf, verifySubjectOf,
+  currentPreviewOf, draftFor, draftKeyOf, draftPrecheckOf, normalizePasted, pasteMarksOf, removedSourceLabelOf, sessionNoticeOf, sessionPrimitiveOf, verifySubjectOf,
 } from '../src/client/dispatch-model.ts'
 
 const T = (s: number) => new Date(Date.UTC(2026, 8, 25, 10, 0, s)).toISOString()
@@ -31,7 +31,26 @@ test('各模式按基线稿顺序，每项一句「会给它什么」；未知�
   assert.deepEqual(behaviorOptionsOf().map(m => m.mode), ['discuss', 'implement', 'verify'])
   assert.ok(MODES.every(m => m.gives.length > 0))
   assert.equal(modeLabelOf(undefined), '旧派工')
-  assert.deepEqual(['verify', 'research', 'implement'].map(m => isFreshMode(m as never)), [true, true, false])
+  assert.deepEqual(['verify', 'research', 'execute', 'implement'].map(m => isFreshMode(m as never)), [false, true, true, false])
+  assert.deepEqual(['verify', 'research', 'execute', 'implement'].map(m => sessionPrimitiveOf(m as never)), ['reviewer', 'fresh', 'fresh', 'continue'])
+})
+
+test('F062 sessionNoticeOf：区分 fresh（将新开会话）与 reviewer（首轮/未交付新开 vs 已交付续用隔离会话）', () => {
+  const empty = { participants: [], dispatches: [] }
+  assert.equal(sessionNoticeOf(empty, 'execute', 'codex/x'), '将新开会话')
+  assert.equal(sessionNoticeOf(empty, 'implement', 'codex/x'), undefined)
+  assert.equal(sessionNoticeOf(empty, 'verify', 'codex/x'), '将新开独立检视会话（与实现隔离）')
+  const undeliveredReviewer = {
+    participants: [{ ...par('par_rev', 1, 'active', 'codex/x'), role: 'reviewer' as const }],
+    dispatches: [dsp('d_cancel', 'par_rev', 'verify', 1)],
+  }
+  assert.equal(sessionNoticeOf(undeliveredReviewer, 'verify', 'codex/x'), '将新开独立检视会话（与实现隔离）', '首轮撤销/未交付尚无会话，仍提示新开')
+  const deliveredReviewer = {
+    participants: [{ ...par('par_rev', 1, 'active', 'codex/x'), role: 'reviewer' as const }],
+    dispatches: [{ ...dsp('d_ok', 'par_rev', 'verify', 1), submitted_at: T(2) }],
+  }
+  assert.equal(sessionNoticeOf(deliveredReviewer, 'verify', 'codex/x'), '将续用独立检视会话（与实现隔离）')
+  assert.equal(sessionNoticeOf(deliveredReviewer, 'verify', 'claude/y'), '将新开独立检视会话（与实现隔离）')
 })
 
 test('F033 默认行为：取投影给出的 defaultBehavior（与 send 同一个判定）；投影缺省时为实现', () => {

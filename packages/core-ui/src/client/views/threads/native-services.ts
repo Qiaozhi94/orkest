@@ -83,6 +83,8 @@ export interface LoginTerminalViewLike {
   write(data: string): void
   mount(): () => void
   acknowledge(revision: number): void
+  /** 与服务层发起的关闭共用一次操作，宿主释放终端后完成。 */
+  close(): Promise<void>
 }
 
 /** F046：dsh `terminal-controller` 客户端服务的最小面；视图按与 `ui-sidebar-terminal` 相同的推导取（#52）。 */

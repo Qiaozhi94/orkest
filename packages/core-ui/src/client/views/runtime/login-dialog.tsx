@@ -38,6 +38,8 @@ export const LOGIN_DIALOG_COPY = {
   cancel: '取消',
   close: '关闭',
   useTerminal: '改用终端',
+  closingTerminal: '正在关闭登录终端…',
+  closeTerminalFailed: '无法确认登录终端已关闭，请关闭弹窗后重试。',
   copied: { copied: '已复制', selected: '已选中，按 Ctrl+C 复制', failed: '复制不了，请手动选中复制' } satisfies Record<CopyOutcome, string>,
 } as const
 
@@ -141,6 +143,8 @@ export function LoginDialog({ e, hostname, command, start, onClose, onUseTermina
   const [confirmed, setConfirmed] = useState(!launcher.current.confirming)
   const [session, setSession] = useState<LoginSession | undefined>()
   const [startError, setStartError] = useState<string | undefined>()
+  const [switchState, setSwitchState] = useState<'closing' | 'failed' | undefined>()
+  const switchRequested = useRef(false)
   useEffect(() => {
     const l = launcher.current
     let live = true
@@ -150,26 +154,48 @@ export function LoginDialog({ e, hostname, command, start, onClose, onUseTermina
   // 弹窗卸载（关闭、切走）即结束登录进程（FR-007）；React 严格模式的卸载—重挂换一个新闸，已过的确认沿用
   useEffect(() => () => {
     const passed = !launcher.current.confirming
+    switchRequested.current = false
     launcher.current.cancel()
     launcher.current = createLoginLauncher<LoginSession>(passed ? undefined : e.auth, startOnce, signsOut)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps -- 只在卸载时执行
   const source = session?.state ?? NO_SESSION
   const phase = useSyncExternalStore(source.subscribe, source.getSnapshot)
-  const finished = phase.kind === 'done' || phase.kind === 'failed' || startError !== undefined
+  const finished = phase.kind === 'done' || phase.kind === 'failed' || startError !== undefined || switchState === 'failed'
+  const useTerminal = async (): Promise<void> => {
+    if (switchRequested.current) return
+    switchRequested.current = true
+    setSwitchState('closing')
+    try {
+      await launcher.current.cancel()
+    } catch {
+      if (switchRequested.current) setSwitchState('failed')
+      return
+    }
+    if (switchRequested.current) onUseTerminal()
+  }
+  const dismiss = (): void => {
+    switchRequested.current = false
+    launcher.current.cancel()
+    onClose()
+  }
   return (
     <div className="rt-login-backdrop">
       <div className="rt-login-dialog" role="dialog" aria-modal="true" aria-label={`登录 ${e.displayName}`} data-login-dialog={e.executorId}>
         <strong>登录 {e.displayName}</strong>
         <small className="rt-why">主机：{hostname}</small>
-        {!confirmed
+        {switchState === 'closing'
+          ? <p role="status">{LOGIN_DIALOG_COPY.closingTerminal}</p>
+          : switchState === 'failed'
+          ? <p className="rt-note warn" role="alert">{LOGIN_DIALOG_COPY.closeTerminalFailed}</p>
+          : !confirmed
           ? <p className="rt-note warn" data-login-relogin-confirm="">{LOGIN_DIALOG_COPY.relogin}</p>
           : startError === undefined
           ? <Body phase={phase} session={session} executorId={e.executorId} />
           : <p className="rt-note warn" role="alert" data-login-result="failed" data-case="terminal-failed">{degradeReasonOf('terminal-failed', startError)}</p>}
         <p className="rt-login-acts">
-          {!confirmed && <button type="button" data-login-relogin-go={e.executorId} onClick={() => { launcher.current.confirm(); setConfirmed(true) }}>{LOGIN_DIALOG_COPY.reloginGo}</button>}
-          <button type="button" data-login-use-terminal={e.executorId} onClick={() => { launcher.current.cancel(); onUseTerminal() }}>{LOGIN_DIALOG_COPY.useTerminal}</button>
-          <button type="button" data-login-cancel={e.executorId} onClick={() => { launcher.current.cancel(); onClose() }}>{finished ? LOGIN_DIALOG_COPY.close : LOGIN_DIALOG_COPY.cancel}</button>
+          {!confirmed && switchState === undefined && <button type="button" data-login-relogin-go={e.executorId} onClick={() => { launcher.current.confirm(); setConfirmed(true) }}>{LOGIN_DIALOG_COPY.reloginGo}</button>}
+          <button type="button" data-login-use-terminal={e.executorId} disabled={switchState !== undefined} onClick={() => { void useTerminal() }}>{LOGIN_DIALOG_COPY.useTerminal}</button>
+          <button type="button" data-login-cancel={e.executorId} onClick={dismiss}>{finished ? LOGIN_DIALOG_COPY.close : LOGIN_DIALOG_COPY.cancel}</button>
         </p>
       </div>
     </div>

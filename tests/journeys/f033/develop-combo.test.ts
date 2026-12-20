@@ -136,14 +136,16 @@ test('检视结束没有结论 → verify_no_verdict 强提醒（计入需要介
   } finally { await h.close() }
 })
 
-test('不在出边内的建议被拒：实现之后建议直接结束 → 拒绝并给出可读原因，不生成推荐', async () => {
+test('F062 不在出边内的建议被拒：develop@2 实现允许 done，建议再实现 → 拒绝并给出可读原因，不生成推荐', async () => {
   const h = await createJourneyHarness()
   try {
     const { room } = await openTaskRoom(h, GOAL)
     const d = await sendAndDeliver(h, { roomId: room.room_id, clientMessageId: 'm-1', body: '@codex 实现', mentions: [CODEX], mode: 'implement' })
-    const verdict = await handoff(h, d.dispatch_id, { action: 'done', reason: '做完了' })
-    assert.equal(verdict.ok, false)
-    assert.match(verdict.text, /只能：交给检视/u)
+    const bad = await handoff(h, d.dispatch_id, { action: 'next_member', combo_ref: CLAUDE_REF, mode: 'implement', instruction: '继续实现', reason: 'r' })
+    assert.equal(bad.ok, false)
+    assert.match(bad.text, /只能：交给检视/u)
+    const done = await handoff(h, d.dispatch_id, { action: 'done', reason: '做完了' })
+    assert.equal(done.ok, true)
     await answerAndSettle(h, d.dispatch_id, '好了。')
     assert.equal(h.raw.store.list('dispatches').filter(x => x.parent_dispatch_id === d.dispatch_id).length, 0)
   } finally { await h.close() }
@@ -154,9 +156,9 @@ test('投影给出行为档案（只读）与默认行为：UI 不 value-import 
   try {
     const { room } = await openTaskRoom(h, GOAL)
     const behaviors = h.raw.projection.behaviors()
-    // F016 T017：执行可新派（只在验证组合内可用，输入框按 execute-option 置灰）。
+    // F016 T017：执行可新派（只在验证组合内可用，输入框按 execute-option 置灰）；F062：检视会话原语为 reviewer。
     assert.deepEqual(behaviors.filter(b => b.selectable).map(b => [b.mode, b.label]), [['discuss', '讨论'], ['implement', '实现'], ['verify', '检视'], ['execute', '执行']])
-    assert.equal(behaviors.find(b => b.mode === 'verify')?.session, 'fresh')
+    assert.equal(behaviors.find(b => b.mode === 'verify')?.session, 'reviewer')
     assert.equal(h.raw.projection.defaultBehavior(room.room_id), 'implement')
     await send(h, { roomId: room.room_id, clientMessageId: 'm-1', body: '@codex 实现', mentions: [CODEX], mode: 'implement' })
     assert.equal(h.raw.projection.comboInstances(room.room_id).length, 1)

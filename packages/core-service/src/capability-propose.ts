@@ -81,7 +81,7 @@ function scopeRejectionOf(deps: DispatchDeps, room: RoomScope, input: Capability
     if (subject === undefined || !inScope(deps, room, subject)) return reject('invalid_input', `对象派工不属于本任务：${input.subjectDispatchId}`)
   }
   const bound = input.startCombo?.boundInstanceId
-  if (bound !== undefined && !comboStateFor(deps, room).some(i => i.id === bound && i.defVersion === BEHAVIOR_COMBO.develop.version)) {
+  if (bound !== undefined && !comboStateFor(deps, room).some(i => i.id === bound && i.comboId === BEHAVIOR_COMBO.develop.id)) {
     return reject('invalid_input', `绑定实例不是本任务的「开发」实例：${bound}`)
   }
   return undefined
@@ -105,9 +105,9 @@ async function targetOf(deps: DispatchDeps, room: RoomScope, input: CapabilityPr
   return comboRef === undefined ? undefined : { comboRef, defaulted: true }
 }
 
-/** 新「验证」实例的首派归属：绑定实例缺省取同任务最近一个未结束的「开发」实例。 */
+/** 新「验证」实例的首派归属：绑定实例缺省取同任务最近一个未结束的「开发」实例（兼容 develop@1 与 @2）。 */
 function verifyStartOf(deps: DispatchDeps, room: RoomScope, dispatchId: string, bound: string | undefined): ComboAssignment {
-  const dev = bound ?? comboStateFor(deps, room).find(i => i.defVersion === BEHAVIOR_COMBO.develop.version && !i.ended)?.id
+  const dev = bound ?? comboStateFor(deps, room).find(i => i.comboId === BEHAVIOR_COMBO.develop.id && !i.ended)?.id
   return startVerifyInstance(dispatchId, dev)
 }
 

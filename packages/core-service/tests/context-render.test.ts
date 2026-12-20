@@ -88,7 +88,7 @@ test('必需来源不可读 → failed(unreadable_source)；没有候选 → fai
     const missing = await delivered(h, 'm-rw', 'verify', [CODEX.comboRef], { subjectDispatchId: 'dsp_nope' })
     assert.deepEqual([missing.state, missing.failure_code], ['failed', 'missing_source'], '检视对象不在候选里')
     assert.equal(calls(), before)
-    assert.equal(h.f.store.get('participants', unreadable.target_participant_id)?.state, 'left', '失败的验证派工不留空成员')
+    assert.equal(h.f.store.get('participants', unreadable.target_participant_id)?.state, 'active', 'F062：专职检视成员不因单次失败置 left')
     assert.equal(h.f.store.get('participants', impl.target_participant_id)?.state, 'active', '默认成员不受影响')
   } finally { await h.f.close() }
 })
@@ -109,14 +109,14 @@ test('可选来源不可读（换新会话后的「上次结果」）：照常�
   } finally { await h.f.close() }
 })
 
-test('F002 同步拒绝验证派工：failed(原码)，编号成员置 left', async () => {
+test('F002 同步拒绝验证派工：failed(原码)，F062 专职检视成员保持 active', async () => {
   const h = await dispatchHarness()
   try {
     const impl = await answered(h, 'm-1', 'implement', '写好了。')
     h.executors.reject('start', 'not_ready')
     const verify = await delivered(h, 'm-v', 'verify', [CLAUDE.comboRef], { subjectDispatchId: impl.dispatch_id })
     assert.deepEqual([verify.state, verify.failure_code], ['failed', 'not_ready'])
-    assert.equal(h.f.store.get('participants', verify.target_participant_id)?.state, 'left')
+    assert.equal(h.f.store.get('participants', verify.target_participant_id)?.state, 'active')
   } finally { await h.f.close() }
 })
 
@@ -209,7 +209,7 @@ test('F004-CODE-008：三轮续派同一会话——in_session 是此前各轮 r
   } finally { await h.f.close() }
 })
 
-test('F004-CODE-008：一条消息 @ 两个组合做验证，其一被 F002 同步拒绝——只有它的编号成员置 left，另一条照常交付', async () => {
+test('F004-CODE-008：一条消息 @ 两个组合做验证，其一被 F002 同步拒绝——另一条照常交付，F062 专职检视成员保持 active', async () => {
   const h = await dispatchHarness()
   try {
     const impl = await answered(h, 'm-1', 'implement', '写好了。')
@@ -223,7 +223,7 @@ test('F004-CODE-008：一条消息 @ 两个组合做验证，其一被 F002 同�
     const failed = [a, b].filter(d => d?.state === 'failed')
     const ok = [a, b].filter(d => d?.state === 'submitted')
     assert.deepEqual([failed.length, ok.length], [1, 1])
-    assert.equal(h.f.store.get('participants', failed[0]!.target_participant_id)?.state, 'left')
+    assert.equal(h.f.store.get('participants', failed[0]!.target_participant_id)?.state, 'active')
     assert.equal(h.f.store.get('participants', ok[0]!.target_participant_id)?.state, 'active')
   } finally { await h.f.close() }
 })

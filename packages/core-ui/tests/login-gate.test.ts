@@ -11,10 +11,16 @@ import { readFileSync } from 'node:fs'
 
 import type { MemberIds } from '../src/client/views/threads/native-model.ts'
 
-interface FakeSession { cancelled: number; cancel(): void }
-const fakeSession = (): FakeSession => ({ cancelled: 0, cancel() { this.cancelled += 1 } })
+interface FakeSession { cancelled: number; cancel(): void | Promise<void> }
+const fakeSession = (cleanup?: Promise<void>): FakeSession => ({
+  cancelled: 0,
+  cancel() {
+    this.cancelled += 1
+    return cleanup
+  },
+})
 
-async function launcherApi(): Promise<{ createLoginLauncher(auth: { readonly state: string } | undefined, start: () => Promise<FakeSession>, signsOut?: boolean): { readonly confirming: boolean; confirm(): void; begin(): Promise<FakeSession> | undefined; cancel(): void } }> {
+async function launcherApi(): Promise<{ createLoginLauncher(auth: { readonly state: string } | undefined, start: () => Promise<FakeSession>, signsOut?: boolean): { readonly confirming: boolean; confirm(): void; begin(): Promise<FakeSession> | undefined; cancel(): Promise<void> | undefined } }> {
   return await import('../src/client/views/runtime/login-launch.ts') as never
 }
 
@@ -76,6 +82,29 @@ test('F046-CODE-002：取消——已启动的会话 cancel；启动还没返回
   l3.confirm()
   assert.equal(l3.begin(), undefined, '取消后不再启动')
   assert.equal(starts, 0)
+})
+
+test('改用终端：弹窗尚在启动时，取消等待其终端关闭并传回清理结果', async () => {
+  const { createLoginLauncher } = await launcherApi()
+  let finishStart!: (value: FakeSession) => void
+  let rejectClose!: (reason: Error) => void
+  const opening = new Promise<FakeSession>(resolve => { finishStart = resolve })
+  const cleanup = new Promise<void>((_resolve, reject) => { rejectClose = reject })
+  const session = fakeSession(cleanup)
+  const launcher = createLoginLauncher(undefined, () => opening)
+  const started = launcher.begin()
+  const closing = launcher.cancel()
+  assert.ok(closing !== undefined)
+  assert.equal(launcher.cancel(), closing)
+  let settled = false
+  const observed = closing.finally(() => { settled = true })
+  finishStart(session)
+  await started
+  assert.equal(session.cancelled, 1)
+  assert.equal(settled, false, '宿主尚未确认清理，不能继续打开右栏')
+  const failure = new Error('关闭终端失败')
+  rejectClose(failure)
+  await assert.rejects(observed, failure)
 })
 
 test('F046-CODE-002 结构：login-dialog.tsx 只经 createLoginLauncher 启动登录，初始确认态取自它', () => {

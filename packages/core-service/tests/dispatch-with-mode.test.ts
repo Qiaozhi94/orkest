@@ -9,7 +9,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { defaultMemberIdOf, dispatchIdOf, executionIdOf, messageIdOf, numberedMemberIdOf, sendOperationIdOf } from '@qiaozhi/orkest-core-domain'
+import { defaultMemberIdOf, dispatchIdOf, executionIdOf, messageIdOf, numberedMemberIdOf, reviewerMemberIdOf, sendOperationIdOf } from '@qiaozhi/orkest-core-domain'
 import type { Dispatch } from '@qiaozhi/orkest-core-domain'
 
 import type { SendInput, SendResult } from '../src/logic.ts'
@@ -62,28 +62,28 @@ test('入参在提交时随 pending_start 落盘：覆盖明细、被验证对�
   } finally { await h.f.close() }
 })
 
-test('验证 / 并行调研：目标在提交时映射为编号成员（组合 + 本条消息 id），成员记录同一次提交建立，消息 mentions 存编号成员', async () => {
+test('F062 验证 / 并行调研（映射为检视）：目标在提交时映射为专职检视成员，成员记录同一次提交建立，消息 mentions 存专职检视成员', async () => {
   const h = await dispatchHarness()
   try {
-    for (const [id, mode] of [['m-v', 'verify'], ['m-r', 'research']] as const) {
-      const d = only(await sendWith(h, id, { mode }))
-      const numbered = numberedMemberIdOf(h.room.room_id, CODEX.comboRef, messageIdOf(h.room.room_id, id))
-      assert.equal(d.target_participant_id, numbered, mode)
-      assert.equal(d.dispatch_id, dispatchIdOf(h.room.room_id, id, numbered), mode)
-      assert.deepEqual([h.f.store.get('participants', numbered)?.combo_ref, h.f.store.get('participants', numbered)?.state], [CODEX.comboRef, 'active'], mode)
-      assert.deepEqual(h.f.store.get('messages', messageIdOf(h.room.room_id, id))?.mentions, [numbered], mode)
+    for (const [id, mode, combo] of [['m-v', 'verify', CODEX.comboRef], ['m-r', 'research', CLAUDE.comboRef]] as const) {
+      const d = only(await sendWith(h, id, { mode }, [combo]))
+      const reviewer = reviewerMemberIdOf(h.room.room_id, combo)
+      assert.equal(d.target_participant_id, reviewer, mode)
+      assert.equal(d.dispatch_id, dispatchIdOf(h.room.room_id, id, reviewer), mode)
+      assert.deepEqual([h.f.store.get('participants', reviewer)?.combo_ref, h.f.store.get('participants', reviewer)?.role, h.f.store.get('participants', reviewer)?.state], [combo, 'reviewer', 'active'], mode)
+      assert.deepEqual(h.f.store.get('messages', messageIdOf(h.room.room_id, id))?.mentions, [reviewer], mode)
     }
     assert.equal(h.f.store.get('participants', defaultMemberIdOf(h.room.room_id, CODEX.comboRef)), undefined, '没 @ 过默认成员就不建默认成员')
   } finally { await h.f.close() }
 })
 
-test('按成员 id @ 默认成员并选验证：同样映射为该组合的编号成员', async () => {
+test('按成员 id @ 默认成员并选验证：同样映射为该组合的专职检视成员（F062）', async () => {
   const h = await dispatchHarness()
   try {
     await h.dispatched('m-1', '@codex 实现')
     const member = defaultMemberIdOf(h.room.room_id, CODEX.comboRef)
     const r = await h.dispatch.send({ roomId: h.room.room_id, clientMessageId: 'm-2', body: '@codex 验证', mentions: [{ participantId: member }], mode: 'verify' })
-    assert.equal(only(r).target_participant_id, numberedMemberIdOf(h.room.room_id, CODEX.comboRef, messageIdOf(h.room.room_id, 'm-2')))
+    assert.equal(only(r).target_participant_id, reviewerMemberIdOf(h.room.room_id, CODEX.comboRef))
   } finally { await h.f.close() }
 })
 
@@ -114,7 +114,7 @@ test('幂等重放：同一客户端消息 id 重发返回同一派工与同一�
   } finally { await h.f.close() }
 })
 
-test('启动窗口内撤销：编号成员置 left；默认成员不受影响', async () => {
+test('启动窗口内撤销：一次性编号成员置 left；默认成员与 F062 专职检视成员保持 active', async () => {
   const h = await dispatchHarness()
   try {
     const impl = only(await sendWith(h, 'm-1', { mode: 'implement' }))
@@ -122,23 +122,27 @@ test('启动窗口内撤销：编号成员置 left；默认成员不受影响', 
     assert.equal(h.f.store.get('participants', impl.target_participant_id)?.state, 'active', '默认成员不因撤销离开')
     const verify = only(await sendWith(h, 'm-2', { mode: 'verify' }))
     await h.dispatch.cancelPendingStart(verify.dispatch_id)
-    const member = h.f.store.get('participants', verify.target_participant_id)
+    assert.equal(h.f.store.get('participants', verify.target_participant_id)?.state, 'active', '专职检视成员不因撤销离开')
+    const exec = only(await sendWith(h, 'm-3', { mode: 'execute' }))
+    await h.dispatch.cancelPendingStart(exec.dispatch_id)
+    const member = h.f.store.get('participants', exec.target_participant_id)
     assert.deepEqual([member?.state, typeof member?.left_at], ['left', 'string'])
   } finally { await h.f.close() }
 })
 
-test('重启对账：窗口内崩溃的验证派工 → start_interrupted，编号成员置 left；已交付过的编号成员不受影响', async () => {
+test('重启对账：窗口内崩溃的一次性编号成员派工置 left，专职检视成员保持 active；已交付成员不受影响', async () => {
   const h = await dispatchHarness()
-  // F033：并行调研不再新派（显式旧值映射为检视），已交付的编号成员改由一次检视得到——检视要有已结算的实现作对象。
   const impl = await answered(h, 'm-0', 'implement', '写好了。')
   const delivered = only(await sendWith(h, 'm-1', { mode: 'verify', subjectDispatchId: impl.dispatch_id }, [CLAUDE.comboRef]))
   await h.elapse()
   assert.ok(h.f.store.get('executions', executionIdOf(delivered.dispatch_id)))
-  const pending = only(await sendWith(h, 'm-2', { mode: 'verify' }))
+  const pendingVerify = only(await sendWith(h, 'm-2', { mode: 'verify' }))
+  const pendingExec = only(await sendWith(h, 'm-3', { mode: 'execute' }))
   const r = await h.restart()
   try {
-    assert.deepEqual([r.f.store.get('dispatches', pending.dispatch_id)?.state, r.f.store.get('dispatches', pending.dispatch_id)?.failure_code], ['failed', 'start_interrupted'])
-    assert.equal(r.f.store.get('participants', pending.target_participant_id)?.state, 'left')
+    assert.deepEqual([r.f.store.get('dispatches', pendingVerify.dispatch_id)?.state, r.f.store.get('dispatches', pendingVerify.dispatch_id)?.failure_code], ['failed', 'start_interrupted'])
+    assert.equal(r.f.store.get('participants', pendingVerify.target_participant_id)?.state, 'active', '专职检视成员保持 active')
+    assert.equal(r.f.store.get('participants', pendingExec.target_participant_id)?.state, 'left', '一次性编号成员置 left')
     assert.equal(r.f.store.get('participants', delivered.target_participant_id)?.state, 'active')
   } finally { await r.f.close() }
 })

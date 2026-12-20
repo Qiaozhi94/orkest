@@ -34,6 +34,8 @@ export async function classify(deps: DispatchDeps, input: SendInput, targets: re
     const busy = inFlightDispatchOf(t.participantId, others.filter(d => d.dispatch_id !== own))
     if (busy === undefined) { out.dispatch.push(t); continue }
     const who = t.combo.comboLabel
+    // F062：专职检视成员在飞时一律拒绝并发，不静默转 steer（防止丢弃新一轮检视对象与上下文装配）。
+    if (t.member === 'reviewer') return reject('member_in_flight', `${who} 正在执行检视，请等本轮结束或先停止后再发起下一轮检视`)
     if (busy.state === 'pending_start') return reject('member_in_flight', `${who} 正在启动，请撤销或等它指派后再追加`)
     const e = latestExecutionOf(deps, busy.dispatch_id)
     if (e === undefined || e.observed_state === 'starting') return reject('member_in_flight', `${who} 正在启动，请等它开始执行后再追加`)

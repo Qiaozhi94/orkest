@@ -33,7 +33,8 @@ export interface LoginSessionDeps {
 export interface LoginSession {
   readonly state: { getSnapshot(): LoginPhase; subscribe(listener: () => void): () => void }
   submitCode(code: string): 'ok' | 'invalid-input' | 'not-waiting'
-  cancel(): void
+  /** 立即取消登录，宿主释放已建的终端后完成。 */
+  cancel(): void | Promise<void>
 }
 
 export const LOGIN_KEY_PREFIX = 'orkest-login:'
@@ -63,6 +64,7 @@ export function startLoginSession({ executorId, command, deps }: { readonly exec
   let offPageHide: (() => void) | undefined
   let shownUrl: string | undefined
   let finish: (() => void) | undefined
+  let closing: Promise<void> | undefined
   let ended = false
   const id = randomId()
   const key = `${LOGIN_KEY_PREFIX}${id}`
@@ -113,7 +115,10 @@ export function startLoginSession({ executorId, command, deps }: { readonly exec
         off()
         try { unmount() } catch { /* 视图已回收 */ }
         try { terminals.close?.(sessionId, key, contentId) } catch { /* 关闭失败不影响弹窗结论 */ }
-        log('closed')
+        // 服务先保存关闭意图并发起关闭。视图的幂等 close 可等待同一次宿主清理。
+        closing = v.close()
+        void closing.catch(() => { log('terminal close failed') })
+        log('close requested')
       }
       pump()
       // 等可写（同时看 issue / phase）
@@ -197,10 +202,12 @@ export function startLoginSession({ executorId, command, deps }: { readonly exec
       return 'ok'
     },
     cancel() {
-      if (ended) return
-      try { view?.write(CTRL_C) } catch { /* 终端已结束 */ }
-      close()
-      log('cancelled')
+      if (!ended) {
+        try { view?.write(CTRL_C) } catch { /* 终端已结束 */ }
+        close()
+        log('cancelled')
+      }
+      return closing
     },
   }
   return session

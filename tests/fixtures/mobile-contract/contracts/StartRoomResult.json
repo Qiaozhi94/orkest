@@ -46,22 +46,22 @@
               "state": "pending_start",
               "idempotency_key": "dsp_90c3b9c6715bdfe6bb5ccdd659468f4896e299bec54ad3d1e37f6dc0160afb1b",
               "created_at": "2026-09-23T10:04:01.000Z",
-              "mode": "implement",
+              "mode": "discuss",
               "mode_source": "default",
               "context_policy": {
-                "mode": "implement",
+                "mode": "discuss",
                 "mode_source": "default",
                 "overridden": false
               },
-              "behavior_profile_id": "builtin:implement",
+              "behavior_profile_id": "builtin:discuss",
               "primitives_snapshot": {
                 "session": "continue",
                 "required_roles": [],
-                "adoption": true
+                "adoption": false
               },
               "behavior_combo_instance_id": "bci:dsp_90c3b9c6715bdfe6bb5ccdd659468f4896e299bec54ad3d1e37f6dc0160afb1b",
-              "behavior_node_id": "implement",
-              "behavior_combo_def_version": "builtin:develop@1"
+              "behavior_node_id": "discuss",
+              "behavior_combo_def_version": "builtin:discuss@1"
             }
           ],
           "steers": []

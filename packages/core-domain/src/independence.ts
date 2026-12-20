@@ -7,6 +7,9 @@
 import type { Independence, IndependenceVerdict } from './model.ts'
 
 export interface IndependenceFacts {
+  /**
+   * 检视会话与实现者隔离：首轮冷启动，或开发轨专职检视会话续接且该会话历史上从未承载过非 `verify`/非 `session_summary` 派工（F062）。
+   */
   readonly newSession: boolean
   readonly newParticipant: boolean
   readonly sameCombo: boolean

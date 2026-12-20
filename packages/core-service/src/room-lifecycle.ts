@@ -5,7 +5,7 @@
  * （room-writes.test.ts 登记）。结束会话经先停再关：`closing` → `commit_room`（ended + end_reason = user）→ `commit_events`；
  * 不涉及 Task，只闸该 Room（同任务的其它会话照常）。`end_reason = user` 的会话永不恢复（spec §5）。
  */
-import { APPROVAL_TIERS, DEFAULT_APPROVAL_TIER, DEFAULT_RED_LINES, roomCreationIdsOf, taskApprovalTier, taskCreationIdsOf } from '@qiaozhi/orkest-core-domain'
+import { APPROVAL_TIERS, DEFAULT_APPROVAL_TIER, DEFAULT_RED_LINES, participantRoleOf, roomCreationIdsOf, taskApprovalTier, taskCreationIdsOf } from '@qiaozhi/orkest-core-domain'
 import type { ApprovalTier, Room, Task, WorkMode } from '@qiaozhi/orkest-core-domain'
 import type { CoreStore } from '@qiaozhi/orkest-core-storage'
 
@@ -16,7 +16,7 @@ import { reject } from './rejection.ts'
 import { projectTargetRejection } from './tasks.ts'
 import { ensureUserParticipant, putIfAbsent } from './room-writer.ts'
 import { pendingLifecycleOn, scopeClosing, scopeWritable, taskWritable } from './scope-gate.ts'
-import { dispatchExtrasOf, startRoomInputRejection, titleOf } from './start-room-input.ts'
+import { dispatchExtrasOf, startRoomInputRejection, startRoomModeOf, titleOf } from './start-room-input.ts'
 import type { StartRoomInput } from './start-room-input.ts'
 import { putNewTask, serializeRoomWrite, serializeTaskWrite } from './task-writes.ts'
 import type { WindDown, WindDownPreview } from './wind-down.ts'
@@ -35,7 +35,7 @@ export interface RoomLifecycleDeps {
   /** 普通发送与只判不写的预检（同一套解析、预检与在飞分流，FR-003）。 */
   readonly send: (input: SendInput) => Promise<SendResult>
   readonly precheck: (input: SendInput & { readonly mode: WorkMode; readonly draftRoom?: Room }) => Promise<Rejection | undefined>
-  /** 任务内新会话的缺省行为（按该任务进行中的行为组合实例推出；独立会话为实现）。 */
+  /** 任务内新会话继承同任务既有会话的常规行为；独立会话首派默认讨论。 */
   readonly defaultMode: (room: Room) => WorkMode
   /** F013：任务编号前缀（现读；缺省 `ATL`）。 */
   readonly keyPrefix?: () => string
@@ -46,6 +46,7 @@ export interface RoomLifecycleDeps {
 
 const P = { closing: 'closing', room: 'commit_room', events: 'commit_events', task: 'create_task', link: 'link_room' } as const
 const IN_FLIGHT: ReadonlySet<string> = new Set(['pending_start', 'submitted'])
+type RoomWithStartMode = { readonly room: Room; readonly mode: WorkMode }
 
 export class RoomLifecycle {
   readonly #deps: RoomLifecycleDeps
@@ -150,14 +151,14 @@ export class RoomLifecycle {
     const invalid = startRoomInputRejection(input)
     if (invalid !== undefined) return invalid
     const ids = roomCreationIdsOf(input.idempotencyKey)
-    let mode: WorkMode = input.mode ?? 'implement'
-    const created = await this.#deps.inQueue(async (): Promise<Room | Rejection> => {
+    const created = await this.#deps.inQueue(async (): Promise<RoomWithStartMode | Rejection> => {
+      const mode = startRoomModeOf(store, input, ids.room_id, this.#deps.defaultMode)
       const existing = store.get('idempotency', ids.idempotency_key) === undefined ? undefined : store.get('rooms', ids.room_id)
       if (existing !== undefined) {
         // 原请求的所属任务：转成任务写过 linked_at 的，原请求不带任务（DR-007）。
         const original = existing.linked_at === undefined ? existing.task_id : undefined
         // F053 DR-003：原请求的项目即会话记录的 project_id（写后不变；任务会话不写它）。
-        return original === input.taskId && existing.project_id === input.projectId ? existing : reject('idempotency_conflict', '这个新会话请求已用于另一个作用域；请重新打开后再发')
+        return original === input.taskId && existing.project_id === input.projectId ? { room: existing, mode } : reject('idempotency_conflict', '这个新会话请求已用于另一个作用域；请重新打开后再发')
       }
       // F053 FR-001：项目必须存在且未归档（与 startTask 同一校验），零写入拒绝。
       const projectRefused = projectTargetRejection(store, input.projectId)
@@ -166,8 +167,6 @@ export class RoomLifecycle {
         if (store.get('tasks', input.taskId) === undefined) return reject('task_not_found', `任务不存在：${input.taskId}`)
         const closed = taskWritable(store, input.taskId)
         if (closed !== undefined) return closed
-        const sibling = store.list('rooms').find(r => r.task_id === input.taskId)
-        if (input.mode === undefined && sibling !== undefined) mode = this.#deps.defaultMode(sibling)
       }
       const standaloneTier = input.taskId === undefined ? input.approvalTier ?? this.#deps.defaultTier?.() ?? DEFAULT_APPROVAL_TIER : undefined // F013 DR-002 / #49：独立会话写显式档（请求不带档时读默认档，只读一次）
       const tierBlocked = await this.#deps.tierGate?.(standaloneTier ?? taskApprovalTier(store.get('tasks', input.taskId as string) as Task), input.mentions.map(m => ('comboRef' in m ? m.comboRef : undefined))) // F052 FR-011：按将要生效的档判（任务档 / 独立会话档），不支持即零写入
@@ -186,13 +185,14 @@ export class RoomLifecycle {
       })
       await ensureUserParticipant({ store, now }, room.room_id)
       await putIfAbsent(store, 'idempotency', ids.idempotency_key, { idempotency_key: ids.idempotency_key, kind: 'start_room', object_id: room.room_id, created_at: at })
-      return room
+      return { room, mode }
     })
     if ('code' in created) return created
+    const { room, mode } = created
     const send = await this.#deps.send({
-      roomId: created.room_id, clientMessageId: input.clientMessageId, body: input.body, mentions: input.mentions, mode, modeSource: input.mode === undefined ? 'default' : 'user', ...dispatchExtrasOf(input),
+      roomId: room.room_id, clientMessageId: input.clientMessageId, body: input.body, mentions: input.mentions, mode, modeSource: input.mode === undefined ? 'default' : 'user', ...dispatchExtrasOf(input),
     })
-    return { room: store.get('rooms', created.room_id) ?? created, send }
+    return { room: store.get('rooms', room.room_id) ?? room, send }
   }
 
   /** 重命名（独立或任务内都可）：只改 title（trim 后不得为空）。 */
@@ -219,6 +219,7 @@ export class RoomLifecycle {
       if (locked !== undefined) return locked
       const member = store.get('participants', input.participantId)
       if (member?.room_id !== room.room_id || member.kind !== 'agent' || member.state !== 'active') return reject('invalid_input', '请选择此会话中可续聊的成员')
+      if (participantRoleOf(member) !== 'default') return reject('invalid_input', '检视成员与历史编号成员不能设为会话主理人')
       if (room.lead_participant_id === member.participant_id) return room
       const next: Room = { ...room, lead_participant_id: member.participant_id }
       await store.put('rooms', next)

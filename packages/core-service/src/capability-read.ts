@@ -3,9 +3,11 @@
  * 这里只从持久记录现算，不另存。产出引用取 F015 的 OutputRef（`outputs` 表）。
  */
 import type { CapabilityDispatchView } from '@qiaozhi/orkest-contracts'
-import { dispatchPolicyViewOf, effectiveTaskOf, subjectOf, suggestionsByDispatch, verdictOf } from '@qiaozhi/orkest-core-domain'
+import { dispatchPolicyViewOf, effectiveTaskOf, isDedicatedReviewerSession, subjectOf, suggestionsByDispatch, verdictOf } from '@qiaozhi/orkest-core-domain'
 import type { Dispatch } from '@qiaozhi/orkest-core-domain'
 import type { CoreStore } from '@qiaozhi/orkest-core-storage'
+
+import { reviewContextExpandedOf, reviewSessionOf, sessionDispatchHistoryOf } from './review-context.ts'
 
 export type { CapabilityDispatchView } from '@qiaozhi/orkest-contracts'
 
@@ -18,6 +20,14 @@ export function capabilityDispatchViewOf(store: Reader, d: Dispatch): Capability
   const suggestions = suggestionsByDispatch({ dispatches: [d], executions, handoffSuggestions: store.list('handoff_suggestions') }).get(d.dispatch_id) ?? []
   const verdict = verdictOf(d, suggestions)
   const subject = subjectOf(d)
+  // 旧记录未冻结扩大覆盖事实，按交付前的会话历史还原，避免后来的检视改变既有证据。
+  const window = d.mode === 'verify' ? reviewSessionOf(d, latest) : undefined
+  const history = sessionDispatchHistoryOf(store, executions, d, window)
+  const reviewContextExpanded = d.mode === 'verify' && (d.review_context_expanded ?? reviewContextExpandedOf(store, d, d.context_refs ?? [], history, window))
+  const reviewerIsolated = latest !== undefined && !reviewContextExpanded && isDedicatedReviewerSession(d, history)
+  const independence = reviewContextExpanded && policy.independence !== undefined
+    ? { ...policy.independence, verdict: 'degraded' as const, expanded: true }
+    : policy.independence
   // F011 FR-013：给插件的 taskId 是有效任务（字段不变，语义改为 Room 现属任务）。
   const taskId = effectiveTaskOf(d, store.list('rooms'))
   return {
@@ -27,7 +37,10 @@ export function capabilityDispatchViewOf(store: Reader, d: Dispatch): Capability
       .map(o => ({ id: o.id, targetRef: o.target_ref, title: o.title, ...(o.source_path === undefined ? {} : { sourcePath: o.source_path }) })),
     ...(taskId === undefined ? {} : { taskId }), ...(d.mode === undefined ? {} : { mode: d.mode }),
     ...(d.combo_snapshot.combo_ref === undefined ? {} : { comboRef: d.combo_snapshot.combo_ref }),
-    ...(policy.coldStart === undefined ? {} : { coldStart: policy.coldStart }), ...(policy.independence === undefined ? {} : { independence: policy.independence }),
+    ...(policy.coldStart === undefined ? {} : { coldStart: policy.coldStart }),
+    ...(reviewerIsolated ? { reviewerIsolated: true } : {}),
+    ...(reviewContextExpanded ? { reviewContextExpanded: true } : {}),
+    ...(independence === undefined ? {} : { independence }),
     ...(d.submitted_at === undefined ? {} : { submittedAt: d.submitted_at }), ...(d.settled_at === undefined ? {} : { settledAt: d.settled_at }),
     ...(subject === undefined ? {} : { subjectDispatchId: subject }), ...(d.parent_dispatch_id === undefined ? {} : { parentDispatchId: d.parent_dispatch_id }),
     ...(verdict === undefined ? {} : { verifyVerdict: verdict }), ...(d.finding_brief === undefined ? {} : { findingIds: [...d.finding_brief.ids] }),

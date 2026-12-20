@@ -4,7 +4,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { confirmMessageIdOf, dispatchStartOperationIdOf, executionIdOf, numberedMemberIdOf, recommendationDispatchIdOf, defaultMemberIdOf } from '@qiaozhi/orkest-core-domain'
+import { confirmMessageIdOf, dispatchStartOperationIdOf, executionIdOf, recommendationDispatchIdOf, defaultMemberIdOf, reviewerMemberIdOf } from '@qiaozhi/orkest-core-domain'
 import type { Dispatch } from '@qiaozhi/orkest-core-domain'
 
 import type { ProposeInput } from '../src/logic.ts'
@@ -48,7 +48,7 @@ test('⑥ propose 落库字段逐项等于 design §4 字段表；确认前不�
       [rec.state, rec.origin, rec.parent_dispatch_id, rec.mode, rec.idempotency_key, rec.adoption, rec.context_sources, rec.combo_snapshot.combo_ref],
       ['proposed', 'member_recommended', impl.dispatch_id, 'verify', id, 'pending', [], CLAUDE.comboRef],
     )
-    assert.equal(rec.target_participant_id, numberedMemberIdOf(h.room.room_id, CLAUDE.comboRef, id), '验证推荐的目标是以推荐为来源的新成员')
+    assert.equal(rec.target_participant_id, reviewerMemberIdOf(h.room.room_id, CLAUDE.comboRef), 'F062：开发轨验证推荐的目标是专职检视成员')
     for (const absent of ['source_message_id', 'mode_source', 'context_policy', 'recommendation_outcome', 'confirmed_at', 'collab_meta_snapshot_id']) {
       assert.equal((rec as unknown as Record<string, unknown>)[absent], undefined, absent)
     }
@@ -113,7 +113,7 @@ test('⑤ 进程内两步之间抛错后再次确认：同键按第一次 intent
   } finally { await h.f.close() }
 })
 
-test('② ④ 崩在 begin 之后、改写之前（含建成员之前）→ 对账按 intent 补写确认、补建成员，随即 failed(start_interrupted)；编号成员置 left，不留 pending operation', async () => {
+test('② ④ 崩在 begin 之后、改写之前（含建成员之前）→ 对账按 intent 补写确认、补建专职检视成员并保持 active，不留 pending operation', async () => {
   const h = await dispatchHarness()
   try {
     const rec = await propose(h)
@@ -125,7 +125,7 @@ test('② ④ 崩在 begin 之后、改写之前（含建成员之前）→ 对�
       const d = f.store.get('dispatches', rec.dispatch_id)
       assert.deepEqual([d?.state, d?.failure_code, d?.recommendation_outcome, d?.confirmed_at !== undefined], ['failed', 'start_interrupted', 'accepted_as_is', true])
       assert.ok(summary.conclusions.some(c => c.subject === rec.dispatch_id && c.conclusion === 'start_interrupted'))
-      assert.equal(f.store.get('participants', rec.target_participant_id)?.state, 'left', '补建的编号成员随即收尾为 left（DOC-051），不指向不存在的成员')
+      assert.equal(f.store.get('participants', rec.target_participant_id)?.state, 'active', 'F062：补建的专职检视成员保持 active')
       assert.equal(f.operations.get(dispatchStartOperationIdOf(rec.dispatch_id))?.state, 'failed', '不留 pending operation')
     } finally { await f.close() }
   } finally { await h.f.close().catch(() => undefined) }

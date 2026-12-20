@@ -13,8 +13,8 @@ import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 import {
-  assembleContext, classifyContextManual, crossTrackSameComboOf, independenceOf, trackViolationOf, isDeliveryUnknown, isStopRequested, pastedSegmentsOf, renderCollabMeta, renderContext, startMessageIdOf,
-  currentGoalRevision, effectiveTaskOf, goalAt, roomTaskIndexOf, scopeKeyOf, stopOperationIdOf, subjectOf,
+  assembleContext, classifyContextManual, crossTrackSameComboOf, independenceOf, isDedicatedReviewerSession, trackViolationOf, isDeliveryUnknown, isStopRequested, pastedSegmentsOf, renderCollabMeta, renderContext, startMessageIdOf,
+  currentGoalRevision, effectiveTaskOf, goalAt, participantRoleOf, roomTaskIndexOf, scopeKeyOf, stopOperationIdOf, subjectOf,
 } from '@qiaozhi/orkest-core-domain'
 import type {
   AssemblyFailureCode, Assembly, AssemblyDispatch, AssemblyInput, AssemblySession, CollabMetaSnapshot, ContextRef, Dispatch, Independence, RoomTaskLookup,
@@ -27,8 +27,9 @@ import { failEdgeVerifyFor } from './behavior-source.ts'
 import type { HostToolsRequested } from './collab-meta-source.ts'
 import type { DispatchDeps } from './dispatch-types.ts'
 import { commandPlanText, nodeSourcesOf } from './node-sources.ts'
-import { latestExecutionOf } from './queries.ts'
+import { latestExecutionOf, recommendedMessageSourcesOf } from './queries.ts'
 import { HANDOFF_TOOL } from './handoff-intake.ts'
+import { reviewContextExpandedOf, sessionDispatchHistoryOf } from './review-context.ts'
 
 /** 选定的会话（delivery 的 SessionChoice 的子集）。 */
 export interface ChosenSession {
@@ -70,6 +71,7 @@ export type FinishedContext =
     readonly context_refs: readonly ContextRef[]
     readonly context_sources: readonly string[]
     readonly independence?: Independence
+    readonly review_context_expanded?: boolean
     readonly context_manual: boolean
     /** F005：= context_refs 里 kind = collab_meta 项的 id（先进 intent 再落盘）。 */
     readonly collab_meta_snapshot_id?: string
@@ -82,7 +84,6 @@ export type FinishedContext =
 function stopped(deps: DispatchDeps, dispatchId: string): boolean {
   return isStopRequested(deps.operations.get(stopOperationIdOf(dispatchId))?.state)
 }
-
 function toAssemblyDispatch(deps: DispatchDeps, x: Dispatch, rooms: RoomTaskLookup): AssemblyDispatch {
   const subject = subjectOf(x)
   // F011 FR-013：装配快照的范围按有效任务（Room 现属任务），独立期派工在转成任务后落进任务范围。
@@ -137,7 +138,6 @@ function deliveryUnknownSourcesOf(deps: DispatchDeps, participantId: string): Re
 
 /** 指令即目标时「本次指令」段的正文（F033 FR-006）：目标已在「任务目标」段给过一次。 */
 export const GOAL_ECHO_TEXT = '（即任务目标）'
-
 /** F033 FR-006：该任务首条消息（id 由任务 id 派生）存在且正文等于（冻结版本的）目标时给出它的 id；其余情形不给。 */
 function goalEchoOf(deps: DispatchDeps, roomId: string, taskId: string, goalText: string | undefined): { goal_echo_message_id?: string } {
   const id = startMessageIdOf(roomId, taskId)
@@ -257,37 +257,41 @@ export function finishContext(deps: DispatchDeps, d: Dispatch, choice: ChosenSes
   const { store } = deps
   const { assembly, answers } = prepared
   if (assembly.failure !== undefined) return { ok: false, code: assembly.failure }
+  const window = choice.mode === 'continue' ? { sessionId: choice.sessionId } : undefined
+  const executions = store.list('executions')
+  const sessionDispatches = sessionDispatchHistoryOf(store, executions, d, window)
+  const participant = d.purpose === 'session_summary' ? store.get('participants', d.target_participant_id) : undefined
+  const reviewerSummary = participant !== undefined && participantRoleOf(participant) === 'reviewer'
   let independence: Independence | undefined
-  // F033：检视对象只有文件时没有被检视的实现方，不做会话复用不变量与独立性判定（独立性的依据是「隔离于实现方」）。
+  const reviewContextExpanded = d.mode === 'verify' || reviewerSummary ? reviewContextExpandedOf(store, d, assembly.refs, sessionDispatches, window) : undefined
+  // F033 / F062：检视对象只有文件时没有被检视的实现方，不产出 independence；但无论文件还是回答检视，续用会话时均强制校验会话纯净。
   const subjectId = assembly.refs.find(r => r.role === 'result' && r.kind === 'answer')?.id
   const fileOnly = subjectId === undefined && assembly.refs.some(r => r.role === 'result' && r.kind === 'file')
-  if (d.mode === 'verify' && !fileOnly) {
-    const subject = subjectId === undefined ? undefined : store.get('dispatches', subjectId)
-    if (subjectId === undefined || subject === undefined) return { ok: false, code: 'missing_source' }
-    // 不变量（DOC-020）：验证一律新建会话，选出的会话等于被验证派工的会话只可能是实现缺陷——不交给执行器。
-    if (store.list('executions').some(e => e.dispatch_id === subjectId && e.executor_session_id === choice.sessionId)) return { ok: false, code: 'verify_session_reuse' }
-    independence = independenceOf({
-      newSession: choice.mode === 'start',
-      newParticipant: subject.target_participant_id !== d.target_participant_id,
-      sameCombo: subject.combo_snapshot.combo_ref !== undefined && subject.combo_snapshot.combo_ref === d.combo_snapshot.combo_ref,
-      expanded: d.context_policy?.override?.expanded === true,
-      subjectDispatchId: subjectId,
-    })
+  if (d.mode === 'verify') {
+    if (choice.mode === 'continue' && sessionDispatches.some(x => x.mode !== 'verify' && x.purpose !== 'session_summary')) return { ok: false, code: 'verify_session_reuse' }
+    if (!fileOnly) {
+      const subject = subjectId === undefined ? undefined : store.get('dispatches', subjectId)
+      if (subjectId === undefined || subject === undefined) return { ok: false, code: 'missing_source' }
+      // 不变量（DOC-020 / F062）：检视会话不得等于被检视派工会话；专职检视续接纯净会话视为隔离成立。
+      if (executions.some(e => e.dispatch_id === subjectId && e.executor_session_id === choice.sessionId)) return { ok: false, code: 'verify_session_reuse' }
+      independence = independenceOf({
+        newSession: choice.mode === 'start' || (!reviewContextExpanded && isDedicatedReviewerSession(d, sessionDispatches)),
+        newParticipant: subject.target_participant_id !== d.target_participant_id,
+        sameCombo: subject.combo_snapshot.combo_ref !== undefined && subject.combo_snapshot.combo_ref === d.combo_snapshot.combo_ref,
+        expanded: reviewContextExpanded === true,
+        subjectDispatchId: subjectId,
+      })
+    }
   }
   // F016 T014：测试轨不得看到实现轨——装配里的回答、续用会话的主人都不得来自实现轨（以返回值结算，#13；不去掉引用）。
   // F016-CODE-017：消息也算——推荐确认以用户名义写下的消息（正文是成员 / 协调者起草的指令）的来源派工是它确认的那条推荐；
   // 用户自己发的消息是需求类来源，不计（design §5「轨道检查」）。
   const messageIds = new Set(assembly.refs.filter(r => r.kind === 'message').map(r => r.id))
-  const messageSources = messageIds.size === 0 ? [] : store.list('dispatches')
-    .filter(x => x.dispatch_id !== d.dispatch_id && x.origin !== 'user' && x.source_message_id !== undefined && messageIds.has(x.source_message_id))
   const contentSources = [
     ...assembly.refs.filter(r => r.kind === 'answer').flatMap(r => { const x = store.get('dispatches', r.id); return x === undefined ? [] : [x] }),
-    ...messageSources,
+    ...recommendedMessageSourcesOf(store, d.dispatch_id, messageIds),
   ]
-  const owners = choice.mode === 'continue'
-    ? [...new Set(store.list('executions').filter(e => e.executor_session_id === choice.sessionId).map(e => e.dispatch_id))].flatMap(id => { const x = store.get('dispatches', id); return x === undefined || x.dispatch_id === d.dispatch_id ? [] : [x] })
-    : []
-  if (trackViolationOf(d, contentSources, owners)) return { ok: false, code: 'track_violation' }
+  if (trackViolationOf(d, contentSources, sessionDispatches)) return { ok: false, code: 'track_violation' }
   const sameCombo = crossTrackSameComboOf(d, store.list('dispatches'))
   const triggerBody = triggerBodyOf(deps, d)
   const textOf = sourceTextOf(deps, d, answers, prepared)
@@ -297,6 +301,7 @@ export function finishContext(deps: DispatchDeps, d: Dispatch, choice: ChosenSes
   return {
     ok: true, prompt: renderContext(assembly.refs, textOf, d.mode), context_refs: [...assembly.refs], context_sources: rendered.map(r => r.id),
     ...(independence === undefined ? {} : { independence }), context_manual,
+    ...(reviewContextExpanded === undefined ? {} : { review_context_expanded: reviewContextExpanded }),
     ...(collabRef === undefined ? {} : { collab_meta_snapshot_id: collabRef.id }),
     ...(prepared.hostTools === undefined ? {} : { host_tools_requested: prepared.hostTools }),
     ...(sameCombo.length === 0 ? {} : { cross_track_same_combo: sameCombo }),

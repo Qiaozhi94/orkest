@@ -21,6 +21,7 @@
             "room_id": "rom_7398a1a17d3f855d4c15d54fc5594d41670a5ee4543a1750f01e7fcdea2cb570",
             "kind": "agent",
             "combo_ref": "codex//m1/",
+            "role": "default",
             "state": "active",
             "joined_at": "2026-09-23T10:01:00.000Z"
           },
@@ -36,6 +37,7 @@
             "room_id": "rom_7398a1a17d3f855d4c15d54fc5594d41670a5ee4543a1750f01e7fcdea2cb570",
             "kind": "agent",
             "combo_ref": "claude-code//m1/",
+            "role": "default",
             "state": "active",
             "joined_at": "2026-09-23T10:01:01.000Z"
           }
@@ -83,7 +85,7 @@
             "instruction": "给缓存层补单测",
             "context_sources": [
               "tsk_fd17e9e6e5e74a4afd11f616ac2ad278961552640de00e01ceb876fcfb7c0711",
-              "cms_7008c90ed96054ebcb97d392e0a08b3ef3d993d51b54ec6ed1a35f18660cc5b2",
+              "cms_e3a16451e0de42adea0fccc8c08943e695345be20feb68e87f8162f8320df028",
               "msg_e447712005be8e16a4800c405dd80e2c842f7278233967c28d7f0395702673c8"
             ],
             "adoption": "pending",
@@ -108,7 +110,7 @@
               },
               {
                 "kind": "collab_meta",
-                "id": "cms_7008c90ed96054ebcb97d392e0a08b3ef3d993d51b54ec6ed1a35f18660cc5b2",
+                "id": "cms_e3a16451e0de42adea0fccc8c08943e695345be20feb68e87f8162f8320df028",
                 "role": "collab_meta",
                 "delivery": "rendered"
               },
@@ -121,7 +123,7 @@
               }
             ],
             "context_manual": false,
-            "collab_meta_snapshot_id": "cms_7008c90ed96054ebcb97d392e0a08b3ef3d993d51b54ec6ed1a35f18660cc5b2",
+            "collab_meta_snapshot_id": "cms_e3a16451e0de42adea0fccc8c08943e695345be20feb68e87f8162f8320df028",
             "behavior_profile_id": "builtin:implement",
             "primitives_snapshot": {
               "session": "continue",
@@ -130,7 +132,7 @@
             },
             "behavior_combo_instance_id": "bci:dsp_2a34cba3da621121abff42304f3b5e2eacd79a53fbcb48463def1ba2ff2fe76f",
             "behavior_node_id": "implement",
-            "behavior_combo_def_version": "builtin:develop@1",
+            "behavior_combo_def_version": "builtin:develop@2",
             "approval_tier_snapshot": "standard",
             "workspace_path": "/fixture/demo-repo"
           },
@@ -376,7 +378,7 @@
             "mode": "verify",
             "label": "检视",
             "selectable": true,
-            "session": "fresh",
+            "session": "reviewer",
             "requiredRoles": [
               "result"
             ],
@@ -436,7 +438,7 @@
             "id": "bci:dsp_2a34cba3da621121abff42304f3b5e2eacd79a53fbcb48463def1ba2ff2fe76f",
             "comboId": "develop",
             "comboLabel": "开发",
-            "defVersion": "builtin:develop@1",
+            "defVersion": "builtin:develop@2",
             "dispatchIds": [
               "dsp_2a34cba3da621121abff42304f3b5e2eacd79a53fbcb48463def1ba2ff2fe76f"
             ],
@@ -716,10 +718,12 @@
           "/room/state",
           "/approvalTier",
           "/participants/0/kind",
+          "/participants/0/role",
           "/participants/0/state",
           "/participants/1/kind",
           "/participants/1/state",
           "/participants/2/kind",
+          "/participants/2/role",
           "/participants/2/state",
           "/dispatches/0/origin",
           "/dispatches/0/adoption",

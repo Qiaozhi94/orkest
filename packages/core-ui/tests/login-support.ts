@@ -58,6 +58,8 @@ export const joined = (chunks: readonly string[], n = chunks.length): string => 
 // ---------------------------------------------------------------- 登录终端替身
 
 export interface LoginScript {
+  /** 宿主确认关闭前，保持终端清理挂起。 */
+  readonly closeAck?: Promise<void>
   /** mount 之后多少毫秒可写（默认 10）：先给一帧空快照，15 ms 后一帧 output 提示符。 */
   readonly readyAt?: number
   /** 降级：视图报 issue / 一直不可写。 */
@@ -214,7 +216,10 @@ export function createLoginWorld(o: LoginWorldOptions = {}): LoginWorld {
         }
       },
       resize(): void { log.push('login.resize') },
-      close(): void { log.push('login.view.close') },
+      close(): Promise<void> {
+        log.push('login.view.close')
+        return script.closeAck ?? Promise.resolve()
+      },
     }
     return { terminal, view, listeners }
   }

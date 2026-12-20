@@ -14,6 +14,8 @@ import type { ClaimRecord, ClaimRevisionRecord, CommandCheckRecord, EvidenceLink
 export function factsOfView(v: CapabilityDispatchView): DispatchFacts {
   return {
     ...(v.mode === undefined ? {} : { mode: v.mode }), ...(v.coldStart === undefined ? {} : { coldStart: v.coldStart }),
+    ...(v.reviewerIsolated === undefined ? {} : { reviewerIsolated: v.reviewerIsolated }),
+    ...(v.reviewContextExpanded === undefined ? {} : { reviewContextExpanded: v.reviewContextExpanded }),
     ...(v.independence === undefined ? {} : { independence: v.independence.verdict }), ...(v.settledAt === undefined ? {} : { settledAt: v.settledAt }),
   }
 }

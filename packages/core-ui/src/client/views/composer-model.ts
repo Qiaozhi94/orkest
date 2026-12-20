@@ -5,23 +5,8 @@
  * @module @qiaozhi/orkest-core-ui/client/views/composer-model
  */
 import { COMBO_PICK_DIVERGENT_TEXT } from '@qiaozhi/orkest-core-domain'
-import { MODES } from '../dispatch-model.ts'
-import type { WorkMode } from '../dispatch-model.ts'
 import { getComboMemoryScope, readRemembered, rememberKeyOf, setComboMemoryScope, writeRemembered } from './task/new-task-model.ts'
 import type { ComboMemoryScope } from './task/new-task-model.ts'
-
-const modeKey = (roomId: string): string => `orkest.room.behavior.${roomId}`
-
-export function readComposerMode(roomId: string): WorkMode | undefined {
-  try {
-    const value = globalThis.localStorage?.getItem(modeKey(roomId))
-    return MODES.find(option => option.mode === value)?.mode
-  } catch { return undefined }
-}
-
-export function rememberComposerMode(roomId: string, mode: WorkMode): void {
-  try { globalThis.localStorage?.setItem(modeKey(roomId), mode) } catch { /* 当前会话状态仍由输入框维持 */ }
-}
 
 const WRITE_BEHAVIORS = new Set(['implement', 'plan', 'rework'])
 
@@ -36,17 +21,28 @@ export function writeWarningOf(behavior: string | undefined, mentioned: readonly
  * 独立性，静默失效 #6）。
  */
 export function freshMemberHintOf(input: {
-  readonly picked: readonly { readonly key: string; readonly label: string }[]
+  readonly picked: readonly { readonly key: string; readonly label: string; readonly role?: 'default' | 'reviewer' | 'numbered' }[]
   readonly mode: string
   readonly modeChosen: boolean
   readonly fresh: boolean
   readonly lastModeOf: (participantId: string) => string | undefined
 }): { readonly text: string; readonly continueMode: 'discuss' | 'implement' } | undefined {
   if (input.modeChosen || !input.fresh) return undefined
-  const members = input.picked.filter(t => t.key.startsWith('p:'))
+  const members = input.picked.filter(t => t.key.startsWith('p:') && t.role !== 'reviewer')
   if (members.length === 0) return undefined
   const last = input.lastModeOf(members[0]!.key.slice(2))
   return { text: `检视会新开一位独立成员，不是 ${members.map(m => m.label).join('、')} 本人`, continueMode: last === 'discuss' ? 'discuss' : 'implement' }
+}
+
+/** F062：目标为常规成员且用户显式选「检视」时给出隔离提示；目标已是检视成员时不弹警告。 */
+export function reviewerIsolationHintOf(input: {
+  readonly picked: readonly { readonly key: string; readonly label: string; readonly role?: 'default' | 'reviewer' | 'numbered' }[]
+  readonly mode: string
+  readonly modeChosen: boolean
+}): string | undefined {
+  if (!input.modeChosen || input.mode !== 'verify') return undefined
+  if (!input.picked.some(t => t.key.startsWith('p:') && t.role !== 'reviewer')) return undefined
+  return '将使用该组合的独立检视成员执行检视（与当前常规会话隔离）'
 }
 
 /** 发送闸拦下时的提示（码 + 可读原因），与 Core 的 typed rejection 同样呈现。 */

@@ -6,7 +6,7 @@
  * @module @qiaozhi/orkest-core-ui/client/views/runtime/login-launch
  */
 
-export interface Cancellable { cancel(): void }
+export interface Cancellable { cancel(): void | Promise<void> }
 
 export interface LoginLauncher<S extends Cancellable> {
   /** 是否停在「重新登录会先注销」确认步。 */
@@ -14,7 +14,7 @@ export interface LoginLauncher<S extends Cancellable> {
   confirm(): void
   /** 确认步之前或取消之后返回 undefined（不启动）；否则启动一次并返回同一个 Promise。 */
   begin(): Promise<S> | undefined
-  cancel(): void
+  cancel(): Promise<void> | undefined
 }
 
 export function createLoginLauncher<S extends Cancellable>(auth: { readonly state: string } | undefined, start: () => Promise<S>, signsOut = true): LoginLauncher<S> {
@@ -22,6 +22,7 @@ export function createLoginLauncher<S extends Cancellable>(auth: { readonly stat
   let cancelled = false
   let started: Promise<S> | undefined
   let session: S | undefined
+  let closing: Promise<void> | undefined
   return {
     get confirming() { return confirming },
     confirm() { confirming = false },
@@ -29,15 +30,21 @@ export function createLoginLauncher<S extends Cancellable>(auth: { readonly stat
       if (confirming || cancelled) return undefined
       started ??= start().then(s => {
         session = s
-        if (cancelled) s.cancel()
         return s
       })
       return started
     },
     cancel() {
-      if (cancelled) return
+      if (cancelled) return closing
       cancelled = true
-      session?.cancel()
+      if (started !== undefined) {
+        closing = session === undefined
+          ? started.then(s => s.cancel(), () => undefined)
+          : Promise.resolve(session.cancel())
+        // 关闭弹窗时可以后台完成，改用终端时由调用方处理失败。
+        void closing.catch(() => {})
+      }
+      return closing
     },
   }
 }

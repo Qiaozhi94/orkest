@@ -4,7 +4,7 @@
  * 不在包的公开导出里：只有 `send`（orkestDispatch）经它写，写 owner 仍是 orkestRooms。
  * 全部写入都「已有就返回、没有才写」：id 确定性派生，重试与崩溃重放不会产生第二条、也不会改写历史。
  */
-import { bodyDigestOf, defaultMemberIdOf, numberedMemberIdOf, userParticipantIdOf } from '@qiaozhi/orkest-core-domain'
+import { bodyDigestOf, defaultMemberIdOf, numberedMemberIdOf, reviewerMemberIdOf, userParticipantIdOf } from '@qiaozhi/orkest-core-domain'
 import type { Room, RoomMessage, RoomParticipant } from '@qiaozhi/orkest-core-domain'
 import type { CoreRecordOf, CoreStore, CoreTable } from '@qiaozhi/orkest-core-storage'
 
@@ -41,19 +41,28 @@ export class RoomWriter {
     this.requireRoom(roomId)
     const id = defaultMemberIdOf(roomId, comboRef)
     return putIfAbsent(this.deps.store, 'participants', id, {
-      participant_id: id, room_id: roomId, kind: 'agent', combo_ref: comboRef, state: 'active', joined_at: this.deps.now(),
+      participant_id: id, room_id: roomId, kind: 'agent', combo_ref: comboRef, role: 'default', state: 'active', joined_at: this.deps.now(),
+    })
+  }
+
+  /** F062：开发轨专职检视成员，id = H(room_id, combo_ref, 'reviewer')，同组合多轮检视复用并与默认成员隔离。 */
+  async ensureReviewerMember(roomId: string, comboRef: string): Promise<RoomParticipant> {
+    this.requireRoom(roomId)
+    const id = reviewerMemberIdOf(roomId, comboRef)
+    return putIfAbsent(this.deps.store, 'participants', id, {
+      participant_id: id, room_id: roomId, kind: 'agent', combo_ref: comboRef, role: 'reviewer', state: 'active', joined_at: this.deps.now(),
     })
   }
 
   /**
-   * F004：验证 / 并行调研的同组合编号成员，id = H(room_id, combo_ref, 本条消息 id)——每条消息一个新参与者（spec FR-001）。
+   * F004 / F016：测试轨检视 / 执行 / 历史调研的同组合编号成员，id = H(room_id, combo_ref, 本条消息 id)——每条消息一个新参与者。
    * 显示序号 `#n` 在渲染时派生，不存（design DQ-004）。
    */
   async ensureNumberedMember(roomId: string, comboRef: string, sourceMessageId: string): Promise<RoomParticipant> {
     this.requireRoom(roomId)
     const id = numberedMemberIdOf(roomId, comboRef, sourceMessageId)
     return putIfAbsent(this.deps.store, 'participants', id, {
-      participant_id: id, room_id: roomId, kind: 'agent', combo_ref: comboRef, state: 'active', joined_at: this.deps.now(),
+      participant_id: id, room_id: roomId, kind: 'agent', combo_ref: comboRef, role: 'numbered', state: 'active', joined_at: this.deps.now(),
     })
   }
 

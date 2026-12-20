@@ -134,7 +134,7 @@ export interface BehaviorView {
   readonly label: string
   /** v0.1 新派工可选（讨论 / 实现 / 检视）；旧值只用于显示历史。 */
   readonly selectable: boolean
-  readonly session: 'continue' | 'fresh'
+  readonly session: 'continue' | 'fresh' | 'reviewer'
   readonly requiredRoles: readonly NonNullable<Dispatch['context_refs']>[number]['role'][]
   readonly adoption: boolean
   readonly promptNote: string

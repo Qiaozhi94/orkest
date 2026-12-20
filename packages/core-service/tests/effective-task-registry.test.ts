@@ -65,7 +65,7 @@ const REGISTRY: Readonly<Record<string, Entry>> = {
   'core-service/src/lifecycle-service.ts:find(r => r.task_id === taskId)': { cls: 'T', why: '任务下的 Room（关闭的采纳判定取范围）' },
   'core-service/src/task-lifecycle.ts:filter(r => r.task_id === taskId && r.state === ': { cls: 'T', why: '任务下的 Room（随任务结束 / 恢复的目标集合）' },
   'core-service/src/room-lifecycle.ts:existing.linked_at === undefined ? existing.task_id : undefined': { cls: 'T', why: '新会话幂等比对：Room 创建时的任务' },
-  'core-service/src/room-lifecycle.ts:find(r => r.task_id === input.taskId)': { cls: 'T', why: '任务下的 Room（缺省行为取范围）' },
+  'core-service/src/start-room-input.ts:find(r => r.task_id === input.taskId && r.room_id !== roomId)': { cls: 'T', why: '任务下的其他 Room（缺省行为取范围）' },
   'core-service/src/room-lifecycle.ts:taskCreationIdsOf(`link_to_task:${input.idempotencyKey}`).task_id': { cls: 'T', why: '转成任务新建任务的派生 id' },
   'core-service/src/room-lifecycle.ts:if (room.task_id !== undefined) return': { cls: 'T', why: 'Room 现属任务（是否独立 / 条件写）' },
   'core-service/src/room-lifecycle.ts:if (room.task_id === taskId) return true': { cls: 'T', why: 'Room 现属任务（条件写）' },

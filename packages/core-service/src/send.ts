@@ -6,8 +6,8 @@
  */
 import type { ComboSnapshot } from '@qiaozhi/orkest-contracts'
 import {
-  CONTEXT_REF_KINDS, WORK_MODES, mapLegacyMode, behaviorProfileIdOf, contextPolicyOf, defaultMemberIdOf, isFreshMode,
-  dispatchStartOperationIdOf, executionIdOf, messageIdOf, numberedMemberIdOf, primitivesSnapshotOf, sendFingerprintOf, sendOperationIdOf,
+  CONTEXT_REF_KINDS, WORK_MODES, behaviorProfileIdOf, contextPolicyOf, defaultMemberIdOf,
+  dispatchStartOperationIdOf, executionIdOf, messageIdOf, primitivesSnapshotOf, sendFingerprintOf, sendOperationIdOf,
   steerOperationIdOf,
 } from '@qiaozhi/orkest-core-domain'
 import type { ComboAssignment, Dispatch, ModeSource, Operation, Room, WorkMode } from '@qiaozhi/orkest-core-domain'
@@ -23,14 +23,17 @@ import { confirmPolicyRejectionOf } from './policies.ts'
 import { assignTargets } from './send-assignment.ts'
 import { invalidReply } from './reply-source.ts'
 import { classify, steerOne } from './send-steer.ts'
+import { ensureMember, resolveSendModeAndTargets } from './send-targets.ts'
+
+export { ensureMember } from './send-targets.ts'
 
 export interface Target {
   readonly participantId: string
-  /** 需要确保存在的成员的组合：默认成员只在按组合 @ 时确保；编号成员总带组合。 */
+  /** 需要确保存在的成员的组合：默认成员只在按组合 @ 时确保；专职检视与编号成员总带组合。 */
   readonly comboRef?: string
   readonly combo: ComboSnapshot
-  /** F004：验证 / 并行调研的目标是编号成员（design §5 S0）。 */
-  readonly member?: 'default' | 'numbered'
+  /** F004 / F062：常规默认成员 / 开发轨专职检视成员 / 一次性冷启动编号成员。 */
+  readonly member?: 'default' | 'reviewer' | 'numbered'
 }
 
 /**
@@ -59,8 +62,8 @@ export interface SendIntentTarget {
   readonly participantId: string
   readonly action: 'dispatch' | 'steer'
   readonly comboRef?: string
-  /** 成员种类：缺省 = 默认成员（F003 口径）；numbered = 按 (组合, 本条消息 id) 派生的编号成员，对账重放时建同一个。 */
-  readonly member?: 'default' | 'numbered'
+  /** 成员种类：缺省 = 默认成员（F003 口径）；reviewer = 开发轨专职检视成员；numbered = 编号成员，对账重放时建同一个。 */
+  readonly member?: 'default' | 'reviewer' | 'numbered'
   readonly comboSnapshot?: Record<string, string>
   readonly dispatchId?: string
   readonly steerOperationId?: string
@@ -115,31 +118,12 @@ function invalidInputOf(input: SendInput): string | undefined {
   return undefined
 }
 
-/** 缺省行为按 {@link defaultModeFor}；显式行为记 user。 */
-function modeOf(deps: DispatchDeps, room: Room, input: SendInput): { mode: WorkMode; modeSource: ModeSource } {
-  // F033（ADR-0013 决策 3）：新派工只写 discuss / implement / verify——显式旧值映射为新值（plan / rework → 实现，research → 检视），
-  // 原值不落盘为 mode（Dispatch 没有映射留痕字段）；历史派工的旧值不动、按原名显示。
-  if (input.mode !== undefined) return { mode: mapLegacyMode(input.mode).mode ?? input.mode, modeSource: input.modeSource ?? 'user' }
-  return { mode: defaultModeFor(deps, room), modeSource: 'default' }
-}
-
 /**
- * 默认行为（send 与 previewContext 共用，UI 只展示投影 / 预览回传的值，F004-CODE-012）。F033（ADR-0013）：由该任务最近有活动的
- * 进行中行为组合实例的下一节点推出；没有进行中的实例时任务会话为实现、独立会话为讨论（取代 Q-004 的「首派规划」；BUG-20261017006）。
+ * F062 默认行为（send 与 previewContext 共用，UI 只展示投影 / 预览回传的值，F004-CODE-012）：
+ * 仅由本 Room 非摘要常规派工历史派生，无则任务会话为实现、独立会话为讨论，值域恒为 `'discuss' | 'implement'`。
  */
-export function defaultModeFor(deps: DispatchDeps, room: Room): WorkMode {
+export function defaultModeFor(deps: DispatchDeps, room: Room): 'discuss' | 'implement' {
   return defaultBehaviorFor(deps, room)
-}
-
-/** S0（F004）：验证 / 并行调研把每个目标映射为该组合的编号成员——排在在飞分流之前，新参与者不可能在飞（DOC-017）。 */
-function mapTargets(targets: readonly Target[], mode: WorkMode, roomId: string, messageId: string): Target[] {
-  if (!isFreshMode(mode)) return targets.map(t => ({ ...t, member: 'default' as const }))
-  const out = new Map<string, Target>()
-  for (const t of targets) {
-    const participantId = numberedMemberIdOf(roomId, t.combo.comboRef, messageId)
-    out.set(participantId, { participantId, comboRef: t.combo.comboRef, combo: t.combo, member: 'numbered' })
-  }
-  return [...out.values()]
 }
 
 function dispatchFieldsOf(mode: WorkMode, modeSource: ModeSource, input: SendInput): DispatchFields {
@@ -184,11 +168,13 @@ function resolveTargets(deps: DispatchDeps, roomId: string, mentions: readonly M
 export async function precheckSend(deps: DispatchDeps, input: SendInput & { readonly mode: WorkMode; readonly draftRoom?: Room }): Promise<Rejection | undefined> {
   const resolved = resolveTargets(deps, input.roomId, input.mentions)
   if (!Array.isArray(resolved)) return resolved as Rejection
-  const routed = await classify(deps, input, mapTargets(resolved, input.mode, input.roomId, messageIdOf(input.roomId, input.clientMessageId)))
-  if ('ok' in routed) return routed
   const room = deps.store.get('rooms', input.roomId) ?? input.draftRoom
+  const mapped = resolveSendModeAndTargets(deps, room, input.roomId, input, resolved, messageIdOf(input.roomId, input.clientMessageId))
+  if ('ok' in mapped) return mapped
+  const routed = await classify(deps, input, mapped.targets)
+  if ('ok' in routed) return routed
   if (room === undefined) return undefined
-  const assigned = assignTargets(deps, room, input, input.mode, routed.dispatch, undefined)
+  const assigned = assignTargets(deps, room, input, mapped.mode, routed.dispatch, undefined)
   return 'ok' in assigned ? assigned : undefined
 }
 
@@ -243,8 +229,9 @@ export async function sendInQueue(deps: DispatchDeps, input: SendInput, onDispat
   const resolved = resolveTargets(deps, input.roomId, input.mentions)
   if (!Array.isArray(resolved)) return resolved as Rejection
   const messageId = messageIdOf(input.roomId, input.clientMessageId)
-  const { mode, modeSource } = modeOf(deps, room, input)
-  const targets = mapTargets(resolved, mode, input.roomId, messageId)
+  const resolvedModeTargets = resolveSendModeAndTargets(deps, room, input.roomId, input, resolved, messageId)
+  if ('ok' in resolvedModeTargets) return resolvedModeTargets
+  const { mode, modeSource, targets } = resolvedModeTargets
   // F016：行为可用性与 dispatch.policy（send 即确认点；只对新请求，任何写入之前）。
   const blocked = existing === undefined ? confirmPolicyRejectionOf(deps.policies, room.task_id, mode, targets.map(t => t.comboRef ?? t.combo.comboRef)) : undefined
   if (blocked !== undefined) return blocked
@@ -269,7 +256,8 @@ export async function sendInQueue(deps: DispatchDeps, input: SendInput, onDispat
     targets: [
       ...plan.map(t => ({
         participantId: t.participantId, action: 'dispatch' as const, dispatchId: t.dispatchId,
-        ...(t.comboRef === undefined ? {} : { comboRef: t.comboRef }), ...(t.member === 'numbered' ? { member: 'numbered' as const } : {}),
+        ...(t.comboRef === undefined ? {} : { comboRef: t.comboRef }),
+        ...(t.member === 'numbered' || t.member === 'reviewer' ? { member: t.member } : {}),
         comboSnapshot: snapshotOf(t.combo), ...(t.behaviorCombo === undefined ? {} : { behaviorCombo: t.behaviorCombo }),
       })),
       ...routed.steer.map(t => ({
@@ -307,13 +295,6 @@ export async function sendInQueue(deps: DispatchDeps, input: SendInput, onDispat
   // S5
   const settled = await operations.settle(opId, 'settled', now())
   return resultOf(deps, settled)
-}
-
-/** S2：确保成员存在——编号成员按 (组合, 本条消息 id) 建；默认成员只在按组合 @ 时确保（F003 原逻辑）。对账重放同样调用。 */
-export async function ensureMember(writer: RoomWriter, roomId: string, messageId: string, t: { readonly comboRef?: string; readonly member?: 'default' | 'numbered' }): Promise<void> {
-  if (t.comboRef === undefined) return
-  if (t.member === 'numbered') await writer.ensureNumberedMember(roomId, t.comboRef, messageId)
-  else await writer.ensureDefaultMember(roomId, t.comboRef)
 }
 
 /**

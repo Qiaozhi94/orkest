@@ -9,20 +9,22 @@
  * 崩在两步之间由启动对账按 intent 往前补写（`reconcile.ts` 的前置分支）。
  */
 import {
-  assignComboDirect, assignComboViaEdge, behaviorProfileIdOf, confirmMessageIdOf, contextPolicyOf, defaultMemberIdOf, dispatchStartOperationIdOf, executionIdOf, inFlightDispatchOf, isFreshMode,
-  mapLegacyMode, sendOperationIdOf, numberedMemberIdOf, primitivesSnapshotOf, recommendationDispatchIdOf, recommendationTransition, resolveTarget,
+  behaviorProfileIdOf, confirmMessageIdOf, contextPolicyOf, defaultMemberIdOf, dispatchStartOperationIdOf, executionIdOf, inFlightDispatchOf,
+  mapLegacyMode, memberPolicyOf, sendOperationIdOf, numberedMemberIdOf, primitivesSnapshotOf, recommendationDispatchIdOf, recommendationTransition, resolveTarget, reviewerMemberIdOf,
 } from '@qiaozhi/orkest-core-domain'
 import type { ComboAssignment, ContextOverride, Dispatch, DispatchRecommendation, Operation, ScheduleCheckResult, WorkMode } from '@qiaozhi/orkest-core-domain'
-
-import { comboStateFor } from './behavior-source.ts'
 
 import type { DispatchDeps, Rejection } from './dispatch-types.ts'
 import { reject } from './rejection.ts'
 import { scopeWritable } from './scope-gate.ts'
 import { tierDenialOf, tierGate } from './tier-gate.ts'
+import { behaviorComboOf, confirmationTargetOf, confirmTrackOf, proposedTrackOf } from './recommendation-target.ts'
 import { RoomWriter, putIfAbsent } from './room-writer.ts'
 import { checkConfirmationSources, conflictingSend, reserveConfirmation } from './send-confirmation.ts'
 import { snapshotOf } from './send.ts'
+import { isReviewerParticipant } from './send-targets.ts'
+
+export { confirmComboOf, confirmTargetOf, confirmTrackOf } from './recommendation-target.ts'
 
 export interface ProposeInput {
   readonly roomId: string
@@ -66,8 +68,8 @@ export interface ConfirmIntent {
     readonly idempotency_key: string
     readonly outcome: 'accepted_as_is' | 'accepted_modified'
     readonly target_participant_id: string
-    /** existing（F033）：目标是推荐时就指定的既有成员（回到实现的原作者），确认时不另建成员。 */
-    readonly member: 'default' | 'numbered' | 'existing'
+    /** existing（F033）：目标是推荐时就指定的既有成员（回到实现的原作者），确认时不另建成员；reviewer（F062）：开发轨专职检视成员。 */
+    readonly member: 'default' | 'reviewer' | 'numbered' | 'existing'
     readonly combo_ref: string
     readonly mode: WorkMode
     readonly instruction: string
@@ -103,10 +105,15 @@ export async function proposeRecommendation(deps: DispatchDeps, input: ProposeIn
   const tierBlocked = await tierGate(deps, { roomId: input.roomId }, [input.comboRef]) // F052 FR-011：不落注定被拒的推荐（含排期推荐）
   if (tierBlocked !== undefined) return tierBlocked
   const at = now()
+  const track = proposedTrackOf(deps, input, id)
+  const explicitTarget = input.mode === 'verify' ? undefined : input.targetParticipantId
+  if (explicitTarget !== undefined && isReviewerParticipant(deps, input.roomId, explicitTarget, input.comboRef)) {
+    return reject('invalid_input', '检视成员仅用于检视，请切换为常规成员或使用「检视」行为')
+  }
   const proposed: Dispatch = {
     dispatch_id: id, room_id: input.roomId, ...(room.task_id === undefined ? {} : { task_id: room.task_id }), origin: input.origin,
     ...(input.parentDispatchId === undefined ? {} : { parent_dispatch_id: input.parentDispatchId }),
-    target_participant_id: input.targetParticipantId ?? resolveTarget({ roomId: input.roomId, comboRef: input.comboRef, mode: input.mode, recommendationDispatchId: id }),
+    target_participant_id: explicitTarget ?? resolveTarget({ roomId: input.roomId, comboRef: input.comboRef, mode: input.mode, ...(track === undefined ? {} : { track }), recommendationDispatchId: id }),
     combo_snapshot: snapshotOf(combo), instruction: input.instruction, context_sources: [], adoption: 'pending', state: 'proposed',
     idempotency_key: id, created_at: at, mode: input.mode, recommendation: input.recommendation,
     ...(input.notBefore === undefined ? {} : { not_before: new Date(input.notBefore).toISOString() }),
@@ -188,9 +195,11 @@ function confirmIntentOf(deps: DispatchDeps, d: Dispatch, input: ConfirmInput): 
   const instruction = input.overrides?.instruction ?? d.instruction
   const scope = input.overrides?.override
   const scoped = scope !== undefined && (scope.removed.length > 0 || scope.expanded)
-  // F033-CODE-008：输入框换了 @ 的成员（同组合内换人、或原作者已离开退回按组合 @）→ 以它为目标、计入改了成员。
-  const picked = isFreshMode(mode) ? undefined : input.overrides?.participantId
-  const retargeted = picked !== undefined && picked !== d.target_participant_id
+  const track = confirmTrackOf(deps, d, mode, originalMode)
+  const policy = memberPolicyOf(mode, track)
+  const target = confirmationTargetOf(deps, d, comboRef, mode, originalMode, track, input.overrides?.participantId)
+  if (typeof target !== 'string') return target
+  const retargeted = policy === 'default' && input.overrides?.participantId !== undefined && target !== d.target_participant_id
   // F033 T042：outcome 只看成员 / 组合 / 行为 / 上下文范围——只改指令仍算原样采纳（PRD §3.4）；指令差异只记 modified_from.instruction。
   const modified = comboRef !== originalRef || mode !== originalMode || scoped || retargeted
   const edited = modified || instruction !== d.instruction
@@ -200,10 +209,13 @@ function confirmIntentOf(deps: DispatchDeps, d: Dispatch, input: ConfirmInput): 
     if (combo === undefined) return reject('unknown_target', `无法识别的执行组合：${comboRef}`)
     comboSnapshot = snapshotOf(combo)
   }
-  const target = picked ?? confirmTargetOf(d, comboRef, mode, originalMode)
   const combo = behaviorComboOf(deps, d, mode, mode !== originalMode, target)
-  // F016-CODE-009：非冷启动行为也可能落编号成员（新「验证」实例的首派，capability-propose.ts）——确认时照样建它。
-  const member = isFreshMode(mode) || target === numberedMemberIdOf(d.room_id, comboRef, d.dispatch_id) ? 'numbered' : target === defaultMemberIdOf(d.room_id, comboRef) ? 'default' : 'existing'
+  // F016-CODE-009 / F062：按策略与确定性 id 记成员种类，崩溃重放按它幂等补建。
+  const member = policy === 'fresh_numbered' || target === numberedMemberIdOf(d.room_id, comboRef, d.dispatch_id)
+    ? 'numbered'
+    : policy === 'reviewer' || target === reviewerMemberIdOf(d.room_id, comboRef)
+      ? 'reviewer'
+      : target === defaultMemberIdOf(d.room_id, comboRef) ? 'default' : 'existing'
   return {
     execution_id: executionIdOf(d.dispatch_id),
     confirm: {
@@ -219,48 +231,6 @@ function confirmIntentOf(deps: DispatchDeps, d: Dispatch, input: ConfirmInput): 
   }
 }
 
-/**
- * 确认的目标成员：组合与行为都没改 → 沿用推荐时定的目标（F033：回到实现时它已改写为原作者）；改了 → 按成员身份规则重新解析。
- * 协调服务的前提校验用同一个函数，校验的成员与写入的成员一致。
- */
-export function confirmTargetOf(d: Dispatch, comboRef: string, mode: WorkMode, originalMode: WorkMode): string {
-  if (comboRef === (d.combo_snapshot.combo_ref ?? '') && mode === originalMode) return d.target_participant_id
-  // F016-CODE-009：推荐落在编号成员（新「验证」实例的首派）而草稿只换了组合 → 仍是新编号成员，不退回该组合的缺省成员（那多半是实现者）。
-  const numbered = mode === originalMode && !isFreshMode(mode) && d.target_participant_id === numberedMemberIdOf(d.room_id, d.combo_snapshot.combo_ref ?? '', d.dispatch_id)
-  if (numbered) return numberedMemberIdOf(d.room_id, comboRef, d.dispatch_id)
-  return resolveTarget({ roomId: d.room_id, comboRef, mode, recommendationDispatchId: d.dispatch_id })
-}
-
-/**
- * 确认这条推荐时会定的实例归属（与 `confirmIntentOf` 同一个判定）：草稿预览据此按交付口径装配节点来源（F016 R2 新增，预览与交付同口径）。
- */
-export function confirmComboOf(deps: DispatchDeps, d: Dispatch, mode: WorkMode, target: string): ComboAssignment | undefined {
-  const originalMode = mapLegacyMode(d.mode ?? 'implement').mode ?? 'implement'
-  return behaviorComboOf(deps, d, mode, mode !== originalMode, target)
-}
-
-/**
- * F033 实例归属（design §2 实例派生规则表「创建」行）：原样或只改成员 / 组合 / 指令 → 沿推荐所沿的出边（同组合归原实例、
- * 跨组合新开）；改了行为、或父派工没有这样的出边 → 按用户直接派工规则归属。
- */
-function behaviorComboOf(deps: DispatchDeps, d: Dispatch, mode: WorkMode, behaviorChanged: boolean, target: string): ComboAssignment | undefined {
-  // F016：推荐落下时已定好归属（系统出边）且行为未改 → 沿用。
-  const preset = presetComboOf(d)
-  if (!behaviorChanged && preset !== undefined) return preset
-  const parent = d.parent_dispatch_id === undefined ? undefined : deps.store.get('dispatches', d.parent_dispatch_id)
-  const viaEdge = behaviorChanged ? undefined : assignComboViaEdge(parent, { dispatchId: d.dispatch_id, behavior: mode })
-  return viaEdge ?? assignComboDirect(comboStateFor(deps, d), { dispatchId: d.dispatch_id, behavior: mode, targetParticipantId: target })
-}
-
-/** proposed 记录上已定好的归属（F016 系统出边推荐）。 */
-function presetComboOf(d: Dispatch): ComboAssignment | undefined {
-  if (d.behavior_combo_instance_id === undefined || d.behavior_node_id === undefined || d.behavior_combo_def_version === undefined) return undefined
-  return {
-    behavior_combo_instance_id: d.behavior_combo_instance_id, behavior_node_id: d.behavior_node_id, behavior_combo_def_version: d.behavior_combo_def_version,
-    ...(d.track === undefined ? {} : { track: d.track }), ...(d.behavior_bound_instance_id === undefined ? {} : { behavior_bound_instance_id: d.behavior_bound_instance_id }),
-  }
-}
-
 /** 同一 operation 内：确保目标成员 → 整条改写为 pending_start（design §4 字段表的「确认」两列）。对账补写也走这里。 */
 export async function applyConfirm(deps: DispatchDeps, d: Dispatch, intent: ConfirmIntent, confirmedAt: string): Promise<Dispatch | Rejection> {
   const c = intent.confirm
@@ -268,6 +238,7 @@ export async function applyConfirm(deps: DispatchDeps, d: Dispatch, intent: Conf
   if (!step.ok) return notProposed(d.dispatch_id)
   const writer = new RoomWriter(deps)
   if (c.member === 'numbered') await writer.ensureNumberedMember(d.room_id, c.combo_ref, d.dispatch_id)
+  else if (c.member === 'reviewer') await writer.ensureReviewerMember(d.room_id, c.combo_ref)
   else if (c.member === 'default') await writer.ensureDefaultMember(d.room_id, c.combo_ref)
   // F033 T042：先写消息（已存在即跳过），再转移——任一崩溃点之后 source_message_id 指向的消息都已存在（静默失效清单 #12）。
   await writeConfirmMessage(deps, d, intent)

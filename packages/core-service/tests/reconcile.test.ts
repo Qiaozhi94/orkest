@@ -11,7 +11,7 @@ import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import {
-  approvalOperationIdOf, bodyDigestOf, defaultMemberIdOf, dispatchIdOf, dispatchStartOperationIdOf, executionIdOf, messageIdOf,
+  BEHAVIOR_COMBO, approvalOperationIdOf, bodyDigestOf, defaultMemberIdOf, dispatchIdOf, dispatchStartOperationIdOf, executionIdOf, messageIdOf,
   sendOperationIdOf, steerOperationIdOf, stopOperationIdOf,
 } from '@qiaozhi/orkest-core-domain'
 
@@ -435,8 +435,14 @@ test('F037 AC-002：W1b 之后、W3 之前 + 日志可读但没有本次锚点�
 test('F037 AC-009：编号成员唯一派工落 delivery_unknown 时仍 active；会话不存在落 start_interrupted 时照旧 left', async () => {
   const h = await dispatchHarness()
   const impl = await answered(h, 'm-0', 'implement', '写好了。')
+  // F062 起开发轨 verify 走专职检视成员（豁免 left）；测试轨 verify（review 节点）仍走一次性编号成员，用于验证 F037 AC-009。
+  const verifyInstId = `bci:${impl.dispatch_id}`
+  await h.f.store.put('dispatches', {
+    ...h.f.store.get('dispatches', impl.dispatch_id)!,
+    behavior_combo_instance_id: verifyInstId, behavior_node_id: 'impl', behavior_combo_def_version: BEHAVIOR_COMBO.verify.version, track: 'test',
+  })
   const verify = (id: string, combo: string) => h.dispatch.send({
-    roomId: h.room.room_id, clientMessageId: id, body: `@成员 ${id}`, mentions: [{ comboRef: combo }], mode: 'verify', subjectDispatchId: impl.dispatch_id,
+    roomId: h.room.room_id, clientMessageId: id, body: `@成员 ${id}`, mentions: [{ comboRef: combo }], mode: 'verify', comboInstanceId: verifyInstId, subjectDispatchId: impl.dispatch_id,
   })
   const before = h.executors.entered.start
   h.executors.hold('start')

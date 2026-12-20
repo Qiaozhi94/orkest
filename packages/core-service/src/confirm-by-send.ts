@@ -11,6 +11,7 @@ import type { Dispatch, SourceKey } from '@qiaozhi/orkest-core-domain'
 
 import type { CoreDeps } from './deps.ts'
 import type { Rejection, SendInput, SendResult } from './dispatch-types.ts'
+import { confirmTrackOf } from './recommendation-target.ts'
 import { reject } from './rejection.ts'
 import { scopeWritable } from './scope-gate.ts'
 import { tierGate } from './tier-gate.ts'
@@ -71,6 +72,8 @@ export function targetOf(deps: CoreDeps, d: Dispatch, mention: SendInput['mentio
   const original = deps.store.get('participants', d.target_participant_id)
   if (original !== undefined && original.state === 'active' && original.combo_ref === comboRef) return undefined
   if (original === undefined) return undefined // 成员确认时才建（默认 / 编号成员）
-  const behavior = mode ?? mapLegacyMode(d.mode ?? 'implement').mode ?? 'implement'
-  return resolveTarget({ roomId: d.room_id, comboRef, mode: behavior, recommendationDispatchId: d.dispatch_id })
+  const originalMode = mapLegacyMode(d.mode ?? 'implement').mode ?? 'implement'
+  const behavior = (mode === undefined ? undefined : mapLegacyMode(mode).mode) ?? originalMode
+  const track = confirmTrackOf(deps, d, behavior, originalMode)
+  return resolveTarget({ roomId: d.room_id, comboRef, mode: behavior, ...(track === undefined ? {} : { track }), recommendationDispatchId: d.dispatch_id })
 }

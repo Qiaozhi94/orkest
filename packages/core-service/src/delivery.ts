@@ -18,7 +18,7 @@
 import { ExecutorServiceError, isCodexAccountRejection } from '@qiaozhi/orkest-contracts'
 import type { ServiceRejection } from '@qiaozhi/orkest-contracts'
 import {
-  currentGoalRevision, dispatchPolicyViewOf, dispatchStartOperationIdOf, effectiveTaskOf, executionIdOf, isFreshMode, previousDeliveredDispatchOf, sessionIdOf, transitionDispatch,
+  currentGoalRevision, dispatchPolicyViewOf, dispatchStartOperationIdOf, effectiveTaskOf, executionIdOf, memberPolicyOf, previousDeliveredDispatchOf, sessionIdOf, transitionDispatch,
   pendingRotationOf,
 } from '@qiaozhi/orkest-core-domain'
 import type { ApprovalTier, AssemblyFailureCode, Dispatch, DispatchEvent, ExecutionRef, RotationReason } from '@qiaozhi/orkest-core-domain'
@@ -66,7 +66,7 @@ export async function chooseSession(deps: DispatchDeps, d: Dispatch, approvalTie
   const summary = d.purpose === 'session_summary' // F014：恒续用旧会话，不读、不消费换会话请求（design §5 第 3 步）
   const unavailable: SessionUnavailable = { mode: 'reject', code: 'session_unavailable' }
   const fresh: SessionChoice = { mode: 'start', sessionId: sessionIdOf(d.dispatch_id), coldStart: true }
-  if (isFreshMode(d.mode)) return fresh
+  if (memberPolicyOf(d.mode, d.track) === 'fresh_numbered') return fresh
   const others = deps.store.list('dispatches').filter(x => x.dispatch_id !== d.dispatch_id)
   const executions = deps.store.list('executions')
   const prev = previousDeliveredDispatchOf(d.target_participant_id, others, executions)
@@ -230,6 +230,7 @@ export async function deliver(deps: DispatchDeps, queue: SerialQueue, dispatchId
         ...(chosen.rotationReason === undefined ? {} : { rotation_reason: chosen.rotationReason }), // F043（#12）
         context_refs: context.context_refs, context_manual: context.context_manual,
         ...(context.independence === undefined ? {} : { independence: context.independence }),
+        ...(context.review_context_expanded === undefined ? {} : { review_context_expanded: context.review_context_expanded }),
         // F005：先进 intent 再落盘（静默失效清单 #12 同类）——对账补写 submitted / 重建 ExecutionRef 时原样取回。
         ...(context.collab_meta_snapshot_id === undefined ? {} : { collab_meta_snapshot_id: context.collab_meta_snapshot_id }),
         ...(context.host_tools_requested === undefined ? {} : { host_tools_requested: context.host_tools_requested }),
@@ -293,13 +294,18 @@ export async function deliver(deps: DispatchDeps, queue: SerialQueue, dispatchId
     }
     if (store.get('executions', executionId) === undefined) await store.put('executions', record)
     const current = store.get('dispatches', dispatchId) ?? d
+    const submittedContext = {
+      submitted_at: at, context_sources: [...context.context_sources], context_refs: context.context_refs,
+      context_manual: context.context_manual, approval_tier_snapshot: tier,
+      ...(context.independence === undefined ? {} : { independence: context.independence }),
+      ...(context.review_context_expanded === undefined ? {} : { review_context_expanded: context.review_context_expanded }),
+      ...(context.collab_meta_snapshot_id === undefined ? {} : { collab_meta_snapshot_id: context.collab_meta_snapshot_id }),
+      ...crossTrackOf(context),
+      ...(choice.sessionSummaryOf === undefined ? {} : { session_summary_of: choice.sessionSummaryOf }),
+    }
     const next = transitionDispatch(current, { type: 'handed_off' })
     if (next.ok) {
-      const submitted = {
-        ...current, ...next.next, submitted_at: at, context_sources: [...context.context_sources], context_refs: context.context_refs,
-        context_manual: context.context_manual, ...(context.independence === undefined ? {} : { independence: context.independence }), approval_tier_snapshot: tier,
-        ...(context.collab_meta_snapshot_id === undefined ? {} : { collab_meta_snapshot_id: context.collab_meta_snapshot_id }), ...crossTrackOf(context), ...(choice.sessionSummaryOf === undefined ? {} : { session_summary_of: choice.sessionSummaryOf }),
-      }
+      const submitted = { ...current, ...next.next, ...submittedContext }
       await store.put('dispatches', submitted)
       deps.hooks?.submitted(submitted)
     }

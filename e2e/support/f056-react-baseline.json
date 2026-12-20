@@ -1,42 +1,42 @@
 {
-  "approvedReactCommit": "4e4710af788bda9d310e9ba0da812dc50537cbaa",
-  "approval": "2026-12-17 用户核对旧稿差异后确认以当前 React 实装为准，后续直接修改正式 React 页面并导出 HTML 归档。 2026-12-18 用户确认 BUG-20261031003 的新建输入卡片样式，更新新建页和可见该卡片的场景。 2026-12-18 用户在 Edge 对比 F056 重构前的日用版后确认共享标题栏和统一输入框，随后确认移除重复项目提示、「仅创建」及多余的任务内新会话入口。",
+  "approvedReactCommit": "9620a4a113ee37b1c8229c7899530aba6d3b4205",
+  "approval": "2026-12-17 用户核对旧稿差异后确认以当前 React 实装为准，后续直接修改正式 React 页面并导出 HTML 归档。 2026-12-18 用户确认 BUG-20261031003 的新建输入卡片样式，更新新建页和可见该卡片的场景。 2026-12-18 用户在 Edge 对比 F056 重构前的日用版后确认共享标题栏和统一输入框，随后确认移除重复项目提示、「仅创建」及多余的任务内新会话入口。 2026-12-19 用户确认 F062 引入的九处场景变化，更新七个任务会话场景、任务概览和收件箱的冻结摘要。",
   "fixtureNote": "资源页第二版交付件的登记时间固定在派工阶段。与确认稿的区别限于测试样本时间从 12:01:06 变为 12:01:03。 运行时测试使用虚构主机名 orkest-demo，运行时场景按相同的三轮截图结果更新摘要。",
   "manifestDigest": "683c6951156be71048a52a8295e63527e5d688b96950154558bd988ff127ca57",
   "scenes": {
     "task-room-standard-1440-dark": {
-      "window": "aa67a4a01cf585c82cda82e756f991b8a3e135395808e58bd60f0c34e21492a6",
-      "workface": "aa67a4a01cf585c82cda82e756f991b8a3e135395808e58bd60f0c34e21492a6",
+      "window": "c4d79e40b4a9af89f69b1325780277e03499988889e6636228fe56518f735eff",
+      "workface": "c4d79e40b4a9af89f69b1325780277e03499988889e6636228fe56518f735eff",
       "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
     },
     "task-room-standard-1440-light": {
-      "window": "7cca41efa0f768bf7f3cf670fb0c83ab1600ed83113fd91afb39b1ce11d40b9d",
-      "workface": "7cca41efa0f768bf7f3cf670fb0c83ab1600ed83113fd91afb39b1ce11d40b9d",
+      "window": "3c8b62304e7cec7d3c71da4871aa111e97b768746229f3d0896880f1037be815",
+      "workface": "3c8b62304e7cec7d3c71da4871aa111e97b768746229f3d0896880f1037be815",
       "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
     },
     "task-room-inspect-1440-dark": {
-      "window": "2bdb60467491150a7d22a00dcbe4247fa29981fa00ec5a2b22f2caa27f92a624",
-      "workface": "2bdb60467491150a7d22a00dcbe4247fa29981fa00ec5a2b22f2caa27f92a624",
+      "window": "1d4ccd572dc22a1f9d29fc884fa57dc1aadb92fdf5641bc544a8b6dfbace4539",
+      "workface": "1d4ccd572dc22a1f9d29fc884fa57dc1aadb92fdf5641bc544a8b6dfbace4539",
       "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
     },
     "task-room-focus-1440-dark": {
-      "window": "53ec6e352995560ec25d520497218bd46fab127f8f3724012bcf95eff4170947",
-      "workface": "53ec6e352995560ec25d520497218bd46fab127f8f3724012bcf95eff4170947",
+      "window": "a66d5a7a0ca1468611a284c6c51497708e852fafbe2d55950cb3ceb8061e013b",
+      "workface": "a66d5a7a0ca1468611a284c6c51497708e852fafbe2d55950cb3ceb8061e013b",
       "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
     },
     "task-room-notify-send-1366-dark": {
-      "window": "48d24cce1fe26418f4a794ad679571d91f3bd8ec66c0e68573d1f63f5a8d7f48",
-      "workface": "48d24cce1fe26418f4a794ad679571d91f3bd8ec66c0e68573d1f63f5a8d7f48",
+      "window": "3ec5259e92a99d07821d6e48deb9cce19ae266e35d9c3f63064e510e6c7c11e1",
+      "workface": "3ec5259e92a99d07821d6e48deb9cce19ae266e35d9c3f63064e510e6c7c11e1",
       "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
     },
     "task-room-drawer-390-dark": {
-      "window": "bf13479b178f646a9019c8c8cc924ed0e6009b7521c7daeb942a732466bce608",
-      "workface": "e1ce76fe342db816a7d8c30941e3b6979ff8e238bdb97b285d357292d72de016",
+      "window": "5c7db490ced80f0ab7d96738439855f7ea2661f89803db20bcfc99d5f616b53e",
+      "workface": "deb7c8818b54ac3f5bc050e8dccbc060c21fc517ea1ca021e677c2da70990a6a",
       "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
     },
     "task-room-drawer-390-light": {
-      "window": "ed5ca312ae46eb9340bc0c8da2642f361bc1b29ecb5492b1fcc12d725bdc9463",
-      "workface": "39775cae176873a2dc15b535a308438e70dc27ef2d1e83243dca811017fd8b8a",
+      "window": "dba2de747e75bf64c23b37b9370d73b45478cc45616dfcc1a958ca9753859f5c",
+      "workface": "e6537f398086a116204f085366a2f7e7316a20a4731c3290f6a27f3cff67cb02",
       "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
     },
     "settings-dual-pane-1440-dark": {
@@ -55,8 +55,8 @@
       "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
     },
     "task-overview-1440-dark": {
-      "window": "3398a1d42fabd2bb978d968174e82ba51c8ff3f848e45fefe58b217b325c6778",
-      "workface": "3398a1d42fabd2bb978d968174e82ba51c8ff3f848e45fefe58b217b325c6778",
+      "window": "13e92d703d8a53cca14f0bf00439b28b6a168f7ac348dc98be9ff19e3592488c",
+      "workface": "13e92d703d8a53cca14f0bf00439b28b6a168f7ac348dc98be9ff19e3592488c",
       "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
     },
     "threads-surface-1440-dark": {
@@ -110,8 +110,8 @@
       "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
     },
     "inbox-1440-dark": {
-      "window": "fb6875a53a73f92e19bc0e00d572d91721f8566a96b2980b2478273a184bfde1",
-      "workface": "9125faa198cd5f417d3a39f2c86bc3b2ffa9c19bc8b2390e60df0c643c40c39f",
+      "window": "7065d429477ff3d03c61967b3ee2a75ff7cfaaa07f97b014b76b232fac832eca",
+      "workface": "5f53f6cd1f466ae91119e042c4e2ff4a9eefef8850a0d601c1de5fe7d38cf1a1",
       "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
     },
     "search-1440-dark": {

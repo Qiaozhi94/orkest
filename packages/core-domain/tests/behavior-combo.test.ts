@@ -8,7 +8,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
 import {
-  BEHAVIOR_COMBO, assignComboDirect, assignComboViaEdge, comboStateOf, defaultBehaviorOf, failEdgeVerifyOf, naturalNextOf, nextEdgesOf,
+  BEHAVIOR_COMBO, assignComboDirect, assignComboViaEdge, comboDefOfVersion, comboStateOf, defaultBehaviorOf, failEdgeVerifyOf, naturalNextOf, nextEdgesOf, outcomeLandingOf,
 } from '../src/index.ts'
 import type { ComboStateInput, Dispatch, ExecutionRef, HandoffSuggestion, WorkMode } from '../src/index.ts'
 
@@ -35,18 +35,22 @@ const accepted = (d: string, args: Record<string, unknown>, seq = 1): HandoffSug
 const input = (dispatches: Dispatch[], suggestions: HandoffSuggestion[] = []): ComboStateInput =>
   ({ dispatches, executions: dispatches.map(d => exec(d.dispatch_id)), handoffSuggestions: suggestions })
 
-test('定义：讨论 = 讨论 → 结束 / 跨组合交接；开发 = 实现 → 检视 →（通过）结束 /（不通过）回到实现，检视可为起点', () => {
-  assert.equal(DEV, 'builtin:develop@1')
+test('定义：讨论 = 讨论 → 结束 / 跨组合交接；开发@2 = 实现 → 检视 / 结束，检视 →（通过）结束 /（不通过）回到实现；保留开发@1', () => {
+  assert.equal(DEV, 'builtin:develop@2')
   assert.equal(DIS, 'builtin:discuss@1')
   assert.deepEqual(BEHAVIOR_COMBO.develop.nodes, [{ id: 'implement', behavior: 'implement' }, { id: 'verify', behavior: 'verify' }])
   assert.deepEqual([...BEHAVIOR_COMBO.develop.entries], ['implement', 'verify'])
-  assert.deepEqual(nextEdgesOf(DEV, 'implement'), [{ outcome: 'handoff', mode: 'verify' }])
+  assert.deepEqual(nextEdgesOf(DEV, 'implement'), [{ outcome: 'handoff', mode: 'verify' }, { outcome: 'done' }])
+  assert.deepEqual(nextEdgesOf('builtin:develop@1', 'implement'), [{ outcome: 'handoff', mode: 'verify' }], '历史 develop@1 定义仍可按版本解析')
   assert.deepEqual(nextEdgesOf(DEV, 'verify'), [{ outcome: 'pass' }, { outcome: 'fail', mode: 'implement' }])
   assert.deepEqual(nextEdgesOf(DIS, 'discuss'), [{ outcome: 'done' }, { outcome: 'handoff', mode: 'discuss' }, { outcome: 'handoff', mode: 'implement' }, { outcome: 'handoff', mode: 'verify' }])
   assert.equal(nextEdgesOf('plugin:unknown@1', 'x'), undefined, '定义不在（插件卸载）→ 不给出边')
   assert.equal(nextEdgesOf(undefined, undefined), undefined, '历史派工没有记录 → 没有出边')
+  const handoff = BEHAVIOR_COMBO.develop.edges.find(e => e.from === 'implement' && e.outcome === 'handoff')
+  assert.equal(handoff?.target, 'reviewer')
   const fail = BEHAVIOR_COMBO.develop.edges.find(e => e.outcome === 'fail')
   assert.equal(fail?.target, 'same_author_or_suggested')
+  assert.equal(comboDefOfVersion('builtin:develop@1')?.version, 'builtin:develop@1')
 })
 
 test('模式的自然后继由「开发」的出边推出：实现 → 检视、检视 → 实现；旧值先归一', () => {
@@ -80,12 +84,12 @@ test('F033-CODE-021：只含失败派工的实例不出现、不影响默认行�
   assert.deepEqual(comboStateOf(input([acked])), [], '与 failure_acknowledged_at 无关')
 })
 
-test('F033-CODE-021：更早的开发实例 + 之后一个只含失败派工的实例 → 默认行为取开发实例的下一节点', () => {
+test('F033-CODE-021 / F062：更早的开发实例 + 之后一个只含失败派工的实例 → 跳过全失败实例；默认行为与图解耦恒返 fallback', () => {
   const impl = dispatch('a', 'implement', 10, inDev('bci:a', 'implement'))
   const failedLater = dispatch('q', 'discuss', 30, { ...inDis('bci:q'), state: 'failed', settled_at: t(31) })
   const instances = comboStateOf(input([impl, failedLater]))
   assert.deepEqual(instances.map(i => i.id), ['bci:a'])
-  assert.equal(defaultBehaviorOf(instances), 'verify')
+  assert.equal(defaultBehaviorOf(instances), 'implement')
   // 新派工也不归入只含失败派工的实例。
   assert.equal(assignComboDirect(instances, { dispatchId: 'n', behavior: 'discuss', targetParticipantId: 'par-n' })?.behavior_combo_instance_id, 'bci:n')
 })
@@ -157,17 +161,37 @@ test('规则「id」：实例 id = bci: + 首个派工的 dispatch id（确定�
   assert.equal(r?.behavior_combo_instance_id, 'bci:dsp_abc')
 })
 
-test('规则「多实例」：默认行为取最近有活动（最新 submitted_at）的进行中实例的下一节点；没有进行中的实例时为实现', () => {
+test('规则「多实例」与 F062：实例仍按最近活动倒序派生，defaultBehaviorOf 已与图下一节点解耦（恒返回 fallback）', () => {
   assert.equal(defaultBehaviorOf([]), 'implement')
+  assert.equal(defaultBehaviorOf([], 'discuss'), 'discuss')
   const a = dispatch('a', 'implement', 10, inDev('bci:a', 'implement'))
   const b = dispatch('b', 'verify', 30, { ...inDev('bci:b', 'verify'), subject_dispatch_id: 'x' })
   const fail = [accepted('b', { action: 'next_member', combo_ref: 'c', mode: 'implement' })]
   const state = comboStateOf(input([a, b], fail))
   assert.deepEqual(state.map(s => s.id), ['bci:b', 'bci:a'], '按最近活动倒序')
-  assert.equal(defaultBehaviorOf(state), 'implement', 'bci:b 不通过 → 回到实现')
-  assert.equal(defaultBehaviorOf(comboStateOf(input([a]))), 'verify')
+  assert.equal(defaultBehaviorOf(state), 'implement')
+  assert.equal(defaultBehaviorOf(comboStateOf(input([a]))), 'implement', '实现结算后默认行为不漂移为 verify')
   const ended = dispatch('d', 'discuss', 40, inDis('bci:d'))
-  assert.equal(defaultBehaviorOf(comboStateOf(input([a, ended]))), 'verify', '已结束的实例不参与')
+  assert.equal(defaultBehaviorOf(comboStateOf(input([a, ended])), 'discuss'), 'discuss')
+})
+
+test('F062：develop@2 实现节点 handoff(done) → 实例结束；无建议仍停 next=verify；@1 不受 done 影响且 bound 继承 @1 版本', () => {
+  const a2 = dispatch('a2', 'implement', 10, inDev('bci:a2', 'implement'))
+  const done2 = comboStateOf(input([a2], [accepted('a2', { action: 'done' })]))[0]
+  assert.deepEqual([done2?.ended, done2?.next], [true, undefined])
+  const noSug2 = comboStateOf(input([a2]))[0]
+  assert.deepEqual([noSug2?.ended, noSug2?.next?.behavior], [false, 'verify'])
+  const a1 = dispatch('a1', 'implement', 10, { behavior_combo_instance_id: 'bci:a1', behavior_node_id: 'implement', behavior_combo_def_version: 'builtin:develop@1' })
+  const s1 = comboStateOf(input([a1], [accepted('a1', { action: 'done' })]))[0]
+  assert.deepEqual([s1?.ended, s1?.next?.behavior], [false, 'verify'], '历史 develop@1 无 done 出边，仍停 verify')
+  const exe = dispatch('e1', 'execute', 20, {
+    behavior_combo_instance_id: 'bci:v1', behavior_node_id: 'execute', behavior_combo_def_version: BEHAVIOR_COMBO.verify.version,
+    track: 'test', behavior_bound_instance_id: 'bci:a1',
+    node_outcome: { outcome: 'impl_error', source: 'evidence_check', check_ref: 'c1', recorded_at: t(21) },
+  })
+  const landing = outcomeLandingOf(exe, [a1, exe])
+  assert.equal(landing.kind, 'recommend')
+  if (landing.kind === 'recommend') assert.equal(landing.def.version, 'builtin:develop@1', 'outcomeLandingOf 继承绑定实例的 @1 版本')
 })
 
 test('检视意见按实例内 fail 边定位：推荐来的取父检视派工；直接派到实现节点的取本实例最近一次不通过的检视', () => {

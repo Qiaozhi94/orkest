@@ -9,8 +9,8 @@
  */
 import type { ContextRole, WorkMode } from '@qiaozhi/orkest-contracts'
 
-/** 会话策略：续用该成员会话 / 冷启动 + 新编号成员。 */
-export const SESSION_PRIMITIVES = ['continue', 'fresh'] as const
+/** 会话策略：续用该成员会话 / 冷启动 + 新编号成员 / 同组合专职检视成员（首轮冷启动、后续续接自身检视会话）。 */
+export const SESSION_PRIMITIVES = ['continue', 'fresh', 'reviewer'] as const
 export type SessionPrimitive = (typeof SESSION_PRIMITIVES)[number]
 
 export interface BehaviorPrimitives {
@@ -50,7 +50,7 @@ export const BEHAVIOR_PROFILE: Readonly<Record<WorkMode, BehaviorProfile>> = Obj
   discuss: { label: '讨论', primitives: { session: 'continue', requiredRoles: [], adoption: false }, promptNote: '讨论：交流看法、回答问题，不要求产出' },
   plan: { label: '规划', primitives: { session: 'continue', requiredRoles: [], adoption: true }, promptNote: '规划：给出计划' },
   implement: { label: '实现', primitives: { session: 'continue', requiredRoles: [], adoption: true }, promptNote: '实现：写文档或代码，给出完整结果' },
-  verify: { label: '检视', primitives: { session: 'fresh', requiredRoles: ['result'], adoption: true }, promptNote: '检视：只读，给出通过 / 不通过与依据' },
+  verify: { label: '检视', primitives: { session: 'reviewer', requiredRoles: ['result'], adoption: true }, promptNote: '检视：只读，给出通过 / 不通过与依据' },
   rework: { label: '返工', primitives: { session: 'continue', requiredRoles: ['result', 'verdict'], adoption: true }, promptNote: '返工：按检视意见修改上次结果' },
   research: { label: '并行调研', primitives: { session: 'fresh', requiredRoles: [], adoption: true }, promptNote: '并行调研：独立调研，不依赖他人结果' },
   // F016（ADR-0013 决策 3）：冷启动锁定——目标映射为新编号成员、交付新建会话，「不得是实现方」由此兑现；产出的是证据，不进采纳判定。

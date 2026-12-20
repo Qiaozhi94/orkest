@@ -2,8 +2,8 @@
  * F033 T038 — 行为组合实例派生的数据来源（design §2「C 组：行为档案与行为组合」）：从 Core 记录取一个范围（Task，无 Task 时
  * Room）的派工、执行与建议，交给 core-domain 的纯函数派生实例状态。不存任何状态（ADR-0013 决策 4：状态由派工派生）。
  */
-import { comboStateOf, defaultBehaviorOf, effectiveTaskOf, failEdgeVerifyOf, roomTaskIndexOf, scopeKeyOf } from '@qiaozhi/orkest-core-domain'
-import type { ComboInstance, ComboStateInput, Dispatch, WorkMode } from '@qiaozhi/orkest-core-domain'
+import { comboStateOf, defaultRegularBehaviorOf, effectiveTaskOf, failEdgeVerifyOf, roomTaskIndexOf, scopeKeyOf } from '@qiaozhi/orkest-core-domain'
+import type { ComboInstance, ComboStateInput, Dispatch } from '@qiaozhi/orkest-core-domain'
 import type { CoreStore } from '@qiaozhi/orkest-core-storage'
 
 /** 只读取记录（投影服务只有只读视图）。 */
@@ -28,12 +28,12 @@ export function comboStateFor(deps: Reader, scope: { readonly room_id: string })
 }
 
 /**
- * 默认行为（send、预览与投影共用）：进行中行为组合实例的下一节点；没有时，独立会话（解析不到有效任务）为讨论、任务会话为实现
- * （BUG-20261017006）。是否独立只经 `effectiveTaskOf`（静默失效 #38）：转成任务后随之按任务会话判。
+ * F062 默认行为（send、预览与投影共用）：只从本 Room 非摘要常规派工历史派生，值域恒为 `'discuss' | 'implement'`；
+ * 无常规派工历史时经 `effectiveTaskOf`（静默失效 #38）判定：独立会话为讨论、任务会话为实现。
  */
-export function defaultBehaviorFor(deps: Reader, scope: { readonly room_id: string }): WorkMode {
+export function defaultBehaviorFor(deps: Reader, scope: { readonly room_id: string }): 'discuss' | 'implement' {
   const solo = effectiveTaskOf(scope, deps.store.list('rooms')) === undefined
-  return defaultBehaviorOf(comboStateFor(deps, scope), solo ? 'discuss' : 'implement')
+  return defaultRegularBehaviorOf(deps.store.list('dispatches'), scope.room_id, solo ? 'discuss' : 'implement')
 }
 
 /** 沿 fail 边推出这次实现的检视派工（采纳判定与回到实现的装配共用）。 */

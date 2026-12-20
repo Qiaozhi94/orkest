@@ -76,12 +76,13 @@ test('T014-2 (AC-014, AC-016): 运行时额度口径（已用 22%）、只读态
 
   // 窄窗 390×844 下运行时正文与设置弹窗均不出现水平整页溢出且按键可达
   await page.setViewportSize({ width: 390, height: 844 })
+  const opener = page.locator('[data-orkest-rail-opener]')
+  await opener.waitFor({ state: 'visible' })
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
   assert.ok(overflow <= 2, `390×844 运行时页不得整页横滚，当前溢出 ${String(overflow)}px`)
 
   // 窄窗 390×844 下通过抽屉打开设置弹窗，Esc 可关闭
-  const opener = page.locator('[data-orkest-rail-opener]')
-  if (await opener.isVisible()) await opener.click()
+  await opener.click()
   const dialog = await openDshSettings(page)
   await dialog.waitFor({ timeout: 10_000 })
   await page.keyboard.press('Escape')

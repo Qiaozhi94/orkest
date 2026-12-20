@@ -13,7 +13,7 @@
 import { normalizeNativeRef } from '@qiaozhi/orkest-contracts'
 import type { ExecutorService } from '@qiaozhi/orkest-contracts'
 import {
-  COMBO_TIERS, PROBE_DERIVED_CODES, comboStandingOf, comboTierIdOf, coordinatorCallIdOf, dispatchStartOperationIdOf, inFlightDispatchOf, isFreshMode, mapLegacyMode,
+  COMBO_TIERS, PROBE_DERIVED_CODES, comboStandingOf, comboTierIdOf, coordinatorCallIdOf, dispatchStartOperationIdOf, inFlightDispatchOf, mapLegacyMode,
   roomTaskIndexOf, scopeKeyOf, validateConfirm,
   advancesScope,
 } from '@qiaozhi/orkest-core-domain'
@@ -32,7 +32,7 @@ import { confirmBySend } from './confirm-by-send.ts'
 import type { ComboFact, Rejection, SendInput, SendResult, Timers } from './dispatch-types.ts'
 import type { DispatchService } from './dispatch.ts'
 import { suggestionFactsOf } from './handoff-intake.ts'
-import { confirmTargetOf } from './recommendation.ts'
+import { confirmationTargetOf, confirmTrackOf } from './recommendation-target.ts'
 import { reject } from './rejection.ts'
 import { scopeWritable } from './scope-gate.ts'
 import { RoomWriter } from './room-writer.ts'
@@ -276,8 +276,9 @@ export class CoordinatorService {
     const comboRef = overrides?.comboRef ?? original
     const originalMode = mapLegacyMode(d.mode ?? 'implement').mode ?? 'implement'
     const mode = (overrides?.mode === undefined ? undefined : mapLegacyMode(overrides.mode).mode) ?? originalMode // F033-CODE-018
-    // F033-CODE-008：输入框指定的成员与 recommendation.ts 的 confirmIntentOf 同一口径（冷启动的行为不用它）。
-    const targetId = (isFreshMode(mode) ? undefined : overrides?.participantId) ?? confirmTargetOf(d, comboRef, mode, originalMode)
+    const track = confirmTrackOf(this.#deps, d, mode, originalMode)
+    const targetId = confirmationTargetOf(this.#deps, d, comboRef, mode, originalMode, track, overrides?.participantId)
+    if (typeof targetId !== 'string') return targetId
     const member = store.get('participants', targetId)
     // F033 FR-016：能通过就不等（10 分钟内的已验证结论）；凭缓存结论将要以可用性 / 额度拒绝时先强制重探一次，以新结论为准。
     const blocked = await judgeWithRecheck(readerOf(this.#deps), (read): { rejection: Rejection; probeDerived: boolean } | undefined => {

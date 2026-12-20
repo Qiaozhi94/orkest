@@ -13,7 +13,7 @@ import { defineDomain, domainTable } from '@deepseek-ai/dsh-storage-domain'
 import {
   APPROVAL_RULE_LIFETIMES, APPROVAL_TIERS, COMBO_LIMITS, COMBO_TIERS, CONTEXT_DELIVERIES, CONTEXT_REF_KINDS, CONTEXT_ROLES, COORDINATOR_OUTCOMES, COORDINATOR_TRIGGERS,
   DECLARED_OUTPUT_CALL_REJECTIONS, EVIDENCE_REJECT_FIELDS, EVIDENCE_REJECTIONS, DECLARED_OUTPUT_SETTLE_REJECTIONS, DISPATCH_FAILURE_CODES, DISPATCH_ORIGINS, EDGE_OUTCOMES, COMMAND_OUTCOME_RESULTS, FACET_SUBJECT_KINDS, INDEPENDENCE_VERDICTS,
-  RECOMMENDATION_OUTCOMES, RECOMMENDATION_RULES, ROOM_END_REASONS, ROTATION_REASONS, RECOMMENDATION_SOURCES, SESSION_PRIMITIVES, SNAPSHOT_QUALITIES, WORK_MODES, WORKSPACE_SKIP_REASONS, WORKSPACE_SNAPSHOT_STATES,
+  PARTICIPANT_ROLES, RECOMMENDATION_OUTCOMES, RECOMMENDATION_RULES, ROOM_END_REASONS, ROTATION_REASONS, RECOMMENDATION_SOURCES, SESSION_PRIMITIVES, SNAPSHOT_QUALITIES, WORK_MODES, WORKSPACE_SKIP_REASONS, WORKSPACE_SNAPSHOT_STATES,
 } from '@qiaozhi/orkest-core-domain'
 import type {
   AcceptanceReport, ApprovalRule, ApprovalTier, CollabMetaSnapshot, ComboTier, CoordinatorCall, Dispatch, ExecutionRef, FacetEnvelopeRecord, HandoffSuggestion, LifecycleEvent, Operation,
@@ -93,7 +93,7 @@ const rooms = z.object({
 })
 
 const participants = z.object({
-  participant_id: id, room_id: id, kind: z.enum(['user', 'agent']), combo_ref: z.string().optional(),
+  participant_id: id, room_id: id, kind: z.enum(['user', 'agent']), combo_ref: z.string().optional(), role: z.enum(PARTICIPANT_ROLES).optional(),
   state: z.enum(['active', 'left']), joined_at: at, left_at: at.optional(), ...F014_PARTICIPANT_FIELDS,
 })
 
@@ -146,6 +146,7 @@ const dispatches = z.object({
   mode: z.enum(WORK_MODES).optional(), mode_source: modeSource.optional(), context_policy: contextPolicy.optional(),
   subject_dispatch_id: id.optional(), paste_marks: z.array(pasteMark).readonly().optional(),
   context_refs: z.array(contextRef).readonly().optional(), independence: independence.optional(), context_manual: z.boolean().optional(),
+  review_context_expanded: z.boolean().optional(),
   // F005：全部 optional，历史派工原样可读、不回填（静默失效清单 #2 / #7）
   parent_dispatch_id: id.optional(), recommendation: recommendation.optional(), recommendation_outcome: z.enum(RECOMMENDATION_OUTCOMES).optional(),
   not_before: at.optional(), collab_meta_snapshot_id: id.optional(), confirmed_at: at.optional(), schedule_check: scheduleCheck.optional(),

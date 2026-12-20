@@ -53,14 +53,14 @@ test('J1.2 验证模式：只下发完成要求与被验证派工的回答，不
   } finally { await h.close() }
 })
 
-test('J1.3 默认行为（F033 取代 Q-004）：没有进行中的实例 → 实现；开发实例里实现结算后 → 检视；记 mode_source = default；改行为记 user 且不产生 overridden', async () => {
+test('J1.3 默认行为（F062 与行为组合解耦）：没有进行中的实例 → 实现；实现结算后仍保持实现；记 mode_source = default；改行为记 user 且不产生 overridden', async () => {
   const h = await createJourneyHarness()
   try {
     const { room } = await openTaskRoom(h, GOAL)
     const first = await sendDeliverAndAnswer(h, { roomId: room.room_id, clientMessageId: 'm-1', body: '@codex 看看怎么做', mentions: [CODEX] }, '先实现。')
     assert.deepEqual([first.mode, first.mode_source, first.context_policy?.overridden], ['implement', 'default', false])
-    const second = await send(h, { roomId: room.room_id, clientMessageId: 'm-2', body: '@codex 检视一下', mentions: [CODEX] })
-    assert.deepEqual([second.mode, second.mode_source], ['verify', 'default'])
+    const second = await send(h, { roomId: room.room_id, clientMessageId: 'm-2', body: '@codex 继续追问', mentions: [CODEX] })
+    assert.deepEqual([second.mode, second.mode_source], ['implement', 'default'])
     const chosen = await send(h, { roomId: room.room_id, clientMessageId: 'm-3', body: '@claude 聊聊方案', mentions: [CLAUDE], mode: 'discuss' })
     assert.deepEqual([chosen.mode, chosen.mode_source, chosen.context_policy?.overridden], ['discuss', 'user', false])
   } finally { await h.close() }

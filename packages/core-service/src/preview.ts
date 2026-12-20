@@ -5,7 +5,7 @@
  * 预览时还不知道交付会不会换新会话——续派类模式按「续用该成员上一次交付的会话」估算，验证 / 并行调研按新会话；
  * 所以预览只保证来源与缺项和交付一致，rendered / in_session 以交付为准。
  */
-import { pendingRotationOf, BEHAVIOR_PROFILE, classifyContextManual, comboDefOfVersion, currentGoalRevision, defaultMemberIdOf, goalAt, isFreshMode, mapLegacyMode, pickComboDirect, previousDeliveredDispatchOf } from '@qiaozhi/orkest-core-domain'
+import { pendingRotationOf, BEHAVIOR_PROFILE, classifyContextManual, comboDefOfVersion, currentGoalRevision, defaultMemberIdOf, goalAt, mapLegacyMode, memberPolicyOf, pickComboDirect, previousDeliveredDispatchOf, reviewerMemberIdOf } from '@qiaozhi/orkest-core-domain'
 import type {
   Assembly, ContextRef, ContextRole, Dispatch, MissingSource, SourceKey, WorkMode,
 } from '@qiaozhi/orkest-core-domain'
@@ -18,7 +18,7 @@ import type { ChosenSession } from './delivery-context.ts'
 import type { DispatchDeps, Mention, Rejection } from './dispatch-types.ts'
 import { reject } from './rejection.ts'
 import { targetOf } from './confirm-by-send.ts'
-import { confirmComboOf, confirmTargetOf } from './recommendation.ts'
+import { confirmComboOf, confirmTargetOf, confirmTrackOf } from './recommendation.ts'
 import { defaultModeFor } from './send.ts'
 
 export interface PreviewInput {
@@ -110,10 +110,21 @@ export async function previewContext(deps: DispatchDeps, raw: PreviewInput): Pro
   if (room === undefined) return reject('room_not_found', `会话不存在：${input.roomId}`)
   const member = memberOf(deps, input.roomId, input.target)
   if (member === undefined) return reject('unknown_target', '无法识别的派工目标')
-  const fresh = isFreshMode(input.mode)
+  const comboRef = 'comboRef' in input.target ? input.target.comboRef : store.get('participants', input.target.participantId)?.combo_ref
   const rec = linkedRecommendationOf(deps, room.room_id, input.recommendationId)
-  // 关联推荐：目标按确认时的判定（回到原作者、新编号成员），不按 @ 的组合映射到缺省成员——「上次结果」等按成员取的来源才与交付一致。
-  const target = rec === undefined ? member : recommendedTargetOf(deps, rec, input.target, input.mode) ?? member
+  const draftTrack = rec !== undefined
+    ? confirmTrackOf(deps, rec, input.mode, mapLegacyMode(rec.mode ?? 'implement').mode ?? 'implement')
+    : input.comboInstanceId !== undefined && comboStateFor(deps, room).find(i => i.id === input.comboInstanceId)?.comboId === 'verify'
+      ? 'test'
+      : undefined
+  const policy = memberPolicyOf(input.mode, draftTrack)
+  const fresh = policy === 'fresh_numbered'
+  // 关联推荐与专职检视（F062）：按与交付一致的策略解析目标，确保专职检视按 reviewer 自身历史估算首派/续接，绝不读取实现者会话。
+  const target = policy === 'reviewer' && comboRef !== undefined
+    ? reviewerMemberIdOf(room.room_id, comboRef)
+    : rec === undefined
+      ? member
+      : recommendedTargetOf(deps, rec, input.target, input.mode, draftTrack) ?? member
   const directCombo = rec === undefined && input.comboInstanceId !== undefined
     ? (() => {
       const pick = pickComboDirect(comboStateFor(deps, room), { dispatchId: PREVIEW_ID, behavior: input.mode, targetParticipantId: target, comboInstanceId: input.comboInstanceId })
@@ -177,12 +188,14 @@ export async function previewContext(deps: DispatchDeps, raw: PreviewInput): Pro
 }
 
 /** 带推荐关联发送时确认的目标成员（confirm-by-send 的 targetOf → confirmTargetOf，同一判定）；冷启动行为不在这里定。 */
-function recommendedTargetOf(deps: DispatchDeps, rec: Dispatch, mention: Mention, mode: WorkMode): string | undefined {
-  if (isFreshMode(mode)) return undefined
+function recommendedTargetOf(deps: DispatchDeps, rec: Dispatch, mention: Mention, mode: WorkMode, track?: 'impl' | 'test'): string | undefined {
+  const policy = memberPolicyOf(mode, track)
+  if (policy === 'fresh_numbered') return undefined
   const comboRef = 'comboRef' in mention ? mention.comboRef : deps.store.get('participants', mention.participantId)?.combo_ref
   if (comboRef === undefined) return undefined
+  if (policy === 'reviewer') return reviewerMemberIdOf(rec.room_id, comboRef)
   const originalMode = mapLegacyMode(rec.mode ?? 'implement').mode ?? 'implement'
-  return targetOf(deps, rec, mention, comboRef, mode) ?? confirmTargetOf(rec, comboRef, mode, originalMode)
+  return targetOf(deps, rec, mention, comboRef, mode) ?? confirmTargetOf(rec, comboRef, mode, originalMode, track)
 }
 
 /** 必需来源：行为档案的原语 + 节点追加的（与装配的 node_required 同源，只能加严）。 */

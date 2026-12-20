@@ -78,6 +78,7 @@ interface HandoffIntent {
   /** F043：换会话原因（草稿目录被删重建、进程回收不了）；旧 intent 没有 → 不回填。 */
   readonly rotation_reason?: RotationReason
   readonly context_refs?: readonly ContextRef[]; readonly independence?: Independence; readonly context_manual?: boolean
+  readonly review_context_expanded?: boolean
   /** F005：协作元信息快照与本次执行预计可用的宿主工具（design §5「对账补写」）。 */
   readonly collab_meta_snapshot_id?: string; readonly host_tools_requested?: HostToolsRequested
   /** F018：交付时读到的任务审批档（design §4「档位的端到端传递」）。旧 intent 没有 → 不回填（静默失效清单 #7）。 */
@@ -97,6 +98,7 @@ async function markSubmitted(deps: DispatchDeps, d: Dispatch, intent: HandoffInt
     ...(intent.context_refs === undefined ? {} : { context_refs: intent.context_refs }),
     ...(intent.independence === undefined ? {} : { independence: intent.independence }),
     ...(intent.context_manual === undefined ? {} : { context_manual: intent.context_manual }),
+    ...(intent.review_context_expanded === undefined ? {} : { review_context_expanded: intent.review_context_expanded }),
     ...(intent.collab_meta_snapshot_id === undefined ? {} : { collab_meta_snapshot_id: intent.collab_meta_snapshot_id }),
     ...(intent.approval_tier_snapshot === undefined ? {} : { approval_tier_snapshot: intent.approval_tier_snapshot }),
     ...(intent.cross_track_same_combo === undefined ? {} : { cross_track_same_combo: intent.cross_track_same_combo }),

@@ -5,7 +5,7 @@
  * 该成员没有任何已交付的派工时置 left，不在成员列表里留下空成员。默认成员不受影响。
  * 调用方负责所处的串行上下文：运行期路径在一次 queue.run 任务内调用；启动对账已在 start() 的 queue.run 内，不得再嵌套 queue.run。
  */
-import { defaultMemberIdOf, executionIdOf, isDeliveryUnknown, transitionDispatch } from '@qiaozhi/orkest-core-domain'
+import { defaultMemberIdOf, executionIdOf, isDeliveryUnknown, reviewerMemberIdOf, transitionDispatch } from '@qiaozhi/orkest-core-domain'
 import type { Dispatch, DispatchEvent } from '@qiaozhi/orkest-core-domain'
 
 import type { CoreDeps } from './deps.ts'
@@ -32,7 +32,7 @@ export async function retireNumberedMemberIfUndelivered(deps: CoreDeps, particip
   const { store } = deps
   const p = store.get('participants', participantId)
   if (p === undefined || p.kind !== 'agent' || p.state !== 'active' || p.combo_ref === undefined) return
-  if (participantId === defaultMemberIdOf(p.room_id, p.combo_ref)) return
+  if (participantId === defaultMemberIdOf(p.room_id, p.combo_ref) || participantId === reviewerMemberIdOf(p.room_id, p.combo_ref)) return
   const delivered = new Set(store.list('executions').map(e => e.dispatch_id))
   if (store.list('dispatches').some(x => x.target_participant_id === participantId && (delivered.has(x.dispatch_id) || isDeliveryUnknown(x)))) return
   await store.put('participants', { ...p, state: 'left', left_at: deps.now() })

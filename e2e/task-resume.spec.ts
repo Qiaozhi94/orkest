@@ -33,12 +33,11 @@ test('T015 (AC-018): 任务列表选项目 → 核对证据 → 携带 F016 发�
       await opener.click()
     }
     await page.click(F056_SELECTORS.railItem('task'))
-    if (viewport.width < 768) {
-      const listDrawerBtn = page.locator('[data-list-drawer-open]')
-      await listDrawerBtn.waitFor({ state: 'visible', timeout: 10_000 })
-      if (await page.locator(F056_SELECTORS.projectScope).count() === 0) await listDrawerBtn.click()
-    }
-    await page.click(F056_SELECTORS.projectScope)
+    // 窄窗的任务入口会自动展开列表。等抽屉中的范围按钮挂载并可点。
+    const scopeButton = viewport.width < 768
+      ? page.locator('[data-task-drawer-layer]').locator(F056_SELECTORS.projectScope)
+      : page.locator(F056_SELECTORS.projectScope)
+    await scopeButton.click({ timeout: 10_000 })
     await page.click(F056_SELECTORS.projectScopeOption(fx.projectA.project_id))
     await page.locator(`[data-task-row="${fx.taskA.taskId}"]`).click()
 

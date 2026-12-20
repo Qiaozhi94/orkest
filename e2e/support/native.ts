@@ -1,11 +1,12 @@
 /**
  * F041：dsh 原生成员 e2e 的共用助手——成员进程、成员会话所有权、浏览器按 id 查会话的帧判定。测试代码，直接读 `/proc` 不受 #1 约束。
  */
-import { readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync, readlinkSync, realpathSync } from 'node:fs'
 import { basename, join } from 'node:path'
 
 import type { Page } from 'playwright'
 
+import { PROBE_DIR } from '../../packages/executor-dsh-native/src/member-profile.ts'
 import { mention } from './orkest.ts'
 import type { Env } from './orkest.ts'
 import { DSH_HOME } from './dsh.ts'
@@ -23,9 +24,11 @@ export const memberProfileOf = (profileDir: string): string => `orkest-member-${
  * 成员 argv 末尾是私有数据根补丁 `--patch <DSH_HOME>/profiles/<私有 profile>/…`（`member-profile.ts` 的 `memberArgvOf`）：按它限定到本 home。
  * 只按 profile 名会把别的 `DSH_HOME` 里同名 profile 的成员算进来——ci:local 的 E2E 分片与冒烟分道并行、profile 基名相同
  * （`<基名>-s<i>-n`），第 i 片 e2e 与第 i 道冒烟的成员同名（F052 T060 实测：`member-exit-resume` 前提「一个成员进程」数到 2）。
+ * 只读模型探测复用私有 profile 和补丁，用它的专用工作目录识别并排除。
  */
 export function memberPids(memberProfile: string, home: string = DSH_HOME): number[] {
   const ownPatch = join(home, 'profiles', memberProfile) + '/'
+  const probeCwd = join(realpathSync(home), 'profiles', memberProfile, PROBE_DIR)
   const out: number[] = []
   for (const name of readdirSync('/proc')) {
     if (!/^\d+$/u.test(name)) continue
@@ -33,7 +36,15 @@ export function memberPids(memberProfile: string, home: string = DSH_HOME): numb
     try { argv = readFileSync(join('/proc', name, 'cmdline'), 'utf8').split('\0') } catch { continue }
     const at = argv.indexOf('--profile')
     if (at < 0 || argv[at + 1] !== memberProfile || argv.includes('--dump-config')) continue
-    if (argv.some((a, i) => argv[i - 1] === '--patch' && a.startsWith(ownPatch))) out.push(Number(name))
+    if (!argv.some((a, i) => argv[i - 1] === '--patch' && a.startsWith(ownPatch))) continue
+    try {
+      if (readlinkSync(join('/proc', name, 'cwd')) === probeCwd) continue
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code
+      if (code === 'ENOENT' || code === 'ESRCH') continue
+      throw error
+    }
+    out.push(Number(name))
   }
   return out
 }

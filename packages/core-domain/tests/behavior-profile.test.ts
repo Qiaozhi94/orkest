@@ -21,8 +21,8 @@ test('档案覆盖全部存储值（F016 追加执行）；新派工可选的是
   assert.deepEqual(WORK_MODES.map(m => BEHAVIOR_PROFILE[m].label), ['讨论', '规划', '实现', '检视', '返工', '并行调研', '执行'])
 })
 
-test('原语：检视冷启动锁定且必需「对象回答」；讨论续用且不进采纳；返工必需结果 + 检视意见', () => {
-  assert.deepEqual(BEHAVIOR_PROFILE.verify.primitives, { session: 'fresh', requiredRoles: ['result'], adoption: true })
+test('原语：检视使用专职检视策略（reviewer）且必需「对象回答」；讨论续用且不进采纳；返工必需结果 + 检视意见', () => {
+  assert.deepEqual(BEHAVIOR_PROFILE.verify.primitives, { session: 'reviewer', requiredRoles: ['result'], adoption: true })
   assert.deepEqual(BEHAVIOR_PROFILE.discuss.primitives, { session: 'continue', requiredRoles: [], adoption: false })
   assert.deepEqual(BEHAVIOR_PROFILE.implement.primitives, { session: 'continue', requiredRoles: [], adoption: true })
   assert.deepEqual(BEHAVIOR_PROFILE.rework.primitives, { session: 'continue', requiredRoles: ['result', 'verdict'], adoption: true })
@@ -42,7 +42,7 @@ test('每个行为都有交付时写进指令段标题的说明；检视写明�
 
 test('派工记录的档案 id 与原语快照：由行为确定性推出', () => {
   assert.equal(behaviorProfileIdOf('verify'), 'builtin:verify')
-  assert.deepEqual(primitivesSnapshotOf('verify'), { session: 'fresh', required_roles: ['result'], adoption: true })
+  assert.deepEqual(primitivesSnapshotOf('verify'), { session: 'reviewer', required_roles: ['result'], adoption: true })
   assert.deepEqual(primitivesSnapshotOf('discuss'), { session: 'continue', required_roles: [], adoption: false })
 })
 

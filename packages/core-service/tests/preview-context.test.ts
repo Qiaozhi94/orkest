@@ -116,7 +116,7 @@ test('F004-CODE-012：预览回传服务端的默认模式（与 send 同一个�
     assert.equal(first.defaultMode, 'implement', 'F033：没有进行中的行为组合实例 → 实现（取代 Q-004 的首派规划）')
     const impl = await answered(h, 'm-1', 'implement', '写好了。')
     const after = await preview(h, { target: { comboRef: CODEX.comboRef }, mode: 'verify', subjectDispatchId: impl.dispatch_id })
-    assert.equal(after.defaultMode, 'verify', 'F033：开发实例里实现结算 → 下一节点检视')
+    assert.equal(after.defaultMode, 'implement', 'F062：实现结算后默认行为仍保持 implement，不漂移为 verify')
     assert.equal(after.sameCombo, true, '被验证派工与目标同组合')
     const other = await preview(h, { target: { comboRef: CLAUDE.comboRef }, mode: 'verify', subjectDispatchId: impl.dispatch_id })
     assert.equal(other.sameCombo, false)

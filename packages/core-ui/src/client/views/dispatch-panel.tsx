@@ -17,7 +17,7 @@ import type { ContextPreview, RoomView, SourceKey } from '@qiaozhi/orkest-core-s
 import { GREYOUT_COPY } from '../copy.ts'
 import type { Loadable } from '../data/store.ts'
 import { executeOptionOf } from '../execute-option.ts'
-import { assembledCountOf, behaviorOptionsOf, givesTextOf, isFixedScopeRole, isFreshMode, missingCopyOf, removedSourceLabelOf, roleLabelOf } from '../dispatch-model.ts'
+import { assembledCountOf, behaviorOptionsOf, givesTextOf, isFixedScopeRole, missingCopyOf, removedSourceLabelOf, roleLabelOf, sessionNoticeOf } from '../dispatch-model.ts'
 import type { WorkMode } from '../dispatch-model.ts'
 import { greyed, muted, T } from './styles.ts'
 
@@ -57,6 +57,7 @@ export function DispatchPanel(props: {
   }
   // 同组合预判取服务端（与交付时 independence.sameCombo 同口径），UI 不另算（F004-CODE-012）。
   const sameCombo = mode === 'verify' && ready?.sameCombo === true
+  const sessionNotice = sessionNoticeOf(view, mode, props.targetComboRef)
   const [tipFor, setTipFor] = useState<WorkMode | undefined>(undefined)
   return (
     <section role="dialog" aria-label="派工" data-dispatch-panel="" style={{ border: `1px solid ${T.border2}`, borderRadius: 8, padding: 10, display: 'flex', flexDirection: 'column', gap: 8, background: T.layer2 }}>
@@ -103,9 +104,9 @@ export function DispatchPanel(props: {
         </div>
       </div>
 
-      {isFreshMode(mode, view) && (
+      {sessionNotice !== undefined && (
         <div data-fresh-notice="" style={{ ...note, borderLeft: `3px solid ${T.border2}`, paddingLeft: 6 }}>
-          <div>将新开会话</div>
+          <div>{sessionNotice}</div>
         </div>
       )}
 

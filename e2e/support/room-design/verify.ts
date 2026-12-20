@@ -20,7 +20,7 @@ export async function waitRoom(page: Page) {
   await page.locator('[data-room-view="RoomCompose"]').waitFor()
   assert.equal(await page.locator('[data-focus-request-notice]').count(), 0)
   assert(await page.locator('.nameplate').evaluateAll(els => els.every(el => getComputedStyle(el).backgroundImage === 'none')))
-  assert.deepEqual(await page.locator('[data-member-name]').allTextContents(), ['gpt-6.2-sol high', 'Opus 4.6 high #2', 'glm-5.2'])
+  assert.deepEqual(await page.locator('[data-member-name]').allTextContents(), ['gpt-6.2-sol high', 'Opus 4.6 high · 检视', 'glm-5.2'])
 }
 
 async function capture(page: Page, scene: Scene) {
@@ -67,7 +67,7 @@ async function exercise(page: Page, task: Task) {
   const filter = page.locator('[data-room-member-filter] button[aria-expanded]').last()
   await filter.click()
   await page.locator('[data-member-filter-option]').filter({ hasText: 'Opus 4.6' }).first().click()
-  assert.deepEqual(await page.locator('[data-member-name]').allTextContents(), ['Opus 4.6 high #2'])
+  assert.deepEqual(await page.locator('[data-member-name]').allTextContents(), ['Opus 4.6 high · 检视'])
   assert.equal(await page.locator('.bubble[data-message]').count(), 1)
   const jump = page.locator('.delivery-line .jump')
   await jump.click()

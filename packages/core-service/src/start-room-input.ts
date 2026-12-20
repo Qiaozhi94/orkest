@@ -2,11 +2,13 @@
  * F011 / F038 / F053 —— `startRoom` 的入参：形状、业务边界上的形状校验，以及建 Room 与派工两部分的拆分。
  * 从 `room-lifecycle.ts` 拆出（文件行数上限）；`RoomLifecycle.startRoom` 先调 {@link startRoomInputRejection}，再进派工队列。
  */
-import { APPROVAL_TIERS, WORK_MODES } from '@qiaozhi/orkest-core-domain'
-import type { ApprovalTier, WorkMode } from '@qiaozhi/orkest-core-domain'
+import { APPROVAL_TIERS, WORK_MODES, sendOperationIdOf } from '@qiaozhi/orkest-core-domain'
+import type { ApprovalTier, Room, WorkMode } from '@qiaozhi/orkest-core-domain'
+import type { CoreStore } from '@qiaozhi/orkest-core-storage'
 
 import type { Mention, Rejection, SendInput } from './dispatch-types.ts'
 import { reject } from './rejection.ts'
+import type { SendIntent } from './send.ts'
 
 /** F053：任务内新会话带项目时的拒绝文案。 */
 export const ROOM_PROJECT_IN_TASK = '任务内的新会话跟随任务的项目，不能另选'
@@ -28,6 +30,17 @@ export interface StartRoomInput {
   readonly subjectPaths?: readonly string[]
   readonly pasteMarks?: SendInput['pasteMarks']
   readonly comboInstanceId?: string
+}
+
+/** 首派默认行为在发送意图中冻结。同键重试时，既有会话后来切换行为也不改变指纹。 */
+export function startRoomModeOf(store: Pick<CoreStore, 'get' | 'list'>, input: StartRoomInput, roomId: string, defaultMode: (room: Room) => WorkMode): WorkMode {
+  if (input.mode !== undefined) return input.mode
+  if (input.taskId === undefined) return 'discuss'
+  const send = store.get('operations', sendOperationIdOf(roomId, input.clientMessageId))
+  const fields = (send?.intent as SendIntent | undefined)?.dispatchFields
+  if (fields?.mode_source === 'default' && fields.mode !== undefined) return fields.mode
+  const sibling = store.list('rooms').find(r => r.task_id === input.taskId && r.room_id !== roomId)
+  return sibling === undefined ? 'implement' : defaultMode(sibling)
 }
 
 /** startRoom 入参里属于派工的字段（其余是建 Room 的）。 */

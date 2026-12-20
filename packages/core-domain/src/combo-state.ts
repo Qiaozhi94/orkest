@@ -92,11 +92,17 @@ export function suggestionsByDispatch(input: ComboStateInput): ReadonlyMap<strin
 const activityOf = (d: Dispatch): string => d.submitted_at ?? d.created_at
 const byCreated = (a: Dispatch, b: Dispatch): number => a.created_at.localeCompare(b.created_at) || a.dispatch_id.localeCompare(b.dispatch_id)
 
-function outcomeOf(d: Dispatch, node: ComboNode, suggestions: readonly HandoffSuggestion[]): { outcome?: EdgeOutcome; verdict?: VerifyVerdict } {
+function outcomeOf(d: Dispatch, def: BehaviorComboDef, node: ComboNode, suggestions: readonly HandoffSuggestion[]): { outcome?: EdgeOutcome; verdict?: VerifyVerdict } {
   // F016：执行节点的结论只看 Core 记录的 node_outcome（插件核对原始事件后写入），成员的 done 不是执行结论。
   if (node.behavior === 'execute') return d.node_outcome === undefined ? {} : { outcome: d.node_outcome.outcome }
   const behavior = canonicalBehaviorOf(node.behavior)
-  if (behavior === 'implement') return { outcome: 'handoff' }
+  if (behavior === 'implement') {
+    if (def.edges.some(e => e.from === node.id && e.outcome === 'done')) {
+      const last = suggestions.filter(s => s.verdict === 'accepted').sort((a, b) => b.call_seq - a.call_seq)[0]
+      if (last?.args.action === 'done') return { outcome: 'done' }
+    }
+    return { outcome: 'handoff' }
+  }
   if (behavior === 'verify') {
     const verdict = verdictOf(d, suggestions)
     return { ...(verdict === 'pass' || verdict === 'fail' ? { outcome: verdict } : {}), ...(verdict === undefined ? {} : { verdict }) }
@@ -123,7 +129,7 @@ function instanceOf(id: string, members: readonly Dispatch[], def: BehaviorCombo
   }
   const node = def.nodes.find(n => n.id === last.behavior_node_id)
   if (node === undefined) return { ...base, ended: false }
-  const { outcome, verdict } = outcomeOf(last, node, sug.get(last.dispatch_id) ?? [])
+  const { outcome, verdict } = outcomeOf(last, def, node, sug.get(last.dispatch_id) ?? [])
   const at = { ...base, currentNode: node.id, ...(verdict === undefined ? {} : { lastVerdict: verdict }) }
   // F016-CODE-020（design §5 推进机制 1）：执行节点结果未定、或结果交给用户（含要落推荐而落不了）→ 停在执行节点，用户可直接再派执行。
   const parked = { ...at, ended: false, next: { nodeId: node.id, behavior: node.behavior, parked: true as const } }
@@ -169,12 +175,11 @@ export function comboStateOf(input: ComboStateInput): ComboInstance[] {
 }
 
 /**
- * 默认行为：最近有活动的进行中实例的下一节点；没有进行中的实例（或其下一节点未定 / 只是停着等用户决定）时取 `fallback`——
- * 任务会话为实现；独立会话为讨论（BUG-20261017006，由调用方按有效任务判定后传入）。
+ * F062：默认行为已与行为组合图的下一节点解耦（不再因实现结算漂移为检视），保留此函数签名并恒返回 `fallback`；
+ * 服务层默认行为请调用 {@link defaultRegularBehaviorOf}。
  */
-export function defaultBehaviorOf(instances: readonly ComboInstance[], fallback: WorkMode = 'implement'): WorkMode {
-  const next = instances.find(i => !i.ended)?.next
-  return canonicalBehaviorOf(next?.parked === true ? undefined : next?.behavior) ?? fallback
+export function defaultBehaviorOf(_instances: readonly ComboInstance[], fallback: WorkMode = 'implement'): WorkMode {
+  return fallback
 }
 
 function startNew(dispatchId: string, behavior: WorkMode): ComboAssignment | undefined {
@@ -242,7 +247,7 @@ export function assignComboDirect(instances: readonly ComboInstance[], input: { 
  * 出边不止一条且落点不同（执行节点的 impl_error / test_error 都通向「实现」）→ undefined（调用方按直接派工规则归属；系统出边的推荐
  * 落下时已预置归属，F016-CODE-051）。
  */
-export function assignComboViaEdge(parent: Dispatch | undefined, input: { readonly dispatchId: string; readonly behavior: WorkMode }): ComboAssignment | undefined {
+export function assignComboViaEdge(parent: Dispatch | undefined, input: { readonly dispatchId: string; readonly behavior: WorkMode }, dispatches?: readonly Dispatch[]): ComboAssignment | undefined {
   const def = comboDefOfVersion(parent?.behavior_combo_def_version)
   const instance = parent?.behavior_combo_instance_id
   const behavior = canonicalBehaviorOf(input.behavior)
@@ -252,7 +257,7 @@ export function assignComboViaEdge(parent: Dispatch | undefined, input: { readon
     if (e.from !== parent.behavior_node_id || !edgeModesOf(def, e).some(m => canonicalBehaviorOf(m) === behavior)) continue
     const to: unknown = e.to
     const at = typeof to === 'string' ? assignmentAt(instance, def, to, parent.behavior_bound_instance_id)
-      : typeof to === 'object' && to !== null && 'bound' in to ? boundAssignment(parent.behavior_bound_instance_id, (to as BoundTarget).bound)
+      : typeof to === 'object' && to !== null && 'bound' in to ? boundAssignment(parent.behavior_bound_instance_id, (to as BoundTarget).bound, dispatches)
         : startNew(input.dispatchId, behavior) // { combo: by_behavior }（edgeModesOf 已穷尽校验形态）
     if (at !== undefined) found.push(at)
   }
@@ -260,9 +265,15 @@ export function assignComboViaEdge(parent: Dispatch | undefined, input: { readon
   return first !== undefined && found.every(a => JSON.stringify(a) === JSON.stringify(first)) ? first : undefined
 }
 
+/** 读取绑定开发实例既有派工的版本定义，避免向 `@1` 实例混写 `@2`（F062）。 */
+function boundDefOf(bound: string | undefined, dispatches?: readonly Dispatch[]): BehaviorComboDef {
+  const ver = bound === undefined ? undefined : dispatches?.find(x => x.behavior_combo_instance_id === bound && x.behavior_combo_def_version !== undefined)?.behavior_combo_def_version
+  return comboDefOfVersion(ver) ?? BEHAVIOR_COMBO.develop
+}
+
 /** 绑定开发实例里的节点（开发实例的派工不带轨道与绑定）；没有绑定实例 → undefined。 */
-function boundAssignment(bound: string | undefined, nodeId: string): ComboAssignment | undefined {
-  return bound === undefined ? undefined : assignmentAt(bound, BEHAVIOR_COMBO.develop, nodeId, undefined)
+function boundAssignment(bound: string | undefined, nodeId: string, dispatches?: readonly Dispatch[]): ComboAssignment | undefined {
+  return bound === undefined ? undefined : assignmentAt(bound, boundDefOf(bound, dispatches), nodeId, undefined)
 }
 
 /**
@@ -286,7 +297,7 @@ export function outcomeLandingOf(d: Dispatch, dispatches: readonly Dispatch[]): 
   if (to === 'end') return { kind: 'end' }
   if (to === 'user') return { kind: 'user' }
   const at = typeof to === 'string' ? { def, instanceId: d.behavior_combo_instance_id, nodeId: to }
-    : typeof to === 'object' && to !== null && 'bound' in to ? { def: BEHAVIOR_COMBO.develop, instanceId: d.behavior_bound_instance_id, nodeId: (to as { bound: string }).bound }
+    : typeof to === 'object' && to !== null && 'bound' in to ? { def: boundDefOf(d.behavior_bound_instance_id, dispatches), instanceId: d.behavior_bound_instance_id, nodeId: (to as { bound: string }).bound }
       : undefined
   if (at === undefined) return { kind: 'none' } // 跨组合出边：执行节点没有
   const node = at.def.nodes.find(n => n.id === at.nodeId)

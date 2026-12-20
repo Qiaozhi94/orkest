@@ -11,7 +11,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
 import { hostToolsAvailabilityEvent } from '@qiaozhi/orkest-contracts'
-import { defaultMemberIdOf, executionIdOf, numberedMemberIdOf, recommendationDispatchIdOf } from '@qiaozhi/orkest-core-domain'
+import { defaultMemberIdOf, executionIdOf, recommendationDispatchIdOf, reviewerMemberIdOf } from '@qiaozhi/orkest-core-domain'
 import type { Dispatch } from '@qiaozhi/orkest-core-domain'
 
 import type { ComboFact } from '../src/logic.ts'
@@ -46,7 +46,7 @@ async function suggestThenSettle(h: H, id: string, calls: readonly unknown[], an
 }
 const recsOf = (h: H, parent: string) => h.f.store.list('dispatches').filter(d => d.parent_dispatch_id === parent)
 
-test('settled + 合法建议 → 落 proposed 推荐：parent 指回、验证推荐的目标是以推荐为来源的编号成员、指令取建议的 instruction（F033 T041 起成员建议必填）；建议记 proposed_dispatch_id', async () => {
+test('settled + 合法建议 → 落 proposed 推荐：parent 指回、验证推荐的目标是专职检视成员（F062）、指令取建议的 instruction；建议记 proposed_dispatch_id', async () => {
   const { h, replans } = await harness()
   try {
     const d = await suggestThenSettle(h, 'm-1', [{ action: 'next_member', instruction: '给下一位成员的信息', combo_ref: CLAUDE.comboRef, mode: 'verify', reason: '换个组合验证' }])
@@ -55,7 +55,7 @@ test('settled + 合法建议 → 落 proposed 推荐：parent 指回、验证推
     const suggestion = h.f.store.list('handoff_suggestions')[0]!
     assert.equal(rec.dispatch_id, recommendationDispatchIdOf('member_recommended', suggestion.id))
     assert.deepEqual([rec.state, rec.origin, rec.mode, rec.instruction], ['proposed', 'member_recommended', 'verify', '给下一位成员的信息'])
-    assert.equal(rec.target_participant_id, numberedMemberIdOf(h.room.room_id, CLAUDE.comboRef, rec.dispatch_id))
+    assert.equal(rec.target_participant_id, reviewerMemberIdOf(h.room.room_id, CLAUDE.comboRef))
     assert.deepEqual(rec.recommendation, { source: 'member', suggestion_id: suggestion.id, action: 'next_member', rule: 'member_handoff', reason: '换个组合验证' })
     assert.equal(rec.not_before, undefined)
     assert.equal(suggestion.proposed_dispatch_id, rec.dispatch_id)
@@ -237,17 +237,17 @@ test('F005-CODE-008：旁路（observed）调用还在等额度探测时派工�
   } finally { await h.f.close() }
 })
 
-test('F033 T038：出边只校验成员建议——开发实例停在「实现」时建议直接结束 / 再实现被拒（原因写明只能检视），不落推荐；交给检视照常落下', async () => {
+test('F033 T038 / F062：出边只校验成员建议——开发@2 停在「实现」时允许 done、拒绝再实现（edge_not_allowed），交给检视照常落下', async () => {
   const { h } = await harness()
   try {
     const d = await delivered(h, 'm-1', 'implement')
     const exe = executionIdOf(d.dispatch_id)
     const done = await h.executors.hostToolRegistration!.onCall({ executionId: exe, toolName: 'handoff', callSeq: 1, args: { action: 'done', reason: '做完了' }, via: 'callback' })
-    assert.equal(done.ok, false)
-    assert.match(done.text, /只能：交给检视/u)
+    assert.equal(done.ok, true, 'F062 develop@2 实现节点允许直接结束')
     const again = await h.executors.hostToolRegistration!.onCall({ executionId: exe, toolName: 'handoff', callSeq: 2, args: { action: 'next_member', instruction: '给下一位成员的信息', combo_ref: CLAUDE.comboRef, mode: 'implement', reason: 'r' }, via: 'callback' })
     assert.equal(again.ok, false)
-    assert.deepEqual(h.f.store.list('handoff_suggestions').map(s => [s.verdict, s.reasons.map(r => r.code)]), [['rejected', ['edge_not_allowed']], ['rejected', ['edge_not_allowed']]])
+    assert.match(again.text, /只能：交给检视/u)
+    assert.deepEqual(h.f.store.list('handoff_suggestions').map(s => [s.verdict, s.reasons.map(r => r.code)]), [['accepted', []], ['rejected', ['edge_not_allowed']]])
     const ok = await h.executors.hostToolRegistration!.onCall({ executionId: exe, toolName: 'handoff', callSeq: 3, args: { action: 'next_member', instruction: '给下一位成员的信息', combo_ref: CLAUDE.comboRef, mode: 'verify', reason: '请检视' }, via: 'callback' })
     assert.equal(ok.ok, true, ok.text)
     const exec = executionOf(h, d.dispatch_id)!

@@ -23,7 +23,7 @@ test('验证态：新开会话预告、同组合注记；扩大覆盖就地出�
   await mention(page, 'p:')
   const panel = page.locator('[data-dispatch-panel]')
   await panel.locator('[data-fresh-notice]').waitFor()
-  assert.match(await panel.locator('[data-fresh-notice]').innerText(), /将新开会话/)
+  assert.match(await panel.locator('[data-fresh-notice]').innerText(), /将新开独立检视会话|将新开会话/)
   assert.equal(await panel.locator('[data-numbered-preview]').count(), 0, 'BUG-20261017008：不再预告成员列表')
   await panel.locator('[data-subject-select]').waitFor()
   const shownSubject = await panel.locator('[data-subject-select]').inputValue()

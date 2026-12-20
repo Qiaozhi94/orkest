@@ -17,7 +17,7 @@ import { buildEvidenceRef, parseEvidenceRef } from '../src/refs.ts'
 import { createClaim } from '../src/claims.ts'
 import { isRejection } from '../src/runtime.ts'
 import type { CommandCheckRecord, EvidenceLinkRecord } from '../src/schema.ts'
-import { deriveTask } from '../src/task-derive.ts'
+import { deriveTask, factsOfView } from '../src/task-derive.ts'
 import { acceptanceViewOf } from '../src/view.ts'
 import { memoryRuntime } from './support/runtime.ts'
 
@@ -213,6 +213,38 @@ test('F016-CODE-070：任务派生只读本任务派工的命令证据；视图�
   assert.deepEqual(pick(task.claims[0]!.derived), ['verified', 'independent_pass_files'])
   const rows = acceptanceViewOf(rt, 'tsk_1', views).claims[0]!.evidence
   assert.deepEqual(rows.map(r => r.kind), ['review'], '成员引用的 check: 只作上下文，不出命令证据行')
+})
+
+test('F062 AC-003：专职检视成员第 2+ 轮文件检视（coldStart=false、reviewerIsolated=true）仍支撑 ✓ independent_pass_files', async () => {
+  const pass = [link({})]
+  assert.deepEqual(
+    pick(deriveClaimStatus(input({ links: pass, dispatch: () => ({ mode: 'verify', coldStart: false, reviewerIsolated: true, settledAt: AT(5) }) }))),
+    ['verified', 'independent_pass_files'],
+  )
+  // 经 deriveTask 完整链路透传 CapabilityDispatchView.reviewerIsolated
+  const rt = await memoryRuntime()
+  const claim = await createClaim(rt, { taskId: 'tsk_1', text: 'F062 文件主张', requestId: 'r-f062' })
+  assert.ok(!isRejection(claim))
+  const views = [{ dispatchId: 'dsp_rev2', taskId: 'tsk_1', roomId: 'rom', state: 'settled', origin: 'user', targetParticipantId: 'p', participantLabel: 'm', createdAt: AT(0), settledAt: AT(5), outputRefs: [], mode: 'verify', coldStart: false, reviewerIsolated: true } as const]
+  await attachEvidence(rt, { claimId: claim.id, stance: 'supports', ref: 'dispatch:dsp_rev2', origin: 'claim_result', fromDispatchId: 'dsp_rev2', selfReport: false, key: ['f062', '0'] })
+  const task = deriveTask(rt, 'tsk_1', views)
+  assert.deepEqual(pick(task.claims[0]!.derived), ['verified', 'independent_pass_files'])
+})
+
+test('F062-CODE-001：扩大上下文的检视通过结论仍待独立验证', () => {
+  const base = {
+    dispatchId: 'dsp_rev', roomId: 'rom', state: 'settled', origin: 'user', targetParticipantId: 'p',
+    participantLabel: 'm', createdAt: AT(0), settledAt: AT(5), outputRefs: [], mode: 'verify',
+    reviewContextExpanded: true,
+  } as const
+  const coldFiles = factsOfView({ ...base, coldStart: true })
+  const continuedFiles = factsOfView({ ...base, coldStart: false })
+  for (const facts of [coldFiles, continuedFiles, { ...continuedFiles, independence: 'correlated' as const }]) {
+    assert.deepEqual(
+      pick(deriveClaimStatus(input({ links: [link({})], dispatch: () => facts }))),
+      ['pending', 'awaiting_independent'],
+    )
+  }
 })
 
 function pick(s: ReturnType<typeof deriveClaimStatus>): [string, string | undefined] {

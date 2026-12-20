@@ -15,17 +15,19 @@ import type { Dispatch } from '@qiaozhi/orkest-core-domain'
 import { CLAUDE, CODEX, dispatchHarness } from './support/dispatch-harness.ts'
 import { answered, delivered, executionOf, reload, sendMode } from './support/mode-harness.ts'
 
-test('验证 / 并行调研：一律新建会话、cold_start，不续用任何会话', async () => {
+test('F062 验证：首轮新建隔离会话、cold_start；第 2 轮同组合续接检视者自身会话，绝不续用实现者会话', async () => {
   const h = await dispatchHarness()
   try {
     const impl = await answered(h, 'm-1', 'implement', '写好了。')
-    for (const [id, mode] of [['m-v', 'verify'], ['m-r', 'research']] as const) {
-      const d = await delivered(h, id, mode)
-      const exec = executionOf(h, d.dispatch_id)
-      assert.deepEqual([exec?.executor_session_id, exec?.cold_start], [sessionIdOf(d.dispatch_id), true], mode)
-      assert.notEqual(exec?.executor_session_id, executionOf(h, impl.dispatch_id)?.executor_session_id, mode)
-    }
-    assert.equal(h.executors.calls.continue.length, 0)
+    const implSession = executionOf(h, impl.dispatch_id)?.executor_session_id
+    const v1 = await answered(h, 'm-v1', 'verify', '检视通过 1。')
+    const exec1 = executionOf(h, v1.dispatch_id)
+    assert.deepEqual([exec1?.executor_session_id, exec1?.cold_start], [sessionIdOf(v1.dispatch_id), true])
+    assert.notEqual(exec1?.executor_session_id, implSession)
+    const v2 = await delivered(h, 'm-v2', 'verify')
+    const exec2 = executionOf(h, v2.dispatch_id)
+    assert.deepEqual([exec2?.executor_session_id, exec2?.cold_start], [exec1?.executor_session_id, false])
+    assert.notEqual(exec2?.executor_session_id, implSession)
   } finally { await h.f.close() }
 })
 
@@ -67,7 +69,7 @@ test('DOC-050 反例：上一派工有 source_message_id 但消息读不到（F0
   } finally { await h.f.close() }
 })
 
-test('不变量：验证派工选出的会话等于被验证派工的会话（构造记录触发）→ failed(verify_session_reuse)，不交给执行器，编号成员置 left', async () => {
+test('不变量：验证派工选出的会话等于被验证派工的会话（构造记录触发）→ failed(verify_session_reuse)，不交给执行器，F062 专职检视成员保持 active', async () => {
   const h = await dispatchHarness()
   try {
     const impl = await answered(h, 'm-1', 'implement', '写好了。')
@@ -82,7 +84,7 @@ test('不变量：验证派工选出的会话等于被验证派工的会话（�
     assert.deepEqual([after.state, after.failure_code], ['failed', 'verify_session_reuse'])
     assert.equal(h.executors.calls.start.length, startsBefore, '不交给执行器')
     assert.equal(h.f.operations.get(dispatchStartOperationIdOf(verify.dispatch_id))?.outcome, 'verify_session_reuse')
-    assert.equal(h.f.store.get('participants', verify.target_participant_id)?.state, 'left')
+    assert.equal(h.f.store.get('participants', verify.target_participant_id)?.state, 'active')
   } finally { await h.f.close() }
 })
 

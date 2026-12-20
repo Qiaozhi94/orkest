@@ -234,7 +234,7 @@
                 "title": "@Claude 帮我看看这个报错",
                 "participantId": "par_05dbc29aba338d3d100dbc4ccef367a0d0ac98b1cfe355284a5646c14224a873",
                 "comboLabel": "Claude Code · m1",
-                "mode": "implement",
+                "mode": "discuss",
                 "startedAt": "2026-09-23T10:04:01.000Z",
                 "observedState": "starting"
               }

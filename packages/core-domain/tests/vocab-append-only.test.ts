@@ -61,8 +61,8 @@ test('T004 / T038：命令证据白名单取 DQ-001 结论，Codex 在 T038 真�
   assert.deepEqual([...COMMAND_EVIDENCE_EXECUTORS], ['claude-code', 'opencode', 'zcode', 'codex', 'dsh-native'])
 })
 
-test('T004：现有「讨论」「开发」定义不变，`finding_brief` 角色不进任何必需来源', () => {
-  assert.deepEqual(BEHAVIOR_COMBO.develop.edges.map(e => `${e.from}-${e.outcome}`), ['implement-handoff', 'verify-pass', 'verify-fail'])
+test('T004 / F062：开发@2 追加 implement-done 且保留 @1，`finding_brief` 角色不进任何必需来源', () => {
+  assert.deepEqual(BEHAVIOR_COMBO.develop.edges.map(e => `${e.from}-${e.outcome}`), ['implement-handoff', 'implement-done', 'verify-pass', 'verify-fail'])
   for (const profile of Object.values(BEHAVIOR_PROFILE)) assert.ok(!profile.primitives.requiredRoles.includes('finding_brief'))
 })
 

@@ -7,7 +7,7 @@
  * - `startLoginSession({ executorId, command, deps }): LoginSession`；
  *   `deps = { uiWorkspace?, workspaces?, webTerminals?, profileDir?, recheck: () => Promise<{ signedIn } | undefined>, timing? }`，
  *   `timing = { writableTimeoutMs?, quietMs?, outputCapMs?, urlTimeoutMs?, pollMs? }`（缺省 10000 / 300 / 5000 / 20000 / 50）；
- * - `LoginSession = { state: { getSnapshot(): LoginPhase; subscribe(l): () => void }, submitCode(code): 'ok' | 'invalid-input' | 'not-waiting', cancel(): void }`；
+ * - `LoginSession = { state: { getSnapshot(): LoginPhase; subscribe(l): () => void }, submitCode(code): 'ok' | 'invalid-input' | 'not-waiting', cancel(): void | Promise<void> }`；
  * - `LoginPhase` = `starting` | `awaiting-user { url, code?, needsCode, codeRejected? }` | `verifying` | `done { ok, reason? }` | `failed { case, detail? }`；
  *   failed 的原因经 `host-terminal.ts` 的 `degradeReasonOf(case, detail)`，新增 `login-no-url`「终端不可用：20 秒内没有拿到授权网址」。
  *
@@ -47,7 +47,7 @@ type Phase =
 interface LoginSession {
   readonly state: { getSnapshot(): Phase; subscribe(listener: () => void): () => void }
   submitCode(code: string): 'ok' | 'invalid-input' | 'not-waiting'
-  cancel(): void
+  cancel(): void | Promise<void>
 }
 
 interface LoginSessionApi {
@@ -306,18 +306,25 @@ test('submitCode：codex 不需要授权码（needsCode=false）时 not-waiting�
 
 // ---------------------------------------------------------------- 取消（AC-009 / AC-010）
 
-test('取消（等待授权时）：写 \\x03 → 取消订阅 → 卸载 → close；不调 recheck，CLI 随后退出也不调；重复取消不重复关闭', TODO, async () => {
-  await withLogin({ login: CLAUDE_SCRIPT }, 'claude-code', async run => {
+test('取消（等待授权时）：写 \\x03 → 取消订阅 → 卸载 → close；等待宿主确认关闭；重复取消不重复关闭', TODO, async () => {
+  let acknowledgeClose!: () => void
+  const closeAck = new Promise<void>(resolve => { acknowledgeClose = resolve })
+  await withLogin({ login: { ...CLAUDE_SCRIPT, closeAck } }, 'claude-code', async run => {
     await run.until(p => awaiting(p) && p.needsCode, '待输入授权码')
     const t = only(run.world)
-    run.session.cancel()
+    const closed = run.session.cancel()
+    assert.ok(closed !== undefined, '等待已建终端释放')
+    let released = false
+    const observed = closed.then(() => { released = true })
     await sleep(150)
     assert.equal(t.writes.at(-1), '\x03', '写 Ctrl+C 结束登录进程')
     assert.deepEqual(t.writes, [execWrite(CLAUDE_COMMAND), '\x03'])
     assert.ok(at(run.world.log, 'login.write:"\\u0003"') < at(run.world.log, 'login.close'), '先写 Ctrl+C 再关闭')
     assertClosed(run.world, t)
-    run.session.cancel()
-    await sleep(50)
+    assert.equal(released, false, '界面卸载后，宿主尚未释放名额')
+    assert.equal(run.session.cancel(), closed, '重复取消等待同一次关闭')
+    acknowledgeClose()
+    await observed
     assert.equal(t.closeArgs.length, 1, '重复取消不重复关闭')
     assert.equal(run.world.rechecks(), 0, '取消不重新检查')
     assert.equal(run.session.submitCode('late-code'), 'not-waiting', '取消后不再收授权码')

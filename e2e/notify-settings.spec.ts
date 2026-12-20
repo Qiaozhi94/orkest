@@ -16,6 +16,7 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { setTimeout as delay } from 'node:timers/promises'
 
 import type { Page } from 'playwright'
 
@@ -51,7 +52,12 @@ test('T104 类型关闭：失败提醒不投递、不进收件箱、不计未读
   const [rec] = await waitRecords(root, ofDispatch(failed.dispatchId))
   assert.equal(rec?.delivery, 'disabled')
   assert.equal(rec?.read_at, undefined)
-  assert.ok(routeLines(env.current.dsh.log()).some(l => l.occurrence === `failed:${failed.dispatchId}#1` && l.delivery === 'disabled'))
+  // 记录落盘后，日志还要经宿主子进程的输出管道抵达测试。
+  const occurrence = `failed:${failed.dispatchId}#1`
+  const logged = () => routeLines(env.current.dsh.log()).some(l => l.occurrence === occurrence && l.delivery === 'disabled')
+  const deadline = Date.now() + 5_000
+  while (!logged() && Date.now() < deadline) await delay(50)
+  assert.ok(logged(), `5 秒内未收到 ${occurrence} 的 disabled 路由日志`)
   const { room: room2 } = await createTaskDirect(page, 'T104 没关的类型')
   const approval = await sendDirect(page, room2.room_id, '[approval] 审批照常', { comboRef: combo })
   const [rec2] = await waitRecords(root, ofDispatch(approval.dispatchId))

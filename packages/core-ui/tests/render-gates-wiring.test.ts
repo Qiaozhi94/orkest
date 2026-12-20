@@ -11,7 +11,7 @@ const read = (rel: string) => readFileSync(new URL(`../src/client/${rel}`, impor
 
 test('composer：须选归入经 instancePickOf（Core send 同一判定），发送闸只经 sendBlockOf、关联字段只经 linkExtrasOf，不内联', () => {
   const src = read('views/composer.tsx')
-  assert.match(src, /const instancePick = recommendationId === undefined \? instancePickOf\(view, mode, recipients\) :/u, '显式收件人与主理人兜底均经 instancePickOf 判断归入')
+  assert.match(src, /const instancePick = recommendationId === undefined \? instancePickOf\(view, effectiveMode, recipients\) :/u, '用实际派工行为判断归入，包括未选行为时显式 @ 检视成员')
   assert.match(src, /const block = sendBlockOf\(\{ draftMissing, instanceRequired: instancePick\.required,[^\n]*pickedInstance, verifyReady: verifying\.ready \}\)\n\s*if \(block !== undefined\) \{ setNotice\(block\); return \}/u,
     '发送闸只经 sendBlockOf，命中即提示并不发送')
   assert.match(src, /\.\.\.linkExtrasOf\(\{ pickedInstance, recommendationId, briefDroppedFor \}\)/u)

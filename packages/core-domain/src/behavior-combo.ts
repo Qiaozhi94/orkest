@@ -31,8 +31,8 @@ export interface CommandOutcomeDetail {
   readonly observed?: string
 }
 
-/** 出边的目标成员：原作者或建议的组合 / 冷启动新成员 / 建议的组合。 */
-export type EdgeTarget = 'same_author_or_suggested' | 'fresh' | 'suggested'
+/** 出边的目标成员：原作者或建议的组合 / 冷启动新成员 / 同组合专职检视成员 / 建议的组合。 */
+export type EdgeTarget = 'same_author_or_suggested' | 'fresh' | 'reviewer' | 'suggested'
 
 /** 跨组合出边的目标：按建议的行为选组合（实现 / 检视 → 开发，讨论 → 讨论）。 */
 export const BY_BEHAVIOR = 'by_behavior'
@@ -84,10 +84,11 @@ export const BEHAVIOR_COMBO = Object.freeze({
     entries: ['discuss'],
   },
   develop: {
-    id: 'develop', label: '开发', version: 'builtin:develop@1',
+    id: 'develop', label: '开发', version: 'builtin:develop@2',
     nodes: [{ id: 'implement', behavior: 'implement' }, { id: 'verify', behavior: 'verify' }],
     edges: [
-      { from: 'implement', outcome: 'handoff', to: 'verify', target: 'fresh' },
+      { from: 'implement', outcome: 'handoff', to: 'verify', target: 'reviewer' },
+      { from: 'implement', outcome: 'done', to: 'end', target: 'suggested' },
       { from: 'verify', outcome: 'pass', to: 'end', target: 'suggested' },
       { from: 'verify', outcome: 'fail', to: 'implement', target: 'same_author_or_suggested' },
     ],
@@ -121,7 +122,19 @@ export const BEHAVIOR_COMBO = Object.freeze({
   },
 } as const satisfies Record<string, BehaviorComboDef>)
 
-const DEFS: readonly BehaviorComboDef[] = Object.values(BEHAVIOR_COMBO)
+/** 历史版本保留（ADR-0013 决策 4）：既有 `builtin:develop@1` 实例按落盘版本解析，行为零漂移。 */
+const DEVELOP_V1: BehaviorComboDef = Object.freeze({
+  id: 'develop', label: '开发', version: 'builtin:develop@1',
+  nodes: [{ id: 'implement', behavior: 'implement' }, { id: 'verify', behavior: 'verify' }],
+  edges: [
+    { from: 'implement', outcome: 'handoff', to: 'verify', target: 'fresh' },
+    { from: 'verify', outcome: 'pass', to: 'end', target: 'suggested' },
+    { from: 'verify', outcome: 'fail', to: 'implement', target: 'same_author_or_suggested' },
+  ],
+  entries: ['implement', 'verify'],
+} as const satisfies BehaviorComboDef)
+
+const DEFS: readonly BehaviorComboDef[] = [...Object.values(BEHAVIOR_COMBO), DEVELOP_V1]
 
 /** 按落盘的定义版本取定义；定义不在（插件卸载 / 未知版本）→ undefined，历史只显示、不推进。 */
 export function comboDefOfVersion(version: string | undefined): BehaviorComboDef | undefined {

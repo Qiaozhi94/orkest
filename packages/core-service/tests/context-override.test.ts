@@ -14,12 +14,12 @@ test('收窄 / 扩大 / 两者：overridden 与方向在提交时落盘，交付
   try {
     await answered(h, 'm-1', 'implement', '写好了。')
     const cases = [
-      ['m-n', { removed: [{ kind: 'task' as const, id: h.task.task_id }] }, 'narrowed'],
-      ['m-e', { expanded: true }, 'expanded'],
-      ['m-b', { removed: [{ kind: 'task' as const, id: h.task.task_id }], expanded: true }, 'both'],
+      ['m-n', CLAUDE.comboRef, { removed: [{ kind: 'task' as const, id: h.task.task_id }] }, 'narrowed'],
+      ['m-e', ZCODE.comboRef, { expanded: true }, 'expanded'],
+      ['m-b', CODEX.comboRef, { removed: [{ kind: 'task' as const, id: h.task.task_id }], expanded: true }, 'both'],
     ] as const
-    for (const [id, override, direction] of cases) {
-      const d = await delivered(h, id, 'research', [CLAUDE.comboRef], { override })
+    for (const [id, combo, override, direction] of cases) {
+      const d = await delivered(h, id, 'verify', [combo], { override })
       assert.deepEqual([d.state, d.context_policy?.overridden, d.context_policy?.direction], ['submitted', true, direction], id)
     }
   } finally { await h.f.close() }

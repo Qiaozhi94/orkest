@@ -64,7 +64,7 @@ test('S1 之后崩溃：对账按 intent 补写的派工原样带上档案、原
   } finally { await r.f.close() }
 })
 
-test('默认行为：没有进行中的实例 → 实现（不再是「首派规划」）；实现结算后 → 检视；检视归入同一实例的检视节点', async () => {
+test('F062 默认行为：没有进行中的实例 → 实现；实现结算后仍保持实现；显式检视归入同一实例的检视节点', async () => {
   const h = await dispatchHarness()
   try {
     const first = await sendMode(h, 'm-0', undefined as never)
@@ -72,8 +72,11 @@ test('默认行为：没有进行中的实例 → 实现（不再是「首派规
     await h.dispatch.cancelPendingStart(first.dispatch_id)
     const impl = await answered(h, 'm-1', 'implement', '改好了。')
     const instance = reload(h, impl.dispatch_id).behavior_combo_instance_id
-    const next = await sendMode(h, 'm-2', undefined as never, [CLAUDE.comboRef], { subjectDispatchId: impl.dispatch_id })
-    assert.deepEqual([next.mode, next.mode_source], ['verify', 'default'])
+    const followup = await sendMode(h, 'm-1b', undefined as never, [CODEX.comboRef])
+    assert.deepEqual([followup.mode, followup.mode_source], ['implement', 'default'], '实现结算后不传 mode 仍为 implement')
+    await h.dispatch.cancelPendingStart(followup.dispatch_id)
+    const next = await sendMode(h, 'm-2', 'verify', [CLAUDE.comboRef], { subjectDispatchId: impl.dispatch_id })
+    assert.deepEqual([next.mode, next.mode_source], ['verify', 'user'])
     assert.deepEqual(comboOf(reload(h, next.dispatch_id)), [instance, 'verify', DEV])
     const preview = await h.dispatch.previewContext({ roomId: h.room.room_id, target: { comboRef: CODEX.comboRef }, mode: 'implement' })
     assert.ok(!('code' in preview) && preview.ok)
@@ -89,7 +92,7 @@ test('预览回传的默认行为与 send 同一个判定', async () => {
     await answered(h, 'm-1', 'implement', '改好了。')
     const after = await h.dispatch.previewContext({ roomId: h.room.room_id, target: { comboRef: CODEX.comboRef }, mode: 'implement' })
     assert.ok('defaultMode' in after)
-    assert.equal(after.defaultMode, 'verify')
+    assert.equal(after.defaultMode, 'implement')
   } finally { await h.f.close() }
 })
 

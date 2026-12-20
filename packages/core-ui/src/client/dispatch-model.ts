@@ -49,12 +49,35 @@ export function defaultModeOf(view: Pick<RoomView, 'defaultBehavior'>): WorkMode
 }
 
 /**
- * 冷启动的行为（冷启动预告只在这些行为出现）：读投影里行为档案的会话原语；判定的唯一实现点在 core-domain 的行为档案
- * （UI 不 value-import 实现包，F004-CODE-012）。投影缺省时按检视 / 并行调研兜底。
+ * F062：读投影里行为档案的会话原语（`continue` / `fresh` / `reviewer`）；投影缺省（旧服务端）时按默认行为兜底。
+ */
+export function sessionPrimitiveOf(mode: WorkMode, view?: Behaviors): 'continue' | 'fresh' | 'reviewer' {
+  const session = view?.behaviors?.find(b => b.mode === mode)?.session
+  if (session !== undefined) return session
+  return mode === 'verify' ? 'reviewer' : mode === 'research' || mode === 'execute' ? 'fresh' : 'continue'
+}
+
+/**
+ * 一次性冷启动的行为（仅 `execute` / 历史 `research`；开发轨 `verify` 自 F062 走专职检视 `reviewer`）。
  */
 export function isFreshMode(mode: WorkMode, view?: Behaviors): boolean {
-  const session = view?.behaviors?.find(b => b.mode === mode)?.session
-  return session === undefined ? mode === 'verify' || mode === 'research' : session === 'fresh'
+  return sessionPrimitiveOf(mode, view) === 'fresh'
+}
+
+/** F062：派工面板的会话提示——区分一次性冷启动（`fresh`）与专职检视（`reviewer`，首轮新开 / 已有活跃检视成员时续用）。 */
+export function sessionNoticeOf(
+  view: Pick<RoomView, 'behaviors' | 'participants' | 'dispatches'>,
+  mode: WorkMode,
+  targetComboRef: string | undefined,
+): string | undefined {
+  const session = sessionPrimitiveOf(mode, view)
+  if (session === 'fresh') return '将新开会话'
+  if (session !== 'reviewer') return undefined
+  const hasReviewer = targetComboRef !== undefined && view.participants.some(
+    p => p.kind === 'agent' && p.state === 'active' && p.combo_ref === targetComboRef && participantRoleOf(view, p) === 'reviewer'
+      && view.dispatches.some(d => d.target_participant_id === p.participant_id && d.submitted_at !== undefined),
+  )
+  return hasReviewer ? '将续用独立检视会话（与实现隔离）' : '将新开独立检视会话（与实现隔离）'
 }
 
 /** 「会给它：…」——取预览的分组，指令与协作元信息不算任务材料，不列。标签按（角色, 行为）映射，与事后「这次给了它什么」一致（F033 T040）。 */

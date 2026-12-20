@@ -227,7 +227,8 @@ export async function seedEvidenceAndVersionsFixture(page: Page, taskId: string,
   const markers = '[output:payments.ts] [output:test-report.md]'
   async function deliver(revision: 1 | 2, body: string, answer: string) {
     const files = sampleDelivery(revision)
-    await prepare?.({ markers, answer, files })
+    // 第二版交付后仍需检视。F062 的 `done` 会结束开发实例，因此由替身成员明确交接检视。
+    await prepare?.({ markers: revision === 2 ? `${markers} [handoff:e2e-limited:verify]` : markers, answer, files })
     const id = await sendVia(page, roomId, {
       body: prepare ? body : `[output:deliverable.md] 产出第${revision === 1 ? '一' : '二'}版交付件`,
       comboRef: FULL, mode: 'implement',
@@ -257,9 +258,10 @@ export async function seedEvidenceAndVersionsFixture(page: Page, taskId: string,
     // 原稿检视的是第二版实现。通过服务返回的组合实例续派，避免把检视记到新开的第三个实例里。
     let comboInstanceId = 'new'
     if (prepare) {
-      const view = await callRemote<{ comboInstances: { id: string; dispatchIds: string[] }[] }>(page, 'orkestProjection/roomView', { input: { roomId } })
+      const view = await callRemote<{ comboInstances: { id: string; dispatchIds: string[]; nextBehavior?: string }[] }>(page, 'orkestProjection/roomView', { input: { roomId } })
       const implementation = view.comboInstances.find(i => i.dispatchIds.includes(implV2DispatchId))
       assert.ok(implementation, '第二版交付缺少开发实例')
+      assert.equal(implementation.nextBehavior, 'verify', '第二版交付应留在等候检视的开发实例')
       comboInstanceId = implementation.id
     }
     const verifyDispatchId = await sendVia(page, roomId, {

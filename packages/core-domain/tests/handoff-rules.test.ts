@@ -25,14 +25,16 @@ function facts(node?: { version: string; node: string }): SuggestionFacts {
 const next = (mode: string): HandoffSuggestionArgs => ({ action: 'next_member', combo_ref: B, mode: mode as never, instruction: '给下一位的信息', reason: 'r' })
 const codes = (r: ReturnType<typeof validateSuggestion>) => (r.ok ? [] : r.reasons.map(x => x.code))
 
-test('开发实例停在「实现」：建议直接结束 / 交给实现 / 讨论 → edge_not_allowed，原因写明只能检视；交给检视通过', () => {
+test('开发@2 停在「实现」：建议结束或交给检视通过；交给实现 / 讨论 → edge_not_allowed；历史 develop@1 仍拒绝 done', () => {
   const atImpl = facts({ version: DEV, node: 'implement' })
-  const done = validateSuggestion({ action: 'done', reason: '做完了' }, atImpl)
-  assert.deepEqual(codes(done), ['edge_not_allowed'])
-  assert.ok(!done.ok && /只能/u.test(done.text) && /检视/u.test(done.text), done.ok ? '' : done.text)
-  assert.deepEqual(codes(validateSuggestion(next('implement'), atImpl)), ['edge_not_allowed'])
-  assert.deepEqual(codes(validateSuggestion(next('discuss'), atImpl)), ['edge_not_allowed'])
+  assert.equal(validateSuggestion({ action: 'done', reason: '做完了' }, atImpl).ok, true, 'develop@2 允许实现直接结束')
   assert.equal(validateSuggestion(next('verify'), atImpl).ok, true)
+  const toImpl = validateSuggestion(next('implement'), atImpl)
+  assert.deepEqual(codes(toImpl), ['edge_not_allowed'])
+  assert.ok(!toImpl.ok && /只能/u.test(toImpl.text) && /检视/u.test(toImpl.text), toImpl.ok ? '' : toImpl.text)
+  assert.deepEqual(codes(validateSuggestion(next('discuss'), atImpl)), ['edge_not_allowed'])
+  const atV1Impl = facts({ version: 'builtin:develop@1', node: 'implement' })
+  assert.deepEqual(codes(validateSuggestion({ action: 'done', reason: '做完了' }, atV1Impl)), ['edge_not_allowed'], '历史 develop@1 仍禁止 done')
 })
 
 test('「检视」节点：done（通过）与交回实现（不通过）在出边上；再派检视不在', () => {

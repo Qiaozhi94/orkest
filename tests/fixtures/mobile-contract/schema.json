@@ -1068,7 +1068,8 @@
         "session": {
           "enum": [
             "continue",
-            "fresh"
+            "fresh",
+            "reviewer"
           ]
         }
       },
@@ -1845,7 +1846,8 @@
             "session": {
               "enum": [
                 "continue",
-                "fresh"
+                "fresh",
+                "reviewer"
               ]
             }
           },
@@ -1966,6 +1968,9 @@
           "items": {
             "type": "string"
           }
+        },
+        "review_context_expanded": {
+          "type": "boolean"
         },
         "room_id": {
           "type": "string"
@@ -3925,6 +3930,13 @@
         },
         "participant_id": {
           "type": "string"
+        },
+        "role": {
+          "enum": [
+            "default",
+            "numbered",
+            "reviewer"
+          ]
         },
         "room_id": {
           "type": "string"

@@ -1,6 +1,7 @@
 /** orkestDispatch 内部共用的只读查询。 */
 import { isPrivateCodexExecutor } from '@qiaozhi/orkest-contracts'
-import type { ExecutionRef } from '@qiaozhi/orkest-core-domain'
+import type { Dispatch, ExecutionRef } from '@qiaozhi/orkest-core-domain'
+import type { CoreStore } from '@qiaozhi/orkest-core-storage'
 
 import { notLoadedReason } from './availability.ts'
 import type { CoreDeps } from './deps.ts'
@@ -9,6 +10,12 @@ import type { DispatchDeps } from './dispatch-types.ts'
 /** 该 Dispatch 的最新 ExecutionRef（按 sequence）。 */
 export function latestExecutionOf(deps: CoreDeps, dispatchId: string): ExecutionRef | undefined {
   return deps.store.list('executions').filter(e => e.dispatch_id === dispatchId).sort((a, b) => b.sequence - a.sequence)[0]
+}
+
+/** 推荐确认以用户身份写下的指令仍来源于派工，与用户直接写的消息区分。 */
+export function recommendedMessageSourcesOf(store: Pick<CoreStore, 'list'>, dispatchId: string, messageIds: ReadonlySet<string>): readonly Dispatch[] {
+  return messageIds.size === 0 ? [] : store.list('dispatches')
+    .filter(d => d.dispatch_id !== dispatchId && d.origin !== 'user' && d.source_message_id !== undefined && messageIds.has(d.source_message_id))
 }
 
 /**

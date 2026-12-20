@@ -1,6 +1,7 @@
 /**
- * BUG-20261017014：实现做完后缺省行为推进到「检视」；此时 @ 已有成员，输入框上方提示「会新开一位独立成员」，
- * 点「改为续做」后派给原成员（不出现编号成员）。不点则照旧新开编号成员（检视的独立性不放宽）。
+ * BUG-20261017014 / F062：实现做完后默认行为稳定保持「实现」（不再自动跳成「检视」），@ 已有成员直接续做原成员不派生 #2；
+ * 仅当用户显式切到「检视」且 @ 常规成员时展示隔离提示，发出后路由到该组合的独立专职检视成员（`· 检视`）；
+ * 推荐草稿带入的「检视」清空后恢复为 Host 默认行为「实现」。
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -9,52 +10,48 @@ import { clearComposer, lastDispatch, newTask, send, SKIP, useEnv } from './supp
 
 const env = useEnv()
 
-test('BUG-20261017014：缺省检视 + @ 已有成员 → 提示并可一键改为续做，派给原成员', { skip: SKIP }, async () => {
+test('F062 / BUG-20261017014：实现结算后默认保持实现，@ 已有成员直接续做原成员、不派生编号成员', { skip: SKIP }, async () => {
   const page = await env.current.open()
-  await newTask(page, `续做提示 ${String(Date.now())}`)
+  await newTask(page, `续做稳定 ${String(Date.now())}`)
   await send(page, '先实现一版', ['c:e2e-full'])
   await lastDispatch(page).locator('[data-answer="complete"]').waitFor({ timeout: 30_000 })
   const firstName = await lastDispatch(page).locator('[data-member-name]').innerText()
-  await page.locator('[data-mode-button]', { hasText: '检视' }).waitFor({ timeout: 15_000 })
+  assert.equal(await page.locator('[data-mode-button]').getAttribute('data-mode-button'), 'implement')
 
   await page.click('[data-mention-picker]')
   await page.locator('[data-mention-option^="p:"]').first().click()
-  const hint = page.locator('[data-fresh-member-hint]')
-  await hint.waitFor({ timeout: 10_000 })
-  assert.match(await hint.innerText(), /检视会新开一位独立成员，不是 .+ 本人/u)
-
-  await page.click('[data-fresh-member-continue]')
-  assert.equal(await hint.count(), 0, '改为续做后提示消失')
-  assert.match(await page.locator('[data-mode-button]').innerText(), /实现/u)
+  assert.equal(await page.locator('[data-fresh-member-hint]').count(), 0)
   await page.fill('[data-orkest-composer-input]', '再跑一次测试确认')
   await page.click('[data-send]')
   await page.waitForFunction(() => document.querySelectorAll('[data-dispatch-row]').length >= 2, undefined, { timeout: 20_000 })
   await lastDispatch(page).locator('[data-answer="complete"]').waitFor({ timeout: 30_000 })
-  assert.equal(await lastDispatch(page).locator('[data-member-name]').innerText(), firstName, '派给原成员，不是编号成员')
+  assert.equal(await lastDispatch(page).locator('[data-member-name]').innerText(), firstName, '派给原成员，不派生编号成员')
   await page.close()
 })
 
-test('BUG-20261017014：不点「改为续做」照旧按检视新开编号成员（检视的独立性不放宽）', { skip: SKIP }, async () => {
+test('F062 / BUG-20261017014：显式选择检视并 @ 常规成员 → 展示隔离提示并路由到专职检视成员（不带 #2）', { skip: SKIP }, async () => {
   const page = await env.current.open()
-  await newTask(page, `照旧检视 ${String(Date.now())}`)
+  await newTask(page, `显式检视 ${String(Date.now())}`)
   await send(page, '先实现一版', ['c:e2e-full'])
   await lastDispatch(page).locator('[data-answer="complete"]').waitFor({ timeout: 30_000 })
   const firstName = await lastDispatch(page).locator('[data-member-name]').innerText()
-  await page.locator('[data-mode-button]', { hasText: '检视' }).waitFor({ timeout: 15_000 })
   await page.click('[data-mention-picker]')
   await page.locator('[data-mention-option^="p:"]').first().click()
-  await page.locator('[data-fresh-member-hint]').waitFor({ timeout: 10_000 })
+  await page.click('[data-mode-button]')
+  await page.click('[data-mode-choice="verify"]')
+  await page.locator('[data-reviewer-isolation-hint]').waitFor({ timeout: 10_000 })
+  await page.locator('[data-dispatch-panel] [data-subject-select]').waitFor({ timeout: 10_000 })
   await page.fill('[data-orkest-composer-input]', '检视一下')
   await page.click('[data-send]')
   await page.waitForFunction(() => document.querySelectorAll('[data-dispatch-row]').length >= 2, undefined, { timeout: 20_000 })
   await lastDispatch(page).locator('[data-member-name]').waitFor({ timeout: 20_000 })
   const name = await lastDispatch(page).locator('[data-member-name]').innerText()
-  assert.notEqual(name, firstName, '检视新开了成员')
-  assert.match(name, /#\d+$/u, '新成员带编号')
+  assert.notEqual(name, firstName, '检视由独立检视成员执行')
+  assert.match(name, / · 检视$/u, '使用专职检视标签，不派生 #n')
   await page.close()
 })
 
-test('BUG-20261017014 补：推荐草稿带入的「检视」不算用户选的——清空草稿再 @ 原成员仍提示', { skip: SKIP }, async () => {
+test('F062 / BUG-20261017014 补：推荐草稿带入的「检视」清空后恢复默认「实现」，不滞留检视行为', { skip: SKIP }, async () => {
   const page = await env.current.open()
   await newTask(page, `草稿带入检视 ${String(Date.now())}`)
   await send(page, '实现完交给检视 [handoff:e2e-full:verify]', ['c:e2e-full'])
@@ -63,6 +60,6 @@ test('BUG-20261017014 补：推荐草稿带入的「检视」不算用户选的�
   await clearComposer(page)
   await page.click('[data-mention-picker]')
   await page.locator('[data-mention-option^="p:"]').first().click()
-  await page.locator('[data-fresh-member-hint]').waitFor({ timeout: 10_000 })
+  assert.equal(await page.locator('[data-mode-button]').getAttribute('data-mode-button'), 'implement')
   await page.close()
 })

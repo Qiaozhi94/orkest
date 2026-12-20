@@ -108,6 +108,10 @@ export interface CapabilityDispatchView {
   readonly participantLabel: string
   readonly comboRef?: string
   readonly coldStart?: boolean
+  /** F062：该派工运行在纯净的开发轨专职检视会话上（目标为 reviewer 且会话历史仅含 verify / session_summary，且未扩大覆盖）。 */
+  readonly reviewerIsolated?: boolean
+  /** 本轮检视或同会话此前的派工已扩大覆盖，独立验收不使用这轮结论。 */
+  readonly reviewContextExpanded?: boolean
   readonly createdAt: string
   readonly submittedAt?: string
   readonly settledAt?: string

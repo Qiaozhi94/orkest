@@ -7,9 +7,9 @@
 
 import type { WorkMode } from '@qiaozhi/orkest-contracts'
 
-import { isFreshMode } from './dispatch-rules.ts'
+import { memberPolicyOf } from './dispatch-rules.ts'
 import { QUOTA_UNAVAILABLE_CODES, normalizeSuggestionArgs, validateSuggestion, type HandoffSuggestionArgs, type SuggestionFacts, type SuggestionRuleCode } from './handoff-rules.ts'
-import { defaultMemberIdOf, numberedMemberIdOf } from './ids.ts'
+import { defaultMemberIdOf, numberedMemberIdOf, reviewerMemberIdOf } from './ids.ts'
 
 /** 一次 `handoff` 调用的记录（落推荐只关心这几项）。 */
 export interface LandingSuggestion {
@@ -89,11 +89,19 @@ export function landRecommendation(input: LandingInput): Landing {
 }
 
 /**
- * 推荐派工的目标成员（FR-012 / DQ-011）：与 F003 身份规则同一函数，不自拼哈希。
- * 冷启动的行为（读会话原语，F033）→ 以推荐派工为来源的编号成员；其余 → 该组合的默认成员。成员记录在确认时才建。
+ * 推荐派工的目标成员（FR-012 / DQ-011 / F062）：与 F003/F062 身份规则同一函数，不自拼哈希。
+ * 按 `memberPolicyOf(mode, track)`：冷启动行为（execute / research / 测试轨 verify）→ 编号成员；
+ * 开发轨 verify → 专职检视成员；其余 → 默认成员。成员记录在确认时才建。
  */
-export function resolveTarget(input: { readonly roomId: string; readonly comboRef: string; readonly mode: WorkMode; readonly recommendationDispatchId: string }): string {
-  return isFreshMode(input.mode)
-    ? numberedMemberIdOf(input.roomId, input.comboRef, input.recommendationDispatchId)
-    : defaultMemberIdOf(input.roomId, input.comboRef)
+export function resolveTarget(input: {
+  readonly roomId: string
+  readonly comboRef: string
+  readonly mode: WorkMode
+  readonly recommendationDispatchId: string
+  readonly track?: 'impl' | 'test'
+}): string {
+  const policy = memberPolicyOf(input.mode, input.track)
+  if (policy === 'fresh_numbered') return numberedMemberIdOf(input.roomId, input.comboRef, input.recommendationDispatchId)
+  if (policy === 'reviewer') return reviewerMemberIdOf(input.roomId, input.comboRef)
+  return defaultMemberIdOf(input.roomId, input.comboRef)
 }

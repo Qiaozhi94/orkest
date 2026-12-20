@@ -71,6 +71,11 @@ export function defaultMemberIdOf(roomId: string, comboRef: string): string {
   return derive('par', roomId, comboRef, 'default')
 }
 
+/** F062 开发轨专职检视成员：`(room_id, combo_ref, 'reviewer')`，同组合多次检视复用它并与默认成员隔离。 */
+export function reviewerMemberIdOf(roomId: string, comboRef: string): string {
+  return derive('par', roomId, comboRef, 'reviewer')
+}
+
 /** F004 验证 / 并行调研模式的同组合 `#n` 成员：`(room_id, combo_ref, source_message_id)`（FR-002）。 */
 export function numberedMemberIdOf(roomId: string, comboRef: string, sourceMessageId: string): string {
   return derive('par', roomId, comboRef, 'numbered', sourceMessageId)

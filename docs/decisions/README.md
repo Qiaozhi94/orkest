@@ -2,7 +2,7 @@
 topics: [decisions, adr, index]
 doc_kind: guide
 created: 2026-09-18
-updated: 2026-11-29
+updated: 2026-12-21
 ---
 
 # ADR 索引
@@ -29,6 +29,7 @@ updated: 2026-11-29
 | [0013](0013-work-orchestration-behaviors-and-graphs.md) | 工作编排：原语、行为与行为组合 | Accepted |
 | [0014](0014-plugin-device-auth-proxy.md) | 插件自开监听端口做设备认证代理，并代为注入 dsh cookie | Superseded（由 0015 取代） |
 | [0015](0015-orkest-go-fork-dsh-go-and-dsh-remote.md) | orkest-go 以分叉 dsh-go 为底座，经 dsh-remote 自建中继连接 Host | Accepted |
+| [0016](0016-cross-agent-orchestration.md) | 跨 Agent 协作与调度 | Proposed |
 
 > 0005 曾记录一份交互来源参考的第三方许可处置；处置完成后该记录整体移除，
 > 编号 0005 自此退休，不得重用。

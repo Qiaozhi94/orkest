@@ -200,7 +200,7 @@ Dispatch
   context_manual?: boolean  // **F004 起新增的可选辅助观察字段**，不参与北极星判定；
                             // 交付时按「粘贴标记 × 指纹命中本次渲染的来源」判定写入（F004 FR-007），不做事后推断；
                             // F003 历史记录缺省时显示「未采集」，不得回填或猜测
-  adoption: pending | adopted | reworked | redirected   // 结果是否被采纳（L1 门槛与第二阶段北极星口径）；
+  adoption: pending | adopted | reworked | redirected   // 结果是否被采纳（派工采纳与自动化覆盖诊断）；
                             // 判定口径见 F004 FR-009（首个决定性事件，写回视为缓存，启动时补跑）；
                             // F016：验收通过上报（acceptance_reports）覆盖的派工判 adopted，粘滞（之后的不通过不撤销）
   track?: impl | test       // F016：由行为组合节点派生冻结（同一「实现」在「开发」是实现轨、在「验证」是测试轨）
@@ -253,7 +253,8 @@ F016 `design.md` §3–§5。
   `orkest-contracts`：`dispatch.policy` 贡献点（Evidence 判定验证独立性）必须经该契约读取，
   不得 value-import `orkest-executor-shared`（架构纪律三）。
 - 验证模式的约束是**换上下文**：`cold_start = true` + 新执行器会话 + 新 `RoomParticipant`；`combo_snapshot` 允许与实现派工相同，校验只拒绝复用同一个执行器会话（ADR-0008 §4）。
-- `recommendation_outcome`、`adoption` 与推荐的创建时间是指标的数据来源（PRD §3.4）：**v0.1 不设北极星**；`F005` 起的北极星「先手推荐率」取「推荐创建时间早于用户就该 Task 的下一条消息」且 `recommendation_outcome = accepted_as_is` 的推荐占已处理推荐的比例——先手判定把推荐的 `created_at` 与该 Task 的 RoomMessage 时间线对照，两者都已持久化，无需新增字段；`context_manual` 降为辅助观察字段，不再参与北极星判定；自主推进占比取 `origin ∈ {coordinator_auto, automation}` 且 `adoption = adopted` 的派工占全部 `adopted` 派工的比例；分子分母都排除 `mode = discuss` 的派工（讨论不产生可采纳的结果，`adoption` 固定为 `pending`）——ADR-0011 后 Coordinator 不再是参与者，原先按「目标为 Coordinator」排除的口径改按模式排除。`adoption` 默认在结果未被改派或重做、任务继续推进时置为 `adopted`；安装 Evidence/Acceptance 时以验收结论为准。
+- 规划中的免接管交付率以委托为单位，见 [PRD §3.4](orkest-prd.md)。现有 Dispatch 采纳记录不足以还原委托。F065–F069 须提供可去重的委托标识、确认时的目标和验收约定、统计截止、派工关联、验收时间和对象版本、接管原因、取消与退回依据。证据无法核对时记未知，F017 不从消息数或任务关闭倒推成功。具体存储随立项设计。
+- `recommendation_outcome`、`adoption` 与推荐的创建时间是指标的数据来源（PRD §3.4）：F005 的推荐诊断指标「先手推荐率」取「推荐创建时间早于用户就该 Task 的下一条消息」且 `recommendation_outcome = accepted_as_is` 的推荐占已处理推荐的比例——先手判定把推荐的 `created_at` 与该 Task 的 RoomMessage 时间线对照，两者都已持久化，无需新增字段；`context_manual` 降为辅助观察字段，不再参与北极星判定；自主推进占比取 `origin ∈ {coordinator_auto, automation}` 且 `adoption = adopted` 的派工占全部 `adopted` 派工的比例；分子分母都排除 `mode = discuss` 的派工（讨论不产生可采纳的结果，`adoption` 固定为 `pending`）——ADR-0011 后 Coordinator 不再是参与者，原先按「目标为 Coordinator」排除的口径改按模式排除。`adoption` 默认在结果未被改派或重做、任务继续推进时置为 `adopted`；安装 Evidence/Acceptance 时以验收结论为准。
 - 因额度或登录失败未执行的派工以 `failure_code` 标记，不计入指标。
 
 ### 3.5 ExecutionRef

@@ -79,7 +79,7 @@ RoomMessage、Task 目标、OutputRef、Evidence、Skill 和插件 context sourc
 | `orkest-full` | bundle | Core + 执行器 + 官方推荐能力 |
 | `capability-template` | private，不发布 | 典型插件的最小实现，ADR-0010 决策 10 的实现证据；不进任何 bundle |
 | 后续：`orkest-memory`、`orkest-automation`、`orkest-stats`、`orkest-runner-remote`（远程 runner + 机器接入管理） | 插件 | 按路线图立项 |
-| 后续：Skill 与 MCP 管理插件（F024，v0.1 dogfood 门之后，PRD §9 Q-018） | 插件 | 能力面的 Skills / MCP tab；按执行器下发给成员（ACP 成员经 `mcpServers`）；包名立项时定 |
+| 后续：Skill 与 MCP 管理插件（F024，v0.2 平台线） | 插件 | 管理 Skill、服务及能力组合，向 Core 提供版本化需求。Host 逐派工核验授权和实际工具范围，适配器负责装配与实效报告。见 [ADR-0016 §2.6](decisions/0016-cross-agent-orchestration.md#26-按派工装配能力) |
 
 ### 3.1 包与竖栏的映射
 

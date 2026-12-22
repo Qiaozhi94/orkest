@@ -264,6 +264,7 @@ class FakeSession {
   private pendingApproval: ((decision: 'allow' | 'deny') => void) | undefined
   /** `[approval-pair]`：同时在等的多条审批（按 requestId 应答）。 */
   private readonly pendingById = new Map<string, (decision: 'allow' | 'deny') => void>()
+  private startingTurn: Promise<void> | undefined
   private held: ((outcome: { kind: 'stop' } | { kind: 'steer'; text: string }) => void) | undefined
   /** F011：`[hold-stuck]` 的轮次——停止请求被拒。 */
   private stuck = false
@@ -336,8 +337,11 @@ class FakeSession {
   run(prompt: string): void { void this.turn(prompt) }
 
   private async turn(promptIn: string): Promise<void> {
+    const startup = sleep(150)
+    this.startingTurn = startup
     this.events.push({ kind: 'status', state: 'running', sessionId: this.sessionRef.sessionId })
-    await sleep(150)
+    await startup
+    if (this.startingTurn === startup) this.startingTurn = undefined
     // F014：摘要派工的提示词是 Core 的固定模板，带不了标记：行为由控制文件定。
     // 设计预览输入永远是普通文本，不能触发测试专用的文件、工具和故障标记。
     if (process.env.ORKEST_ROOM_DESIGN === '1') promptIn = ''
@@ -537,6 +541,8 @@ class FakeSession {
     this.held({ kind: 'steer', text: message })
   }
   async stop(): Promise<void> {
+    // running 先发布，等本轮装好停止接收器再交付提前到达的请求。
+    if (this.startingTurn !== undefined) await this.startingTurn
     if (this.stuck && this.held !== undefined) throw Object.assign(new Error('会话正忙：停止被拒'), { code: 'not_deliverable' })
     this.held?.({ kind: 'stop' })
   }

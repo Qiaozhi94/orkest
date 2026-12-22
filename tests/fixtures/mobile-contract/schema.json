@@ -2752,6 +2752,34 @@
         }
       ]
     },
+    "OutputDiffStat": {
+      "title": "OutputDiffStat",
+      "type": "object",
+      "properties": {
+        "added": {
+          "type": "number"
+        },
+        "binary": {
+          "const": true
+        },
+        "deleted": {
+          "type": "number"
+        },
+        "status": {
+          "enum": [
+            "added",
+            "deleted",
+            "modified",
+            "renamed"
+          ]
+        }
+      },
+      "required": [
+        "added",
+        "deleted",
+        "status"
+      ]
+    },
     "OutputRef": {
       "title": "OutputRef",
       "type": "object",
@@ -4071,6 +4099,12 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/RoomMessage"
+          }
+        },
+        "outputStats": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/OutputDiffStat"
           }
         },
         "outputs": {

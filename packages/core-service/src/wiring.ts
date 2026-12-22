@@ -7,7 +7,6 @@ import { capabilityReadsOf } from './capability-reads.ts'
 import type { ComboSnapshot, ExecutorEvent } from '@qiaozhi/orkest-contracts'
 import { executorStatusOf, isStaleApprovalProcess, observedLimitsOf, TERMINAL_OBSERVED_STATES, withAccountObserved } from '@qiaozhi/orkest-core-domain'
 import type { ObservedState, WorkMode, WorkspaceView } from '@qiaozhi/orkest-core-domain'
-import type { CoreStore } from '@qiaozhi/orkest-core-storage'
 import { anchorTurnCalls } from '@qiaozhi/orkest-session-log-reader'
 
 import { ApprovalPolicyService } from './approval-policy.ts'
@@ -31,8 +30,9 @@ import { startDispatch } from './dispatch-startup.ts'
 import { ProjectionService, steerFollowupsOf } from './projection.ts'
 import { RoomService } from './rooms.ts'
 import { roomLifecycleViewOf } from './room-list.ts'
+import { outputStatsOfRoom, roomOutputsOf } from './room-outputs.ts'
 import { TaskService } from './tasks.ts'
-import type { ExecutionStreamItem, RoomView, StaleApprovalProcess } from './types.ts'
+import type { ExecutionStreamItem, StaleApprovalProcess } from './types.ts'
 import { scopeRootResolver } from './scope-root.ts'
 import { FACADE_CLOSE_WAIT_MS } from './close-budget.ts'
 import { abortable } from './abortable.ts'
@@ -142,6 +142,7 @@ export async function createCoreFacade(host: CoreHost): Promise<CoreFacade> {
   const taskService = new TaskService(deps)
   const summarizeTitle = autoTitleService(host.store, host.llm, () => host.isClosed?.() === true)
   const projectFiles = new ProjectFiles({ store: host.store })
+  const workspace = new WorkspaceReader({ store: host.store, fallbackWorkspace: host.fallbackWorkspace, backend })
   // F044 IR-001：收件箱与 orkestAttention.current() / previewApprovalBatch({all:true}) 同源，只在这里合成。
   const actionInbox = () => actionInboxOf(projection.attentionViews(), dispatch.pending.approvals(), dispatch.pending.inputs())
   return {
@@ -154,7 +155,7 @@ export async function createCoreFacade(host: CoreHost): Promise<CoreFacade> {
     coordinator: started.coordinator,
     projection,
     policy: new ApprovalPolicyService({ ...deps, scopeRootFor, fallbackWorkspace: host.fallbackWorkspace }),
-    workspace: new WorkspaceReader({ store: host.store, fallbackWorkspace: host.fallbackWorkspace, backend }),
+    workspace,
     projectFiles,
     // F042 IR-003：项目面只读 git 信息（git 经 ctx.subprocess 交来的 runner；宿主没有时 git_unavailable）
     projectGit: new ProjectGitService({ store: host.store, files: projectFiles, runner: () => host.gitRunner?.(), snapshotRoot: host.snapshotRoot ?? defaultSnapshotRoot() }),
@@ -168,7 +169,9 @@ export async function createCoreFacade(host: CoreHost): Promise<CoreFacade> {
     migrateStarredToPinned: () => taskService.migrateStarredToPinned(),
     async roomView(roomId) {
       // BUG-20261202003：先做要等待的查询，再同步读存储拼视图——反过来时，等待期间结束的执行会以旧状态推给页面（「执行中」滞后）。
-      const [staleApprovalProcesses, claimFailures] = await Promise.all([staleApprovalProcessesOf(host, roomId), startupClaimFailuresOf(host, roomId)])
+      const [staleApprovalProcesses, claimFailures, outputStats] = await Promise.all([
+        staleApprovalProcessesOf(host, roomId), startupClaimFailuresOf(host, roomId), outputStatsOfRoom(host.store, workspace, roomId),
+      ])
       const room = host.store.get('rooms', roomId)
       const steerFollowups = steerFollowupsOf(host.store, roomId)
       return {
@@ -190,6 +193,7 @@ export async function createCoreFacade(host: CoreHost): Promise<CoreFacade> {
         staleApprovalProcesses,
         claimFailures,
         ...roomOutputsOf(host.store, roomId),
+        ...(outputStats === undefined ? {} : { outputStats }),
         ...roomLifecycleViewOf(host.store, roomId),
         ...(steerFollowups.length > 0 ? { steerFollowups } : {}),
       }
@@ -331,15 +335,6 @@ function toStreamItem(event: ExecutorEvent): ExecutionStreamItem {
     case 'error': return { ...base, code: event.code, message: event.message }
     default: return base
   }
-}
-
-/** F015：Room 产出行与概览简况的数据（Core 记录，不依赖插件在不在）。 */
-function roomOutputsOf(store: CoreStore, roomId: string): Pick<RoomView, 'outputs' | 'facets'> {
-  const room = store.get('rooms', roomId)
-  const dispatchIds = new Set(store.list('dispatches').filter(d => d.room_id === roomId).map(d => d.dispatch_id))
-  const outputs = store.list('outputs').filter(o => o.dispatch_id !== undefined && dispatchIds.has(o.dispatch_id)).sort((a, b) => a.created_at.localeCompare(b.created_at))
-  const facets = room?.task_id === undefined ? [] : store.list('facets').filter(f => f.subject_kind === 'task' && f.subject_id === room.task_id)
-  return { outputs, facets }
 }
 
 /** F043：可选字段按有无展开（exactOptionalPropertyTypes）。 */

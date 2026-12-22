@@ -45,6 +45,12 @@ export const workbenchTheme = `
     & [data-detail-grid] > :is(div, aside) { gap: 18px; }
     & [data-detail-grid] [data-detail-brief] { padding: 13px; }
   }
+  & .orkest-output-row-btn:not(:disabled):hover,
+  & .orkest-output-expand:hover { background: ${T.hover} !important; }
+  & .orkest-output-card-header:hover { background: ${T.hoverSolid} !important; }
+  & :is(.orkest-output-row-btn, .orkest-output-card-header, .orkest-output-expand):focus-visible {
+    outline: 2px solid ${T.link}; outline-offset: -2px;
+  }
 }
 body[data-ds-dark-theme] [data-orkest-workbench] { --dsw-alias-link: ${designDarkLink}; --ork-row-active: ${activeRowDark}; }
 `

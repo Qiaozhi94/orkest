@@ -50,7 +50,9 @@ export type { WindDownAction } from './lifecycle-service.ts'
 
 import type { AcceptanceReport, ActivityFact, ApprovalTier, AttentionItem, CoordinatorCall, Dispatch, ExecutionRef, Room, RoomMessage, RoomParticipant, WorkspaceView } from '@qiaozhi/orkest-core-domain'
 import type { RoomLifecycleView } from './room-list.ts'
+import type { OutputDiffStat } from './room-outputs.ts'
 import type { AuthState, FacetEnvelope, OutputRef } from '@qiaozhi/orkest-contracts'
+export type { OutputDiffStat } from './room-outputs.ts'
 
 /** 协调调用的边界形状：`recommend_args`（模型给的原始入参）转成 JSON 串，Typert 边界不收无约束的 unknown。 */
 export type CoordinatorCallView = Omit<CoordinatorCall, 'recommend_args'> & { readonly recommendArgsJson?: string }
@@ -111,6 +113,8 @@ export interface RoomView {
   readonly referenceRepos?: readonly ReferenceRepoView[]
   /** F015：本 Room 派工的产出引用（Room 产出行，FR-008）。 */
   readonly outputs?: readonly OutputRef[]
+  /** BUG-20261215007：本 Room 产出文件对应执行的工作区变更统计（key = OutputRef.id；无快照差异时缺省）。 */
+  readonly outputStats?: Readonly<Record<string, OutputDiffStat>>
   /** F015：本 Room 所属任务的插件 facet（概览简况，FR-009）。 */
   readonly facets?: readonly FacetEnvelope[]
   /** F011（TR-002）：与本 Room 相关的生命周期事件（本 Room 的 + 现属任务的任务级事件，按时间）——时间线系统行。 */

@@ -93,11 +93,13 @@ test('J4 产出行聚焦资源视图、概览「产出 1」；卸载 orkest-arti
   await openTask(page, task.task_id)
   await send(page, '写实施计划 [output:docs/plan.md] [handoff:e2e-limited:verify]', ['c:e2e-full'])
 
-  await t.test('Room：派工结果下方出现文件版本链接（标题含 kind）；点击链接切到资源 tab 并聚焦到 r1（AC-010 / AC-012）', async () => {
+  await t.test('Room：派工结果下方出现精简产出卡片（含文件名、版本与变更行数，无冗余打开按钮）；点击整行切到资源 tab 并聚焦到 r1（AC-010 / AC-012）', async () => {
     const row = SEL.outputRow(lastDispatch(page))
     await row.waitFor({ timeout: 30_000 })
     assert.match(await row.innerText(), /plan\.md/u)
-    assert.equal(await row.locator('.filelink').innerText(), 'plan.md · v1')
+    assert.match(await row.innerText(), /v1/u)
+    assert.match(await row.locator('[data-output-diff]').innerText(), /\+\d+/u)
+    assert.equal(await row.locator('button', { hasText: /^打开$/u }).count(), 0)
     assert.match(await row.locator(SEL.outputOpen).getAttribute('title') ?? '', /artifact/u)
     await row.locator(SEL.outputOpen).click()
     await page.locator('[data-tab="resources"][aria-selected="true"]').waitFor({ timeout: 10_000 })

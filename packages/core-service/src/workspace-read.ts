@@ -6,7 +6,7 @@
  * - readFile / revisionDiff 的路径（工作区相对，即交付件的声明路径）须是后快照树里的普通文件（100644 / 100755）。
  * 不在白名单里即返回 `path_not_in_change_set`，**不进 git 命令行**；库包另以 `--` 与 `GIT_LITERAL_PATHSPECS=1` 兜底。
  */
-import type { DeclaredOutputsEntry, OrkestWorkspaceService, RestorePreviewFileView, WorkspaceChangeSet, WorkspaceFileDiff, WorkspaceReadRejection } from '@qiaozhi/orkest-contracts'
+import type { DeclaredOutputsEntry, OrkestWorkspaceService, RestorePreviewFileView, WorkspaceChangedFile, WorkspaceChangeSet, WorkspaceFileDiff, WorkspaceReadRejection } from '@qiaozhi/orkest-contracts'
 import { effectiveTaskOf, roomTaskIndexOf } from '@qiaozhi/orkest-core-domain'
 import type { RoomTaskLookup, WorkspaceSnapshotRecord } from '@qiaozhi/orkest-core-domain'
 import type { CoreStore } from '@qiaozhi/orkest-core-storage'
@@ -125,6 +125,15 @@ export class WorkspaceReader implements OrkestWorkspaceService {
         execution_id: r.execution_id, dispatch_id: r.dispatch_id, task_id: taskId!, snapshot_state: r.state, declared_results: r.declared_results!,
         declared_settled_at: r.declared_settled_at!, ...(r.before_tree === undefined ? {} : { before_tree: r.before_tree }), ...(r.after_tree === undefined ? {} : { after_tree: r.after_tree }),
       }))
+  }
+
+  /** BUG-20261215007：读取单次执行的工作区变更清单（复用不可变树缓存；无前后快照或读失败返回 undefined）。 */
+  async changedFilesOfExecution(executionId: string, signal?: AbortSignal): Promise<readonly WorkspaceChangedFile[] | undefined> {
+    const row = this.#deps.store.get('workspace_snapshots', executionId)
+    const backend = this.#deps.backend()
+    if (row === undefined || backend === undefined || row.before_tree === undefined || row.after_tree === undefined || row.repo_key === undefined) return undefined
+    const summary = await this.#listChanges(backend, repoRefOfRow(this.#deps, row), row.before_tree, row.after_tree, signal)
+    return summary?.files.map(f => toWorkspaceFile(f, row.workdir_rel ?? ''))
   }
 
   /** 变更清单按（仓库, 前树, 后树）缓存（F015-CODE-017）：树 id 不可变，结果也不变；读失败不缓存。 */

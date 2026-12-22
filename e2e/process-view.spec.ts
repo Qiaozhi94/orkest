@@ -22,7 +22,7 @@ test('BUG-20261211009：重开历史任务仍可从回复时间旁查看当次�
   const row = lastDispatch(reopened)
   await row.locator('[data-answer="complete"]').waitFor({ timeout: 20_000 })
   const details = (await openMemberProcess(row)).locator('[data-tool-events]')
-  assert.equal(await details.locator('li').first().innerText(), '运行 git commit -m wip && sleep 90 && echo done')
+  assert.match(await details.locator('li').first().innerText(), /Bash\(git commit -m wip && sleep 90 && echo done\)/u)
   await reopened.close()
 })
 
@@ -42,7 +42,7 @@ test('BUG-20261017002：当前步骤、过程摘要与副作用提示', { skip: 
   assert.match(await panel.locator('[data-context-given]').innerText(), /上下文/u)
   const details = panel.locator('[data-tool-events="1"]')
   assert.equal(await details.locator('[data-tool-kind]').count(), 1)
-  assert.equal(await details.locator('li').first().innerText(), '运行 git commit -m wip && sleep 90 && echo done')
+  assert.match(await details.locator('li').first().innerText(), /Bash\(git commit -m wip && sleep 90 && echo done\)/u)
   assert.match(await lastDispatch(page).locator('[data-side-effects]').innerText(), /成员提交了代码（git commit）/u)
   await page.close()
 })

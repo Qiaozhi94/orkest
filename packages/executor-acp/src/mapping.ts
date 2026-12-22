@@ -104,6 +104,23 @@ export function configOptionOf(configOptions: unknown, category: string): { read
   return undefined
 }
 
+const ACP_FILE_KIND_VERB: Readonly<Record<string, string>> = {
+  read: 'Read',
+  edit: 'Edit',
+  write: 'Write',
+  delete: 'Delete',
+}
+
+/** BUG-20261215006：ACP 把读写编辑都标成泛化标题 `File <path>` 时，保留 `update.kind` 的动作语义。 */
+function acpToolUseName(title: string | undefined, kind: string | undefined): string {
+  if (title !== undefined && kind !== undefined) {
+    const fileMatch = /^File\s+(.+)$/u.exec(title.trim())
+    const verb = ACP_FILE_KIND_VERB[kind.toLowerCase()]
+    if (fileMatch?.[1] !== undefined && verb !== undefined) return `${verb} ${fileMatch[1]}`
+  }
+  return title ?? kind ?? 'tool'
+}
+
 interface ToolEntry {
   title: string | undefined
   kind: string | undefined
@@ -146,7 +163,7 @@ export class ToolLedger {
       supplemented,
       first: this.#tools.get(id)?.first ?? factsOf(update),
     })
-    return { kind: 'tool_use', callId: id, name: update.title ?? update.kind ?? 'tool', input }
+    return { kind: 'tool_use', callId: id, name: acpToolUseName(update.title, update.kind), input }
   }
 
   /**

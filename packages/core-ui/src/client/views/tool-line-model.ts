@@ -45,10 +45,21 @@ function pathOf(input: Record<string, unknown>): string | undefined {
 }
 
 export function toolLineOf(name: string | undefined, detailJson: string | undefined): ToolLine {
-  const n = (name ?? '').toLowerCase()
+  const rawName = (name ?? '').trim()
+  const n = rawName.toLowerCase()
   const input = parse(detailJson)
   if (n.includes('handoff')) return { kind: 'host', text: '提交交接建议' }
   if (n === 'toolsearch') return { kind: 'host', text: '加载工具' }
+  const prefixed = /^(Read|Edit|Write|Delete|File)\s+(.+)$/u.exec(rawName)
+  if (prefixed?.[1] !== undefined && prefixed[2] !== undefined) {
+    const p = shortPath(prefixed[2].trim())
+    if (prefixed[1] === 'Read') return { kind: 'read', text: `读取 ${p}` }
+    if (prefixed[1] === 'Write') return { kind: 'write', text: `写入 ${p}` }
+    if (prefixed[1] === 'Edit' || prefixed[1] === 'Delete') return { kind: 'edit', text: `修改 ${p}` }
+    if ('old_string' in input || 'new_string' in input || 'edits' in input || 'diff' in input) return { kind: 'edit', text: `修改 ${p}` }
+    if ('content' in input) return { kind: 'write', text: `写入 ${p}` }
+    return { kind: 'read', text: `读取 ${p}` }
+  }
   if (['bash', 'shell', 'exec_command', 'command', 'run_command'].includes(n)) {
     const cmd = commandText(input.command ?? input.cmd)
     return { kind: 'command', text: cmd === undefined ? '运行命令' : `运行 ${cmd}` }

@@ -20,7 +20,7 @@ import { isRejection } from '../data/api.ts'
 import type { WorkbenchStore } from '../data/store.ts'
 import { approvalChoicesOf, approvalContextOf, detailSummary, toolNameOf } from '../approval-model.ts'
 import type { ApprovalStatus } from '../approval-model.ts'
-import { answerOutcomeOf, askReasonKindOf, askReasonText, orkestOptionsOf, autoAllowLineOf, callCwdOf, cardInfoNextOf, subjectSummaryOf, tierLabel } from '../approval-card-model.ts'
+import { answerOutcomeOf, askReasonKindOf, askReasonText, orkestOptionsOf, autoAllowLineOf, callCwdOf, cardInfoNextOf, dedupApprovalCall, subjectSummaryOf, tierLabel } from '../approval-card-model.ts'
 import type { OrkestOptions } from '../approval-card-model.ts'
 import type { CoreApi } from '../data/api.ts'
 import { WorkbenchIcon } from './workbench-icon.tsx'
@@ -164,7 +164,7 @@ export function ApprovalCard(props: {
   const options = ready === undefined || firstAllow === undefined ? undefined : orkestOptionsOf(ready)
   const autoLine = status === 'answered' ? autoAllowLineOf(settlement ?? undefined) : undefined
   if (autoLine !== undefined) {
-    const call = [settlement?.subject?.tool ?? tool, subjectSummaryOf(settlement?.subject) ?? summary].filter(x => x.length > 0).join(' ')
+    const call = dedupApprovalCall(settlement?.subject?.tool ?? tool, subjectSummaryOf(settlement?.subject) ?? summary)
     return (
       <div data-approval-card={requestId ?? ''} data-approval-status="auto" data-approval-auto={settlement?.basis.kind} style={{ ...muted, margin: '4px 0' }}>
         ✓ {autoLine}{call.length > 0 ? <> · <code style={{ overflowWrap: 'anywhere' }}>{call}</code></> : null}

@@ -3,14 +3,13 @@ import type { Dispatch, ExecutionRef, RoomView } from '@qiaozhi/orkest-core-serv
 import { clockText, elapsedText, observedCopyOf } from '../../copy.ts'
 import { approvalStatusOf } from '../../approval-model.ts'
 import type { CoreApi } from '../../data/api.ts'
-import { toolInputTextOf } from '../../tool-status.ts'
 import { ApprovalCard } from '../approval-card.tsx'
 import { ContextGiven } from '../context-given.tsx'
+import { ApprovalAuditSection, ProcessStepList } from '../process-step-list.tsx'
 import type { ExecutionLive, WorkbenchStore } from '../../data/store.ts'
 import { modeLabelOf } from '../../dispatch-model.ts'
 import { isTerminalObserved } from '../../timeline-model.ts'
 import { memberLabelOf, useNow } from '../dispatch-row.tsx'
-import { toolLineOf } from '../tool-line-model.ts'
 import { WorkbenchIcon } from '../workbench-icon.tsx'
 
 interface Run { dispatch: Dispatch; execution: ExecutionRef }
@@ -72,8 +71,6 @@ export function MemberProcess({ view, live, api, store, dispatchId, executionId,
     return [<ApprovalCard key={index} item={item} status={status} executorName={executorName}
       executionId={execution.execution_id} api={api} store={store} {...(note === undefined ? {} : { note })} />]
   })
-  const results = new Map(items.filter(i => i.kind === 'tool_result' && i.callId).map(i => [i.callId, i.status]))
-  const tools = items.filter(i => i.kind === 'tool_use')
   const owned = new Set(view.dispatches.filter(d => d.target_participant_id === dispatch.target_participant_id).map(d => d.dispatch_id))
   const first = view.executions.flatMap(e => owned.has(e.dispatch_id) && e.started_at ? [e.started_at] : []).sort()[0]
   const stamp = execution.ended_at ?? execution.started_at ?? dispatch.submitted_at
@@ -93,19 +90,10 @@ export function MemberProcess({ view, live, api, store, dispatchId, executionId,
     </div>
     <div className="line sect"><h2>{memberLabelOf(dispatch, view)}</h2><span className="grow" />{stamp && <span className="tag">{clockText(stamp)}</span>}</div>
     <small>{dispatch.combo_snapshot.combo_label} · {modeLabelOf(dispatch.mode, view)}{first && ' · 首次执行 ' + clockText(first)}</small>
-    <ol className="steps" data-tool-events={tools.length}>
-      {tools.map((item, i) => {
-        const status = item.callId ? results.get(item.callId) : undefined
-        const line = toolLineOf(item.name, item.detailJson)
-        const raw = `${item.name ?? ''} ${toolInputTextOf(item.detailJson)}`
-        return <li key={item.callId ?? i} data-tool-kind={line.kind} data-tool-status={status}
-          title={raw.length > 500 ? raw.slice(0, 500) + '…' : raw}><i className={`dot ${status === 'completed' ? 'green' : status === 'failed' ? 'red' : ''}`} />
-          {line.text}{status === 'cancelled' && '（已取消）'}{status === 'failed' && '（失败）'}</li>
-      })}
-    </ol>
+    <ProcessStepList items={items} className="steps" />
     <div className="trace" key={execution.execution_id} data-process-records={dispatchId} data-process-execution={execution.execution_id}>
       <ContextGiven dispatch={dispatch} view={view} panel />
-      {records}
+      <ApprovalAuditSection records={records} />
     </div>
     <button type="button" className="dsh-btn dsh-btn--outline dsh-btn--sm" data-process-locate="" onClick={() => { onLocate(dispatchId) }}>
       <WorkbenchIcon name="back" />定位原消息

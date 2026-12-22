@@ -99,6 +99,24 @@ export function subjectSummaryOf(subject: ApprovalSubject | undefined): string |
   return target !== undefined && target.length > 0 ? target : undefined
 }
 
+/**
+ * BUG-20261215006：自动放行单行去重拼接——ACP 下 `tool` 本身已可能是完整命令或 `File <相对路径>`，
+ * 与 `summary`（完整命令或宿主机绝对路径）直接拼接会导致内容重复两遍。
+ */
+export function dedupApprovalCall(tool: string | undefined, summary: string | undefined): string {
+  const t = (tool ?? '').trim()
+  const s = (summary ?? '').trim()
+  if (t.length === 0) return s
+  if (s.length === 0) return t
+  if (t === s || s.includes(t)) return s
+  if (t.includes(s)) return t
+  const fileRel = /^(?:File|Read|Edit|Write|Delete)\s+(.+)$/u.exec(t)?.[1]?.trim()
+  if (fileRel !== undefined && fileRel.length > 0 && (s === fileRel || s.endsWith(`/${fileRel}`) || s.endsWith(`\\${fileRel}`))) {
+    return fileRel
+  }
+  return `${t} ${s}`
+}
+
 /** 调用目标的一行摘要（批量确认框）：命令 / 路径 / 域名；没有摘要写明。 */
 export function subjectTargetOf(subject: ApprovalSubject | undefined): string {
   if (subject === undefined) return '（调用摘要缺失）'

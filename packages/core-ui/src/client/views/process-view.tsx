@@ -1,7 +1,7 @@
 /**
- * BUG-20261017002：派工行气泡里的执行过程（判定见 tool-line-model.ts）。
- * - `CurrentStep`：执行中常显当前步骤与它已跑的时长，替代「思考中…」。
- * - `ProcessDetails`：折叠区——标题是分类计数，展开是一行一个人话摘要（原始入参放在悬停提示里，截断）。
+ * BUG-20261017002 / BUG-20261215006：派工行气泡里的执行过程（Claude Code 风格）。
+ * - `CurrentStep`：执行中常显当前步骤与已跑时长，替代「思考中…」。
+ * - `ProcessDetails`：折叠区——标题是分类计数，展开后使用 `ProcessStepList` 与 `ApprovalAuditSection`。
  * - `SideEffects`：提交 / 推送 / 删除这类命令在正文下单独一行。
  * @module @qiaozhi/orkest-core-ui/client/views/process-view
  */
@@ -11,11 +11,10 @@ import { StateDot } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { ExecutionStreamItem } from '@qiaozhi/orkest-core-service/types'
 
 import { elapsedText } from '../copy.ts'
-import { toolInputTextOf, toolStatusOf } from '../tool-status.ts'
+import { toolStatusOf } from '../tool-status.ts'
+import { ApprovalAuditSection, ProcessStepList } from './process-step-list.tsx'
 import { muted, T } from './styles.ts'
 import { currentStepOf, sideEffectsOf, toolLineOf, toolSummaryOf } from './tool-line-model.ts'
-
-const TITLE_MAX = 500
 
 export function CurrentStep({ items, now }: { items: readonly ExecutionStreamItem[]; now: number }) {
   // 实时事件不带时间戳：按浏览器第一次看到这个调用的时刻起算（刷新后从重新收到时算，不伪造）。
@@ -42,16 +41,8 @@ export function ProcessDetails({ items, approvals }: { items: readonly Execution
   return (
     <details data-tool-events={tools.length} onToggle={event => { setOpen(event.currentTarget.open) }} style={{ marginTop: 6 }}>
       <summary style={{ ...muted, cursor: 'pointer' }}>过程：{summary}</summary>
-      {lines.length > 0 && <ul style={{ margin: '4px 0', paddingLeft: 18, fontSize: 12 }}>{lines.map(({ t, line, status }, i) => {
-        const raw = `${t.name ?? ''} ${toolInputTextOf(t.detailJson)}`
-        return (
-          <li key={i} data-tool-kind={line.kind} title={raw.length > TITLE_MAX ? `${raw.slice(0, TITLE_MAX)}…` : raw} {...(status === undefined ? {} : { 'data-tool-status': status.status })}
-            style={{ overflowWrap: 'anywhere', ...(status?.status === 'failed' ? { color: T.error } : {}) }}>
-            {line.text}{status !== undefined && <span style={{ ...muted, marginLeft: 6 }}>（{status.copy}）</span>}
-          </li>
-        )
-      })}</ul>}
-      {open && approvals}
+      {tools.length > 0 && <ProcessStepList items={items} />}
+      {open && <ApprovalAuditSection records={approvals} />}
     </details>
   )
 }

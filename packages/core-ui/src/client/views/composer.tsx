@@ -51,13 +51,14 @@ export function Composer({ roomId, view, combos, executors, executorsLoaded, sto
   const taskRoom = useContext(RoomProcess) !== undefined && !hero
   const replyTo = useReplyDraft(roomId)
   const initialDraft = useRef(readRoomDraftState(roomId)).current
-  const [body, setBody] = useState(() => initialDraft.body)
+  const initialSeedNonce = useRef(seed?.nonce).current
+  const [body, setBody] = useState(() => seed?.body ?? initialDraft.body)
   const targets = targetsOf(view, combos)
   const [selection, setPicked] = useState<readonly Target[] | undefined>(() => resolvePickedTargets(initialDraft.pickedKeys, targets))
   const boundBrief = useRoomBoundBrief(roomId, view.room?.task_id)
   const [following, setFollowing] = useState<FollowedRecipients>()
   const [missingTargetNotice, setMissingTargetNotice] = useState<string | undefined>(() => missingPickedTargetReasonOf(initialDraft.pickedKeys, targets))
-  const [notice, setNotice] = useState<{ code: string; text: string } | undefined>(() => (missingTargetNotice === undefined ? undefined : { code: 'target_missing', text: missingTargetNotice }))
+  const [notice, setNotice] = useState<{ code: string; text: string; rule?: string } | undefined>(() => (missingTargetNotice === undefined ? undefined : { code: 'target_missing', text: missingTargetNotice }))
   const [sending, setSending] = useState(false)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   useAutoHeight(inputRef, body, taskRoom)
@@ -72,7 +73,7 @@ export function Composer({ roomId, view, combos, executors, executorsLoaded, sto
   const recipients = picked.length > 0 ? picked : fallback ? [fallback] : []
   const [panelOpen, setPanelOpen] = useState(false)
   const [modeMenu, setModeMenu] = useState(false)
-  const [chosenMode, setChosenMode] = useState(() => initialDraft.chosenMode)
+  const [chosenMode, setChosenMode] = useState(() => seed === undefined ? initialDraft.chosenMode : seed.mode)
   const [draftMode, setDraftMode] = useState<WorkMode | undefined>(() => initialDraft.draftMode)
   const [linked, setLinked] = useState<string | undefined>(() => initialDraft.linked)
   const [hidden, setHidden] = useState<ReadonlySet<string>>(() => new Set())
@@ -105,9 +106,9 @@ export function Composer({ roomId, view, combos, executors, executorsLoaded, sto
   const subjectPaths = effectiveMode === 'verify' ? subjectPathsOf(pathsText) : []
   /** 仍留在正文里的粘贴片段：按片段重新定位（之后在前面补字也不丢），被改掉的不再算粘贴（F004-CODE-005）。 */
   const liveMarks = pasteMarksOf(body, pastes)
-  // F038（任务内新建页）：外部填入——快捷起手 / 本机草稿；正文变化回报给外部。
+  // F038：本机草稿用于初始化，后续 nonce 对应快捷起手等显式填入。
   useEffect(() => {
-    if (seed === undefined) return
+    if (seed === undefined || initialSeedNonce === seed.nonce) return
     markEdited(); setBody(seed.body); setChosenMode(seed.mode); setNotice(undefined)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 只响应新的填入请求（nonce）
   }, [seed?.nonce])
@@ -253,7 +254,7 @@ export function Composer({ roomId, view, combos, executors, executorsLoaded, sto
             filled.current = undefined; setBody(''); setRoomBrief(roomId, undefined)
             setPicked(undefined); setSteerExecId(undefined); setLinked(undefined); setChosenMode(undefined); resetDispatch(); return
           }
-          if (readRoomDraftState(roomId).revision === submittedRevision) setNotice({ code: result.code, text: result.message })
+          if (readRoomDraftState(roomId).revision === submittedRevision) setNotice({ code: result.code, text: result.message, ...('rule' in result && typeof result.rule === 'string' ? { rule: result.rule } : {}) })
         }, (e: unknown) => { if (readRoomDraftState(roomId).revision === submittedRevision) setNotice({ code: 'transport', text: e instanceof Error ? e.message : String(e) }) })
         .finally(() => { sendingRef.current = false; setSending(false) })
     })
@@ -338,7 +339,12 @@ export function Composer({ roomId, view, combos, executors, executorsLoaded, sto
           ))}
         </div>
       )}
-      {notice !== undefined && <div role="alert" data-rejection={notice.code} style={{ color: notice.code === 'no_mention' ? T.warnLabel : T.error, fontSize: 12 }}>{notice.text}</div>}
+      {notice !== undefined && <div role="alert" data-rejection={notice.code} style={{ color: notice.code === 'no_mention' ? T.warnLabel : T.error, fontSize: 12, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+        <span>{notice.text}</span>
+        {recommendationId !== undefined && (notice.rule === 'model_manual_only' || (notice.code === 'precondition_changed' && notice.text.includes('仅手动派工'))) && (
+          <button type="button" data-switch-manual-dispatch="" onClick={() => { setLinked(undefined); setDraftMode(undefined); setNotice(undefined) }} style={{ padding: '2px 8px', borderRadius: 6, border: `1px solid ${T.border}`, background: T.layer2, color: T.label, fontSize: 12, cursor: 'pointer' }}>改为手动派工</button>
+        )}
+      </div>}
     </section>
   )
 }

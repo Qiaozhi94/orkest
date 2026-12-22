@@ -106,6 +106,8 @@ test('草稿的 @ 被删光 → 不再关联推荐：之后再 @ 一位成员发
   await page.fill('[data-orkest-composer-input]', '[hold] 另起一件事')
   await page.click('[data-send-key="send"]')
   await page.locator('[data-dispatch-row]').nth(1).waitFor({ timeout: 20_000 })
+  // 派工行可能先于发送回执出现。等本次未再编辑的草稿清空，再独立核对旧建议的归属和显示。
+  await page.waitForFunction(() => document.querySelector<HTMLTextAreaElement>('[data-orkest-composer-input]')?.value === '', undefined, { timeout: 10_000 })
   assert.equal(await page.locator(`[data-dispatch-row="${id}"]`).count(), 0, '推荐没有被这次发送确认')
   assert.equal(await page.locator(`[data-composer-advice] [data-recommendation-row="${id}"]`).count(), 0, '普通发送后收起旧建议')
   await page.close()

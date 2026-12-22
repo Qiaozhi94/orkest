@@ -116,7 +116,7 @@ test('汇总：在飞执行归到执行器、带 Room 标题与组合标签；�
   }))
   const codex = view.executors.find(e => e.executorId === 'codex')!
   assert.equal(codex.inflight.length, 1)
-  assert.deepEqual(codex.inflight[0], { executionId: 'e1', dispatchId: 'd1', roomId: 'rom_1', title: '修登录', participantId: 'par_d1', comboLabel: '标签 codex/gpt', mode: 'implement', startedAt: '2026-11-01T01:00:00.000Z', observedState: 'running' })
+  assert.deepEqual(codex.inflight[0], { executionId: 'e1', dispatchId: 'd1', roomId: 'rom_1', sessionId: 'ses_1', title: '修登录', participantId: 'par_d1', comboLabel: '标签 codex/gpt', mode: 'implement', startedAt: '2026-11-01T01:00:00.000Z', observedState: 'running' })
 })
 
 test('汇总：成员进程对回所属 Room 与成员；对不上的如实只留会话 id；上下文占用取该会话最近一轮', () => {

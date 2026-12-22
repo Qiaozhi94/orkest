@@ -184,6 +184,7 @@ export function snapshotOf(combo: ComboSnapshot): Record<string, string> {
     ...(combo.configId === undefined ? {} : { config_id: combo.configId }),
     model: combo.model,
     ...(combo.effort === undefined ? {} : { effort: combo.effort }),
+    ...(combo.cliDefaultModel === undefined ? {} : { cli_default_model: combo.cliDefaultModel }),
     combo_ref: combo.comboRef,
     combo_label: combo.comboLabel,
   }

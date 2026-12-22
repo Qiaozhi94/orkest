@@ -2,7 +2,7 @@
  * F014 T019：组合事实的目录与派生辅助（从 `combo-facts.ts` 拆出，守文件行数上限；语义不变）。
  */
 import { catalogStateOf, codexAccountReason, comboLabelOf, freezeCombo, isPrivateCodexExecutor } from '@qiaozhi/orkest-contracts'
-import type { AdapterRuntimeInfo, ExecutorId, ModelEfforts, RuntimeLiveFacts } from '@qiaozhi/orkest-contracts'
+import type { AdapterRuntimeInfo, ExecutorId, ModelEfforts, OrkestAdmissionService, RuntimeLiveFacts } from '@qiaozhi/orkest-contracts'
 import { OBSERVED_WINDOW_LABEL, overlayObservedQuota, tierSupportOf } from '@qiaozhi/orkest-core-domain'
 import type { ComboLimit, ObservedLimit } from '@qiaozhi/orkest-core-domain'
 
@@ -162,22 +162,27 @@ export function buildComboFacts(input: {
   readonly now: number
   readonly displayNames: ReadonlyMap<string, string>
   readonly displayNameOf: (executorId: string) => string
+  readonly admission?: OrkestAdmissionService
 }): ComboFact[] {
-  const { probe, catalogs, limits, live, now, displayNames, displayNameOf } = input
+  const { probe, catalogs, limits, live, now, displayNames, displayNameOf, admission } = input
   return probe.runtime.adapters.flatMap(a => {
     const listing = probe.listings.find(l => l.descriptor.id === a.executorId)
-    // F050 T016：不在注册清单里的执行器（agy 账号已移除）不出组合，哪怕运行时信息还带着它。
     if (listing === undefined && probe.listings.length > 0) return []
+    const adm = admission?.checkSync(a.executorId)
+    if (adm !== undefined && !adm.allowed && adm.code === 'family_removed') return []
     const current = live?.get(a.executorId)
     const valid = !isPrivateCodexExecutor(a.executorId) || live === undefined || (current?.registration !== undefined && current.registration === a.registration && current.codexAuthRevision === a.codexAuthRevision)
     const verdict = verdictOf(a, catalogs, now, valid)
     if (verdict === undefined) return []
+    const blockedByAdm = adm !== undefined && !adm.allowed
     return variantsOf(verdict.catalog).map(({ model, effort, defaultEffort }): ComboFact => {
       const names = { adapter: displayNames.get(a.executorId) ?? displayNameOf(a.executorId), ...(verdict.catalog.defaultModelLabel === undefined ? {} : { cliDefaultModel: verdict.catalog.defaultModelLabel }) }
       const snapshot = freezeCombo({ executorId: a.executorId, model, ...(effort === undefined ? {} : { effort }) }, names)
+      const effectiveAvailability = blockedByAdm ? 'unavailable' : verdict.availability
+      const effectiveReason = blockedByAdm ? adm.reason : verdict.reason
       return {
-        comboRef: snapshot.comboRef, label: comboLabelOf(snapshot, names), available: verdict.availability === 'available', availability: verdict.availability,
-        ...(verdict.reason === undefined ? {} : { reason: verdict.reason }), ...(verdict.stale ? { catalogStale: true } : {}),
+        comboRef: snapshot.comboRef, label: comboLabelOf(snapshot, names), available: effectiveAvailability === 'available', availability: effectiveAvailability,
+        ...(effectiveReason === undefined ? {} : { reason: effectiveReason }), ...(verdict.stale ? { catalogStale: true } : {}),
         executorId: a.executorId, model, ...(effort === undefined ? {} : { effort }), ...(defaultEffort === undefined ? {} : { defaultEffort }),
         ...overlayObservedQuota({ executorId: a.executorId, comboRef: snapshot.comboRef, rateLimits: listing?.capabilities.bits.rate_limits === true, ...(a.rateLimits === undefined ? {} : { windows: a.rateLimits }) }, a.rateLimitsObservedAt ?? a.observedAt, limits),
         sealed: listing?.sealed === true, ...(model === verdict.catalog.defaultModel ? { cliDefault: true } : {}),

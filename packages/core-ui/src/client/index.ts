@@ -17,6 +17,7 @@ import { createCoreConnection } from './connection.ts'
 import { createCoreReadiness } from './core-readiness.ts'
 import type { InventoryEntry } from './core-readiness.ts'
 import { capabilitiesApiOf, coordinatorApiOf, coreApiOf, OPTIONAL_REMOTE_SERVICES, policyApiOf, projectsApiOf, REMOTE_SERVICES } from './data/api.ts'
+import { runtimeManagementApiOf } from './data/runtime-api.ts'
 import { directoryPickerApiOf } from './data/directory-picker-api.ts'
 import type { RemoteNamespaces } from './data/api.ts'
 import { createWorkbenchStore } from './data/store.ts'
@@ -229,6 +230,11 @@ export function apply(ctx: Context): void {
   host.inject(['remote', OPTIONAL_REMOTE_SERVICES.projects], scope => {
     connection.patch({ projects: projectsApiOf(optional(scope).remote.orkestProjects ?? {}) })
     return () => { connection.patch({ projects: undefined }) }
+  })
+  // F055：运行时 CLI 生命周期与模型级推荐参与服务（可选，旧 Host 缺席时退回只读浏览）。
+  host.inject(['remote', OPTIONAL_REMOTE_SERVICES.runtime], scope => {
+    connection.patch({ runtime: runtimeManagementApiOf(optional(scope).remote.orkestRuntime ?? {}) })
+    return () => { connection.patch({ runtime: undefined }) }
   })
   // BUG-20261109002：dsh 宿主的目录选择 Remote（上游 workspace-controller 提供）——缺席时新建项目只能粘贴路径。
   host.inject(['remote', 'remote.directoryPicker'], scope => {

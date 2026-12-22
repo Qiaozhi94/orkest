@@ -115,6 +115,8 @@ test('T009-3 (AC-004 · 仅 Core): 范围外待答计数（同派工两条请求
   await page.click(F056_SELECTORS.projectScope)
   await page.click(F056_SELECTORS.projectScopeOption(fx.projectA.project_id))
   await page.fill('[data-new-entry-input]', 'A 范围未提交草稿-返回须保留')
+  const saved = await page.evaluate(projectId => localStorage.getItem(`orkest:new-entry:v2:new-task:scope:${projectId}`), fx.projectA.project_id)
+  assert.equal(saved, 'A 范围未提交草稿-返回须保留', '切换范围后立即输入也写入项目 A 的草稿键')
 
   // 任务页独立范围外待答入口按请求计数（=2），且范围外入口不泄露 B 的审批正文
   const outEntry = page.locator(F056_SELECTORS.outOfScopePending)

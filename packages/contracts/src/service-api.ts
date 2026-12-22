@@ -60,6 +60,8 @@ export interface StartExecutionRequest {
    * 不加期望值）。适配器在拉起计划定下后核对，不一致即 `incompatible_version`、不拉起。缺省 = 不核对（未登记宿主工具 / 旧调用方）。
    */
   readonly expectedHostToolChannel?: 'tool' | 'text_block'
+  /** F055：Core 交付已取得准入占位时透传操作 ID，执行器共享层复用而不重复记账。 */
+  readonly admissionOperationId?: string
 }
 
 /** 在同一会话里续派一轮。 */
@@ -73,12 +75,16 @@ export interface ContinueExecutionRequest {
   readonly executionId?: string
   /** 本次交付读到的任务审批档（语义同 {@link StartExecutionRequest.approvalTier}）；Codex 逐轮下发。 */
   readonly approvalTier?: ApprovalTier
+  /** F055：Core 交付已取得准入占位时透传操作 ID，执行器共享层复用而不重复记账。 */
+  readonly admissionOperationId?: string
 }
 
 /** 运行中引导追加（不缓存：要么立即投递，要么立即拒绝）。 */
 export interface SteerRequest {
   readonly sessionId: string
   readonly message: string
+  /** F055：Core 引导已取得准入占位时透传操作 ID。 */
+  readonly admissionOperationId?: string
 }
 
 /** 停止当前轮。 */
@@ -182,6 +188,8 @@ export interface ExecutorListing {
  * 全部方法入参 / 返回可序列化；`events` 是唯一的长连接面，按会话订阅统一事件流。
  */
 export interface ExecutorService extends HostToolService {
+  /** 按执行器查询当前适配器能否签发受管登录回执。 */
+  supportsManagedAuthReceipt?(executorId: ExecutorId): boolean
   codexLogin?(request: CodexLoginRequest, requester: string, signal?: AbortSignal): Promise<CodexLoginReply>
   /** 列出已注册的适配器与其生效能力。`refreshIds`（F050）：只重探其中的执行器，其余返回已缓存的生效能力、不探测；缺省全量。 */
   list(options?: { readonly refreshIds?: readonly ExecutorId[] }): Promise<readonly ExecutorListing[]>

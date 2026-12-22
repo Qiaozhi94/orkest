@@ -61,6 +61,11 @@ const KEY_FIELD: { readonly [T in CoreTable]: keyof CoreRecordOf<T> & string } =
   lifecycle_events: 'event_id',
   projects: 'project_id',
   repo_refs: 'repo_id',
+  cli_lifecycle: 'family_id',
+  cli_manifest: 'manifest_id',
+  cli_accounts: 'record_id',
+  cli_operations: 'op_id',
+  model_recommend_rules: 'rule_id',
 }
 
 interface DomainTableLike {

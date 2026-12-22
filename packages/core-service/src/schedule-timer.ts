@@ -10,8 +10,11 @@
  *
  * 到点策略 v0.1 只有「提醒」，以本类的检查函数实现；L1 替换策略而不是加字段。过期不靠定时器（onSubmitted，T019）。
  */
+import { CLI_DEFAULT_MODEL, parseComboRef } from '@qiaozhi/orkest-contracts'
 import { comboStandingOf, notBeforeTransition, scheduleDelayOf } from '@qiaozhi/orkest-core-domain'
 import type { Dispatch } from '@qiaozhi/orkest-core-domain'
+
+import { createModelRecommendService } from './model-recommend-service.ts'
 
 import { readerOf, standingFactsOf } from './availability-check.ts'
 import type { ReadComboFacts } from './availability-check.ts'
@@ -99,7 +102,20 @@ export class ScheduleTimer {
     const d = store.get('dispatches', dispatchId)
     if (this.#closed || d?.state !== 'proposed' || d.not_before === undefined) return
     const at = now()
-    const standing = comboStandingOf(d.combo_snapshot.combo_ref ?? '', standingFactsOf(await readerOf(this.#deps)()))
+    const read = await readerOf(this.#deps)()
+    const ref = d.combo_snapshot.combo_ref ?? ''
+    const standing = comboStandingOf(ref, standingFactsOf(read))
+    const rawHit = read.combos.find(c => c.comboRef === ref)
+    const parsedRef = parseComboRef(ref)
+    const resolvedDefault = parsedRef?.model === CLI_DEFAULT_MODEL
+      ? (rawHit?.model !== undefined && rawHit.model !== CLI_DEFAULT_MODEL ? rawHit.model : undefined)
+      : undefined
+    const recommend = createModelRecommendService({ store, now })
+    if (Date.parse(d.not_before) <= Date.parse(at) && !recommend.isComboRecommendable(ref, resolvedDefault)) {
+      this.#unknownRetries.delete(dispatchId)
+      await this.#dispatch.recordScheduleCheck(dispatchId, { notBefore: d.not_before, at, result: 'unreadable', reason: '该模型当前设为「仅手动派工」，不再自动推荐确认' })
+      return
+    }
     const fact = standing.kind === 'missing' ? undefined : standing.combo
     const outcome = notBeforeTransition({
       now: Date.parse(at), notBefore: Date.parse(d.not_before), rateLimits: fact?.rateLimits === true, ...(fact?.windows === undefined ? {} : { windows: fact.windows }),

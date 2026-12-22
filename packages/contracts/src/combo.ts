@@ -38,6 +38,8 @@ export interface ComboDisplayNames {
 export interface ComboSnapshot extends ComboInput {
   readonly comboRef: string
   readonly comboLabel: string
+  /** F055-CODE-011：模型为 CLI 默认别名时，当前已解析出的规范模型名（可选）。 */
+  readonly cliDefaultModel?: string
 }
 
 /**

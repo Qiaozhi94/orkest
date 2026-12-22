@@ -13,7 +13,7 @@ const S = '[data-runtime-surface]'
 const BORDER = SPLIT.border
 const FAINT = SPLIT.faint
 
-const rules: readonly string[] = [
+export const RUNTIME_SHELL_CSS = [
   // 整面：左栏 268px + 主栏；只有主栏的正文区滚动（基线 .split-surface / .rt-surface .sp-main）。
   `${S} { position: relative; display: grid; grid-template-columns: 268px minmax(0, 1fr); width: 100%; height: 100%; min-height: 0; overflow: hidden; color: ${T.label}; }`,
   // 左栏（.sp-list / .sp-head / .sp-item）：与项目面共用（split-surface-style.ts）；运行时面的「＋」是置灰占位（多机后续版本开放）。
@@ -26,11 +26,15 @@ const rules: readonly string[] = [
   `${S} .sp-item.active { background: var(--ork-row-active, ${T.activeBg}); }`,
   `${S} .sp-item strong { font-size: 14px; line-height: 22px; }`,
   `${S} .sp-item small { font-size: 12px; line-height: 18px; margin-top: 3px; }`,
+  `${S} .sp-list-foot button { width: 100%; }`,
+].join('\n')
+
+const rules: readonly string[] = [
+  RUNTIME_SHELL_CSS,
   `${S} .signal { width: 7px; height: 7px; margin-top: 4px; border-radius: 50%; background: ${T.success}; }`,
   // 主栏：机器头 → tab → 正文（.sp-main / .rt-head / .rt-machine-head）。
   `${S} .sp-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }`,
   `${S} { --dsw-radius-lg: 12px; --dsw-radius-md: 8px; --dsw-radius-sm: 6px; --dsh-hairline-width: 1px; }`,
-  `${S} .sp-list-foot button { width: 100%; }`,
   `${S} .rt-head-bar :is(h1,p), ${S} .family-name, ${S} .section-title { margin: 0; overflow-wrap: anywhere; }`,
   `${S} .rt-head-meta { line-height: 22px; }`,
   `${S} .dsh-btn { font-family: inherit; }`,

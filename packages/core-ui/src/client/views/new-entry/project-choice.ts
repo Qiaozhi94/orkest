@@ -13,18 +13,28 @@ import type { ChoiceStorage, Loaded, ProjectChoice } from './project-choice-mode
 import { ROOM_PROJECT_CHOICE_KEY } from './project-choice-model.ts'
 import { defaultAttachmentDrafts, readDraft } from './new-entry-draft.ts'
 
+interface ScopedProjectChoice {
+  readonly key: string | undefined
+  readonly scope: string | undefined
+  readonly wanted: string | undefined
+  readonly manual: boolean
+}
+
 export function useProjectChoice(projects: ProjectsApi | undefined, storage: () => ChoiceStorage | undefined, key?: string, scope?: string): ProjectChoice {
   const [fetched, setLoaded] = useState<Loaded>({ status: 'loading' })
   const loaded: Loaded = projects === undefined ? { status: 'failed' } : fetched
-  const [wanted, setWanted] = useState<string | undefined>(() => (scope === 'unowned' ? undefined : scope !== undefined && scope !== 'all' ? scope : readLastProject(storage(), key)))
-  const [manualPick, setManualPick] = useState<'none' | string | undefined>(undefined)
-  useEffect(() => {
-    setManualPick(undefined)
-    if (scope === undefined) return
-    if (scope === 'unowned') setWanted(undefined)
-    else if (scope !== 'all') setWanted(scope)
-    else setWanted(readLastProject(storage(), key))
-  }, [scope, key])
+  const defaultWanted = (): string | undefined => scope === undefined || scope === 'all'
+    ? readLastProject(storage(), key)
+    : scope === 'unowned' ? undefined : scope
+  const [choice, setChoice] = useState<ScopedProjectChoice>(() => ({ key, scope, wanted: defaultWanted(), manual: false }))
+  let current = choice
+  if (choice.key !== key || choice.scope !== scope) {
+    // 范围切换当次渲染就使用新目标，输入可以立即按新范围写草稿。
+    current = { key, scope, wanted: scope === undefined ? choice.wanted : defaultWanted(), manual: false }
+    setChoice(current)
+  }
+  const { wanted, manual } = current
+  const manualPick = manual ? wanted ?? 'none' : undefined
   const revision = useProjectRevision()
   useEffect(() => {
     if (projects === undefined) return undefined
@@ -54,8 +64,7 @@ export function useProjectChoice(projects: ProjectsApi | undefined, storage: () 
       selectedId,
       onSelect: id => {
         const next = id === NO_PROJECT_ITEM ? undefined : id
-        setManualPick(next === undefined ? 'none' : next)
-        setWanted(next)
+        setChoice({ key, scope, wanted: next, manual: true })
         writeLastProject(storage(), next, key)
       },
     },

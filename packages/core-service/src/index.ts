@@ -15,6 +15,7 @@ import { OrkestCapabilityApi } from './capability-api.ts'
 import { ActionRegistry, OrkestActions } from './task-actions.ts'
 import { OrkestFacets, OrkestOutputs } from './outputs-service.ts'
 import { OrkestProjectsRemote } from './remote-projects.ts'
+import { OrkestRuntimeRemote } from './remote-runtime.ts'
 import { OrkestWorkspaceRemote } from './remote-workspace.ts'
 import { OrkestWorkspace } from './workspace-service.ts'
 import { OrkestAttention } from './attention-service.ts'
@@ -50,6 +51,7 @@ export { OrkestFacets, OrkestOutputs } from './outputs-service.ts'
 export { OrkestWorkspace } from './workspace-service.ts'
 export { OrkestWorkspaceRemote } from './remote-workspace.ts'
 export { OrkestProjectsRemote } from './remote-projects.ts'
+export { OrkestRuntimeRemote } from './remote-runtime.ts'
 export { OrkestAttention } from './attention-service.ts'
 export type { OrkestAttentionApi, AttentionView } from './attention-service.ts'
 export type { OutputsServiceConfig } from './outputs-service.ts'
@@ -108,7 +110,7 @@ const BUILD_INFO_URL = new URL('./build-info.json', import.meta.url)
 export function apply(ctx: Context, config: CoreConfig = {}): void {
   const host = ctx as unknown as HostContext
   const gate = new CoreGate()
-  for (const Remote of [OrkestTasksRemote, OrkestRoomsRemote, OrkestDispatchRemote, OrkestProjectionRemote, OrkestCoordinatorRemote, OrkestPolicyRemote, OrkestProjectsRemote, OrkestWorkspaceRemote]) ctx.plugin(Remote, { gate })
+  for (const Remote of [OrkestTasksRemote, OrkestRoomsRemote, OrkestDispatchRemote, OrkestProjectionRemote, OrkestCoordinatorRemote, OrkestPolicyRemote, OrkestProjectsRemote, OrkestWorkspaceRemote, OrkestRuntimeRemote]) ctx.plugin(Remote, { gate })
 
   let facade: CoreFacade | undefined
   let releaseLease: (() => void) | undefined
@@ -211,6 +213,20 @@ export function apply(ctx: Context, config: CoreConfig = {}): void {
       emitOutputsDeclared: event => { (ctx as unknown as { emit(name: string, payload: unknown): void }).emit(OUTPUTS_DECLARED_EVENT, event) },
       // F016 T007：执行终态、受理处理完后通知能力（Evidence）处理 evidence。
       emitEvidenceDeclared: event => { (ctx as unknown as { emit(name: string, payload: unknown): void }).emit(EVIDENCE_DECLARED_EVENT, event) },
+      // F055-CODE-001：服务端从宿主能力与设置状态派生权限上限
+      resolveRuntimeAccessMode: () => {
+        const policy = ctx.get('orkestRuntimeAccess' as never) as { readonly mode?: unknown } | undefined
+        if (policy?.mode === 'readonly' || policy?.mode === 'config_locked' || policy?.mode === 'full') return policy.mode
+        const settings = ctx.get('settings' as never) as { readonly writable?: unknown; readonly readOnly?: unknown } | undefined
+        if (settings !== undefined && (settings.readOnly === true || settings.writable === false)) return 'config_locked'
+        return 'full'
+      },
+      cliHost: {
+        getSettings: () => ctx.get('settings' as never) as import('./cli-host-bridge.ts').HostSettingsLike | undefined,
+        getSubprocess: () => ctx.get('subprocess' as never) as import('./cli-host-bridge.ts').HostSubprocessLike | undefined,
+        getLoader: () => ctx.get('loader' as never),
+        getProfileDir: () => { const dir = (ctx.get('profileContext' as never) as { dir?: unknown } | undefined)?.dir; return typeof dir === 'string' ? dir : undefined },
+      },
     })
     facade = created
     // F016 T040（TR-004）：派工进入 submitted / 终态 → 进程内事件，供能力（Evidence）写 Finding 的 sent、排命令核对。

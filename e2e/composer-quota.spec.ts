@@ -62,7 +62,12 @@ test('离线：运行时继续标明状态，模型下拉隐藏该 CLI 的已有
   try {
     await openRuntime(page)
     await recheckAll(page)
-    await waitText(page, '[data-runtime-adapter-row="e2e-full"] [data-rt-status]', /离线/u, 30_000)
+    // F055 T010：离线家族归入离线折叠组（默认折叠，展开后可见离线卡片与原因）
+    await page.locator('[data-rt-offline-group]').waitFor({ timeout: 30_000 })
+    if (await page.locator('[data-rt-offline-group]').getAttribute('data-expanded') === 'false') {
+      await page.locator('[data-rt-offline-group] button').first().click()
+    }
+    await waitText(page, '[data-runtime-family-card="e2e-full"]', /离线|替身未登录/u, 30_000)
     await backToTasks(page)
     await page.locator('[data-task-row]').filter({ hasText: '额度：离线' }).click()
     await page.click('[data-mention-picker]')

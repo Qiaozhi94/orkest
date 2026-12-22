@@ -28,6 +28,7 @@ import { tierOfScope } from './approval-effects.ts'
 import { collabMetaFor, hostToolsRequestedOf, startChannelOf } from './collab-meta-source.ts'
 import type { HostToolsRequested } from './collab-meta-source.ts'
 import { finishContext, prepareContext } from './delivery-context.ts'
+import { deliveryPrecheckRejectionOf } from './model-recommend-service.ts'
 import { prepareScopeWorkspace } from './delivery-scope.ts'
 import { checkDeliveryWorkspace } from './delivery-workspace.ts'
 import { workspaceOfDispatch } from './dispatch-workspace.ts'
@@ -214,6 +215,8 @@ export async function deliver(deps: DispatchDeps, queue: SerialQueue, dispatchId
       if (d?.state !== 'pending_start') return undefined // 选会话 / 读快照期间被撤销
       const closed = scopeWritable(store, d.room_id) // F011：交付途中挂了闸 → 推进 handing_off 之前结算
       if (closed !== undefined) { await endBeforeHandoff(deps, dispatchId, opId, 'scope_closing', closed.message); return undefined }
+      const precheckDenied = deliveryPrecheckRejectionOf(deps, d)
+      if (precheckDenied !== undefined) { await endBeforeHandoff(deps, dispatchId, opId, 'start_interrupted', precheckDenied); return undefined }
       const context = finishContext(deps, d, chosen, prepared)
       if (!context.ok) {
         // F014（#6）：摘要读不出 → 显式失败并同一步作废请求，成员回到续用旧会话，不退回无摘要的新会话。
@@ -256,65 +259,78 @@ export async function deliver(deps: DispatchDeps, queue: SerialQueue, dispatchId
   const { d, context, startedAt } = plan
   const snap = d.combo_snapshot
   const executionId = executionIdOf(dispatchId)
-  deps.workspaceSnapshots?.markHandoff(executionId, startedAt)
-  try {
-    if (choice.mode === 'start') {
-      await executors.start({
-        executorId: snap.executor_id ?? '', workspace: workspaceOfDispatch(deps, d), prompt: context.prompt, model: snap.model ?? '',
-        ...(snap.effort === undefined ? {} : { effort: snap.effort }), ...(snap.config_id === undefined ? {} : { configId: snap.config_id }),
-        sessionId: choice.sessionId, executionId, idempotencyKey: dispatchId, approvalTier: tier,
-        // F040 T031（B）：提示按这个通道渲染——适配器核对拉起计划，不一致即 incompatible_version、不拉起（续用不带，见 design §4）。
-        ...(context.host_tools_requested === undefined ? {} : { expectedHostToolChannel: context.host_tools_requested.channel ?? 'tool' }),
-      })
-    } else {
-      await executors.continue({ sessionId: choice.sessionId, prompt: context.prompt, executionId, idempotencyKey: dispatchId, approvalTier: tier })
-    }
-  } catch (error) {
-    const code = rejectionCode(error)
-    const detail = rejectionDetail(error)
+  const leaseDecision = deps.admission === undefined ? undefined
+    : await deps.admission.acquire({ executorId: snap.executor_id ?? '', sessionId: choice.sessionId, executionId, kind: 'dispatch', operationId: opId })
+  if (leaseDecision !== undefined && !leaseDecision.ok) {
     await queue.run(async () => {
-      const current = store.get('dispatches', dispatchId)
-      if (current === undefined) return
-      await endUndelivered(deps, current, { type: 'start_rejected', code, ...(detail === undefined ? {} : { detail }) })
-      await operations.fail(opId, code, now())
+      const cur = store.get('dispatches', dispatchId)
+      if (cur !== undefined) await endUndelivered(deps, cur, { type: 'start_rejected', code: 'not_deliverable', detail: leaseDecision.reason })
+      await operations.fail(opId, 'not_deliverable', now())
     })
-    // F040 T031：版本 / 通道已变——重探组合事实，同一组合下一次 start 按新通道给提示（不在复用时长内反复撞同一个错）。
-    if (code === 'incompatible_version') await deps.reprobeComboFacts?.().catch(() => undefined)
     return
   }
-  const exec = await queue.run(async () => {
-    const at = now()
-    const record: ExecutionRef = {
-      execution_id: executionId, dispatch_id: dispatchId, sequence: store.nextExecutionSequence(dispatchId),
-      executor_id: snap.executor_id ?? '', runtime_id: deps.runtimeId ?? 'local', executor_session_id: choice.sessionId,
-      observed_state: 'starting', cold_start: choice.coldStart, started_at: startedAt, last_observed_at: at,
-      ...(choice.rotatedFrom === undefined ? {} : { rotated_from_session_id: choice.rotatedFrom }),
-      ...(choice.rotationReason === undefined ? {} : { rotation_reason: choice.rotationReason }),
-      ...hostToolsFieldsOf(context.host_tools_requested),
+  const lease = leaseDecision?.ok ? leaseDecision.lease : undefined
+  deps.workspaceSnapshots?.markHandoff(executionId, startedAt)
+  try {
+    try {
+      if (choice.mode === 'start') {
+        await executors.start({
+          executorId: snap.executor_id ?? '', workspace: workspaceOfDispatch(deps, d), prompt: context.prompt, model: snap.model ?? '',
+          ...(snap.effort === undefined ? {} : { effort: snap.effort }), ...(snap.config_id === undefined ? {} : { configId: snap.config_id }),
+          sessionId: choice.sessionId, executionId, idempotencyKey: dispatchId, approvalTier: tier,
+          ...(lease === undefined ? {} : { admissionOperationId: opId }),
+          ...(context.host_tools_requested === undefined ? {} : { expectedHostToolChannel: context.host_tools_requested.channel ?? 'tool' }),
+        })
+      } else {
+        await executors.continue({ sessionId: choice.sessionId, prompt: context.prompt, executionId, idempotencyKey: dispatchId, approvalTier: tier, ...(lease === undefined ? {} : { admissionOperationId: opId }) })
+      }
+    } catch (error) {
+      const code = rejectionCode(error)
+      const detail = rejectionDetail(error)
+      await queue.run(async () => {
+        const current = store.get('dispatches', dispatchId)
+        if (current === undefined) return
+        await endUndelivered(deps, current, { type: 'start_rejected', code, ...(detail === undefined ? {} : { detail }) })
+        await operations.fail(opId, code, now())
+      })
+      if (code === 'incompatible_version') await deps.reprobeComboFacts?.().catch(() => undefined)
+      return
     }
-    if (store.get('executions', executionId) === undefined) await store.put('executions', record)
-    const current = store.get('dispatches', dispatchId) ?? d
-    const submittedContext = {
-      submitted_at: at, context_sources: [...context.context_sources], context_refs: context.context_refs,
-      context_manual: context.context_manual, approval_tier_snapshot: tier,
-      ...(context.independence === undefined ? {} : { independence: context.independence }),
-      ...(context.review_context_expanded === undefined ? {} : { review_context_expanded: context.review_context_expanded }),
-      ...(context.collab_meta_snapshot_id === undefined ? {} : { collab_meta_snapshot_id: context.collab_meta_snapshot_id }),
-      ...crossTrackOf(context),
-      ...(choice.sessionSummaryOf === undefined ? {} : { session_summary_of: choice.sessionSummaryOf }),
-    }
-    const next = transitionDispatch(current, { type: 'handed_off' })
-    if (next.ok) {
-      const submitted = { ...current, ...next.next, ...submittedContext }
-      await store.put('dispatches', submitted)
-      deps.hooks?.submitted(submitted)
-    }
-    await operations.settle(opId, 'submitted', at)
-    // F004 FR-009：这次 submitted 是同一范围内待判派工的事件（design §5 第 8 步）。
-    await judgeAdoptionInScope(deps, current)
-    return store.get('executions', executionId) ?? record
-  })
-  onSubmitted(exec)
+    const exec = await queue.run(async () => {
+      const at = now()
+      const record: ExecutionRef = {
+        execution_id: executionId, dispatch_id: dispatchId, sequence: store.nextExecutionSequence(dispatchId),
+        executor_id: snap.executor_id ?? '', runtime_id: deps.runtimeId ?? 'local', executor_session_id: choice.sessionId,
+        observed_state: 'starting', cold_start: choice.coldStart, started_at: startedAt, last_observed_at: at,
+        ...(choice.rotatedFrom === undefined ? {} : { rotated_from_session_id: choice.rotatedFrom }),
+        ...(choice.rotationReason === undefined ? {} : { rotation_reason: choice.rotationReason }),
+        ...hostToolsFieldsOf(context.host_tools_requested),
+      }
+      if (store.get('executions', executionId) === undefined) await store.put('executions', record)
+      const current = store.get('dispatches', dispatchId) ?? d
+      const submittedContext = {
+        submitted_at: at, context_sources: [...context.context_sources], context_refs: context.context_refs,
+        context_manual: context.context_manual, approval_tier_snapshot: tier,
+        ...(context.independence === undefined ? {} : { independence: context.independence }),
+        ...(context.review_context_expanded === undefined ? {} : { review_context_expanded: context.review_context_expanded }),
+        ...(context.collab_meta_snapshot_id === undefined ? {} : { collab_meta_snapshot_id: context.collab_meta_snapshot_id }),
+        ...crossTrackOf(context),
+        ...(choice.sessionSummaryOf === undefined ? {} : { session_summary_of: choice.sessionSummaryOf }),
+      }
+      const next = transitionDispatch(current, { type: 'handed_off' })
+      if (next.ok) {
+        const submitted = { ...current, ...next.next, ...submittedContext }
+        await store.put('dispatches', submitted)
+        deps.hooks?.submitted(submitted)
+      }
+      await operations.settle(opId, 'submitted', at)
+      await judgeAdoptionInScope(deps, current)
+      return store.get('executions', executionId) ?? record
+    })
+    onSubmitted(exec)
+  } finally {
+    lease?.release()
+  }
 }
 
 /** F016 T014：测试轨派工的同组合注记（intent 与落盘同一写法）。 */

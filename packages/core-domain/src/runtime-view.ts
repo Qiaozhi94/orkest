@@ -77,6 +77,7 @@ export interface RuntimeInflight {
   readonly executionId: string
   readonly dispatchId: string
   readonly roomId: string
+  readonly sessionId?: string
   readonly title: string
   readonly participantId: string
   readonly comboLabel: string
@@ -240,7 +241,7 @@ function inflightOf(executorId: string, input: RuntimeViewInput, dispatchOf: Rea
     // 派工已结束的不算在飞：已放弃的执行按规格停在 unknown（F014-CODE-004，与 binding 的活动执行同口径）。
     if (d === undefined || (d.state !== 'pending_start' && d.state !== 'submitted')) return []
     return [{
-      executionId: e.execution_id, dispatchId: d.dispatch_id, roomId: d.room_id, title: roomOf.get(d.room_id)?.title ?? '', participantId: d.target_participant_id, comboLabel: d.combo_snapshot.combo_label ?? d.combo_snapshot.combo_ref ?? '',
+      executionId: e.execution_id, dispatchId: d.dispatch_id, roomId: d.room_id, sessionId: e.executor_session_id, title: roomOf.get(d.room_id)?.title ?? '', participantId: d.target_participant_id, comboLabel: d.combo_snapshot.combo_label ?? d.combo_snapshot.combo_ref ?? '',
       ...(d.mode === undefined ? {} : { mode: d.mode }), ...(e.started_at === undefined ? {} : { startedAt: e.started_at }), observedState: e.observed_state,
     }]
   })

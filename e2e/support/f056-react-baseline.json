@@ -1,6 +1,6 @@
 {
-  "approvedReactCommit": "9620a4a113ee37b1c8229c7899530aba6d3b4205",
-  "approval": "2026-12-17 用户核对旧稿差异后确认以当前 React 实装为准，后续直接修改正式 React 页面并导出 HTML 归档。 2026-12-18 用户确认 BUG-20261031003 的新建输入卡片样式，更新新建页和可见该卡片的场景。 2026-12-18 用户在 Edge 对比 F056 重构前的日用版后确认共享标题栏和统一输入框，随后确认移除重复项目提示、「仅创建」及多余的任务内新会话入口。 2026-12-19 用户确认 F062 引入的九处场景变化，更新七个任务会话场景、任务概览和收件箱的冻结摘要。",
+  "approvedReactCommit": "83029b06bc86dd3b70fafbd92046daefdf9ac278",
+  "approval": "2026-12-17 用户核对旧稿差异后确认以当前 React 实装为准，后续直接修改正式 React 页面并导出 HTML 归档。 2026-12-18 用户确认 BUG-20261031003 的新建输入卡片样式，更新新建页和可见该卡片的场景。 2026-12-18 用户在 Edge 对比 F056 重构前的日用版后确认共享标题栏和统一输入框，随后确认移除重复项目提示、「仅创建」及多余的任务内新会话入口。 2026-12-19 用户确认 F062 引入的九处场景变化，更新七个任务会话场景、任务概览和收件箱的冻结摘要。 2026-12-21 用户在 Edge 核对并确认 F055 左侧机器栏修正后的运行时页面，更新 runtime-1440-dark 的冻结摘要。",
   "fixtureNote": "资源页第二版交付件的登记时间固定在派工阶段。与确认稿的区别限于测试样本时间从 12:01:06 变为 12:01:03。 运行时测试使用虚构主机名 orkest-demo，运行时场景按相同的三轮截图结果更新摘要。",
   "manifestDigest": "683c6951156be71048a52a8295e63527e5d688b96950154558bd988ff127ca57",
   "scenes": {
@@ -105,8 +105,8 @@
       "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
     },
     "runtime-1440-dark": {
-      "window": "fc628d6d22ea5be78702255f373871e2be702f614d5ae4aed347e2b432fed561",
-      "workface": "b2b7e2ca385c20e5d58745371ad8c6335b8fa3a8bd580e7e02d899a857e7f70a",
+      "window": "e5cf80467d384e31a303d328b680033cac813873e68afb62617282437eee1694",
+      "workface": "07e73ff1c549306ee88de6b856d3824bd7c59f28e92d49e050c22b3537ffe607",
       "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
     },
     "inbox-1440-dark": {

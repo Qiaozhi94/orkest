@@ -17,6 +17,16 @@ export type { ContextPreview, PreviewGroup, PreviewInput, PreviewItem } from './
 export type { ConfirmModifiedInput } from './coordinator.ts'
 export type { AskInput } from './coordinator-ask.ts'
 export type { ModelEffortsRefresh, PluginCapabilityAvailability, PluginCapabilityReason, PluginCapabilityState } from '@qiaozhi/orkest-contracts'
+export type {
+  CliAccountProfileView, CliFamilyManagementView, CliLifecycleState, CredentialCleanupEntryView, CredentialCleanupOutcome,
+  DrainingBlockerKind, DrainingBlockerView, ModelRecommendRuleView, PathVerificationInput, PathVerificationResult,
+  RuntimeActionMatrix, RuntimeActionName, RuntimeActionPermission, RuntimeManagementView, RuntimePermissionCode,
+} from '@qiaozhi/orkest-contracts'
+export type { AttachCliRemoteInput, ConfirmRemoveCliRemoteInput } from './remote-runtime.ts'
+export type { AttachFlowResult } from './cli-attach-flow.ts'
+export type { RemoveActionResult, RemovePreviewResult } from './cli-remove-flow.ts'
+export type { RuntimeAccessMode } from './cli-permissions.ts'
+export type { SetModelRecommendInput } from './model-recommend-service.ts'
 export type { AttentionItem, ComboTier, ComboTierValue, RecommendationFact } from '@qiaozhi/orkest-core-domain'
 // F018：审批策略与审批记录（`orkestPolicy`）；单次 / 批量应答（`orkestDispatch`）。
 export type {

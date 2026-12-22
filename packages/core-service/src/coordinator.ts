@@ -10,8 +10,8 @@
  * 已在确认中（dispatch_start operation 已存在）或已不是 proposed 的，不再校验，交给 `startProposed` 按幂等键判定（DOC-046）。
  * 确认与过期竞争：两者都在派工服务的串行队列里写，先写的赢，后到的一方收到 `not_proposed`。
  */
-import { normalizeNativeRef } from '@qiaozhi/orkest-contracts'
-import type { ExecutorService } from '@qiaozhi/orkest-contracts'
+import { CLI_DEFAULT_MODEL, normalizeNativeRef } from '@qiaozhi/orkest-contracts'
+import type { ExecutorService, ModelRecommendRuleView } from '@qiaozhi/orkest-contracts'
 import {
   COMBO_TIERS, PROBE_DERIVED_CODES, comboStandingOf, comboTierIdOf, coordinatorCallIdOf, dispatchStartOperationIdOf, inFlightDispatchOf, mapLegacyMode,
   roomTaskIndexOf, scopeKeyOf, validateConfirm,
@@ -32,6 +32,8 @@ import { confirmBySend } from './confirm-by-send.ts'
 import type { ComboFact, Rejection, SendInput, SendResult, Timers } from './dispatch-types.ts'
 import type { DispatchService } from './dispatch.ts'
 import { suggestionFactsOf } from './handoff-intake.ts'
+import { createModelRecommendService, resolvedDefaultModelOfFact } from './model-recommend-service.ts'
+import type { SetModelRecommendInput } from './model-recommend-service.ts'
 import { confirmationTargetOf, confirmTrackOf } from './recommendation-target.ts'
 import { reject } from './rejection.ts'
 import { scopeWritable } from './scope-gate.ts'
@@ -238,6 +240,16 @@ export class CoordinatorService {
     return record
   }
 
+  /** F055 FR-007：列出模型级「参与推荐 / 仅手动派工」规则。 */
+  modelRecommendRules(): readonly ModelRecommendRuleView[] {
+    return createModelRecommendService({ store: this.#deps.store, now: this.#deps.now }).list()
+  }
+
+  /** F055 FR-007：按账号 + 模型设置是否参与推荐（覆盖该模型全部深度，跨任务跨重启生效）。 */
+  setModelRecommendable(input: SetModelRecommendInput): Promise<ModelRecommendRuleView> {
+    return createModelRecommendService({ store: this.#deps.store, now: this.#deps.now }).set(input)
+  }
+
   /**
    * 协调调用顺带标档次（FR-010，design §5）：只写派工目标清单里的组合；`source ∈ {user, import}` 的不改写；不为标档次单独发起调用。
    * 依据里记下是哪次协调调用标的，事后可查。
@@ -282,6 +294,19 @@ export class CoordinatorService {
     const member = store.get('participants', targetId)
     // F033 FR-016：能通过就不等（10 分钟内的已验证结论）；凭缓存结论将要以可用性 / 额度拒绝时先强制重探一次，以新结论为准。
     const blocked = await judgeWithRecheck(readerOf(this.#deps), (read): { rejection: Rejection; probeDerived: boolean } | undefined => {
+      // F055 FR-007 / DOC-014：按最终目标组合校验模型级「仅手动派工」规则（仅对存在于目录中的组合或显式关闭的规范模型生效，不掩盖 combo_unknown）
+      const recommend = createModelRecommendService({ store, now })
+      const rawHit = read.combos.find(c => c.comboRef === comboRef)
+      const parsedTarget = parseComboRef(comboRef)
+      const isAlias = parsedTarget?.model === CLI_DEFAULT_MODEL
+      const resolvedDefault = isAlias ? resolvedDefaultModelOfFact(rawHit) : undefined
+      const blockedManual = isAlias ? (rawHit !== undefined && !recommend.isComboRecommendable(comboRef, resolvedDefault)) : !recommend.isComboRecommendable(comboRef)
+      if (blockedManual) {
+        return {
+          rejection: reject('precondition_changed', '该模型当前设为「仅手动派工」，不能经推荐确认；可保留草稿并改为手动派工', 'model_manual_only'),
+          probeDerived: false,
+        }
+      }
       const facts = suggestionFactsOf(this.#deps, d, read)
       const standing = comboStandingOf(comboRef, facts)
       if (comboRef !== original && standing.kind === 'missing') return { rejection: reject('unknown_target', `无法识别的执行组合：${comboRef}（${standing.reason ?? '目录里没有该组合'}）`), probeDerived: true }

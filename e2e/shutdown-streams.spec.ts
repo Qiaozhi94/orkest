@@ -67,7 +67,7 @@ test('F014 T029 / AC-015：页面开着运行时工作面（watchRuntime 推送�
     await page.waitForSelector('[data-orkest-workbench]')
     await page.waitForFunction(() => document.querySelector('[data-core-state="connecting"]') === null, undefined, { timeout: 30_000 })
     await page.click('[data-rail-item="runtime"]')
-    await page.locator('[data-runtime-table="adapters"]').waitFor({ timeout: 15_000 })
+    await page.locator('[data-runtime-overview]').waitFor({ timeout: 15_000 })
     // 探测结论经推送流回来（检查中消失 = 流已挂上且收到过一帧）。
     await page.locator('[data-runtime-recheck="all"]:not([disabled])').waitFor({ timeout: 30_000 })
     await page.waitForTimeout(500)

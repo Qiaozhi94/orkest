@@ -50,14 +50,35 @@ export async function backToTasks(page: Page): Promise<void> {
 
 export const tabKeysOf = (page: Page): Promise<string[]> => page.locator('[data-rt-tab]').evaluateAll(els => els.map(e => e.getAttribute('data-rt-tab') ?? ''))
 
-/** 切到某个 tab 并等它的内容（概览 / 适配器页）。 */
+/** 切到某个家族视图并等它的内容（F055 T010：在线走顶层页签，离线/待核验经概览折叠组打开诊断与管理）。 */
 export async function openTab(page: Page, key: string): Promise<void> {
-  await page.click(`[data-rt-tab="${key}"]`)
-  await page.locator(key === 'overview' ? '[data-runtime-overview]' : `[data-adapter-page="${key}"]`).waitFor({ timeout: 10_000 })
+  if (key === 'overview') {
+    const back = page.locator('[data-adapter-page] button', { hasText: '← 概览' }).first()
+    if (await back.count() > 0) await back.click()
+    else await page.click('[data-rt-tab="overview"]')
+    await page.locator('[data-runtime-overview]').waitFor({ timeout: 10_000 })
+    return
+  }
+  const tab = page.locator(`[data-rt-tab="${key}"]`)
+  if (await tab.count() > 0) {
+    await tab.click()
+  } else {
+    if (await page.locator('[data-runtime-overview]').count() === 0) await openTab(page, 'overview')
+    const offlineGroup = page.locator('[data-rt-offline-group]')
+    if (await offlineGroup.count() > 0 && await offlineGroup.getAttribute('data-expanded') === 'false') {
+      await offlineGroup.locator('button').first().click()
+    }
+    const pendingBtn = page.locator('[data-rt-pending-banner] button', { hasText: '查看待核验' })
+    if (await pendingBtn.count() > 0) await pendingBtn.click()
+    await page.locator(`[data-open-family="${key}"]`).click()
+  }
+  await page.locator(`[data-adapter-page="${key}"]`).waitFor({ timeout: 10_000 })
 }
 
-/** 展开当前执行器的诊断详情。 */
+/** 展开当前执行器的诊断详情（兼容 F055 dsh DisclosureRow 与旧 details/summary）。 */
 export async function openDiagnostics(page: Page): Promise<void> {
+  const toggle = page.locator('[data-runtime-diagnostics] button[aria-expanded="false"]').first()
+  if (await toggle.count() > 0) { await toggle.click(); return }
   const summary = page.locator('[data-runtime-diagnostics]:not([open]) > summary')
   if (await summary.count() > 0) await summary.click()
 }

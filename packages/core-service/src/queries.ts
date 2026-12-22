@@ -23,6 +23,8 @@ export function recommendedMessageSourcesOf(store: Pick<CoreStore, 'list'>, disp
  * → 返回可读原因，调用方整条拒绝、不发起 send / steer——该会话在 Room 内只读。
  */
 export async function unavailableReason(deps: DispatchDeps, executorId: string): Promise<string | undefined> {
+  const adm = deps.admission?.checkSync(executorId)
+  if (adm !== undefined && !adm.allowed) return adm.reason ?? `${executorId} 当前不可派工`
   // 发送路径走缓存判定（CODE-005），不在串行队列里做真实探测。
   if (deps.availability !== undefined) return deps.availability.reasonFor(executorId)
   const listing = (await deps.executors.list()).find(l => l.descriptor.id === executorId)
@@ -35,11 +37,16 @@ export async function unavailableReason(deps: DispatchDeps, executorId: string):
 }
 
 /**
- * F054-CODE-001：已受理轮次的控制可用性（停止 / 审批应答 / 提问作答）。
- * 私有 Codex 账号的新轮次准入依赖 30 秒认证缓存，但已受理且仍在运行的会话按会话与执行身份保留控制通道，避免无法停止或拒绝待答项。
+ * F054-CODE-001 / F055 FR-004：已受理轮次的控制可用性（停止 / 审批应答 / 提问作答）。
+ * 家族停用或退役等待期间仍按已登记绑定放行原在途控制；清除凭据或移除后拒绝。
  */
 export async function controlUnavailableReason(deps: DispatchDeps, execution: Pick<ExecutionRef, 'executor_id' | 'executor_session_id'>): Promise<string | undefined> {
-  if (!isPrivateCodexExecutor(execution.executor_id)) return unavailableReason(deps, execution.executor_id)
+  const ctl = deps.admission?.checkControlSync?.({ executorId: execution.executor_id, sessionId: execution.executor_session_id })
+  if (ctl !== undefined && !ctl.allowed) return ctl.reason ?? `${execution.executor_id} 当前不再受理执行控制`
+  if (!isPrivateCodexExecutor(execution.executor_id)) {
+    if (deps.admission !== undefined && await deps.executors.sessionAlive(execution.executor_session_id).catch(() => false)) return undefined
+    return unavailableReason(deps, execution.executor_id)
+  }
   if (await deps.executors.capability(execution.executor_id, 'resume') === undefined) return notLoadedReason(execution.executor_id)
   if (await deps.executors.sessionAlive(execution.executor_session_id).catch(() => false)) return undefined
   if (deps.availability?.controlReasonFor !== undefined) return deps.availability.controlReasonFor(execution.executor_id)

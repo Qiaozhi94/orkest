@@ -33,3 +33,6 @@ export * from './capability-copy.ts'
 export * from './config-values.ts'
 // F013 T018 / T022：设置字段的写入模型（core-ui 设置页与 notify「通知」页共用）
 export * from './settings-write.ts'
+// F055：CLI 生命周期、账号资料、模型推荐参与与统一准入纯契约
+export * from './runtime-lifecycle.ts'
+export * from './admission.ts'

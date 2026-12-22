@@ -41,9 +41,10 @@ function request(method, params) {
       if (params.type !== 'chatgptDeviceCode') throw new Error('Expected managed device login')
       const loginId = randomUUID()
       loginTimer = setInterval(() => {
-        if (!existsSync(marker)) return
+        const rejected = existsSync(join(home, 'rejected-for-test'))
+        if (!rejected && !existsSync(marker)) return
         clearInterval(loginTimer)
-        notify('account/login/completed', { loginId, success: true, error: null })
+        notify('account/login/completed', { loginId, success: !rejected, error: rejected ? 'denied' : null })
       }, 25)
       timers.add(loginTimer)
       return { type: 'chatgptDeviceCode', loginId, verificationUrl: 'https://auth.openai.com/codex/device', userCode: 'F054-TEST' }

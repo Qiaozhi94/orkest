@@ -24,6 +24,7 @@ import { executorsOfCombos, judgeWithRecheck, readerOf, standingFactsOf } from '
 import type { ReadComboFacts } from './availability-check.ts'
 import type { CoreDeps } from './deps.ts'
 import { declaredRootOf } from './dispatch-workspace.ts'
+import { createModelRecommendService } from './model-recommend-service.ts'
 import type { ComboFact, ComboFactsRead } from './dispatch-types.ts'
 import { declaredOutputsNote, declaredOutputsOf, OUTPUTS_SCHEMA } from './handoff-outputs.ts'
 import { EVIDENCE_SCHEMA, evidenceNote, evidenceOf } from './handoff-evidence.ts'
@@ -156,7 +157,13 @@ export class HandoffIntake {
  */
 export function suggestionFactsOf(deps: CoreDeps, d: Dispatch, source: readonly ComboFact[] | ComboFactsRead): SuggestionFacts {
   const suggester = d.combo_snapshot.combo_ref
-  const standing = isRead(source) ? standingFactsOf(source) : { combos: source.map(c => ({ comboRef: c.comboRef, available: c.available, rateLimits: c.rateLimits, ...(c.windows === undefined ? {} : { windows: c.windows }) })) }
+  const recommend = createModelRecommendService({ store: deps.store, now: deps.now })
+  const rawCombos = isRead(source) ? source.combos : source
+  // F055-CODE-011：候选路径与确认路径共用同一推荐规则（未解析的 CLI 默认别名一律不入候选）
+  const allowedRefs = new Set(recommend.filterFacts(rawCombos).map(c => c.comboRef))
+  const standing = isRead(source)
+    ? standingFactsOf({ ...source, combos: source.combos.filter(c => allowedRefs.has(c.comboRef)) })
+    : { combos: source.filter(c => allowedRefs.has(c.comboRef)).map(c => ({ comboRef: c.comboRef, available: c.available, rateLimits: c.rateLimits, ...(c.windows === undefined ? {} : { windows: c.windows }) })) }
   return {
     ...standing,
     tiers: new Map(deps.store.list('combo_tiers').map(t => [t.combo_ref, t.tier])),

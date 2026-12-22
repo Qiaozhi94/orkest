@@ -17,8 +17,8 @@ export const REMOTE_SERVICES = ['remote.orkestTasks', 'remote.orkestRooms', 'rem
 type Unary = (input: never) => Promise<unknown>
 type Stream = (input: never) => AsyncIterable<unknown>
 
-/** F009：可选的两个命名空间（各自异步就绪；缺席不阻塞主连接）。 */
-export const OPTIONAL_REMOTE_SERVICES = { coordinator: 'remote.orkestCoordinator', capabilities: 'remote.orkestCapabilities', policy: 'remote.orkestPolicy', projects: 'remote.orkestProjects' } as const
+/** F009 / F055：可选命名空间（各自异步就绪；缺席不阻塞主连接）。 */
+export const OPTIONAL_REMOTE_SERVICES = { coordinator: 'remote.orkestCoordinator', capabilities: 'remote.orkestCapabilities', policy: 'remote.orkestPolicy', projects: 'remote.orkestProjects', runtime: 'remote.orkestRuntime' } as const
 
 /** 挂载后的四个命名空间（只声明用到的端点）。 */
 export interface RemoteNamespaces {

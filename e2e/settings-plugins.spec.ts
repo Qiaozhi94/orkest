@@ -93,10 +93,11 @@ test('T103「去配置」直达：设置「执行器」页的按钮关掉设置�
   await detail.waitFor({ timeout: 10_000 })
   await detail.locator('[data-settings-group="orkest-executor-shared"] [data-settings-input="orkest-executor-shared.idleRecycleMinutes"]').waitFor({ timeout: 10_000 })
   assert.equal(await detail.locator('[data-row-config-core-hint]').count(), 0, '执行器行不带 Core 提示')
-  // 运行时页：替身执行器不在任何包里——「去配置」打开插件列表（F041：不再退回已并入 Core 的执行器共享层）
+  // 运行时页：替身执行器不在任何包里——「去配置」打开插件列表（F041 / F055 T010）
   await page.click('[data-rail-item="runtime"]')
   await page.locator('[data-rt-tab="e2e-full"]').click()
-  await page.locator('[data-runtime-diagnostics]:not([open]) > summary').click()
+  const diagToggle = page.locator('[data-runtime-diagnostics] button[aria-expanded="false"]').first()
+  if (await diagToggle.count() > 0) await diagToggle.click()
   await page.locator('[data-config-jump="e2e-full"]').click()
   await page.locator(`[data-plugin-package="${CORE}"]`).first().waitFor({ timeout: 10_000 })
   await page.close()

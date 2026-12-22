@@ -1,11 +1,6 @@
-/**
- * T042 — Core 的装配层：把 core-storage、F002 执行器 / 运行时服务、session 日志只读器组装成四个业务对象，
- * 并提供 Remote 门面需要的派生读（roomView / executors / combos）与推送源（changes / executionEvents）。
- *
- * 不含装饰器、不依赖 Cordis Context：插件入口（index.ts）从 ctx 取依赖后调用 `createCoreFacade`，
- * 测试直接用替身构造。
- */
+/** T042 — Core 装配层：组装业务对象、派生读、推送源与 F055 CLI 生命周期准入。 */
 import { autoTitleService } from './auto-title.ts'
+import { attachCliLifecycleHooks, initCliManagement, runCodexLoginWithReauth } from './cli-wiring.ts'
 import { freezeCombo } from '@qiaozhi/orkest-contracts'
 import { attachEvidenceDeclared } from './evidence-declared.ts'
 import { capabilityReadsOf } from './capability-reads.ts'
@@ -73,9 +68,10 @@ export async function createCoreFacade(host: CoreHost): Promise<CoreFacade> {
     for (const l of await host.executors.list()) displayNames.set(l.descriptor.id, listingNameOf(l))
   }
   await refreshDisplayNames()
-  // 组合事实（F033 FR-016）：探测的进行中合并、三态、已验证目录的保留、复用时长与总上限，见 combo-facts.ts。
+  // F055 §5：在 startDispatch / 对账与开放新轮次之前加载管理清单并安装统一准入服务
+  const cliMgmt = await initCliManagement({ store: host.store, executors: host.executors, runtimes: host.runtimes, ...(host.cliHost === undefined ? {} : { cliHost: host.cliHost }), now, displayNames, ...(host.isClosed === undefined ? {} : { isClosed: host.isClosed }), ...(host.resolveRuntimeAccessMode === undefined ? {} : { resolveAccessMode: host.resolveRuntimeAccessMode }) })
   const facts = new ComboFactsSource({
-    executors: host.executors, runtimes: host.runtimes, displayNames, displayNameOf,
+    executors: host.executors, runtimes: host.runtimes, displayNames, displayNameOf, admission: cliMgmt.cliLifecycle.admission,
     onProbe: ({ listings, runtime }) => { dispatch.availability.update(listings, runtime) },
     // F014 T009：额度失败的真实恢复时刻作为观测窗口叠加进组合事实（从派工现算，不存储）。
     observedLimits: () => observedLimitsOf(host.store.list('dispatches'), Date.parse(now())),
@@ -116,7 +112,7 @@ export async function createCoreFacade(host: CoreHost): Promise<CoreFacade> {
   })
   const dispatch = new DispatchService({
     ...(host.verifyFindingBrief && { verifyFindingBrief: host.verifyFindingBrief }),
-    ...deps, executors: host.executors, runtimes: host.runtimes, readSessionEvents: host.readSessionEvents, fallbackWorkspace: host.fallbackWorkspace, scratch: host.scratch, resolveCombo, scopeRootFor,
+    ...deps, executors: host.executors, runtimes: host.runtimes, admission: cliMgmt.cliLifecycle.admission, readSessionEvents: host.readSessionEvents, fallbackWorkspace: host.fallbackWorkspace, scratch: host.scratch, resolveCombo, scopeRootFor,
     comboFacts: deliveryFacts, workspaceSnapshots: snapshots, ...(host.stalenessScanMs === undefined ? {} : { stalenessScanMs: host.stalenessScanMs }),
     reprobeComboFacts: async () => { await probeOnce() }, // F040 T031：启动被拒 incompatible_version 后重探
     ...(host.startWindowMs === undefined ? {} : { startWindowMs: host.startWindowMs }),
@@ -131,6 +127,7 @@ export async function createCoreFacade(host: CoreHost): Promise<CoreFacade> {
   // F016 T007（T005 结论）：挂派工服务的终态钩子，先等受理再发。
   const emit = host.emitEvidenceDeclared
   const detachEvidence = emit === undefined ? undefined : attachEvidenceDeclared({ dispatch, store: host.store, waitIntake: id => started.intake.idle(id), emit })
+  const detachCliHooks = attachCliLifecycleHooks(cliMgmt.cliLifecycle, host.store, l => dispatch.capability.onTransition(l))
   const policies = host.policies
   const projection = new ProjectionService({
     store: host.store, readSessionEvents: host.readSessionEvents, ...(policies === undefined ? {} : { behaviorAvailable: (mode: WorkMode) => policies.behaviorAvailable(mode) }),
@@ -149,6 +146,8 @@ export async function createCoreFacade(host: CoreHost): Promise<CoreFacade> {
   const actionInbox = () => actionInboxOf(projection.attentionViews(), dispatch.pending.approvals(), dispatch.pending.inputs())
   return {
     tasks: taskService,
+    cliLifecycle: cliMgmt.cliLifecycle,
+    modelRecommend: cliMgmt.modelRecommend,
     ...(summarizeTitle === undefined ? {} : { summarizeTitle }),
     rooms: new RoomService(deps),
     dispatch,
@@ -164,8 +163,7 @@ export async function createCoreFacade(host: CoreHost): Promise<CoreFacade> {
     approvalTrace: scope => readApprovalTrace({ store: host.store, readSessionEvents: host.readSessionEvents }, scope),
     capabilityReads: capabilityReadsOf(host),
     lifecycle,
-    // F011-CODE-001：先续完中断的改目标、补写缺的修改事件，再续做生命周期操作。
-    resumeLifecycle: async () => { await taskService.healGoalEvents(); await lifecycle.resume() },
+    resumeLifecycle: async () => { await taskService.healGoalEvents(); await lifecycle.resume(); await cliMgmt.cliLifecycle.resumePendingLifecycle() },
     // F038（DR-001）：门开之前逐任务迁移 starred → pinned。
     migrateStarredToPinned: () => taskService.migrateStarredToPinned(),
     async roomView(roomId) {
@@ -212,7 +210,7 @@ export async function createCoreFacade(host: CoreHost): Promise<CoreFacade> {
     },
     runtimeView: () => runtimeView.view(),
     recheckRuntime: executorId => runtimeView.recheck(executorId),
-    codexLogin: async (request, owner, signal) => host.executors.codexLogin?.(request, owner, signal) ?? { kind: 'failed', reason: 'Codex 登录服务不可用' },
+    codexLogin: (request, owner, signal) => runCodexLoginWithReauth(cliMgmt.cliLifecycle, host.executors, request, owner, signal),
     async *watchRuntime(signal) {
       let first = true
       for await (const _ of abortable(coalescedChanges([host.subscribeChanges, l => runtimeView.onChange(l)], RUNTIME_COALESCE_MS, enders), signal)) {
@@ -272,13 +270,13 @@ export async function createCoreFacade(host: CoreHost): Promise<CoreFacade> {
     },
     async close() {
       started.stop()
-      detachEvidence?.()
+      detachEvidence?.(); detachCliHooks(); cliMgmt.detach()
       dispatch.close()
       runtimeView.close()
       for (const end of enders) end()
       let timer: ReturnType<typeof setTimeout> | undefined
       const limit = new Promise<void>(resolve => { timer = setTimeout(resolve, host.closeWaitMs ?? CLOSE_WAIT_MS) })
-      await Promise.race([Promise.all([dispatch.idle().catch(() => undefined), snapshots.idle().catch(() => undefined)]), limit])
+      await Promise.race([Promise.all([dispatch.idle().catch(() => undefined), snapshots.idle().catch(() => undefined), cliMgmt.waitPendingSync().catch(() => undefined)]), limit])
       snapshots.close()
       clearTimeout(timer)
     },

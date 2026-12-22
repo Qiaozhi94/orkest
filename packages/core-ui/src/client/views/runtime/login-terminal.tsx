@@ -79,13 +79,16 @@ function useCopy(command: string) {
 /**
  * 登录态行：「登录」打开登录弹窗（FR-007，主路径）；弹窗里「改用终端」才出现原确认层（「改用终端」兜底：右栏终端预填，FR-002–FR-005）。
  */
-export function LoginTerminalLine({ e, hostname, notice, onOpen, onStart, profileDir, prepareTerminal }: {
+export function LoginTerminalLine({ e, hostname, notice, onOpen, onStart, profileDir, prepareTerminal, dialogControl }: {
   e: RuntimeExecutorView; hostname: string; notice?: DegradeNotice | 'interrupted'; onOpen: LoginOpener | undefined; onStart: LoginStarter | undefined
   /** F047：agy 的登录命令按 Core 的 profileDir 推导私有 HOME。 */
   profileDir?: string
   prepareTerminal?: () => Promise<string>
+  dialogControl?: { readonly open: boolean; readonly onChange: (open: boolean) => void }
 }) {
-  const [dialog, setDialog] = useState(false)
+  const [localDialog, setLocalDialog] = useState(false)
+  const dialog = dialogControl?.open ?? localDialog
+  const setDialog = dialogControl?.onChange ?? setLocalDialog
   const [prepared, setPrepared] = useState('')
   const [prepareError, setPrepareError] = useState<string | undefined>()
   // FR-003：预填与显示的是同一条命令——最近一次探测到的 CLI 绝对路径（取不到时裸命令名）
@@ -133,7 +136,7 @@ export function LoginTerminalLine({ e, hostname, notice, onOpen, onStart, profil
       {dialog && onStart !== undefined && (
         <LoginDialog e={e} hostname={hostname} command={command} start={onStart} onClose={() => { setDialog(false) }} onUseTerminal={() => { void terminal() }} />
       )}
-      {confirming && (
+      {confirming && !dialog && (
         <div className="rt-login-confirm" role="dialog" aria-label={`在主机终端登录 ${e.displayName}`} data-login-terminal-confirm={e.executorId}>
           <strong>在主机终端登录 {e.displayName}</strong>
           <p>主机：{hostname}</p>

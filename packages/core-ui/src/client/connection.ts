@@ -7,6 +7,7 @@
  * @module @qiaozhi/orkest-core-ui/client/connection
  */
 import type { CapabilitiesApi, CoordinatorApi, CoreApi, PolicyApi, ProjectsApi } from './data/api.ts'
+import type { RuntimeManagementApi } from './data/runtime-api.ts'
 import type { DirectoryPickerApi } from './data/directory-picker-api.ts'
 import type { WorkbenchStore } from './data/store.ts'
 
@@ -18,6 +19,8 @@ export interface CoreExtras {
   readonly policy?: PolicyApi
   /** F012：项目与代码仓服务。 */
   readonly projects?: ProjectsApi
+  /** F055：运行时 CLI 生命周期与模型推荐参与服务。 */
+  readonly runtime?: RuntimeManagementApi
   /** BUG-20261109002：dsh 宿主的目录选择（新建项目浏览目录用）；缺席时只能粘贴路径。 */
   readonly directoryPicker?: DirectoryPickerApi
 }

@@ -321,6 +321,8 @@ test('J5 任务内新建页：发送前零写入；草稿按任务存本机，�
   assert.equal(await roomCount(), roomsBeforeOpen, '填写草稿不写入会话')
   await page.waitForTimeout(1_000)
   assert.equal(await roomCount(), roomsBeforeOpen, '只写不发：观察 1 秒仍等于点击前基线（发送前零写入）')
+  const saved = await page.evaluate(taskId => localStorage.getItem(`orkest:new-entry:in-task:${taskId}`), created.taskId)
+  assert.equal(saved, text, '刷新前本机草稿已保存刚输入的正文')
   await page.reload()
   await page.click('[data-rail-item="task"]', { timeout: 30_000 })
   await page.locator(`[data-task-row="${created.taskId}"]`).click()

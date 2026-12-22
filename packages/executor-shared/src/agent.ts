@@ -238,30 +238,22 @@ export class ExecutorAgent {
     if (outcome.kind !== 'delivered') throw new ExecutorServiceError(outcome.rejection)
   }
 
-  /**
-   * 引导追加（dsh 的 `steer`，同步签名）。
-   *
-   * 同步能判定的拒绝当场抛出（能力位、无在飞轮次）；投递本身是异步的，
-   * **投递成功才把 `user/message` 写进会话日志**——失败时不写，避免「已发送」的假象。
-   */
+  /** 引导追加（dsh 的 `steer`，同步签名；若配置了 `routeSteer` 则经注册表准入闸路由）。 */
   steer(message: unknown): void {
     this.assertSteerable(message)
-    // dsh 的 face 是同步签名：这里只能 fire-and-forget，异步拒绝进日志。**服务面不要走这条路**——
-    // 它有 `steerAndWait()`，能把拒绝原样抛回调用方（检视 F002-CODE-003）。
-    void this.deliverSteerNow(message).catch((error: unknown) => {
+    const run = this.deps.routeSteer === undefined ? () => this.deliverSteerNow(message) : () => this.deps.routeSteer!(message)
+    void run().catch((error: unknown) => {
       this.deps.log?.(`[orkest] executor agent ${this.id}: 引导追加被拒绝 ${toRejection(error).message}`)
     })
   }
 
-  /**
-   * 引导追加的**服务面**入口：等到适配器真的接受了才算成功。
-   *
-   * 同步能判定的拒绝照旧当场抛；异步拒绝以结构化错误 reject——服务方法报成功而消息
-   * 其实没送到，是「已发送」假象的源头（spec §5：要么投递、要么立即拒绝）。
-   * @param message - dsh `UserMessage`。
-   */
-  async steerAndWait(message: unknown): Promise<void> {
+  /** 引导追加的服务面入口：等到适配器接受才成功，未配置或通过 `routeSteer` 均抛回结构化拒绝。 */
+  async steerAndWait(message: unknown, options?: { readonly bypassRoute?: boolean }): Promise<void> {
     this.assertSteerable(message)
+    if (options?.bypassRoute !== true && this.deps.routeSteer !== undefined) {
+      await this.deps.routeSteer(message)
+      return
+    }
     await this.deliverSteerNow(message)
   }
 

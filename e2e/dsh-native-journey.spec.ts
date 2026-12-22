@@ -37,7 +37,7 @@ import { createClaim, openTask } from './support/evidence.ts'
 import { fakeRoute, llmMarker, startFakeLlm } from './support/fake-llm.ts'
 import { callRemote, createTaskDirect, workspaceProjectId } from './support/remote.ts'
 import type { CreatedTask } from './support/remote.ts'
-import { countOf, openDiagnostics, openRuntime, openTab, waitComboRow } from './support/runtime.ts'
+import { openDiagnostics, openRuntime, openTab } from './support/runtime.ts'
 
 const SHOTS = process.env.ORKEST_E2E_SHOTS ?? join(tmpdir(), 'f041-journey')
 const llm = SKIP === undefined ? await startFakeLlm() : undefined
@@ -371,9 +371,9 @@ test('dsh 原生成员旅程：菜单 → 派工 → 续派 → 标准档沙箱�
   await t.test('8. 运行时面：可用态计入可用组合、能力位与说明可见；隔离核验失败 → 不可用态原因与处理办法；停掉该行 → 不可用', async () => {
     const rt = await env.current.open()
     await openRuntime(rt)
-    await waitComboRow(rt, '[data-runtime-combo-row^="dsh-native/"][data-runtime-combo-state="dispatchable"]') // F048：组合表按模型折叠，按组合计数前先展开
-    const dispatchable = await rt.locator('[data-runtime-combo-state="dispatchable"]').count()
-    assert.equal(await countOf(rt, 'combos'), dispatchable, '可用组合数含原生组合')
+    // F055 T010：概览零详细组合，改为经同源 combos 与 DeepSeek Harness 详情页校验可用组合与诊断两态
+    const liveCombos = await callRemote<readonly { comboRef: string }[]>(rt, 'orkestProjection/combos', { input: { reuseLast: true } })
+    assert.ok(liveCombos.some(c => c.comboRef.startsWith('dsh-native/')), '可用组合含原生组合')
     await openTab(rt, 'dsh-native')
     await openDiagnostics(rt)
     const native = rt.locator('[data-adapter-page="dsh-native"]')
@@ -384,14 +384,18 @@ test('dsh 原生成员旅程：菜单 → 派工 → 续派 → 标准档沙箱�
     assert.match(await native.innerText(), /dsh 不支持运行中追加/u)
     await shot(rt, '08-runtime-available')
     const settings = join(DSH_HOME, 'settings.yaml')
-    // 先等进行中的探测结束：探测在核验之后拉起只读进程，那时才出现的 settings.yaml 会被它导入（核验与拉起之间的窗口，见报告）。
-    await rt.waitForFunction(() => document.querySelector('[data-runtime-recheck="dsh-native"]')?.hasAttribute('disabled') === false, undefined, { timeout: 60_000 })
-    await rt.waitForTimeout(3000)
-    await rt.waitForFunction(() => document.querySelector('[data-runtime-recheck="dsh-native"]')?.hasAttribute('disabled') === false, undefined, { timeout: 60_000 })
+    // F055 详情按钮只跟踪本页发起的重查。后台探测若已通过隔离核验，随后拉起的进程会导入测试文件。
+    // 等 Host 全量重查完成（与在途探测合流），再确认页面已结束探测，避免按固定时长猜测。
+    const checked = await callRemote<{ executors: readonly { executorId: string; online: boolean }[] }>(
+      rt, 'orkestProjection/recheckRuntime', { input: {} }, { timeoutMs: 60_000 },
+    )
+    assert.ok(checked.executors.some(e => e.executorId === 'dsh-native' && e.online), '注入旧设置前原生成员应已完成在线探测')
+    await rt.locator('[data-runtime-recheck="all"]:enabled').waitFor({ timeout: 60_000 })
     writeFileSync(settings, '# F041 e2e：未导入的旧版全局设置（核验应拒绝拉起）\n')
     try {
       await native.locator('[data-runtime-recheck="dsh-native"]').click()
       await rt.locator('[data-adapter-page="dsh-native"][data-native-state="unavailable"]').waitFor({ timeout: 60_000 })
+      assert.ok(existsSync(settings), '隔离核验应拒绝拉起，保留未导入的 settings.yaml')
       assert.match(await rt.locator('[data-native-unavailable-why]').innerText(), /settings\.yaml/u)
       assert.ok((await rt.locator('[data-native-fix]').innerText()).length > 0, '写处理办法')
       await shot(rt, '08-runtime-unavailable-isolation')
@@ -405,6 +409,8 @@ test('dsh 原生成员旅程：菜单 → 派工 → 续派 → 标准档沙箱�
     await env.current.dsh.restart()
     const off = await env.current.open()
     await openRuntime(off)
+    // 重启后首屏标题先出现，等离线分组挂载后再展开，确保能进入已停用的原生行。
+    await off.locator('[data-rt-offline-group]').waitFor({ timeout: 30_000 })
     await openTab(off, 'dsh-native')
     await off.locator('[data-adapter-page="dsh-native"][data-native-state="unavailable"]').waitFor({ timeout: 30_000 })
     assert.match(await off.locator('[data-native-unavailable-why]').innerText(), /没有加载/u)

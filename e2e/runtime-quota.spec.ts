@@ -20,7 +20,7 @@ import type { Page } from 'playwright'
 
 import { lastDispatch, mention, newTask, send, SKIP, useEnv } from './support/orkest.ts'
 import { callRemote, createTaskDirect } from './support/remote.ts'
-import { backToTasks, expandComboGroups, menuCombosOf, openDiagnostics, openRuntime, openTab, recheckAll, waitComboRow, waitText } from './support/runtime.ts'
+import { backToTasks, menuCombosOf, openDiagnostics, openRuntime, openTab, recheckAll, waitText } from './support/runtime.ts'
 
 const TOKEN = 'sk-ant-oat-e2e-SECRET-TOKEN-do-not-log'
 const root = mkdtempSync(join(tmpdir(), 'f014-quota-'))
@@ -113,11 +113,11 @@ test('AC-005 / AC-006：真实读取器读出两个窗口（多出的字段忽�
   assert.doesNotMatch(overview, /99/, '多出的代号字段一律忽略')
   assert.equal(lastAuth, `Bearer ${TOKEN}`, '用 CLI 凭据里的 access token 请求')
 
-  await expandComboGroups(page)
-  const comboQuota = await page.locator('[data-runtime-table="combos-all"] [data-runtime-combo-row^="e2e-maxed/"] [data-quota]').first().innerText()
-  assert.deepEqual(usedPercent(comboQuota), remainingAsUsed(overview), '组合表与概览的额度读数一致')
+  const combos = await callRemote<readonly { comboRef: string; executorId: string }[]>(page, 'orkestProjection/combos', { input: { reuseLast: true } })
+  assert.ok(combos.some(c => c.executorId === 'e2e-maxed'), '组合清单含 e2e-maxed')
   await openTab(page, 'e2e-maxed')
-  assert.equal(await page.locator('[data-adapter-page="e2e-maxed"] [data-quota]').first().innerText(), overview, 'adapter 页同一格式')
+  const detailQuota = await page.locator('[data-adapter-page="e2e-maxed"] [data-quota]').first().innerText()
+  assert.deepEqual(remainingAsUsed(detailQuota), remainingAsUsed(overview), 'adapter 页与概览同一额度读数')
   await openDiagnostics(page)
   assert.equal(await page.locator('[data-caps-table="e2e-maxed"] [data-cap-row="rate_limits"]').getAttribute('data-cap-value'), 'true', '读得到时 rate_limits 探测为 true')
 
@@ -125,7 +125,7 @@ test('AC-005 / AC-006：真实读取器读出两个窗口（多出的字段忽�
   await newTask(page, '额度：派工弹窗同格式')
   await mention(page, 'c:e2e-maxed')
   await page.locator('[data-quota="readable"]').waitFor({ timeout: 10_000 })
-  assert.equal(composerText(await page.locator('[data-quota="readable"]').first().innerText()), composerText(comboQuota), '派工弹窗与组合表的额度读数一致')
+  assert.deepEqual(usedPercent(await page.locator('[data-quota="readable"]').first().innerText()), remainingAsUsed(overview), '派工弹窗与运行时的额度读数一致')
 
   const before = hits
   await openRuntime(page)
@@ -226,8 +226,7 @@ test('AC-005：额度形态——两窗口 / 一窗口 / ∞ / 不足 / 不可�
   await recheckAll(page)
   await waitText(page, '[data-runtime-adapter-row="e2e-full"] [data-quota]', /^5H 已用 41%/)
   const one = await adapterQuota(page, 'e2e-full').innerText()
-  await expandComboGroups(page)
-  assert.deepEqual(usedPercent(await page.locator('[data-runtime-table="combos-all"] [data-runtime-combo-row^="e2e-full/"] [data-quota]').first().innerText()), remainingAsUsed(one))
+  assert.deepEqual(remainingAsUsed(one), ['5H 41%'])
 
   // 不足：任一窗口打满。e2e-maxed 替身的 5H 是 100%。
   const maxed = adapterQuota(page, 'e2e-maxed')
@@ -259,9 +258,9 @@ test('AC-005：推荐卡依据区的候选带额度，与运行时页同一格�
   const page = await env.current.open()
   await openRuntime(page)
   await recheckAll(page)
-  await expandComboGroups(page) // F048：组合表按模型折叠，按组合定位前先展开
-  const full = await page.locator('[data-runtime-table="combos-all"] [data-runtime-combo-row^="e2e-full/"] [data-quota]').first().innerText()
-  const limitedRef = await page.locator('[data-runtime-table="combos-all"] [data-runtime-combo-row^="e2e-limited/"]').first().getAttribute('data-runtime-combo-row') ?? ''
+  const fullOverview = await adapterQuota(page, 'e2e-full').innerText()
+  const combos = await callRemote<readonly { comboRef: string; executorId: string }[]>(page, 'orkestProjection/combos', { input: { reuseLast: true } })
+  const limitedRef = combos.find(c => c.executorId === 'e2e-limited')?.comboRef ?? ''
   await backToTasks(page)
   await dsh.setControl({ sealedRecommend: { action: 'next_member', combo_ref: CARRIER, mode: 'plan', instruction: '接着规划', reason: '替身的推荐', candidates: [CARRIER, limitedRef] } })
   await newTask(page, '额度：推荐卡依据区')
@@ -272,7 +271,7 @@ test('AC-005：推荐卡依据区的候选带额度，与运行时页同一格�
   const basis = page.locator('[data-recommendation-row] [data-card-basis]').first()
   await basis.waitFor({ timeout: 30_000 })
   const text = (await basis.innerText()).replace(/\s+/gu, ' ')
-  assert.ok(text.includes(`（额度 ${full.replace(/\s+/gu, ' ')}）`), `候选带同一格式的额度：${text}；运行时页：${full}`)
+  assert.deepEqual(usedPercent(text), remainingAsUsed(fullOverview), `候选带同一格式的额度：${text}；运行时页：${fullOverview}`)
   assert.ok(text.includes('（额度 —）'), `不可读写 —：${text}`)
   assert.doesNotMatch(text, /0%/)
   await page.close()
@@ -296,13 +295,11 @@ test('AC-007：单组合观测只叠加到失败的组合，时刻过后消失',
   await openRuntime(page)
   await recheckAll(page)
   const comboRef = low.replace(/^c:/u, '')
-  await expandComboGroups(page) // F048：组合表按模型折叠，按组合定位前先展开
-  const failed = page.locator(`[data-runtime-table="combos-all"] [data-runtime-combo-row="${comboRef}"] [data-quota]`)
-  await page.waitForFunction(ref => /观测:100%/.test(document.querySelector(`[data-runtime-table="combos-all"] [data-runtime-combo-row="${ref}"] [data-quota]`)?.textContent ?? ''), comboRef, { timeout: 15_000 })
-  assert.match(await failed.innerText(), /观测:100%\((\d{1,2}\/\d{1,2} )?\d{2}:\d{2}\)/, '观测窗口格式')
-  for (const other of await page.locator('[data-runtime-table="combos-all"] [data-runtime-combo-row^="e2e-limited/"]').evaluateAll(els => els.map(e => e.getAttribute('data-runtime-combo-row') ?? ''))) {
-    if (other === comboRef) continue
-    assert.doesNotMatch(await page.locator(`[data-runtime-table="combos-all"] [data-runtime-combo-row="${other}"] [data-quota]`).innerText(), /观测/, `非账户级不影响别的组合：${other}`)
+  const rv = await callRemote<{ executors: readonly { executorId: string; combos: readonly { comboRef: string; windows?: readonly { label: string; usedPercent?: number }[] }[] }[] }>(page, 'orkestProjection/runtimeView', { _input: {} })
+  const limCombos = rv.executors.find(e => e.executorId === 'e2e-limited')?.combos ?? []
+  assert.ok(limCombos.find(c => c.comboRef === comboRef)?.windows?.some(w => w.label === '观测' && w.usedPercent === 100), '观测窗口落在失败组合')
+  for (const other of limCombos.filter(c => c.comboRef !== comboRef)) {
+    assert.ok(!(other.windows ?? []).some(w => w.label === '观测'), `非账户级不影响别的组合：${other.comboRef}`)
   }
   assert.doesNotMatch(await adapterQuota(page, 'e2e-limited').innerText(), /观测/, '单组合的观测不落到适配器行')
   await openTab(page, 'e2e-limited')
@@ -313,8 +310,9 @@ test('AC-007：单组合观测只叠加到失败的组合，时刻过后消失',
   // 到点：观测窗口消失（不估算）。
   await page.waitForTimeout(Math.max(0, resetsAt - Date.now()) + 500)
   await recheckAll(page)
-  await waitComboRow(page, `[data-runtime-combo-row="${comboRef}"]`) // F048：回到概览后模型行重新折叠，先展开
-  await page.waitForFunction(ref => !/观测/.test(document.querySelector(`[data-runtime-table="combos-all"] [data-runtime-combo-row="${ref}"] [data-quota]`)?.textContent ?? '观测'), comboRef, { timeout: 15_000 })
+  const rvAfter = await callRemote<{ executors: readonly { executorId: string; combos: readonly { comboRef: string; windows?: readonly { label: string }[] }[] }[] }>(page, 'orkestProjection/runtimeView', { _input: {} })
+  const afterLimits = rvAfter.executors.find(e => e.executorId === 'e2e-limited')?.combos.find(c => c.comboRef === comboRef)?.windows ?? []
+  assert.ok(!afterLimits.some(w => w.label === '观测'), '到点后观测窗口消失')
   await page.close()
 })
 
@@ -412,11 +410,10 @@ test('J2 / AC-007：替身成员撞账户级限额 → 组合额度出现观测�
   const observed = await adapterQuota(page, 'e2e-limited').innerText()
   assert.match(observed, /观测 已用 100%\s+重置[^\n]*\d{2}:\d{2}/)
   assert.equal(await page.locator('[data-runtime-adapter-row="e2e-limited"] [data-quota-short]').count(), 1, '打满 → 不足')
-  await expandComboGroups(page) // F048：组合表按模型折叠，按组合定位前先展开
-  for (const combo of await page.locator('[data-runtime-table="combos-all"] [data-runtime-combo-row^="e2e-limited/"] [data-quota]').all()) {
-    assert.match(await combo.innerText(), /观测:100%/, '账户级：该执行器全部组合都叠加')
-  }
-  const comboRef = await page.locator('[data-runtime-table="combos-all"] [data-runtime-combo-row^="e2e-limited/"]').first().getAttribute('data-runtime-combo-row') ?? ''
+  const rv = await callRemote<{ executors: readonly { executorId: string; combos: readonly { comboRef: string; windows?: readonly { label: string; usedPercent?: number }[] }[] }[] }>(page, 'orkestProjection/runtimeView', { _input: {} })
+  const limCombos = rv.executors.find(e => e.executorId === 'e2e-limited')?.combos ?? []
+  assert.ok(limCombos.length > 0 && limCombos.every(c => c.windows?.some(w => w.label === '观测' && w.usedPercent === 100)), '账户级：该执行器全部组合都叠加')
+  const comboRef = limCombos[0]!.comboRef
   await backToTasks(page)
 
   // 派工弹窗同一事实：选 e2e-limited 时输入框显示观测窗口与后果。

@@ -111,6 +111,12 @@ const MINIMAL: Record<(typeof CORE_TABLES)[number], Record<string, unknown>> = {
   lifecycle_events: { event_id: 'lce', kind: 'room_ended', actor: 'user', at: AT, detail: {} },
   projects: { project_id: 'prj', title: 't', state: 'active', created_at: AT, updated_at: AT },
   repo_refs: { repo_id: 'rep', project_id: 'prj', role: 'primary', resolved_path: '/p', display_name: 'p', created_at: AT, updated_at: AT },
+  // F055：CLI 生命周期、初始化清单、账号资料、操作与模型推荐规则
+  cli_lifecycle: { family_id: 'codex', state: 'attached', generation: 1, revision: 1, updated_at: AT },
+  cli_manifest: { manifest_id: 'default', initialized: true, managed_families: ['codex'], version: 1, checksum: 'sha', updated_at: AT },
+  cli_accounts: { record_id: 'codex__default', family_id: 'codex', account_id: 'default', executor_id: 'codex', profile_name: '工作账号', requires_reauth: false, updated_at: AT },
+  cli_operations: { op_id: 'op_1', kind: 'attach', family_id: 'codex', generation: 1, stage: 'pending', input_digest: 'd', expected_revision: 0, created_at: AT, updated_at: AT },
+  model_recommend_rules: { rule_id: 'mrec_1', executor_id: 'codex', model_id: 'gpt-6.2-astra', recommendable: false, updated_at: AT },
 }
 
 /** design §3 与 system-design §3 列出的全部可选字段：必须仍是 optional。 */
@@ -148,6 +154,11 @@ const OPTIONAL: Record<(typeof CORE_TABLES)[number], readonly string[]> = {
   lifecycle_events: ['task_id', 'room_id'],
   projects: ['description'],
   repo_refs: ['removed_at'],
+  cli_lifecycle: ['active_op_id', 'previous_state'],
+  cli_manifest: ['migrated_at'],
+  cli_accounts: ['deployment', 'binding_dir', 'binding_stamp', 'reauth_generation', 'reauth_evidence_ref', 'retired', 'exiting'],
+  cli_operations: ['account_id', 'previous_family_state', 'previous_account_reauth', 'target_bindings', 'namespace_plans', 'cleanup_results', 'result_summary', 'error'],
+  model_recommend_rules: ['config_id'],
 }
 
 test('落盘标识锁死：单元名 orkest_core（逻辑名 orkest-core），满足 UNIT_NAME_RE', () => {
@@ -164,11 +175,12 @@ test('design §3：version 1、per-record 布局、backup-and-skip、首个 sche
   assert.deepEqual(CORE_DOMAIN_SPEC.compatibleVersions ?? [], [])
 })
 
-test('二十一张表的表名锁死（F005 T015 追加四张、F018 T013 追加 approval_rules、F015 T008 追加三张、F016 追加 acceptance_reports、F011 追加两张、F012 追加两张：锁定扩大，不是放宽）', () => {
+test('二十六张表的表名锁死（F005/F018/F015/F016/F011/F012/F055：锁定扩大，不是放宽）', () => {
   const expected = [
     'tasks', 'rooms', 'participants', 'messages', 'dispatches', 'executions', 'operations', 'idempotency',
     'handoff_suggestions', 'combo_tiers', 'collab_meta_snapshots', 'coordinator_calls', 'approval_rules',
     'workspace_snapshots', 'outputs', 'facets', 'acceptance_reports', 'task_goals', 'lifecycle_events', 'projects', 'repo_refs',
+    'cli_lifecycle', 'cli_manifest', 'cli_accounts', 'cli_operations', 'model_recommend_rules',
   ]
   assert.deepEqual([...CORE_TABLES], expected)
   assert.deepEqual(Object.keys(CORE_DOMAIN_SPEC.tables).sort(), [...expected].sort())

@@ -382,7 +382,8 @@ test('T011-3 (AC-016): 1366×768 通知不遮发送键、390×844 输入区净�
   // 390×844：输入区可编辑净宽 ≥ 240px，输入两行中文后仍可命中发送
   await page.setViewportSize({ width: 390, height: 844 })
   const input = page.locator('[data-orkest-composer-input]')
-  await input.waitFor({ timeout: 10_000 })
+  // 原输入框在视口缩窄前就可见，等 ResizeObserver 触发任务列表切换为抽屉后再量宽。
+  await page.locator('[data-task-header] [data-list-drawer-open]').waitFor({ timeout: 10_000 })
   const box = await input.boundingBox()
   assert.ok(box !== null && box.width >= 240, `390×844 输入区净宽应 ≥ 240px，实际 ${String(box?.width)}`)
   await input.fill('第一行中文验证输入宽度\n第二行中文确认光标可见并可发送')

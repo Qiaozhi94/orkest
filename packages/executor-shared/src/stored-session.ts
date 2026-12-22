@@ -134,6 +134,7 @@ export async function persistOwnership(
   workspace?: string,
   launchApprovalTier?: ApprovalTier,
   launchMajor?: number,
+  lifecycleGeneration?: number,
 ): Promise<void> {
   const at = now()
   // 适配器在受理时可能还拿不到 CLI 侧会话 id（claude 的 session id 只在 system:init
@@ -142,6 +143,7 @@ export async function persistOwnership(
   const known = cliSessionId !== undefined && cliSessionId.length > 0 ? cliSessionId : undefined
   const existing = await deps.store.get(sessionId)
   const base = existing ?? newOwnedSession(sessionId, executorId, deps.runtimeId, at, known, workspace)
+  const gen = lifecycleGeneration ?? existing?.lifecycle_generation
   await deps.store.upsert({
     ...base,
     state,
@@ -149,6 +151,7 @@ export async function persistOwnership(
     ...(known === undefined ? {} : { cliSessionId: known }),
     ...(launchApprovalTier === undefined ? {} : { launch_approval_tier: launchApprovalTier }),
     ...(launchMajor === undefined ? {} : { launch_major: launchMajor }),
+    ...(gen === undefined ? {} : { lifecycle_generation: gen }),
   })
 }
 

@@ -4,6 +4,7 @@ import { rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { after, test } from 'node:test'
 
+import type { RuntimeView } from '@qiaozhi/orkest-core-domain'
 import type { Page } from 'playwright'
 
 import { SKIP, send, useEnv } from './support/orkest.ts'
@@ -19,8 +20,17 @@ after(() => { fake?.close() })
 const PRIVATE_ID = 'codex-gpt-5x'
 const PRIVATE_ROW = `[data-codex-account="${PRIVATE_ID}"]`
 const DEFAULT_ROW = '[data-codex-account="codex"]'
-const runtimeView = (page: Page) => callRemote<{ executors: readonly { executorId: string; observedAt: number }[] }>(page, 'orkestProjection/runtimeView', { _input: {} })
+const runtimeView = (page: Page) => callRemote<RuntimeView>(page, 'orkestProjection/runtimeView', { _input: {} })
 const combos = (page: Page) => callRemote<readonly { executorId: string; comboRef: string }[]>(page, 'orkestProjection/combos', { input: { reuseLast: true } })
+
+async function waitRuntimeIdle(page: Page): Promise<RuntimeView> {
+  for (let attempt = 0; attempt < 100; attempt++) {
+    const view = await runtimeView(page)
+    if (!view.probing) return view
+    await page.waitForTimeout(100)
+  }
+  assert.fail('登录前运行时启动探测未结束')
+}
 
 async function waitCombos(page: Page, installed: boolean): Promise<void> {
   for (let attempt = 0; attempt < 100; attempt++) {
@@ -54,6 +64,7 @@ test('F054：设备码登录仅刷新所选账号，移除后历史可读，同 
   t.after(() => page.close())
   assert.notEqual(env.current.dsh.profileDir, fake.defaultHome)
   const marker = join(env.current.dsh.profileDir, 'orkest', 'codex-accounts', 'gpt-5x', 'approved-for-test')
+  t.after(() => rmSync(marker, { force: true }))
 
   await openCodex(page)
   assert.deepEqual((await tabKeysOf(page)).filter(key => key.startsWith('codex')), ['codex'])
@@ -61,7 +72,7 @@ test('F054：设备码登录仅刷新所选账号，移除后历史可读，同 
   await page.locator(PRIVATE_ROW).getByText('未登录', { exact: true }).waitFor()
   await waitCombos(page, false)
   await selectPrivate(page)
-  const defaultBefore = (await runtimeView(page)).executors.find(a => a.executorId === 'codex')?.observedAt
+  const defaultBefore = (await waitRuntimeIdle(page)).executors.find(a => a.executorId === 'codex')?.observedAt
   assert.ok(defaultBefore !== undefined)
 
   await page.locator(`[data-login-start="${PRIVATE_ID}"]`).click()

@@ -74,11 +74,10 @@ export interface OwnedSessionRecord {
    * **可选**——F018 之前的记录没有它（静默失效 #2）。
    */
   readonly launch_approval_tier?: ApprovalTier
-  /**
-   * 成员进程**实际拉起时**的 CLI 主版本（F040 FR-008）：适配器给出才写（OpenCode），每次拉起覆盖写入。
-   * 续接失败时适配器据它判断「会话由哪个版本创建」。**可选**——F040 之前的记录没有它（静默失效 #2）。
-   */
+  /** F040 FR-008：成员进程实际拉起时的 CLI 主版本。 */
   readonly launch_major?: number
+  /** F055-CODE-007：会话创建时受管 CLI 家族的生命周期代次（用于直接续派/接管代次校验）。 */
+  readonly lifecycle_generation?: number
   /** 观测状态；`released` 表示本进程/插件已释放，启动 claim 跳过它。 */
   readonly state: OwnedSessionState
   /** 写这条记录时的 schema 版本（当前恒为 1）。 */
@@ -122,6 +121,7 @@ export const ownedSessionRecordSchema = z.object({
   workspace: z.string().min(1).optional(),
   launch_approval_tier: z.enum(APPROVAL_TIERS).optional(),
   launch_major: z.number().int().optional(),
+  lifecycle_generation: z.number().int().min(1).optional(),
   state: z.enum(['claimed', 'registered', 'released']),
   schemaVersion: z.number().int().min(0),
   createdAt: z.number(),

@@ -4740,6 +4740,9 @@
         "roomId": {
           "type": "string"
         },
+        "sessionId": {
+          "type": "string"
+        },
         "startedAt": {
           "type": "string"
         },

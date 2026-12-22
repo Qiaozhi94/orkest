@@ -35,6 +35,7 @@ export interface SessionAppendLike {
 /** 构造参数。 */
 export interface ExecutorAgentOptions {
   readonly routeFollowup?: (message: unknown, overrides?: TurnOverrides, executionId?: string) => Promise<void>
+  readonly routeSteer?: (message: unknown) => Promise<void>
   readonly sessionId: string
   readonly session: SessionAppendLike
   /** 铸造 scope 的父上下文（插件 ctx）。 */

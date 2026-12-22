@@ -67,6 +67,7 @@ export class DispatchService {
   constructor(deps: DispatchDeps) {
     this.availability = new AvailabilityCache({
       executors: deps.executors, ...(deps.runtimes === undefined ? {} : { runtimes: deps.runtimes }),
+      ...(deps.admission === undefined ? {} : { admission: deps.admission }),
       ...(deps.availabilityTtlMs === undefined ? {} : { ttlMs: deps.availabilityTtlMs }),
     })
     this.hooks = deps.hooks ?? new DispatchHooks()

@@ -1,7 +1,7 @@
 /**
  * orkestDispatch 的对外类型（design §4）。
  */
-import type { ComboSnapshot, ExecutorDescriptor, ExecutorService, RateLimitWindow, RuntimeService } from '@qiaozhi/orkest-contracts'
+import type { ComboSnapshot, ExecutorDescriptor, ExecutorService, OrkestAdmissionService, RateLimitWindow, RuntimeService } from '@qiaozhi/orkest-contracts'
 import type { ApprovalTier, ComboLimit, Dispatch, ModeSource, PasteMark, Room, RoomMessage, SourceKey, Task, WorkMode } from '@qiaozhi/orkest-core-domain'
 
 import type { CoreDeps } from './deps.ts'
@@ -279,6 +279,8 @@ export interface DispatchDeps extends CoreDeps {
    * 生产装配传 `scopeRootResolver(workspace)`（`scope-root.ts`，解析一次并缓存，与策略服务共用同一个）；缺省按 `workspace`。
    */
   readonly scopeRootFor?: (workspace: string) => Promise<string>
+  /** F055：统一派工准入服务（按家族/账号状态拦截新交付并管理在途占位）。 */
+  readonly admission?: OrkestAdmissionService
 }
 
 /** 启动对账的汇总（同时写进一条 kind = reconcile 的 operation）。 */

@@ -15,6 +15,8 @@ import type { CapabilityReads } from './capability-reads.ts'
 import type { CoordinatorService } from './coordinator.ts'
 import type { NativeCarrier } from './coordinator-call.ts'
 import type { DispatchService } from './dispatch.ts'
+import type { CliLifecycleService } from './cli-lifecycle-service.ts'
+import type { ModelRecommendService } from './model-recommend-service.ts'
 import type { LifecycleService } from './lifecycle-service.ts'
 import type { ComboFactsOptions, ComboFactsRead } from './dispatch-types.ts'
 import type { PolicyRegistry } from './policies.ts'
@@ -88,6 +90,10 @@ export interface CoreHost {
   readonly emitOutputsDeclared?: (event: OutputsDeclaredEvent) => void
   /** F016 T007：执行终态、受理处理完后发 `orkest/evidence-declared`。 */
   readonly emitEvidenceDeclared?: (event: EvidenceDeclaredEvent) => void
+  /** F055-CODE-001：由宿主身份与设置命名空间可写性派生的运行时权限上限。 */
+  readonly resolveRuntimeAccessMode?: () => import('./cli-permissions.ts').RuntimeAccessMode
+  /** F055-CODE-002/003/005：宿主设置、子进程与 loader 服务桥接（可选）。 */
+  readonly cliHost?: import('./cli-host-bridge.ts').CliHostServices
 }
 
 export interface CoreFacade {
@@ -148,6 +154,9 @@ export interface CoreFacade {
   close(): Promise<void>
   /** F011：生命周期动作（先停再关、关闭 / 归档 / 重新打开 / 恢复、结束会话、转成任务…）。 */
   readonly lifecycle: LifecycleService
+  /** F055：CLI 生命周期管理与模型级推荐参与服务。 */
+  readonly cliLifecycle: CliLifecycleService
+  readonly modelRecommend: ModelRecommendService
   /** F011（design §5「启动续做」）：Core 门开之后由插件入口队列外异步调用；单个操作续做失败只记日志、保持关闸。 */
   resumeLifecycle(): Promise<void>
   /** F038（DR-001 / Q-003）：门开之前逐任务迁移 `starred → pinned`（单任务失败不阻塞）。 */

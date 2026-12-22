@@ -9,7 +9,7 @@
  *   不会产生无归属执行。
  */
 import { agyAccountOfExecutor, codexAccountOfExecutor, codexAccountReason, isPrivateCodexExecutor } from '@qiaozhi/orkest-contracts'
-import type { ExecutorService, RuntimeService } from '@qiaozhi/orkest-contracts'
+import type { ExecutorService, OrkestAdmissionService, RuntimeService } from '@qiaozhi/orkest-contracts'
 
 type Listings = Awaited<ReturnType<ExecutorService['list']>>
 type Runtime = Awaited<ReturnType<RuntimeService['local']>>
@@ -17,6 +17,8 @@ type Runtime = Awaited<ReturnType<RuntimeService['local']>>
 export interface AvailabilityDeps {
   readonly executors: Pick<ExecutorService, 'list' | 'capability'>
   readonly runtimes?: Pick<RuntimeService, 'local' | 'live'>
+  /** F055：统一准入服务（新派工优先读账号与家族生命周期门控）。 */
+  readonly admission?: OrkestAdmissionService
   /** 探测结论的有效期（毫秒，缺省 30 秒）；过期后下一次判定触发后台刷新。 */
   readonly ttlMs?: number
 }
@@ -51,6 +53,8 @@ export class AvailabilityCache {
 
   /** 不可用的可读原因（新派工 / 引导准入）；可用返回 undefined。 */
   async reasonFor(executorId: string): Promise<string | undefined> {
+    const adm = this.deps.admission?.checkSync(executorId)
+    if (adm !== undefined && !adm.allowed) return adm.reason ?? `${executorId} 当前受 CLI 生命周期限制，不可派工`
     if (await this.deps.executors.capability(executorId, 'resume') === undefined) {
       return notLoadedReason(executorId)
     }
@@ -74,6 +78,8 @@ export class AvailabilityCache {
    * F054-CODE-001：已受理轮次的控制可用性（停止 / 审批应答 / 提问作答），不依赖私有 Codex 账号的 30 秒新轮次认证缓存。
    */
   async controlReasonFor(executorId: string): Promise<string | undefined> {
+    const adm = this.deps.admission?.checkControlSync?.({ executorId })
+    if (adm !== undefined && !adm.allowed) return adm.reason ?? `${executorId} 当前不再受理执行控制`
     if (await this.deps.executors.capability(executorId, 'resume') === undefined) {
       return notLoadedReason(executorId)
     }

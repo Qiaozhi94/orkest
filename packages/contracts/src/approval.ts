@@ -50,4 +50,8 @@ export interface ApprovalSubject {
 /** `takeover` 的可选入参（IR-004）：缺省 = 按所有权记录里的启动档拉起（只为对账 / 探测而接管）。 */
 export interface TakeoverOptions {
   readonly approvalTier?: ApprovalTier
+  /** F055：Core 交付已取得准入占位时透传操作 ID，执行器共享层复用而不重复记账。 */
+  readonly admissionOperationId?: string
+  /** F055：启动对账只读接管标记——不开启新轮次，允许在对账期间取回已在途执行。 */
+  readonly readonlyForReconcile?: boolean
 }

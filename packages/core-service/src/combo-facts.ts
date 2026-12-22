@@ -1,13 +1,6 @@
-/**
- * F033 T051（FR-016 / D-023）—— 组合事实：探测结论分级、复用与上限。
- * - **三态**：已验证目录出 `available`；目录 / 状态未知时沿用上次已验证目录记 `unknown` + `catalogStale`；确定性离线（有上次目录）记
- *   `unavailable` + 原因；从未验证过的不臆造组合，只在执行器级事实登记。已验证目录按执行器留在进程内，不落盘。
- * - **复用**：最近一次**已验证**结论 30 秒内复用（未知不占时长）；`force` 跳过；`allowStale` 有窗口内已验证结论即返回并后台刷新。
- * - **上限**：单执行器等待上限在注册表；`probeOnce` 再加总上限兜底，超时返回已拿到的部分、其余记未知，晚到的照常记入已验证目录。
- * 不含装饰器、不依赖 Cordis：装配层（wiring.ts）构造一份，Remote 门面与校验共用。
- */
+/** F033 T051（FR-016 / D-023）—— 组合事实：三态探测结论分级、复用、上限与 F055 准入叠加。 */
 import { catalogStateOf, codexAccountReason, isPrivateCodexExecutor } from '@qiaozhi/orkest-contracts'
-import type { ExecutorService, RuntimeReadOptions, RuntimeService } from '@qiaozhi/orkest-contracts'
+import type { ExecutorService, OrkestAdmissionService, RuntimeReadOptions, RuntimeService } from '@qiaozhi/orkest-contracts'
 import type { ObservedLimit } from '@qiaozhi/orkest-core-domain'
 
 import { adapterVerified, buildComboFacts, catalogOf, executorsOf, isVerified, optionOf } from './combo-facts-catalog.ts'
@@ -44,7 +37,7 @@ export interface ComboFactsSourceDeps {
   readonly observedLimits?: () => readonly ObservedLimit[]
   /** F014 T019：探测开始与结束时回调（运行时工作面的「检查中」与推送）。 */
   readonly onProbeState?: () => void
-  /** 时钟（缺省 `Date.now`；测试注入）。 */
+  readonly admission?: OrkestAdmissionService
   readonly now?: () => number
 }
 
@@ -344,6 +337,7 @@ export class ComboFactsSource {
       probe, catalogs: this.#catalogs, limits: this.#deps.observedLimits?.() ?? [],
       live: this.#deps.runtimes.live?.(), now: this.#now(),
       displayNames: this.#deps.displayNames, displayNameOf: this.#deps.displayNameOf,
+      ...(this.#deps.admission === undefined ? {} : { admission: this.#deps.admission }),
     })
   }
 }

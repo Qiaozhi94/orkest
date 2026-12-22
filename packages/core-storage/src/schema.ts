@@ -25,6 +25,8 @@ import { lifecycleEvents, revision, taskGoals } from './schema-f011.ts'
 import { acceptanceReports, evidenceAccepted } from './schema-f016.ts'
 import { F012_DISPATCH_FIELDS, F012_IDEMPOTENCY_FIELDS, F012_SNAPSHOT_FIELDS, projects, repoRefs } from './schema-f012.ts'
 import { F014_DISPATCH_FIELDS, F014_EXECUTION_FIELDS, F014_PARTICIPANT_FIELDS } from './schema-f014.ts'
+import { cliAccounts, cliLifecycle, cliManifest, cliOperations, modelRecommendRules } from './schema-f055.ts'
+import type { CliAccountRecord, CliLifecycleRecord, CliManifestRecord, CliOperationRecord, ModelRecommendRuleRecord } from './schema-f055.ts'
 
 export const CORE_DOMAIN_NAME = 'orkest-core'
 export const CORE_DOMAIN_UNIT = CORE_DOMAIN_NAME.replaceAll('-', '_')
@@ -36,13 +38,8 @@ export const CORE_DOMAIN_UNIT = CORE_DOMAIN_NAME.replaceAll('-', '_')
 export const CORE_TABLES = [
   'tasks', 'rooms', 'participants', 'messages', 'dispatches', 'executions', 'operations', 'idempotency',
   'handoff_suggestions', 'combo_tiers', 'collab_meta_snapshots', 'coordinator_calls', 'approval_rules',
-  'workspace_snapshots', 'outputs', 'facets',
-  // F016：验收结论上报（新表，不影响旧表）
-  'acceptance_reports',
-  // F011：目标版本与生命周期事件（新表，不影响旧表）
-  'task_goals', 'lifecycle_events',
-  // F012：项目与代码仓（新表，不影响旧表）
-  'projects', 'repo_refs',
+  'workspace_snapshots', 'outputs', 'facets', 'acceptance_reports', 'task_goals', 'lifecycle_events', 'projects', 'repo_refs',
+  'cli_lifecycle', 'cli_manifest', 'cli_accounts', 'cli_operations', 'model_recommend_rules',
 ] as const
 
 /** 幂等键 → 已创建对象（design §3 设计要点 2：重复提交返回同一对象不必扫描业务表）。 */
@@ -307,41 +304,27 @@ const facets = z.object({
 export const recordSchemas = {
   tasks, rooms, participants, messages, dispatches, executions, operations, idempotency,
   handoff_suggestions: handoffSuggestions, combo_tiers: comboTiers, collab_meta_snapshots: collabMetaSnapshots, coordinator_calls: coordinatorCalls,
-  approval_rules: approvalRules,
-  workspace_snapshots: workspaceSnapshots, outputs, facets,
-  acceptance_reports: acceptanceReports,
-  task_goals: taskGoals, lifecycle_events: lifecycleEvents,
-  projects, repo_refs: repoRefs,
+  approval_rules: approvalRules, workspace_snapshots: workspaceSnapshots, outputs, facets,
+  acceptance_reports: acceptanceReports, task_goals: taskGoals, lifecycle_events: lifecycleEvents, projects, repo_refs: repoRefs,
+  cli_lifecycle: cliLifecycle, cli_manifest: cliManifest, cli_accounts: cliAccounts, cli_operations: cliOperations, model_recommend_rules: modelRecommendRules,
 } as const
 
 export const CORE_DOMAIN_SPEC = defineDomain({
-  name: CORE_DOMAIN_UNIT,
-  version: 1,
-  /** 首个 schema：没有可兼容的旧版本（design §3 设计要点 5）。 */
-  compatibleVersions: [],
-  layout: 'per-record',
-  invalidRecords: 'backup-and-skip',
+  name: CORE_DOMAIN_UNIT, version: 1, compatibleVersions: [], layout: 'per-record', invalidRecords: 'backup-and-skip',
   tables: {
-    tasks: domainTable<string, Task>(recordSchemas.tasks),
-    rooms: domainTable<string, Room>(recordSchemas.rooms),
-    participants: domainTable<string, RoomParticipant>(recordSchemas.participants),
-    messages: domainTable<string, RoomMessage>(recordSchemas.messages),
-    dispatches: domainTable<string, Dispatch>(recordSchemas.dispatches),
-    executions: domainTable<string, ExecutionRef>(recordSchemas.executions),
-    operations: domainTable<string, Operation>(recordSchemas.operations),
-    idempotency: domainTable<string, IdempotencyRecord>(recordSchemas.idempotency),
-    handoff_suggestions: domainTable<string, HandoffSuggestion>(recordSchemas.handoff_suggestions),
-    combo_tiers: domainTable<string, ComboTier>(recordSchemas.combo_tiers),
-    collab_meta_snapshots: domainTable<string, CollabMetaSnapshot>(recordSchemas.collab_meta_snapshots),
-    coordinator_calls: domainTable<string, CoordinatorCall>(recordSchemas.coordinator_calls),
-    approval_rules: domainTable<string, ApprovalRule>(recordSchemas.approval_rules),
-    workspace_snapshots: domainTable<string, WorkspaceSnapshotRecord>(recordSchemas.workspace_snapshots),
-    outputs: domainTable<string, OutputRefRecord>(recordSchemas.outputs),
-    facets: domainTable<string, FacetEnvelopeRecord>(recordSchemas.facets),
-    acceptance_reports: domainTable<string, AcceptanceReport>(recordSchemas.acceptance_reports),
-    task_goals: domainTable<string, TaskGoalRevision>(recordSchemas.task_goals),
-    lifecycle_events: domainTable<string, LifecycleEvent>(recordSchemas.lifecycle_events),
-    projects: domainTable<string, Project>(recordSchemas.projects),
+    tasks: domainTable<string, Task>(recordSchemas.tasks), rooms: domainTable<string, Room>(recordSchemas.rooms),
+    participants: domainTable<string, RoomParticipant>(recordSchemas.participants), messages: domainTable<string, RoomMessage>(recordSchemas.messages),
+    dispatches: domainTable<string, Dispatch>(recordSchemas.dispatches), executions: domainTable<string, ExecutionRef>(recordSchemas.executions),
+    operations: domainTable<string, Operation>(recordSchemas.operations), idempotency: domainTable<string, IdempotencyRecord>(recordSchemas.idempotency),
+    handoff_suggestions: domainTable<string, HandoffSuggestion>(recordSchemas.handoff_suggestions), combo_tiers: domainTable<string, ComboTier>(recordSchemas.combo_tiers),
+    collab_meta_snapshots: domainTable<string, CollabMetaSnapshot>(recordSchemas.collab_meta_snapshots), coordinator_calls: domainTable<string, CoordinatorCall>(recordSchemas.coordinator_calls),
+    approval_rules: domainTable<string, ApprovalRule>(recordSchemas.approval_rules), workspace_snapshots: domainTable<string, WorkspaceSnapshotRecord>(recordSchemas.workspace_snapshots),
+    outputs: domainTable<string, OutputRefRecord>(recordSchemas.outputs), facets: domainTable<string, FacetEnvelopeRecord>(recordSchemas.facets),
+    acceptance_reports: domainTable<string, AcceptanceReport>(recordSchemas.acceptance_reports), task_goals: domainTable<string, TaskGoalRevision>(recordSchemas.task_goals),
+    lifecycle_events: domainTable<string, LifecycleEvent>(recordSchemas.lifecycle_events), projects: domainTable<string, Project>(recordSchemas.projects),
     repo_refs: domainTable<string, RepoRef>(recordSchemas.repo_refs),
+    cli_lifecycle: domainTable<string, CliLifecycleRecord>(recordSchemas.cli_lifecycle), cli_manifest: domainTable<string, CliManifestRecord>(recordSchemas.cli_manifest),
+    cli_accounts: domainTable<string, CliAccountRecord>(recordSchemas.cli_accounts), cli_operations: domainTable<string, CliOperationRecord>(recordSchemas.cli_operations),
+    model_recommend_rules: domainTable<string, ModelRecommendRuleRecord>(recordSchemas.model_recommend_rules),
   },
 })

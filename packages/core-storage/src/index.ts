@@ -5,6 +5,7 @@
  */
 
 export * from './schema.ts'
+export * from './schema-f055.ts'
 export * from './store.ts'
 export * from './operations.ts'
 export * from './plugin.ts'

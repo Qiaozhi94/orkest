@@ -32,6 +32,8 @@ import type { ExecutorAdapter, ExecutorSession, TurnOverrides } from './types.ts
 /** 会话生命周期的协作者（由注册表注入）。 */
 export interface LifecycleCollaborators {
   readonly routeFollowup?: (sessionId: string, message: unknown, overrides?: TurnOverrides, executionId?: string) => Promise<void>
+  readonly routeSteer?: (sessionId: string, message: unknown) => Promise<void>
+  readonly shouldRouteDirect?: () => boolean
   readonly deps: RegistryDeps
   readonly adapters: AdapterRegistry
   readonly hub: SessionEventHub
@@ -59,18 +61,15 @@ export class SessionLifecycle {
   private readonly hostTools: HostToolRouter
   private readonly memberMarks: LifecycleCollaborators['memberMarks']
   private readonly routeFollowup: LifecycleCollaborators['routeFollowup']
+  private readonly routeSteer: LifecycleCollaborators['routeSteer']
+  private readonly shouldRouteDirect: LifecycleCollaborators['shouldRouteDirect']
 
   /** @param collaborators - 宿主依赖、适配器表、事件广播、待应答表、时钟与成员标记。 */
   constructor(collaborators: LifecycleCollaborators) {
-    this.deps = collaborators.deps
-    this.adapters = collaborators.adapters
-    this.hub = collaborators.hub
-    this.pending = collaborators.pending
-    this.now = collaborators.now
-    this.nextExecutionId = collaborators.nextExecutionId
-    this.hostTools = collaborators.hostTools
-    this.memberMarks = collaborators.memberMarks
-    this.routeFollowup = collaborators.routeFollowup
+    this.deps = collaborators.deps; this.adapters = collaborators.adapters; this.hub = collaborators.hub; this.pending = collaborators.pending
+    this.now = collaborators.now; this.nextExecutionId = collaborators.nextExecutionId; this.hostTools = collaborators.hostTools
+    this.memberMarks = collaborators.memberMarks; this.routeFollowup = collaborators.routeFollowup
+    this.routeSteer = collaborators.routeSteer; this.shouldRouteDirect = collaborators.shouldRouteDirect
   }
 
   /** 取已注册的 agent（控制面用）。 */
@@ -90,7 +89,7 @@ export class SessionLifecycle {
    * 该会话的写所有权被一个永远跑不起来的执行占着。
    * @param request - 受理入参。
    */
-  async start(request: StartExecutionRequest): Promise<ExecutionAccepted> {
+  async start(request: StartExecutionRequest, lifecycleGeneration?: number): Promise<ExecutionAccepted> {
     const entry = this.adapters.require(request.executorId)
     await this.adapters.ensureProbed(request.executorId)
     // F003 T037 ②：调用方预分配的 executionId 原样用作回执与锚点。
@@ -138,7 +137,7 @@ export class SessionLifecycle {
       rollback.push({ what: 'agent 注册与会话表', undo: () => this.forget(sessionId) })
       // CLI 侧会话标识是重启接管 resume 的唯一来源（DR-001）：受理时就把适配器报的
       // sessionRef 落进所有权记录，别等到关机前再补——那时进程可能已经没了。
-      await persistOwnership(this.deps, this.now, sessionId, request.executorId, 'registered', opened.sessionRef.sessionId, request.workspace, request.approvalTier ?? DEFAULT_APPROVAL_TIER, opened.launchMajor)
+      await persistOwnership(this.deps, this.now, sessionId, request.executorId, 'registered', opened.sessionRef.sessionId, request.workspace, request.approvalTier ?? DEFAULT_APPROVAL_TIER, opened.launchMajor, lifecycleGeneration)
 
       return acceptedExecution(sessionId, executionId)
     } catch (error) {
@@ -209,26 +208,16 @@ export class SessionLifecycle {
     options: { readonly register?: boolean; readonly start?: boolean; readonly mapper?: SessionEventMapper; readonly restored?: readonly unknown[] } = {},
   ): ExecutorAgent {
     const executorId = opened.executorId
-    const route = isPrivateCodexExecutor(executorId) ? this.routeFollowup : undefined
+    const route = isPrivateCodexExecutor(executorId) || this.shouldRouteDirect?.() === true ? this.routeFollowup : undefined
+    const steerRoute = this.shouldRouteDirect?.() === true ? this.routeSteer : undefined
     const ownTelemetry = telemetry ?? new ExecutorTelemetry({ executionId, sessionId, executorId, now: this.now })
-    // start 路径已经用同一个 mapper 开了首轮（锚点在前），这里接着用它，事件落进同一轮。
-    // 接管路径带上已落盘的事件，编号接着往下（BUG-20261005004）；新建会话为空，从 1 开始。
     const mapper = options.mapper ?? SessionEventMapper.resuming({ sessionId, executorId, model: model ?? UNKNOWN_MODEL }, options.restored ?? [])
     const agent = new ExecutorAgent({
-      sessionId,
-      session,
-      parentCtx: this.deps.parentCtx as never,
-      executor: opened,
-      capabilities: this.adapters.bits(executorId) ?? capabilityBits(),
-      telemetry: ownTelemetry,
-      mapper,
+      sessionId, session, parentCtx: this.deps.parentCtx as never, executor: opened,
+      capabilities: this.adapters.bits(executorId) ?? capabilityBits(), telemetry: ownTelemetry, mapper,
       ...(route === undefined ? {} : { routeFollowup: (message, overrides, executionId) => route(sessionId, message, overrides, executionId) }),
-      onEvent: event => { this.handleEvent(sessionId, event) },
-      onTurnBegin: id => this.hostTools.beginTurn(sessionId, id),
-      now: this.now,
-      flushLog: () => this.flushLog(),
-      // 不传 log 的话，agent 里所有「失败但不阻断」的分支都会变成真正的静默
-      // （投递被拒、适配器 dispose 失败…）——检视 F002-CODE-006 的 R2 复核就是这么漏掉的。
+      ...(steerRoute === undefined ? {} : { routeSteer: message => steerRoute(sessionId, message) }),
+      onEvent: event => { this.handleEvent(sessionId, event) }, onTurnBegin: id => this.hostTools.beginTurn(sessionId, id), now: this.now, flushLog: () => this.flushLog(),
       ...(this.deps.log === undefined ? {} : { log: this.deps.log }), ...(this.deps.debug === undefined ? {} : { debug: this.deps.debug }), ...(this.deps.disposeTimeoutMs === undefined ? {} : { disposeTimeoutMs: this.deps.disposeTimeoutMs }),
     })
     assertAgentFace(agent)

@@ -67,20 +67,12 @@ export function TaskRoomComposer({ taskId, taskTitle, view, combos, executors, e
   const [attachments, setAttachments] = useState<readonly Attachment[]>([])
   const [attachNotice, setAttachNotice] = useState<string | undefined>()
   const fileGen = useRef(0)
-  // 草稿：打开或切换任务时按 taskId 读本机独立草稿，并重置附件与异步读文件代次（F056-CODE-005）。
-  const [seed, setSeed] = useState<{ nonce: number; body: string; mode?: 'implement' | 'discuss' | 'verify' } | undefined>(() => {
-    const stored = readDraft(storage(), context)
-    return stored === '' ? undefined : { nonce: 1, body: stored }
-  })
-  const current = useRef(seed?.body ?? '')
-  useEffect(() => {
-    fileGen.current += 1
-    setAttachments([])
-    setAttachNotice(undefined)
-    const stored = readDraft(storage(), context)
-    current.current = stored
-    setSeed(prev => ({ nonce: (prev?.nonce ?? 0) + 1, body: stored }))
-  }, [taskId]) // eslint-disable-line react-hooks/exhaustive-deps -- 切换任务时按新任务重建独立草稿与附件上下文
+  // 工作台按 taskId 挂载此组件，切换任务时重新读取正文并清空附件。
+  const [seed, setSeed] = useState<{ nonce: number; body: string; mode?: 'implement' | 'discuss' | 'verify' }>(
+    () => ({ nonce: 0, body: readDraft(storage(), context) }),
+  )
+  const current = useRef(seed.body)
+  useEffect(() => () => { fileGen.current += 1 }, [])
   const fileInput = useRef<HTMLInputElement>(null)
   // 附件在发送时并入正文；附件变了 clientMessageId 随之变（同 id 异正文会被判冲突）。
   const sig = attachmentSignature(attachments)
@@ -97,7 +89,7 @@ export function TaskRoomComposer({ taskId, taskTitle, view, combos, executors, e
     const first = fillQuickStart(current.current, q)
     const applied = 'needsConfirm' in first ? (globalThis.confirm(REPLACE_CONFIRM) ? fillQuickStart(current.current, q, true) : undefined) : first
     if (applied === undefined || 'needsConfirm' in applied) return
-    setSeed(prev => ({ nonce: (prev?.nonce ?? 0) + 1, body: applied.template, mode: applied.behavior }))
+    setSeed(prev => ({ nonce: prev.nonce + 1, body: applied.template, mode: applied.behavior }))
   }
   const onFiles = (files: readonly File[]): void => {
     const gen = fileGen.current
@@ -128,7 +120,7 @@ export function TaskRoomComposer({ taskId, taskTitle, view, combos, executors, e
       )}
       {attachNotice !== undefined && <div role="status" data-new-entry-attach-notice="" style={{ ...muted, color: T.warnLabel, padding: '0 12px 4px' }}>{attachNotice}</div>}
       <Composer key={draftRoomId} roomId={draftRoomId} view={view} combos={combos} executors={executors} executorsLoaded={executorsLoaded} store={sendingStore} api={api} inflight={inflight} hero
-        leadingTools={leading} {...(seed === undefined ? {} : { seed })}
+        leadingTools={leading} seed={seed}
         onDraftChange={body => { current.current = body; writeDraft(storage(), context, body) }} />
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', padding: '0 12px 8px' }}>
         {quickStartsOf('room').map(q => (

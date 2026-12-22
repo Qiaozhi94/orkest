@@ -18,6 +18,7 @@ import type {
   HostToolRegistration,
   HostToolsAvailability,
   ModelEffortsRefresh,
+  OrkestAdmissionService,
   ResolvedCapabilities,
   RuntimeInfo,
   RuntimeReadOptions,
@@ -34,6 +35,8 @@ import type { ExecutorAdapter } from './types.ts'
 /** 适配器注册面：`ExecutorService` 的子集扩展（F003 只用父接口的成员）。 */
 export interface ExecutorServiceHost extends ExecutorService {
   accountChanged(executorId: string): void
+  /** F055：安装/卸载 Core 统一准入服务。 */
+  setAdmission?(service: OrkestAdmissionService | undefined, options?: { readonly required?: boolean }): void
   /** 适配器插件在 `apply` 里注册自己；返回注销函数。 */
   register(adapter: ExecutorAdapter): () => void
   /** 重新探测某个适配器的能力位。 */
@@ -59,6 +62,14 @@ export class ExecutorServiceFacade extends Service implements ExecutorServiceHos
   }
 
   accountChanged(executorId: string): void { this.notifyAccountChange(executorId) }
+
+  setAdmission(service: OrkestAdmissionService | undefined, options?: { readonly required?: boolean }): void {
+    this.registry.setAdmission(service, options)
+  }
+
+  supportsManagedAuthReceipt(executorId: ExecutorId): boolean {
+    return typeof this.registry.adapter(executorId)?.codexLogin === 'function'
+  }
 
   async codexLogin(request: CodexLoginRequest, requester: string, signal?: AbortSignal): Promise<CodexLoginReply> {
     const registration = this.registry.adapter(request.executorId)

@@ -281,6 +281,71 @@ pre {
   grid-template-columns: clamp(190px, 17vw, 305px) minmax(0, 1fr);
   gap: 24px;
 }
+.verification-path, .resource-switch {
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--rule);
+}
+.resource-switch .plain {
+  padding: 6px 10px;
+  font-size: 14px;
+  border-radius: 6px;
+}
+.resource-switch [aria-current] {
+  color: var(--blue);
+  background: var(--select);
+}
+.workspace-preview {
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+}
+.workspace-preview > .line {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--side);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.workspace-preview iframe {
+  display: block;
+  color-scheme: light;
+  border: none;
+  width: 100%;
+  height: max(460px, 100dvh - 350px);
+}
+.workspace-preview article {
+  padding: clamp(16px, 4cqw, 48px);
+  font-size: 15px;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+.workspace-preview article h2 {
+  margin-top: 24px;
+}
+.workspace-preview article h1 {
+  font-size: 23px;
+  margin-bottom: 12px;
+}
+.workspace-preview article ul {
+  padding-left: 22px;
+  list-style: disc;
+}
+.workspace-preview article li {
+  list-style: inherit;
+}
+.workspace-preview article li::marker {
+  color: var(--blue);
+}
+.verification-path h2 {
+  border-left: 1px solid var(--edge);
+  padding-left: 14px;
+  margin-left: 6px;
+  font-size: 16px;
+}
+.file-tree:has(+ .workspace-preview) > .recent {
+  padding-left: 7px;
+}
 .file-tree summary {
   padding: 9px 0;
   color: var(--muted);

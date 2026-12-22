@@ -7,6 +7,7 @@
  * @module @qiaozhi/orkest-core-ui/client/views/dispatch-row
  */
 import { MemberReply, ProcessButton, ReplyRow } from './task/room-view.tsx'
+import { pendingStartRemainingSec, shouldShowAssignedLine } from './dispatch-row-model.ts'
 import { MemberIcon, RoomProcess } from './task/room-style.tsx'
 import { WorkbenchIcon } from './workbench-icon.tsx'
 import { useContext, useEffect, useLayoutEffect, useState } from 'react'
@@ -57,7 +58,7 @@ function PendingRow({ dispatch, api }: { dispatch: Dispatch; api: CoreApi }) {
   const now = useNow(200)
   const [error, setError] = useState<string | undefined>()
   useLayoutEffect(() => { sawDispatchRow(dispatch.dispatch_id) }, [dispatch.dispatch_id])
-  const left = Math.max(0, Math.ceil((Date.parse(dispatch.created_at) + START_WINDOW_MS - now) / 1000))
+  const left = pendingStartRemainingSec(dispatch, now, START_WINDOW_MS)
   const undo = (): void => {
     api.cancelPendingStart(dispatch.dispatch_id).then(r => { if (isRejection(r)) setError(r.message) }, (e: unknown) => { setError(String(e)) })
   }
@@ -179,7 +180,10 @@ function AgentMessage(props: {
         <strong data-member-name="">{member}</strong>
       </b>
       <span className="tag">{modeLabelOf(dispatch.mode, props.view)}</span>
-    </> : <strong data-member-name="" title={origin} style={{ fontSize: 13, fontWeight: 600 }}>{member}</strong>}
+    </> : <>
+      <strong data-member-name="" title={[executorName, receipt, origin].filter(Boolean).join(' · ')} style={{ fontSize: 13, fontWeight: 600 }}>{member}</strong>
+      <span data-member-mode="" style={{ fontSize: 11.5, padding: '1px 6px', borderRadius: 999, background: T.layer2, color: T.secondary }}>{modeLabelOf(dispatch.mode, props.view)}</span>
+    </>}
     <span data-member-status="" data-member-reply-status="" className={openProcess ? 'execution-state' : undefined} style={openProcess ? undefined : { ...muted, color: T.secondary, whiteSpace: 'nowrap' }}>
       {openProcess ? <span className={`room-status ${tone}`} data-member-spinner={symbol === 'spinner' ? '' : undefined}><WorkbenchIcon name={symbol} /></span>
         : !terminal && !abandoned && execution.observed_state !== 'unknown' && <span data-member-spinner="" style={{ display: 'inline-flex', marginRight: 4 }}><StateDot state="ongoing" size={10} /></span>}
@@ -269,7 +273,7 @@ export function DispatchRow(props: {
   const content = <>
     {dispatch.state === 'pending_start' && <PendingRow dispatch={dispatch} api={props.api} />}
     {dispatch.state === 'cancelled' && <div style={{ ...line, color: T.tertiary }}>⊘ 已撤销 · 未产生执行记录</div>}
-    {dispatch.submitted_at !== undefined && (!taskRoom || !execution) && <div style={{ ...line, color: T.tertiary }}>✓ 已指派 · {name} · {modeLabelOf(dispatch.mode, props.view)} · {clockText(dispatch.submitted_at)}</div>}
+    {shouldShowAssignedLine(dispatch, execution !== undefined) && <div style={{ ...line, color: T.tertiary }}>✓ 已指派 · {name} · {modeLabelOf(dispatch.mode, props.view)} · {clockText(dispatch.submitted_at!)}</div>}
     {execution === undefined && <FailureNotice dispatch={dispatch} name={name} hasExecution={false} api={props.api} />}
     {props.missing.length > 0 && (
       <div data-dangling={props.missing.join(',')} role="note" style={{ ...line, color: T.warnLabel }}>

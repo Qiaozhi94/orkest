@@ -68,7 +68,6 @@ const css = __ORKEST_ROOM_CSS__ + `
   & .approval-chip :is(b, span) { overflow: hidden; text-overflow: ellipsis; }
   & .dock .compose { width: 100%; max-width: none; margin: 0; box-sizing: border-box; }
   & .tools button:disabled:not(.send) { opacity: 0.4; }
-  & .tools [data-mode-menu] { flex-basis: 100%; }
   & .tools svg { flex-shrink: 0; }
   & .tools .end { flex-wrap: wrap; }
   & .tools .dsh-btn--ghost { color: var(--muted); }

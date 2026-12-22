@@ -33,6 +33,7 @@ import { dispatchFailureReasonOf } from '../copy.ts'
 import { isRecommendation, recommendationCardOf } from './task/recommendation-model.ts'
 import { AttentionRowView } from './task/attention-row.tsx'
 import { MessageBody, PendingJump, useFollowBottom } from './timeline-follow.tsx'
+import { timelineScrollAction } from './timeline-follow-model.ts'
 import { attentionRowOf, scheduledRowOf } from './task/attention-rows.ts'
 import type { AttentionRow } from './task/attention-rows.ts'
 
@@ -74,10 +75,22 @@ function Timeline({ view, state, store, api, runner, loadCarriers, heroSubtitle,
   const pending = new Set(view.attention.filter(a => a.ref.kind === 'dispatch' && a.weak !== true).map(a => a.ref.id))
   const endRef = useRef<HTMLDivElement>(null)
   const rootRef = useRef<HTMLDivElement>(null)
+  const lastFocusedRef = useRef<string | undefined>(undefined)
+  const prevEntryCountRef = useRef(0)
   useFollowBottom(rootRef, entries.length > 0)
   useEffect(() => {
-    if (focus !== undefined) document.querySelector(`[data-dispatch-row="${CSS.escape(focus)}"]`)?.scrollIntoView({ block: 'center' })
-    else endRef.current?.scrollIntoView({ block: 'end' })
+    const target = focus === undefined ? null : document.querySelector(`[data-dispatch-row="${CSS.escape(focus)}"]`)
+    const decision = timelineScrollAction({
+      focus,
+      lastFocused: lastFocusedRef.current,
+      hasFocusTarget: target !== null,
+      entryCount: entries.length,
+      prevEntryCount: prevEntryCountRef.current,
+    })
+    lastFocusedRef.current = decision.nextLastFocused
+    prevEntryCountRef.current = decision.nextPrevEntryCount
+    if (decision.action === 'focus') target?.scrollIntoView({ block: 'center' })
+    else if (decision.action === 'bottom') endRef.current?.scrollIntoView({ block: 'end' })
   }, [focus, entries.length])
   const nav = useSyncExternalStore(navigationState.subscribe, navigationState.get)
   const [memberFilter, setMemberFilter] = useState<string>('all')

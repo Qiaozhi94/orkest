@@ -14,7 +14,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { fillRecommendation, SKIP, useEnv } from './support/orkest.ts'
+import { fillRecommendation, pickMode, SKIP, useEnv } from './support/orkest.ts'
 import { createClaim, FULL, LIMITED, openTask, sendVia, waitTerminal } from './support/evidence.ts'
 import { callRemote, createTaskDirect } from './support/remote.ts'
 
@@ -41,8 +41,7 @@ test('输入框「归入」：两个开发实例都在等检视时直接派检�
   await openTask(page, task.task_id)
   const before = (await callRemote<{ dispatches: readonly DispatchWire[] }>(page, 'orkestProjection/roomView', { input: { roomId: room.room_id } })).dispatches.length
   await page.fill('[data-orkest-composer-input]', '检视一下')
-  await page.click('[data-context-settings]')
-  await page.click('[data-mode-option="verify"] input')
+  await pickMode(page, 'verify')
   await page.click('[data-dispatch-panel-close]')
   await page.click('[data-mention-picker]')
   await page.locator('[data-mention-option^="p:"]:not([data-effort])').first().click()

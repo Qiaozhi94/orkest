@@ -133,7 +133,6 @@ test('BUG-20261211011：解除推荐草稿关联后，同一目标和行为的�
   await pickMode(page, 'verify')
   const panel = page.locator('[data-dispatch-panel]')
   await panel.locator('[data-subject-paths]').fill('docs/draft-only.md')
-  await panel.locator('[data-mode-tip-button="verify"]').click()
   await panel.locator('[data-scope-expand] input').check()
   await panel.locator('[data-degrade-warning]').waitFor()
   await page.locator('[data-mention-chip] button').click()
@@ -180,7 +179,6 @@ test('BUG-20261211010/11011：A 的迟到回执保留发给 B 的正文、收件
     assert.ok(targetB?.startsWith('c:e2e-limited'))
     await page.locator('[data-context-settings]').click()
     const panel = page.locator('[data-dispatch-panel]')
-    await panel.locator('[data-mode-tip-button="discuss"]').click()
     await panel.locator('[data-scope-expand] input').check()
     release()
 

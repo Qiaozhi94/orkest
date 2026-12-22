@@ -54,8 +54,7 @@ test('F062：开发轨检视派工显示为 · 检视，名牌悬停显示来源
   await send(page, '先实现一版', ['c:e2e-full'])
   await lastDispatch(page).locator('[data-answer="complete"]').waitFor({ timeout: 20_000 })
 
-  await page.click('[data-context-settings]')
-  await page.click('[data-mode-option="verify"] input')
+  await pickMode(page, 'verify')
   await mention(page, 'p:')
   await page.locator('[data-dispatch-panel] [data-subject-select]').waitFor()
   await page.fill('[data-orkest-composer-input]', '验证一下')
@@ -66,8 +65,7 @@ test('F062：开发轨检视派工显示为 · 检视，名牌悬停显示来源
   assert.doesNotMatch(await verify.locator('[data-member-reply-header]').innerText(), /由检视派工创建/u)
   assert.match(await verify.locator('.nameplate').getAttribute('title') ?? '', /由检视派工创建/u)
 
-  await page.click('[data-context-settings]')
-  await page.click('[data-mode-option="verify"] input')
+  await pickMode(page, 'verify')
   await mention(page, 'p:')
   await page.locator('[data-dispatch-panel] [data-subject-select]').waitFor()
   await page.fill('[data-orkest-composer-input]', '再检视一下')

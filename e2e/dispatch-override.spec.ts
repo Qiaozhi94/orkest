@@ -18,8 +18,7 @@ async function implemented(page: Parameters<typeof send>[0], goal: string): Prom
 test('验证态：新开会话预告、同组合注记；扩大覆盖就地出降级提示；提交带上所示的被验证对象', { skip: SKIP }, async () => {
   const page = await env.current.open()
   await implemented(page, '派工弹窗：验证态')
-  await page.click('[data-context-settings]')
-  await page.click('[data-mode-option="verify"] input')
+  await pickMode(page, 'verify')
   await mention(page, 'p:')
   const panel = page.locator('[data-dispatch-panel]')
   await panel.locator('[data-fresh-notice]').waitFor()
@@ -28,7 +27,6 @@ test('验证态：新开会话预告、同组合注记；扩大覆盖就地出�
   await panel.locator('[data-subject-select]').waitFor()
   const shownSubject = await panel.locator('[data-subject-select]').inputValue()
   await panel.locator('[data-correlated-note]').waitFor()
-  await panel.locator('[data-mode-tip-button="verify"]').click() // 2026-10-12：范围在当前行为的 `?` 卡片里
   await panel.locator('[data-scope-expand] input').check()
   await panel.locator('[data-degrade-warning]').waitFor()
   await panel.locator('[data-scope-expand] input').uncheck()
@@ -48,11 +46,10 @@ test('验证态：新开会话预告、同组合注记；扩大覆盖就地出�
 test('收窄：去掉一项后写明后果；提交后派工记录为收窄（「这次给了它什么」里看不到该项）', { skip: SKIP }, async () => {
   const page = await env.current.open()
   await implemented(page, '派工弹窗：收窄')
-  await page.click('[data-context-settings]')
-  await page.click('[data-mode-option="discuss"] input')
+  await pickMode(page, 'discuss')
   await mention(page, 'c:e2e-limited')
+  await page.click('[data-context-settings]')
   const panel = page.locator('[data-dispatch-panel]')
-  await panel.locator('[data-mode-tip-button="discuss"]').click() // 2026-10-12：范围在当前行为的 `?` 卡片里
   await panel.locator('[data-scope-expand]').waitFor()
   const answerItem = panel.locator('[data-scope-group="history"] [data-scope-item^="dsp_"]').first()
   const removedId = await answerItem.getAttribute('data-scope-item')
@@ -75,15 +72,14 @@ test('收窄：去掉一项后写明后果；提交后派工记录为收窄（�
 test('F004-CODE-004：切换模式清空覆盖——讨论模式勾的「扩大」不被带进验证模式（否则验证被判降级）', { skip: SKIP }, async () => {
   const page = await env.current.open()
   await implemented(page, '派工弹窗：切模式清覆盖')
-  await page.click('[data-context-settings]')
-  await page.click('[data-mode-option="discuss"] input')
+  await pickMode(page, 'discuss')
   await mention(page, 'c:e2e-limited')
+  await page.click('[data-context-settings]')
   const panel = page.locator('[data-dispatch-panel]')
-  await panel.locator('[data-mode-tip-button="discuss"]').click() // 2026-10-12：范围在当前行为的 `?` 卡片里
   await panel.locator('[data-scope-expand]').waitFor()
   await panel.locator('[data-scope-expand] input').check()
   await panel.locator('[data-override-consequence]').waitFor()
-  await page.click('[data-mode-option="verify"] input')
+  await pickMode(page, 'verify')
   await panel.locator('[data-fresh-notice]').waitFor()
   assert.equal(await panel.locator('[data-override-consequence]').count(), 0, '换模式后覆盖已清空')
   assert.equal(await panel.locator('[data-degrade-warning]').count(), 0)

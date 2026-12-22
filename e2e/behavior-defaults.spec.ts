@@ -13,7 +13,7 @@ import type { RoomView } from '@qiaozhi/orkest-core-service/types'
 
 import { FULL, LIMITED, sendVia, waitTerminal } from './support/evidence.ts'
 import { openNewTask } from './support/notify.ts'
-import { lastDispatch, mention, newTask, openMemberProcess, send, SKIP, useEnv } from './support/orkest.ts'
+import { lastDispatch, mention, newTask, openMemberProcess, pickMode, send, SKIP, useEnv } from './support/orkest.ts'
 import { callRemote } from './support/remote.ts'
 
 const env = useEnv()
@@ -79,9 +79,8 @@ test('F062 AC-003 / AC-005 / UX-002：真实投影复用同一专职检视成员
   await page.locator(`[data-dispatch-row="${implId}"] [data-answer="complete"]`).waitFor({ timeout: 20_000 })
 
   // 第 1 轮检视前：面板提示「将新开独立检视会话（与实现隔离）」
-  await page.click('[data-context-settings]')
+  await pickMode(page, 'verify')
   const panel = page.locator('[data-dispatch-panel]')
-  await panel.locator('[data-mode-option="verify"] input').click()
   await mention(page, 'p:')
   assert.match(await panel.locator('[data-fresh-notice]').innerText(), /将新开独立检视会话（与实现隔离）/)
   await panel.locator('[data-subject-select]').waitFor()
@@ -90,8 +89,7 @@ test('F062 AC-003 / AC-005 / UX-002：真实投影复用同一专职检视成员
   await page.locator('[data-dispatch-row][data-dispatch-mode="verify"]').first().locator('[data-answer="complete"]').waitFor({ timeout: 20_000 })
 
   // 第 2 轮检视前：面板提示「将续用独立检视会话（与实现隔离）」
-  await page.click('[data-context-settings]')
-  await panel.locator('[data-mode-option="verify"] input').click()
+  await pickMode(page, 'verify')
   assert.match(await panel.locator('[data-fresh-notice]').innerText(), /将续用独立检视会话（与实现隔离）/)
   await panel.locator('[data-subject-select]').waitFor()
   await page.fill('[data-orkest-composer-input]', '第二轮检视')

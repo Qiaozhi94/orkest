@@ -190,9 +190,9 @@ export async function openMemberProcess(row: Locator) {
   return panel
 }
 
-/** 通过输入框的轻量行为菜单切换。检视自动展开高级上下文设置。 */
+/** 通过输入框的浮动行为菜单切换。检视自动展开上下文与派工预览面板。 */
 export async function pickMode(page: Page, mode: 'discuss' | 'plan' | 'implement' | 'verify' | 'rework' | 'research'): Promise<void> {
-  if (await page.locator('[data-mode-menu]').count() === 0) await page.click('[data-mode-button]')
+  if (await page.locator(`[data-mode-choice="${mode}"]`).count() === 0) await page.click('[data-mode-button]')
   await page.click(`[data-mode-choice="${mode}"]`)
 }
 

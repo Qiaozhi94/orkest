@@ -21,10 +21,12 @@ const env = useEnv({ evidence: true })
 async function executeOption(page: import('playwright').Page): Promise<{ disabled: boolean; title: string }> {
   await page.fill('[data-orkest-composer-input]', '')
   await mention(page, 'c:e2e-full')
-  if (await page.locator('[data-dispatch-panel]').count() === 0) await page.click('[data-context-settings]')
-  const option = page.locator('[data-mode-option="execute"]')
+  if (await page.locator('.orkest-mode-menu').count() === 0) await page.click('[data-mode-button]')
+  const option = page.locator('.orkest-mode-menu [data-mode-choice="execute"]')
   await option.waitFor({ timeout: 10_000 })
-  return { disabled: await option.getAttribute('data-mode-disabled') !== null, title: await option.getAttribute('title') ?? '' }
+  const res = { disabled: await option.getAttribute('data-mode-disabled') !== null, title: await option.getAttribute('title') ?? '' }
+  await page.keyboard.press('Escape')
+  return res
 }
 
 test('J4：policy、贡献点；卸载 orkest-evidence 重启 → 缺失态与数据保留；重装后历史可读、不重复', { skip: SKIP }, async t => {

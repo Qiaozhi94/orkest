@@ -280,8 +280,8 @@ export function Composer({ roomId, view, combos, executors, executorsLoaded, sto
       <ComposerWarnings view={view} mode={effectiveMode} modeChosen={draft === undefined && chosenMode !== undefined} picked={recipients} onContinue={chooseMode} />
       {panelOpen && (
         <DispatchPanel
-          view={view} targetLabel={first?.label} targetComboRef={first?.comboRef} mode={effectiveMode} defaultMode={defaultMode}
-          onMode={chooseMode} preview={preview} override={override} onOverride={value => { editScope({ override: value }) }}
+          view={view} targetLabel={first?.label} targetComboRef={first?.comboRef} mode={effectiveMode}
+          preview={preview} override={override} onOverride={value => { editScope({ override: value }) }}
           subjectDispatchId={subject} onSubject={value => { editScope({ subject: value }) }} subjectPathsText={pathsText} onSubjectPaths={value => { editScope({ pathsText: value }) }} onClose={() => { setPanelOpen(false) }}
         />
       )}
@@ -312,7 +312,7 @@ export function Composer({ roomId, view, combos, executors, executorsLoaded, sto
         }}>
         <RoomToolbar taskRoom={taskRoom} leading={leadingTools} panelOpen={panelOpen} togglePanel={() => { setPanelOpen(o => !o); setModeMenu(false) }}
           target={<RoomRecipients members={members} recipients={recipients} steer={steerExecId !== undefined} onPick={chooseRecipient} />}
-          mode={<ModeControl taskRoom={taskRoom} view={view} first={first} mode={mode} modeMenu={modeMenu} chooseMode={chooseMode}
+          mode={<ModeControl taskRoom={taskRoom} view={view} first={first} mode={mode} defaultMode={defaultMode} modeMenu={modeMenu} chooseMode={chooseMode}
             toggleMode={() => { setModeMenu(o => !o); setPanelOpen(false) }} closeMode={() => { setModeMenu(false) }} />}
           picker={<MentionPicker caption={taskRoom ? caption : undefined} combos={combos} targets={targets} executors={executors} preferred={!missingTargetNotice && picked.length === 0 ? preferred : undefined} picked={picked} leadId={lead?.key} tier={view.approvalTier}
             onOpen={() => { void store.refreshExecutors() }} onPick={chooseRecipient} />}

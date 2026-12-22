@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
-import { lastDispatch, mention, newTask, send, SKIP, useEnv } from './support/orkest.ts'
+import { lastDispatch, mention, newTask, pickMode, send, SKIP, useEnv } from './support/orkest.ts'
 
 const env = useEnv()
 
@@ -49,8 +49,7 @@ test('粘贴了本可由装配提供的内容：不阻止提交、不出提示�
   await newTask(page, '派工弹窗：粘贴提示')
   await send(page, '[long] 写一份长说明', ['c:e2e-full'])
   await lastDispatch(page).locator('[data-answer="complete"]').waitFor({ timeout: 20_000 })
-  await page.click('[data-context-settings]')
-  await page.click('[data-mode-option="discuss"] input')
+  await pickMode(page, 'discuss')
   await mention(page, 'c:e2e-limited')
   await paste(page, '把引用解析改成按内容哈希派生：同一份内容在任何机器上得到同一个 locator，历史引用不会因为重排而漂移。')
   await page.click('[data-send]')
@@ -63,8 +62,7 @@ test('手打同样的内容：派工不记手工转述（宁可漏判）', { ski
   await newTask(page, '派工弹窗：手打不提示')
   await send(page, '[long] 写一份长说明', ['c:e2e-full'])
   await lastDispatch(page).locator('[data-answer="complete"]').waitFor({ timeout: 20_000 })
-  await page.click('[data-context-settings]')
-  await page.click('[data-mode-option="discuss"] input')
+  await pickMode(page, 'discuss')
   await mention(page, 'c:e2e-limited')
   await page.fill('[data-orkest-composer-input]', '把引用解析改成按内容哈希派生：同一份内容在任何机器上得到同一个 locator，历史引用不会因为重排而漂移。')
   await page.click('[data-send]')
@@ -77,8 +75,7 @@ test('F004-CODE-005：粘贴后在前面补字、或粘贴带 CRLF 的多行文�
   await newTask(page, '派工弹窗：粘贴偏移')
   await send(page, '[long] 写一份长说明', ['c:e2e-full'])
   await lastDispatch(page).locator('[data-answer="complete"]').waitFor({ timeout: 20_000 })
-  await page.click('[data-context-settings]')
-  await page.click('[data-mode-option="discuss"] input')
+  await pickMode(page, 'discuss')
   await mention(page, 'c:e2e-limited')
   await paste(page, '把引用解析改成按内容哈希派生：同一份内容在任何机器上得到同一个 locator，\r\n历史引用不会因为重排而漂移。')
   await page.locator('[data-orkest-composer-input]').press('Home')

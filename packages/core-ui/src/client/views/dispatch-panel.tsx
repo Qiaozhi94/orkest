@@ -1,23 +1,14 @@
 /**
- * F004 派工弹窗（T017–T020；逐区块对照 F006 基线稿 B3 / B5 / B6，design §6）：模式、会给它什么、验证态预告、被验证对象、
- * 上下文范围与覆盖、缺项预检、文件行。
- *
- * 已知偏离：指令与发送键沿用 F003 的唯一输入框（FR-003：UI 唯一的发送动作），弹窗只承载模式与上下文设置；
- * 文件行按 ADR-0010 层二置灰「后续版本开放」（DOC-005）。
- *
- * 2026-10-12 用户要求压低面板高度：「会给它」「上下文与文件」收进每个行为旁的 `?` 卡片（点击打开、点外面 / Esc 关闭；
- * 可勾选覆盖，所以是可交互的小卡片而不是悬停提示）。具体条目只有当前选中的行为有预览，其余行为的卡片不放说明
- * （BUG-20261017008：开发态解释文字一律不上界面）。覆盖后果、缺项预检与「将新开会话」仍常显在面板里（静默失效 #6）。
+ * F004 派工上下文与预览面板（BUG-20261215003 解耦后）：
+ * 行为切换统一由工具栏浮动「行为 ▾」菜单承担；本面板不再重复整排行为单选，
+ * 打开后直接展示当前行为的「会给它什么」、上下文范围勾选覆盖、文件置灰行、新开会话提示与检视对象设置。
  * @module @qiaozhi/orkest-core-ui/client/views/dispatch-panel
  */
-import { useEffect, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
 import type { ContextPreview, RoomView, SourceKey } from '@qiaozhi/orkest-core-service/types'
 
 import { GREYOUT_COPY } from '../copy.ts'
 import type { Loadable } from '../data/store.ts'
-import { executeOptionOf } from '../execute-option.ts'
-import { assembledCountOf, behaviorOptionsOf, givesTextOf, isFixedScopeRole, missingCopyOf, removedSourceLabelOf, roleLabelOf, sessionNoticeOf } from '../dispatch-model.ts'
+import { assembledCountOf, givesTextOf, isFixedScopeRole, missingCopyOf, modeLabelOf, removedSourceLabelOf, roleLabelOf, sessionNoticeOf } from '../dispatch-model.ts'
 import type { WorkMode } from '../dispatch-model.ts'
 import { greyed, muted, T } from './styles.ts'
 
@@ -37,8 +28,6 @@ export function DispatchPanel(props: {
   targetLabel: string | undefined
   targetComboRef: string | undefined
   mode: WorkMode
-  defaultMode: WorkMode
-  onMode: (mode: WorkMode) => void
   preview: Loadable<ContextPreview> | undefined
   override: ContextOverrideDraft
   onOverride: (override: ContextOverrideDraft) => void
@@ -58,50 +47,26 @@ export function DispatchPanel(props: {
   // 同组合预判取服务端（与交付时 independence.sameCombo 同口径），UI 不另算（F004-CODE-012）。
   const sameCombo = mode === 'verify' && ready?.sameCombo === true
   const sessionNotice = sessionNoticeOf(view, mode, props.targetComboRef)
-  const [tipFor, setTipFor] = useState<WorkMode | undefined>(undefined)
   return (
     <section role="dialog" aria-label="派工" data-dispatch-panel="" style={{ border: `1px solid ${T.border2}`, borderRadius: 8, padding: 10, display: 'flex', flexDirection: 'column', gap: 8, background: T.layer2 }}>
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <strong>派工{props.targetLabel === undefined ? '' : ` · @${props.targetLabel}`}</strong>
+        <strong>上下文与派工预览 · {modeLabelOf(mode, view)}{props.targetLabel === undefined ? '' : ` · @${props.targetLabel}`}</strong>
         <button type="button" aria-label="关闭派工设置" data-dispatch-panel-close="" onClick={props.onClose} style={{ border: 'none', background: 'none', color: T.secondary, cursor: 'pointer' }}>×</button>
       </header>
 
       <div style={row}>
-        <span style={muted}>行为</span>
-        <div>
-          <div role="radiogroup" aria-label="行为" style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-            {behaviorOptionsOf(view).map(m => {
-              const gate = m.mode === 'execute' ? executeOptionOf(view, props.targetComboRef) : undefined
-              const disabled = gate?.disabled === true
-              return (
-                <span key={m.mode} style={{ position: 'relative', display: 'inline-flex', gap: 2, alignItems: 'center' }}>
-                  <label data-mode-option={m.mode} data-mode-disabled={disabled ? '' : undefined} title={gate?.disabled === true ? gate.reason : undefined}
-                    style={{ display: 'inline-flex', gap: 4, alignItems: 'center', cursor: disabled ? 'not-allowed' : 'pointer', color: disabled ? T.tertiary : undefined }}>
-                    <input type="radio" name="work-mode" disabled={disabled} checked={mode === m.mode} onChange={() => { props.onMode(m.mode) }} />
-                    {m.label}{m.mode === props.defaultMode && <span data-mode-default="" style={note}>[默认]</span>}
-                    {gate?.disabled === true && <span data-mode-disabled-reason="" style={note}>（{gate.reason}）</span>}
-                  </label>
-                  <button type="button" data-mode-tip-button={m.mode} aria-label={`${m.label}：会给它什么`} aria-expanded={tipFor === m.mode}
-                    onClick={() => { setTipFor(t => (t === m.mode ? undefined : m.mode)) }}
-                    style={{ width: 16, height: 16, padding: 0, borderRadius: 8, border: `1px solid ${T.border2}`, background: tipFor === m.mode ? T.tint : 'transparent', color: T.secondary, fontSize: 11, lineHeight: '14px', cursor: 'pointer' }}>?</button>
-                  {tipFor === m.mode && (
-                    <ModeTip onClose={() => { setTipFor(undefined) }}>
-                      <strong>{m.label}</strong>
-                      {m.mode === mode && <>
-                        <div data-mode-gives="">会给它：{givesTextOf(ready, mode)}</div>
-                        <ContextScope view={view} ready={ready} preview={preview} targetLabel={props.targetLabel} mode={mode} override={override} removedIds={removedIds} toggleRemoved={toggleRemoved} onOverride={props.onOverride} />
-                      </>}
-                      <div>
-                        <span style={muted}>文件　</span>
-                        <span data-later="files" aria-disabled="true" title={`文件 · ${GREYOUT_COPY.later()}`} style={greyed}>文件范围 · {GREYOUT_COPY.later()}</span>
-                      </div>
-                    </ModeTip>
-                  )}
-                </span>
-              )
-            })}
-          </div>
-        </div>
+        <span style={muted}>会给它</span>
+        <div data-mode-gives="" style={{ fontSize: 12 }}>会给它：{givesTextOf(ready, mode)}</div>
+      </div>
+
+      <div style={row}>
+        <span style={muted}>上下文</span>
+        <ContextScope view={view} ready={ready} preview={preview} targetLabel={props.targetLabel} mode={mode} override={override} removedIds={removedIds} toggleRemoved={toggleRemoved} onOverride={props.onOverride} />
+      </div>
+
+      <div style={row}>
+        <span style={muted}>文件</span>
+        <span data-later="files" aria-disabled="true" title={`文件 · ${GREYOUT_COPY.later()}`} style={{ ...greyed, fontSize: 12 }}>文件范围 · {GREYOUT_COPY.later()}</span>
       </div>
 
       {sessionNotice !== undefined && (
@@ -145,29 +110,7 @@ export function DispatchPanel(props: {
   )
 }
 
-/** 行为旁 `?` 打开的小卡片：点外面或按 Esc 关闭；在面板上方展开（面板贴着输入框，下方没有空间）。 */
-function ModeTip(props: { onClose: () => void; children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const { onClose } = props
-  useEffect(() => {
-    const onDown = (e: MouseEvent): void => {
-      const target = e.target as Element | null
-      if (ref.current !== null && target !== null && !ref.current.contains(target) && target.closest('[data-mode-tip-button]') === null) onClose()
-    }
-    const onKey = (e: KeyboardEvent): void => { if (e.key === 'Escape') onClose() }
-    document.addEventListener('mousedown', onDown)
-    document.addEventListener('keydown', onKey)
-    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey) }
-  }, [onClose])
-  return (
-    <div ref={ref} role="dialog" aria-label="会给它什么" data-mode-tip=""
-      style={{ position: 'absolute', left: 0, bottom: 'calc(100% + 6px)', zIndex: 20, width: 320, maxHeight: 360, overflowY: 'auto', boxSizing: 'border-box', padding: 10, display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, borderRadius: 8, border: `1px solid ${T.border2}`, background: T.bg, color: T.label, boxShadow: T.elevationProminent }}>
-      {props.children}
-    </div>
-  )
-}
-
-/** 当前行为的上下文条目：可去掉某项、扩大到整个会话（覆盖后果常显在面板里，不在这张卡片里）。 */
+/** 当前行为的上下文条目：可去掉某项、扩大到整个会话。 */
 function ContextScope(props: {
   view: RoomView
   ready: ContextPreview | undefined
@@ -181,8 +124,8 @@ function ContextScope(props: {
 }) {
   const { ready, preview, mode, override, removedIds, toggleRemoved } = props
   return (
-    <div data-scope="" style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-      <span style={muted}>上下文 · <span data-context-count="">{ready === undefined ? (preview?.status === 'error' ? `预览失败：${preview.message}` : props.targetLabel === undefined ? '先 @ 一位成员再看范围' : '正在计算…') : `${assembledCountOf(ready)} 项`}</span></span>
+    <div data-scope="" style={{ display: 'flex', flexDirection: 'column', gap: 2, fontSize: 12 }}>
+      <span style={muted}><span data-context-count="">{ready === undefined ? (preview?.status === 'error' ? `预览失败：${preview.message}` : props.targetLabel === undefined ? '先 @ 一位成员再看范围' : '正在计算…') : `${assembledCountOf(ready)} 项`}</span></span>
       {ready !== undefined && <>
         {ready.groups.filter(g => g.role !== 'instruction').map(g => (
           <div key={g.role} data-scope-group={g.role}>

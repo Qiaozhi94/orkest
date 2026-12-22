@@ -13,12 +13,14 @@ import type { ExecutorService, RuntimeInfo, RuntimeService } from '@qiaozhi/orke
 import { createCliLifecycleService } from '../src/cli-lifecycle-service.ts'
 import { syncCliManifest } from '../src/cli-manifest.ts'
 import { initCliManagement, runCodexLoginWithReauth } from '../src/cli-wiring.ts'
+import { useCodexPath } from './support/codex-path.ts'
 import { coreFixture } from './support/core.ts'
 
 describe('F055-CODE-019：按适配器能力限制人工续办，Codex 旧登录不得靠人工确认解除重登限制', () => {
-  it('Codex 加回后已有旧登录，即使具备完整写权限传 manualConfirm=true 也必须拒绝，仅本轮受管设备登录后放行', async () => {
+  it('Codex 加回后已有旧登录，即使具备完整写权限传 manualConfirm=true 也必须拒绝，仅本轮受管设备登录后放行', async t => {
     const f = await coreFixture()
     try {
+      const codexPath = useCodexPath(t, f.root)
       let curNow = '2026-12-21T01:10:00.000Z'
       let seq = 0
       const attempts = new Map<string, { readonly owner: string; readonly executorId: string }>()
@@ -72,7 +74,8 @@ describe('F055-CODE-019：按适配器能力限制人工续办，Codex 旧登录
         await syncCliManifest(f.store, () => curNow)
         curNow = '2026-12-21T01:11:00.000Z'
         const vp = await init.cliLifecycle.verifyPath({ runtimeId: 'local', familyId: 'codex', mode: 'auto', profileName: '工作号' })
-        assert.equal(vp.ok, true)
+        assert.equal(vp.ok, true, vp.reason)
+        assert.equal(vp.resolvedPath, codexPath)
         const readd = await init.cliLifecycle.attachFamily({
           opId: 'op-readd-code019',
           runtimeId: 'local',

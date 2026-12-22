@@ -14,12 +14,14 @@ import type { CoreStore } from '@qiaozhi/orkest-core-storage'
 import { createCliLifecycleService } from '../src/cli-lifecycle-service.ts'
 import { syncCliManifest } from '../src/cli-manifest.ts'
 import { initCliManagement, runCodexLoginWithReauth } from '../src/cli-wiring.ts'
+import { useCodexPath } from './support/codex-path.ts'
 import { coreFixture } from './support/core.ts'
 
 describe('F055-CODE-020：Codex 有效登录回执核验成功落盘后才消费，短暂探测失败同代次可重试且绝不跨代重放', () => {
-  it('当前代次登录成功后首次探测失败，探针恢复后同代次重查 status 解锁并消费，跨代重放仍拒绝', async () => {
+  it('当前代次登录成功后首次探测失败，探针恢复后同代次重查 status 解锁并消费，跨代重放仍拒绝', async t => {
     const f = await coreFixture()
     try {
+      const codexPath = useCodexPath(t, f.root)
       let curNow = '2026-12-21T01:20:00.000Z'
       let failProbe = false
       let attemptSeq = 0
@@ -77,6 +79,8 @@ describe('F055-CODE-020：Codex 有效登录回执核验成功落盘后才消费
         await syncCliManifest(f.store, () => curNow)
         curNow = '2026-12-21T01:21:00.000Z'
         const vp = await init.cliLifecycle.verifyPath({ runtimeId: 'local', familyId: 'codex', mode: 'auto', profileName: '工作号' })
+        assert.equal(vp.ok, true, vp.reason)
+        assert.equal(vp.resolvedPath, codexPath)
         const readd = await init.cliLifecycle.attachFamily({
           opId: 'op-readd-code020-g2',
           runtimeId: 'local',
@@ -117,6 +121,8 @@ describe('F055-CODE-020：Codex 有效登录回执核验成功落盘后才消费
         await syncCliManifest(f.store, () => curNow)
         curNow = '2026-12-21T01:24:00.000Z'
         const vp3 = await init.cliLifecycle.verifyPath({ runtimeId: 'local', familyId: 'codex', mode: 'auto', profileName: '工作号' })
+        assert.equal(vp3.ok, true, vp3.reason)
+        assert.equal(vp3.resolvedPath, codexPath)
         const readd3 = await init.cliLifecycle.attachFamily({
           opId: 'op-readd-code020-g3',
           runtimeId: 'local',

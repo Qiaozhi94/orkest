@@ -17,6 +17,7 @@ import { createCliLifecycleService } from '../src/cli-lifecycle-service.ts'
 import { syncCliManifest } from '../src/cli-manifest.ts'
 import type { CredentialCleanerPort } from '../src/cli-remove-flow.ts'
 import { initCliManagement, runCodexLoginWithReauth } from '../src/cli-wiring.ts'
+import { useCodexPath } from './support/codex-path.ts'
 import { coreFixture } from './support/core.ts'
 
 describe('F055-CODE-006：加回后重启双账号逐账号认证核验解锁', () => {
@@ -127,10 +128,11 @@ describe('F055-CODE-006：加回后重启双账号逐账号认证核验解锁', 
     }
   })
 
-  it('F055-CODE-006 R3：仅修改普通文件时间、保持同一授权修订或无受管目录仅重探均不得解锁，仅授权修订推进/新授权凭证解锁目标账号', async () => {
+  it('F055-CODE-006 R3：仅修改普通文件时间、保持同一授权修订或无受管目录仅重探均不得解锁，仅授权修订推进/新授权凭证解锁目标账号', async t => {
     const f = await coreFixture()
     const dir = mkdtempSync(join(tmpdir(), 'orkest-code006-r3-'))
     try {
+      const codexPath = useCodexPath(t, f.root)
       const workDir = join(dir, 'codex-work')
       const { mkdirSync } = await import('node:fs')
       mkdirSync(workDir, { recursive: true })
@@ -197,7 +199,8 @@ describe('F055-CODE-006：加回后重启双账号逐账号认证核验解锁', 
         await syncCliManifest(f.store, () => curNow)
         curNow = reqIso
         const vp = await init.cliLifecycle.verifyPath({ runtimeId: 'local', familyId: 'codex', mode: 'auto', profileName: '工作号' })
-        assert.equal(vp.ok, true)
+        assert.equal(vp.ok, true, vp.reason)
+        assert.equal(vp.resolvedPath, codexPath)
         const readd = await init.cliLifecycle.attachFamily({
           opId: 'op-readd-code006-r3',
           runtimeId: 'local',
@@ -258,9 +261,10 @@ describe('F055-CODE-006：加回后重启双账号逐账号认证核验解锁', 
     }
   })
 
-  it('F055-CODE-006 R5：旧代次已完成的 attemptId 重复查询 status 返回 complete 时，绝不可解除新一代重登限制', async () => {
+  it('F055-CODE-006 R5：旧代次已完成的 attemptId 重复查询 status 返回 complete 时，绝不可解除新一代重登限制', async t => {
     const f = await coreFixture()
     try {
+      const codexPath = useCodexPath(t, f.root)
       let curNow = '2026-12-21T00:00:00.000Z'
       let probeSignedIn = true
       let attemptSeq = 0
@@ -326,7 +330,8 @@ describe('F055-CODE-006：加回后重启双账号逐账号认证核验解锁', 
         curNow = '2026-12-21T00:05:00.000Z'
         probeSignedIn = true
         const vp = await init.cliLifecycle.verifyPath({ runtimeId: 'local', familyId: 'codex', mode: 'auto', profileName: '工作号' })
-        assert.equal(vp.ok, true)
+        assert.equal(vp.ok, true, vp.reason)
+        assert.equal(vp.resolvedPath, codexPath)
         const readd = await init.cliLifecycle.attachFamily({
           opId: 'op-readd-r5-gen2',
           runtimeId: 'local',

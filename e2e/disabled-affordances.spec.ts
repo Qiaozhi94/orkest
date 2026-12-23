@@ -61,7 +61,11 @@ test('启动窗口内（pending_start）：发送键不显示停止——在跑�
   const page = await env.current.open()
   await newTask(page, '置灰：启动窗口内')
   await send(page, '[hold] 先挂着', ['c:e2e-full'])
-  await page.locator('[data-dispatch-row] [data-pending-row]').waitFor({ timeout: 2_500 })
+  // 派工推送可能先于 send 回包。回包清空正文后，发送键才按保留的收件人判定是否可撤销。
+  await Promise.all([
+    page.locator('[data-dispatch-row] [data-pending-row]').waitFor({ timeout: 2_500 }),
+    page.waitForFunction(() => document.querySelector<HTMLTextAreaElement>('[data-orkest-composer-input]')?.value === '', undefined, { timeout: 2_500 }),
+  ])
   assert.equal(await page.locator('[data-send-key]').getAttribute('data-send-key'), 'undo', '保留了收件人，启动窗口内提供撤销')
   assert.equal(await page.locator('[data-dispatch-row] [data-pending-row] [data-undo]').count(), 1)
   await page.close()

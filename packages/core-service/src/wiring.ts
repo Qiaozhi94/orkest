@@ -4,10 +4,9 @@ import { attachCliLifecycleHooks, initCliManagement, runCodexLoginWithReauth } f
 import { freezeCombo } from '@qiaozhi/orkest-contracts'
 import { attachEvidenceDeclared } from './evidence-declared.ts'
 import { capabilityReadsOf } from './capability-reads.ts'
-import type { ComboSnapshot, ExecutorEvent } from '@qiaozhi/orkest-contracts'
+import type { ComboSnapshot } from '@qiaozhi/orkest-contracts'
 import { executorStatusOf, isStaleApprovalProcess, observedLimitsOf, TERMINAL_OBSERVED_STATES, withAccountObserved } from '@qiaozhi/orkest-core-domain'
 import type { ObservedState, WorkMode, WorkspaceView } from '@qiaozhi/orkest-core-domain'
-import { anchorTurnCalls } from '@qiaozhi/orkest-session-log-reader'
 
 import { ApprovalPolicyService } from './approval-policy.ts'
 import { tierOfScope } from './approval-effects.ts'
@@ -30,9 +29,12 @@ import { startDispatch } from './dispatch-startup.ts'
 import { ProjectionService, steerFollowupsOf } from './projection.ts'
 import { RoomService } from './rooms.ts'
 import { roomLifecycleViewOf } from './room-list.ts'
-import { outputStatsOfRoom, roomOutputsOf } from './room-outputs.ts'
+import { roomPageOf } from './room-follow.ts'
+import { RoomFollowTracker } from './room-follow-stream.ts'
 import { TaskService } from './tasks.ts'
-import type { ExecutionStreamItem, StaleApprovalProcess } from './types.ts'
+import { outputStatsOfRoom, roomOutputsOf } from './room-outputs.ts'
+import type { StaleApprovalProcess } from './types.ts'
+import { isTurnEnd, streamExecutionEvents } from './stream-item.ts'
 import { scopeRootResolver } from './scope-root.ts'
 import { FACADE_CLOSE_WAIT_MS } from './close-budget.ts'
 import { abortable } from './abortable.ts'
@@ -57,6 +59,7 @@ const RUNTIME_COALESCE_MS = 200
 const CLOSE_WAIT_MS = FACADE_CLOSE_WAIT_MS
 
 export { executorDisplayNameOf }
+export { isTurnEnd }
 const displayNameOf = executorDisplayNameOf
 /** F050 T016：注册描述符自报的显示名优先（agy 账号「agy（工作号）」），其次内置表。 */
 const listingNameOf = (l: { readonly descriptor: { readonly id: string; readonly displayName?: string } }): string => descriptorNameOf(l.descriptor) ?? displayNameOf(l.descriptor.id)
@@ -145,12 +148,33 @@ export async function createCoreFacade(host: CoreHost): Promise<CoreFacade> {
   const workspace = new WorkspaceReader({ store: host.store, fallbackWorkspace: host.fallbackWorkspace, backend })
   // F044 IR-001：收件箱与 orkestAttention.current() / previewApprovalBatch({all:true}) 同源，只在这里合成。
   const actionInbox = () => actionInboxOf(projection.attentionViews(), dispatch.pending.approvals(), dispatch.pending.inputs())
+  const roomService = new RoomService(deps)
+  const roomFollowSourceOf = (roomId: string) => {
+    const room = host.store.get('rooms', roomId)
+    if (room === undefined) {
+      return { roomId, room: null, behaviors: [], outputCount: 0, participants: [], messages: [], dispatches: [], executions: [] }
+    }
+    const dispatches = projection.dispatchesOf(roomId)
+    const { closing } = roomLifecycleViewOf(host.store, roomId)
+    return {
+      roomId,
+      room,
+      approvalTier: tierOfScope(host, roomId),
+      behaviors: projection.behaviors(),
+      outputCount: roomOutputsOf(host.store, roomId).outputs?.length ?? 0,
+      ...(closing === undefined ? {} : { closing }),
+      participants: roomService.listParticipants(roomId),
+      messages: projection.messagesOf(roomId),
+      dispatches,
+      executions: projection.executionsForDispatches(dispatches),
+    }
+  }
   return {
     tasks: taskService,
     cliLifecycle: cliMgmt.cliLifecycle,
     modelRecommend: cliMgmt.modelRecommend,
     ...(summarizeTitle === undefined ? {} : { summarizeTitle }),
-    rooms: new RoomService(deps),
+    rooms: roomService,
     dispatch,
     coordinator: started.coordinator,
     projection,
@@ -174,18 +198,19 @@ export async function createCoreFacade(host: CoreHost): Promise<CoreFacade> {
       ])
       const room = host.store.get('rooms', roomId)
       const steerFollowups = steerFollowupsOf(host.store, roomId)
+      const dispatches = projection.dispatchesOf(roomId)
       return {
         room: room ?? null,
         ...(room === undefined ? {} : { approvalTier: tierOfScope(host, roomId) }), // F052 FR-011：输入框的组合选择按作用域档位置灰
         acceptanceReports: dispatch.capability.acceptanceReportsOf(roomId),
-        participants: new RoomService(deps).listParticipants(roomId),
+        participants: roomService.listParticipants(roomId),
         messages: projection.messagesOf(roomId),
-        dispatches: projection.dispatchesOf(roomId),
-        executions: projection.dispatchesOf(roomId).flatMap(d => projection.executionsOf(d.dispatch_id)),
+        dispatches,
+        executions: projection.executionsForDispatches(dispatches),
         timeline: projection.roomTimeline(roomId),
         attention: projection.attention(roomId),
         coordinatorCalls: projection.coordinatorCalls(roomId),
-        referenceRepos: projection.referenceRepos(projection.dispatchesOf(roomId)),
+        referenceRepos: projection.referenceRepos(dispatches),
         ...workspaceFieldOf(projection.roomWorkspace(roomId)), // F043 IR-001：独立会话的工作目录视图
         behaviors: projection.behaviors(),
         defaultBehavior: projection.defaultBehavior(roomId),
@@ -196,6 +221,15 @@ export async function createCoreFacade(host: CoreHost): Promise<CoreFacade> {
         ...(outputStats === undefined ? {} : { outputStats }),
         ...roomLifecycleViewOf(host.store, roomId),
         ...(steerFollowups.length > 0 ? { steerFollowups } : {}),
+      }
+    },
+    roomFollowSource: roomFollowSourceOf,
+    roomPage: input => roomPageOf(roomFollowSourceOf(input.roomId), input.before),
+    async *followRoom(roomId, signal) {
+      const tracker = new RoomFollowTracker()
+      for await (const _ of abortable(coalescedChanges([host.subscribeChanges], COALESCE_MS, enders), signal)) {
+        const frame = tracker.step(roomFollowSourceOf(roomId))
+        if (frame !== undefined) yield frame
       }
     },
     async executors(options) {
@@ -245,33 +279,7 @@ export async function createCoreFacade(host: CoreHost): Promise<CoreFacade> {
     changes() {
       return coalescedChanges([host.subscribeChanges], COALESCE_MS, enders)
     },
-    async *executionEvents(executionId, signal) {
-      const exec = host.store.get('executions', executionId)
-      if (exec === undefined) return
-      if ((TERMINAL_OBSERVED_STATES as readonly ObservedState[]).includes(exec.observed_state)) {
-        // 历史只回放本轮的工具过程，审批、提问和完整回答沿用各自的读接口。
-        signal?.throwIfAborted()
-        const events = await host.readSessionEvents(exec.executor_session_id, signal)
-        signal?.throwIfAborted()
-        for (const call of anchorTurnCalls(events, executionId).calls) {
-          const detailJson = call.hasSupplement ? JSON.stringify(call.supplement) : call.argumentsText
-          yield { kind: 'tool_use', callId: call.callId, name: call.name, ...(detailJson === undefined ? {} : { detailJson }) }
-          if (call.result !== 'unknown') {
-            yield { kind: 'tool_result', callId: call.callId, status: call.result === 'executed' ? 'completed' : 'failed' }
-          }
-        }
-        return
-      }
-      // 订阅先收到本进程内的有界回放：同一会话里上一轮的事件（含它的轮次结束）不属于本次执行。
-      // 本轮的事件都晚于 W2（started_at = 调用 start / continue 的时刻），按事件时间戳过滤。
-      const since = exec.started_at === undefined ? undefined : Date.parse(exec.started_at)
-      for await (const event of abortable(host.executors.events(exec.executor_session_id), signal)) {
-        if (since !== undefined && event.at < since) continue
-        yield toStreamItem(event)
-        // 按事件本身收尾（先产出、再结束）：看存储状态会与绑定的写入竞态，UI 可能收不到轮次结束事件。
-        if (isTurnEnd(event)) return
-      }
-    },
+    executionEvents: (executionId, signal) => streamExecutionEvents(host, executionId, signal),
     async close() {
       started.stop()
       detachEvidence?.(); detachCliHooks(); cliMgmt.detach()
@@ -307,34 +315,6 @@ export async function staleApprovalProcessesOf(host: CoreHost, roomId: string): 
     if (launch !== undefined && isStaleApprovalProcess(tiers, launch, current)) out.push({ executionId: e.execution_id, launchTier: launch, currentTier: current })
   }
   return out
-}
-
-export function isTurnEnd(event: ExecutorEvent): boolean {
-  // F014 T013：回收引起的退出不是轮次结束（空闲时才回收，没有在飞的轮次）。
-  return event.kind === 'turn_completed' || event.kind === 'error' || (event.kind === 'status' && (event.state === 'stopped' || (event.state === 'exited' && event.cause !== 'recycled')))
-}
-
-/** F002 统一事件 → 浏览器可序列化条目（审批详情转成 JSON 字符串，避免任意结构穿过 Remote 边界）。 */
-function toStreamItem(event: ExecutorEvent): ExecutionStreamItem {
-  const base = { kind: event.kind, ...(event.seq === undefined ? {} : { seq: event.seq }) }
-  switch (event.kind) {
-    case 'text': case 'thinking': return { ...base, delta: event.delta }
-    case 'tool_use': return { ...base, callId: event.callId, name: event.name, detailJson: JSON.stringify(event.input ?? null) }
-    case 'tool_result': return { ...base, callId: event.callId, detailJson: JSON.stringify(event.output ?? null), ...(event.status === undefined ? {} : { status: event.status }) }
-    case 'approval_request': return {
-      ...base, requestId: event.requestId, approvalKind: event.approvalKind, detailJson: JSON.stringify(event.detail ?? null),
-      ...(event.options === undefined ? {} : { optionsJson: JSON.stringify(event.options) }),
-    }
-    case 'input_request': return {
-      ...base, requestId: event.requestId, message: event.prompt,
-      // F008 IR-003：多题提问的题目、是否可应答、发起方（子 agent）原样带给界面（JSON 串，不让任意结构穿过 Remote 边界）。
-      ...(event.questions === undefined ? {} : { questionsJson: JSON.stringify(event.questions) }),
-      ...(event.answerable === false ? { answerable: false } : {}), ...(event.origin === undefined ? {} : { origin: event.origin }),
-    }
-    case 'status': return { ...base, state: event.state }
-    case 'error': return { ...base, code: event.code, message: event.message }
-    default: return base
-  }
 }
 
 /** F043：可选字段按有无展开（exactOptionalPropertyTypes）。 */

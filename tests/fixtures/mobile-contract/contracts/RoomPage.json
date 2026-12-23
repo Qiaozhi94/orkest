@@ -1,0 +1,85 @@
+{
+  "contract": "RoomPage",
+  "schema": "../schema.json#/$defs/RoomPage",
+  "producer": "orkestProjection.roomPage",
+  "samples": [
+    {
+      "label": "更早一页",
+      "value": {
+        "messages": [
+          {
+            "message_id": "msg_e447712005be8e16a4800c405dd80e2c842f7278233967c28d7f0395702673c8",
+            "seq": 1,
+            "author_participant_id": "par_ee360a978f3bcb19cc3707fec3a38b27b0ce535b191b8f2a9af0d98ca8e0b1fd",
+            "body": "给缓存层补单测",
+            "mentions": [
+              "par_b6553eac9d8555dda975ffa308b02a0cdb2d65f04346e9ecdaf903a5c3a3086c"
+            ],
+            "created_at": "2026-09-23T10:01:00.000Z"
+          }
+        ],
+        "dispatches": [
+          {
+            "dispatch_id": "dsp_2a34cba3da621121abff42304f3b5e2eacd79a53fbcb48463def1ba2ff2fe76f",
+            "origin": "user",
+            "source_message_id": "msg_e447712005be8e16a4800c405dd80e2c842f7278233967c28d7f0395702673c8",
+            "target_participant_id": "par_b6553eac9d8555dda975ffa308b02a0cdb2d65f04346e9ecdaf903a5c3a3086c",
+            "state": "submitted",
+            "mode": "implement",
+            "created_at": "2026-09-23T10:01:00.000Z",
+            "submitted_at": "2026-09-23T10:01:00.000Z",
+            "combo_snapshot": {
+              "combo_label": "Codex · m1",
+              "model": "m1",
+              "executor_id": "codex"
+            }
+          }
+        ],
+        "executions": [
+          {
+            "execution_id": "exe_d4aa9a1cc4647413c5ce7949932581166478f2a0f66b348982fcca5ccd9d985f",
+            "dispatch_id": "dsp_2a34cba3da621121abff42304f3b5e2eacd79a53fbcb48463def1ba2ff2fe76f",
+            "sequence": 1,
+            "executor_id": "codex",
+            "observed_state": "waiting_approval",
+            "started_at": "2026-09-23T10:01:00.000Z",
+            "last_observed_at": "2026-09-23T10:01:01.000Z"
+          }
+        ],
+        "hasMore": false
+      },
+      "mutations": {
+        "dropRequired": [
+          "/messages",
+          "/messages/0/message_id",
+          "/messages/0/seq",
+          "/messages/0/author_participant_id",
+          "/messages/0/body",
+          "/messages/0/mentions",
+          "/messages/0/created_at",
+          "/dispatches",
+          "/dispatches/0/dispatch_id",
+          "/dispatches/0/origin",
+          "/dispatches/0/target_participant_id",
+          "/dispatches/0/state",
+          "/dispatches/0/created_at",
+          "/dispatches/0/combo_snapshot",
+          "/executions",
+          "/executions/0/execution_id",
+          "/executions/0/dispatch_id",
+          "/executions/0/sequence",
+          "/executions/0/executor_id",
+          "/executions/0/observed_state",
+          "/executions/0/last_observed_at",
+          "/hasMore"
+        ],
+        "unknownEnum": [
+          "/dispatches/0/origin",
+          "/dispatches/0/state",
+          "/dispatches/0/mode",
+          "/executions/0/observed_state"
+        ]
+      }
+    }
+  ]
+}

@@ -43,6 +43,10 @@ export type {
 // F011：会话面与任务生命周期（watchRoomList / roomView 扩展 / 先停再关预览 / 新会话）。
 export type { LifecycleEvent, LifecycleEventDetail, LifecycleEventKind, RoomEndReason } from '@qiaozhi/orkest-core-domain'
 export type { RoomLifecycleView, RoomListRow, TaskLifecycleSummary, TaskRoomRow } from './room-list.ts'
+export type {
+  MemberLine, MobileComboSnapshot, MobileDispatch, MobileExecution, MobileMessage,
+  RoomFollowFrame, RoomFollowSource, RoomHeader, RoomItem, RoomItems, RoomPage,
+} from './room-follow-types.ts'
 export type { InFlightItem, WindDownPreview } from './wind-down.ts'
 export type { StartRoomInput } from './room-lifecycle.ts'
 export type { LifecycleScope } from './scope-gate.ts'

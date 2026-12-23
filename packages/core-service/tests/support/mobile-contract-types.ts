@@ -30,6 +30,8 @@ export const VALUE_CONTRACTS: readonly (ContractType & { readonly producer: stri
   { name: 'TaskListRow', type: 'T.TaskListRow', producer: 'orkestProjection.watchTaskList（数组元素）' },
   { name: 'RoomListRow', type: 'T.RoomListRow', producer: 'orkestProjection.watchRoomList（数组元素）' },
   { name: 'RoomView', type: 'T.RoomView', producer: 'orkestProjection.watchRoom' },
+  { name: 'RoomFollowFrame', type: 'T.RoomFollowFrame', producer: 'orkestProjection.followRoom（流元素）' },
+  { name: 'RoomPage', type: 'T.RoomPage', producer: 'orkestProjection.roomPage' },
   { name: 'ExecutionStreamItem', type: 'T.ExecutionStreamItem', producer: 'orkestProjection.executionEvents（流元素）' },
   { name: 'StartOptions', type: 'T.StartOptions', producer: 'orkestProjection.startOptions' },
   { name: 'StartTaskResult', type: 'T.StartTaskResult', producer: 'orkestDispatch.startTask' },
@@ -50,7 +52,7 @@ export const VALUE_CONTRACTS: readonly (ContractType & { readonly producer: stri
 /** 客户端会调用的门面方法（design §4 表，P1 → P3）：参数形状（只有字段形状，没有样例值）。 */
 const CLIENT_METHODS: Readonly<Record<string, readonly string[]>> = {
   OrkestProjectionRemote: [
-    'coreFacts', 'actionInbox', 'watchActionInbox', 'watchTaskList', 'watchRoomList', 'watchRoom', 'memberSessionIds', 'nativeCreatedAt',
+    'coreFacts', 'actionInbox', 'watchActionInbox', 'watchTaskList', 'watchRoomList', 'watchRoom', 'followRoom', 'roomPage', 'memberSessionIds', 'nativeCreatedAt',
     'runtimeView', 'watchRuntime', 'executionEvents', 'executionAnswer', 'startOptions',
   ],
   OrkestDispatchRemote: ['approvalCardInfo', 'answerApproval', 'previewApprovalBatch', 'answerApprovalsBatch', 'answerInput', 'send', 'acknowledgeFailure', 'cancelPendingStart', 'stop', 'startTask'],

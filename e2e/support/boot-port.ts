@@ -16,7 +16,7 @@ export async function freePort(): Promise<number> {
 
 const BOOT_ATTEMPTS = 3
 
-/** Only a bind conflict on the port selected for this first boot is retryable. */
+/** 仅重试本次动态选择的端口发生的监听冲突。固定端口重启不经过这里。 */
 export async function bootOnFreePort(
   boot: (port: number) => Promise<void>,
   pickPort: () => Promise<number> = freePort,
@@ -31,7 +31,7 @@ export async function bootOnFreePort(
       const occupied = error instanceof Error && error.message.startsWith('dsh 提前退出（')
         && error.message.split('\n').some(line => line.trim() === bindError)
       if (!occupied || attempt === BOOT_ATTEMPTS) throw error
-      console.error(`[e2e] dsh 首次启动的端口 ${port} 已被占用，换端口重试（${attempt}/${BOOT_ATTEMPTS - 1}）`)
+      console.error(`[e2e] dsh 启动的端口 ${port} 已被占用，换端口重试（${attempt}/${BOOT_ATTEMPTS - 1}）`)
     }
   }
 }

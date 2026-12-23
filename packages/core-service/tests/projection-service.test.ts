@@ -54,7 +54,8 @@ test('IR-004：ProjectionService 不暴露任何写方法', () => {
   // F016 T040 新增只读的 capabilityDispatchView / capabilityDispatchesOf（能力只读的派工视图）。F011 T020 新增只读的 memberSessionIds（成员会话 id 清单）。
   // F011 T019 / T020 新增只读的 goalText（按版本取目标正文）与 roomList（会话列表行）。F020 T004 新增只读的 attentionViews（全部 Room 的提醒 + 标题）。
   // F012 T021 新增只读的 referenceRepos（派工记过的参考仓，含已移除）。F043 新增只读的 roomWorkspace（独立会话的工作目录视图）。
-  assert.deepEqual(methods, ['attention', 'attentionViews', 'behaviors', 'capabilityDispatchView', 'capabilityDispatchesOf', 'comboInstances', 'coordinatorCalls', 'defaultBehavior', 'dispatchPolicyView', 'dispatchesOf', 'executionAnswer', 'executionsOf', 'goalText', 'memberSessionIds', 'messagesOf', 'nativeCreatedAt', 'referenceRepos', 'roomList', 'roomTimeline', 'roomWorkspace', 'taskList'])
+  // F049-CODE-007 新增只读的 executionsForDispatches（一次扫描 executions 表按本 Room 派工集分组过滤）。
+  assert.deepEqual(methods, ['attention', 'attentionViews', 'behaviors', 'capabilityDispatchView', 'capabilityDispatchesOf', 'comboInstances', 'coordinatorCalls', 'defaultBehavior', 'dispatchPolicyView', 'dispatchesOf', 'executionAnswer', 'executionsForDispatches', 'executionsOf', 'goalText', 'memberSessionIds', 'messagesOf', 'nativeCreatedAt', 'referenceRepos', 'roomList', 'roomTimeline', 'roomWorkspace', 'taskList'])
 })
 
 test('messagesOf / dispatchesOf 按 seq / 创建时间排序；只含该 Room 的记录', async () => {

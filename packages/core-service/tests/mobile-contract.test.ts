@@ -19,7 +19,7 @@ import { join } from 'node:path'
 
 import { APPROVAL_TIERS } from '@qiaozhi/orkest-core-domain'
 
-import type { ActionInboxEntry, ApprovalCardInfo, CoreFacts, ExecutionStreamItem, RoomView, TaskListRow } from '../src/types.ts'
+import type { ActionInboxEntry, ApprovalCardInfo, CoreFacts, ExecutionStreamItem, RoomFollowFrame, RoomPage, RoomView, TaskListRow } from '../src/types.ts'
 import type { OrkestDispatchRemote, OrkestProjectionRemote } from '../src/remote.ts'
 import type { Rejection } from '../src/dispatch-types.ts'
 import { REPO_ROOT, contractSchemaOf } from './support/contract-schema.ts'
@@ -37,9 +37,11 @@ const facadeTypes: [
   Equal<Ok<OrkestDispatchRemote['approvalCardInfo']>, ApprovalCardInfo>,
   Equal<Ok<OrkestProjectionRemote['taskList']>, readonly TaskListRow[]>,
   Equal<Item<OrkestProjectionRemote['watchRoom']>, RoomView>,
+  Equal<Item<OrkestProjectionRemote['followRoom']>, RoomFollowFrame>,
+  Equal<Ok<OrkestProjectionRemote['roomPage']>, RoomPage>,
   Equal<Item<OrkestProjectionRemote['executionEvents']>, ExecutionStreamItem>,
   Equal<Ok<OrkestProjectionRemote['coreFacts']>, CoreFacts>,
-] = [true, true, true, true, true, true]
+] = [true, true, true, true, true, true, true, true]
 
 const schema = contractSchemaOf(join(REPO_ROOT, 'packages/core-service/tests'), CONTRACT_IMPORTS, [...VALUE_CONTRACTS, ...PARAM_CONTRACTS, ...RETURN_CONTRACTS])
 const samples = await contractSamples()
@@ -101,7 +103,7 @@ test('必失败变体有牙：每个契约都有删必填的变体，每条变�
       for (const p of s.mutations.unknownEnum) assert.notDeepEqual(schemaErrors(mutate(s.value, p, { replacement: UNKNOWN_ENUM }), ref(c.name), schema), [], `${c.name} 换 ${p}`)
     }
   }
-  for (const name of ['ActionInboxEntry', 'TaskListRow', 'RoomListRow', 'RoomView', 'Rejection', 'StartOptions', 'ProjectGitStatus', 'CoreFacts']) {
+  for (const name of ['ActionInboxEntry', 'TaskListRow', 'RoomListRow', 'RoomView', 'RoomFollowFrame', 'RoomPage', 'Rejection', 'StartOptions', 'ProjectGitStatus', 'CoreFacts']) {
     const file = contractFile(name, '') as { samples: { mutations: { unknownEnum: string[] } }[] }
     assert.ok(file.samples.some(s => s.mutations.unknownEnum.length > 0), `${name}：没有换未知枚举的变体`)
   }

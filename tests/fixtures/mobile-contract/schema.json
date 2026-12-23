@@ -2710,6 +2710,18 @@
         }
       ]
     },
+    "MemberLine": {
+      "title": "MemberLine",
+      "type": "object",
+      "properties": {
+        "participant": {
+          "$ref": "#/$defs/RoomParticipant"
+        }
+      },
+      "required": [
+        "participant"
+      ]
+    },
     "MemberSessionIds": {
       "title": "MemberSessionIds",
       "type": "object",
@@ -2750,6 +2762,221 @@
             "participantId"
           ]
         }
+      ]
+    },
+    "MobileComboSnapshot": {
+      "title": "MobileComboSnapshot",
+      "type": "object",
+      "properties": {
+        "combo_label": {
+          "type": "string"
+        },
+        "executor_id": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        }
+      },
+      "required": []
+    },
+    "MobileDispatch": {
+      "title": "MobileDispatch",
+      "type": "object",
+      "properties": {
+        "combo_snapshot": {
+          "$ref": "#/$defs/MobileComboSnapshot"
+        },
+        "confirmed_at": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "dispatch_id": {
+          "type": "string"
+        },
+        "failure_acknowledged_at": {
+          "type": "string"
+        },
+        "failure_code": {
+          "enum": [
+            "config_deleted",
+            "delivery_unknown",
+            "incompatible_version",
+            "interrupted",
+            "missing_binary",
+            "missing_source",
+            "not_deliverable",
+            "not_ready",
+            "not_signed_in",
+            "policy_denied",
+            "process_exit",
+            "protocol",
+            "rate_limited",
+            "scope_closing",
+            "scratch_unavailable",
+            "session_busy",
+            "session_unavailable",
+            "start_interrupted",
+            "tier_unsupported",
+            "track_violation",
+            "unknown_session",
+            "unreachable",
+            "unreadable_source",
+            "unsupported",
+            "user_stopped",
+            "verify_session_reuse",
+            "workspace_unavailable"
+          ]
+        },
+        "failure_detail": {
+          "type": "string"
+        },
+        "instruction": {
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "discuss",
+            "execute",
+            "implement",
+            "plan",
+            "research",
+            "rework",
+            "verify"
+          ]
+        },
+        "origin": {
+          "enum": [
+            "capability_recommended",
+            "coordinator_recommended",
+            "member_recommended",
+            "system_recommended",
+            "user"
+          ]
+        },
+        "recommendation_outcome": {
+          "enum": [
+            "accepted_as_is",
+            "accepted_modified",
+            "expired",
+            "rejected"
+          ]
+        },
+        "settled_at": {
+          "type": "string"
+        },
+        "source_message_id": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "cancelled",
+            "failed",
+            "pending_start",
+            "proposed",
+            "settled",
+            "submitted"
+          ]
+        },
+        "submitted_at": {
+          "type": "string"
+        },
+        "target_participant_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "combo_snapshot",
+        "created_at",
+        "dispatch_id",
+        "origin",
+        "state",
+        "target_participant_id"
+      ]
+    },
+    "MobileExecution": {
+      "title": "MobileExecution",
+      "type": "object",
+      "properties": {
+        "dispatch_id": {
+          "type": "string"
+        },
+        "ended_at": {
+          "type": "string"
+        },
+        "execution_id": {
+          "type": "string"
+        },
+        "executor_id": {
+          "type": "string"
+        },
+        "last_observed_at": {
+          "type": "string"
+        },
+        "observed_state": {
+          "enum": [
+            "completed",
+            "failed",
+            "interrupted",
+            "running",
+            "starting",
+            "stopped",
+            "unknown",
+            "waiting_approval",
+            "waiting_input"
+          ]
+        },
+        "sequence": {
+          "type": "number"
+        },
+        "started_at": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "dispatch_id",
+        "execution_id",
+        "executor_id",
+        "last_observed_at",
+        "observed_state",
+        "sequence"
+      ]
+    },
+    "MobileMessage": {
+      "title": "MobileMessage",
+      "type": "object",
+      "properties": {
+        "author_participant_id": {
+          "type": "string"
+        },
+        "body": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "mentions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "message_id": {
+          "type": "string"
+        },
+        "seq": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "author_participant_id",
+        "body",
+        "created_at",
+        "mentions",
+        "message_id",
+        "seq"
       ]
     },
     "OutputDiffStat": {
@@ -3346,6 +3573,7 @@
             "input_not_pending",
             "input_rejected",
             "instance_locked",
+            "invalid_cursor",
             "invalid_input",
             "invalid_transition",
             "member_in_flight",
@@ -3757,6 +3985,549 @@
         "title"
       ]
     },
+    "RoomFollowFrame": {
+      "title": "RoomFollowFrame",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "header": {
+              "$ref": "#/$defs/RoomHeader"
+            },
+            "members": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/MemberLine"
+              }
+            },
+            "open": {
+              "$ref": "#/$defs/RoomItems"
+            },
+            "page": {
+              "$ref": "#/$defs/RoomPage"
+            },
+            "type": {
+              "const": "snapshot"
+            }
+          },
+          "required": [
+            "header",
+            "members",
+            "open",
+            "page",
+            "type"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "header": {
+              "type": "object",
+              "properties": {
+                "approvalTier": {
+                  "enum": [
+                    "auto",
+                    "standard",
+                    "strict"
+                  ]
+                },
+                "behaviors": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/BehaviorView"
+                  }
+                },
+                "closing": {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "action"
+                  ]
+                },
+                "outputCount": {
+                  "type": "number"
+                },
+                "room": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "approval_tier": {
+                          "enum": [
+                            "auto",
+                            "standard",
+                            "strict"
+                          ]
+                        },
+                        "archived_at": {
+                          "type": "string"
+                        },
+                        "coordinator_combo_ref": {
+                          "type": "string"
+                        },
+                        "created_at": {
+                          "type": "string"
+                        },
+                        "end_reason": {
+                          "enum": [
+                            "task_lifecycle",
+                            "user"
+                          ]
+                        },
+                        "ended_at": {
+                          "type": "string"
+                        },
+                        "lead_participant_id": {
+                          "type": "string"
+                        },
+                        "linked_at": {
+                          "type": "string"
+                        },
+                        "pinned": {
+                          "type": "boolean"
+                        },
+                        "project_id": {
+                          "type": "string"
+                        },
+                        "room_id": {
+                          "type": "string"
+                        },
+                        "scratch_path": {
+                          "type": "string"
+                        },
+                        "state": {
+                          "enum": [
+                            "active",
+                            "ended"
+                          ]
+                        },
+                        "task_id": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "title_source": {
+                          "enum": [
+                            "automatic",
+                            "fallback",
+                            "manual"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "created_at",
+                        "room_id",
+                        "state",
+                        "title"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "behaviors",
+                "outputCount",
+                "room"
+              ]
+            },
+            "type": {
+              "const": "delta"
+            },
+            "upserts": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "author_participant_id": {
+                        "type": "string"
+                      },
+                      "body": {
+                        "type": "string"
+                      },
+                      "created_at": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "const": "message"
+                      },
+                      "mentions": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "message_id": {
+                        "type": "string"
+                      },
+                      "seq": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "author_participant_id",
+                      "body",
+                      "created_at",
+                      "kind",
+                      "mentions",
+                      "message_id",
+                      "seq"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "combo_snapshot": {
+                        "$ref": "#/$defs/MobileComboSnapshot"
+                      },
+                      "confirmed_at": {
+                        "type": "string"
+                      },
+                      "created_at": {
+                        "type": "string"
+                      },
+                      "dispatch_id": {
+                        "type": "string"
+                      },
+                      "failure_acknowledged_at": {
+                        "type": "string"
+                      },
+                      "failure_code": {
+                        "enum": [
+                          "config_deleted",
+                          "delivery_unknown",
+                          "incompatible_version",
+                          "interrupted",
+                          "missing_binary",
+                          "missing_source",
+                          "not_deliverable",
+                          "not_ready",
+                          "not_signed_in",
+                          "policy_denied",
+                          "process_exit",
+                          "protocol",
+                          "rate_limited",
+                          "scope_closing",
+                          "scratch_unavailable",
+                          "session_busy",
+                          "session_unavailable",
+                          "start_interrupted",
+                          "tier_unsupported",
+                          "track_violation",
+                          "unknown_session",
+                          "unreachable",
+                          "unreadable_source",
+                          "unsupported",
+                          "user_stopped",
+                          "verify_session_reuse",
+                          "workspace_unavailable"
+                        ]
+                      },
+                      "failure_detail": {
+                        "type": "string"
+                      },
+                      "instruction": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "const": "dispatch"
+                      },
+                      "mode": {
+                        "enum": [
+                          "discuss",
+                          "execute",
+                          "implement",
+                          "plan",
+                          "research",
+                          "rework",
+                          "verify"
+                        ]
+                      },
+                      "origin": {
+                        "enum": [
+                          "capability_recommended",
+                          "coordinator_recommended",
+                          "member_recommended",
+                          "system_recommended",
+                          "user"
+                        ]
+                      },
+                      "recommendation_outcome": {
+                        "enum": [
+                          "accepted_as_is",
+                          "accepted_modified",
+                          "expired",
+                          "rejected"
+                        ]
+                      },
+                      "settled_at": {
+                        "type": "string"
+                      },
+                      "source_message_id": {
+                        "type": "string"
+                      },
+                      "state": {
+                        "enum": [
+                          "cancelled",
+                          "failed",
+                          "pending_start",
+                          "proposed",
+                          "settled",
+                          "submitted"
+                        ]
+                      },
+                      "submitted_at": {
+                        "type": "string"
+                      },
+                      "target_participant_id": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "combo_snapshot",
+                      "created_at",
+                      "dispatch_id",
+                      "kind",
+                      "origin",
+                      "state",
+                      "target_participant_id"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "dispatch_id": {
+                        "type": "string"
+                      },
+                      "ended_at": {
+                        "type": "string"
+                      },
+                      "execution_id": {
+                        "type": "string"
+                      },
+                      "executor_id": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "const": "execution"
+                      },
+                      "last_observed_at": {
+                        "type": "string"
+                      },
+                      "observed_state": {
+                        "enum": [
+                          "completed",
+                          "failed",
+                          "interrupted",
+                          "running",
+                          "starting",
+                          "stopped",
+                          "unknown",
+                          "waiting_approval",
+                          "waiting_input"
+                        ]
+                      },
+                      "sequence": {
+                        "type": "number"
+                      },
+                      "started_at": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "dispatch_id",
+                      "execution_id",
+                      "executor_id",
+                      "kind",
+                      "last_observed_at",
+                      "observed_state",
+                      "sequence"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "const": "member"
+                      },
+                      "participant": {
+                        "$ref": "#/$defs/RoomParticipant"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "participant"
+                    ]
+                  }
+                ],
+                "x-discriminator": "kind"
+              }
+            }
+          },
+          "required": [
+            "type",
+            "upserts"
+          ]
+        }
+      ],
+      "x-discriminator": "type"
+    },
+    "RoomHeader": {
+      "title": "RoomHeader",
+      "type": "object",
+      "properties": {
+        "approvalTier": {
+          "enum": [
+            "auto",
+            "standard",
+            "strict"
+          ]
+        },
+        "behaviors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BehaviorView"
+          }
+        },
+        "closing": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action"
+          ]
+        },
+        "outputCount": {
+          "type": "number"
+        },
+        "room": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "approval_tier": {
+                  "enum": [
+                    "auto",
+                    "standard",
+                    "strict"
+                  ]
+                },
+                "archived_at": {
+                  "type": "string"
+                },
+                "coordinator_combo_ref": {
+                  "type": "string"
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "end_reason": {
+                  "enum": [
+                    "task_lifecycle",
+                    "user"
+                  ]
+                },
+                "ended_at": {
+                  "type": "string"
+                },
+                "lead_participant_id": {
+                  "type": "string"
+                },
+                "linked_at": {
+                  "type": "string"
+                },
+                "pinned": {
+                  "type": "boolean"
+                },
+                "project_id": {
+                  "type": "string"
+                },
+                "room_id": {
+                  "type": "string"
+                },
+                "scratch_path": {
+                  "type": "string"
+                },
+                "state": {
+                  "enum": [
+                    "active",
+                    "ended"
+                  ]
+                },
+                "task_id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "title_source": {
+                  "enum": [
+                    "automatic",
+                    "fallback",
+                    "manual"
+                  ]
+                }
+              },
+              "required": [
+                "created_at",
+                "room_id",
+                "state",
+                "title"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "behaviors",
+        "outputCount",
+        "room"
+      ]
+    },
+    "RoomItems": {
+      "title": "RoomItems",
+      "type": "object",
+      "properties": {
+        "dispatches": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MobileDispatch"
+          }
+        },
+        "executions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MobileExecution"
+          }
+        },
+        "messages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MobileMessage"
+          }
+        }
+      },
+      "required": [
+        "dispatches",
+        "executions",
+        "messages"
+      ]
+    },
     "RoomListRow": {
       "title": "RoomListRow",
       "type": "object",
@@ -3935,6 +4706,42 @@
         "message_id",
         "room_id",
         "seq"
+      ]
+    },
+    "RoomPage": {
+      "title": "RoomPage",
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "type": "string"
+        },
+        "dispatches": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MobileDispatch"
+          }
+        },
+        "executions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MobileExecution"
+          }
+        },
+        "hasMore": {
+          "type": "boolean"
+        },
+        "messages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MobileMessage"
+          }
+        }
+      },
+      "required": [
+        "dispatches",
+        "executions",
+        "hasMore",
+        "messages"
       ]
     },
     "RoomParticipant": {
@@ -5996,6 +6803,18 @@
         "executionId"
       ]
     },
+    "params.orkestProjection.followRoom": {
+      "title": "params.orkestProjection.followRoom",
+      "type": "object",
+      "properties": {
+        "roomId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "roomId"
+      ]
+    },
     "params.orkestProjection.memberSessionIds": {
       "title": "params.orkestProjection.memberSessionIds",
       "type": "object",
@@ -6014,6 +6833,22 @@
       },
       "required": [
         "sessionIds"
+      ]
+    },
+    "params.orkestProjection.roomPage": {
+      "title": "params.orkestProjection.roomPage",
+      "type": "object",
+      "properties": {
+        "before": {
+          "type": "string"
+        },
+        "roomId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "before",
+        "roomId"
       ]
     },
     "params.orkestProjection.runtimeView": {
@@ -6376,6 +7211,10 @@
       "title": "returns.orkestProjection.executionEvents",
       "$ref": "#/$defs/ExecutionStreamItem"
     },
+    "returns.orkestProjection.followRoom": {
+      "title": "returns.orkestProjection.followRoom",
+      "$ref": "#/$defs/RoomFollowFrame"
+    },
     "returns.orkestProjection.memberSessionIds": {
       "title": "returns.orkestProjection.memberSessionIds",
       "type": "object",
@@ -6408,6 +7247,10 @@
           "sessionId"
         ]
       }
+    },
+    "returns.orkestProjection.roomPage": {
+      "title": "returns.orkestProjection.roomPage",
+      "$ref": "#/$defs/RoomPage"
     },
     "returns.orkestProjection.runtimeView": {
       "title": "returns.orkestProjection.runtimeView",

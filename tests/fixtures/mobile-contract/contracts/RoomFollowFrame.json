@@ -1,0 +1,684 @@
+{
+  "contract": "RoomFollowFrame",
+  "schema": "../schema.json#/$defs/RoomFollowFrame",
+  "producer": "orkestProjection.followRoom（流元素）",
+  "samples": [
+    {
+      "label": "首帧快照",
+      "value": {
+        "type": "snapshot",
+        "header": {
+          "room": {
+            "room_id": "rom_7398a1a17d3f855d4c15d54fc5594d41670a5ee4543a1750f01e7fcdea2cb570",
+            "task_id": "tsk_fd17e9e6e5e74a4afd11f616ac2ad278961552640de00e01ceb876fcfb7c0711",
+            "title": "给缓存层补单测",
+            "state": "active",
+            "created_at": "2026-09-23T10:01:00.000Z"
+          },
+          "approvalTier": "standard",
+          "behaviors": [
+            {
+              "mode": "discuss",
+              "label": "讨论",
+              "selectable": true,
+              "session": "continue",
+              "requiredRoles": [],
+              "adoption": false,
+              "promptNote": "讨论：交流看法、回答问题，不要求产出"
+            },
+            {
+              "mode": "plan",
+              "label": "规划",
+              "selectable": false,
+              "session": "continue",
+              "requiredRoles": [],
+              "adoption": true,
+              "promptNote": "规划：给出计划"
+            },
+            {
+              "mode": "implement",
+              "label": "实现",
+              "selectable": true,
+              "session": "continue",
+              "requiredRoles": [],
+              "adoption": true,
+              "promptNote": "实现：写文档或代码，给出完整结果"
+            },
+            {
+              "mode": "verify",
+              "label": "检视",
+              "selectable": true,
+              "session": "reviewer",
+              "requiredRoles": [
+                "result"
+              ],
+              "adoption": true,
+              "promptNote": "检视：只读，给出通过 / 不通过与依据"
+            },
+            {
+              "mode": "rework",
+              "label": "返工",
+              "selectable": false,
+              "session": "continue",
+              "requiredRoles": [
+                "result",
+                "verdict"
+              ],
+              "adoption": true,
+              "promptNote": "返工：按检视意见修改上次结果"
+            },
+            {
+              "mode": "research",
+              "label": "并行调研",
+              "selectable": false,
+              "session": "fresh",
+              "requiredRoles": [],
+              "adoption": true,
+              "promptNote": "并行调研：独立调研，不依赖他人结果"
+            },
+            {
+              "mode": "execute",
+              "label": "执行",
+              "selectable": true,
+              "session": "fresh",
+              "requiredRoles": [
+                "command_plan"
+              ],
+              "adoption": false,
+              "promptNote": "执行：按命令清单逐条运行，不改写命令；失败时给出分类与依据"
+            }
+          ],
+          "outputCount": 0
+        },
+        "members": [
+          {
+            "participant": {
+              "participant_id": "par_b6553eac9d8555dda975ffa308b02a0cdb2d65f04346e9ecdaf903a5c3a3086c",
+              "room_id": "rom_7398a1a17d3f855d4c15d54fc5594d41670a5ee4543a1750f01e7fcdea2cb570",
+              "kind": "agent",
+              "combo_ref": "codex//m1/",
+              "role": "default",
+              "state": "active",
+              "joined_at": "2026-09-23T10:01:00.000Z"
+            }
+          },
+          {
+            "participant": {
+              "participant_id": "par_ee360a978f3bcb19cc3707fec3a38b27b0ce535b191b8f2a9af0d98ca8e0b1fd",
+              "room_id": "rom_7398a1a17d3f855d4c15d54fc5594d41670a5ee4543a1750f01e7fcdea2cb570",
+              "kind": "user",
+              "state": "active",
+              "joined_at": "2026-09-23T10:01:00.000Z"
+            }
+          },
+          {
+            "participant": {
+              "participant_id": "par_5af45888f58c64531c77bb2f7c7a3850fc17402e89b4090024f6581ee1eaed0f",
+              "room_id": "rom_7398a1a17d3f855d4c15d54fc5594d41670a5ee4543a1750f01e7fcdea2cb570",
+              "kind": "agent",
+              "combo_ref": "claude-code//m1/",
+              "role": "default",
+              "state": "active",
+              "joined_at": "2026-09-23T10:01:01.000Z"
+            }
+          }
+        ],
+        "open": {
+          "messages": [],
+          "dispatches": [
+            {
+              "dispatch_id": "dsp_2a34cba3da621121abff42304f3b5e2eacd79a53fbcb48463def1ba2ff2fe76f",
+              "origin": "user",
+              "source_message_id": "msg_e447712005be8e16a4800c405dd80e2c842f7278233967c28d7f0395702673c8",
+              "target_participant_id": "par_b6553eac9d8555dda975ffa308b02a0cdb2d65f04346e9ecdaf903a5c3a3086c",
+              "state": "submitted",
+              "mode": "implement",
+              "created_at": "2026-09-23T10:01:00.000Z",
+              "submitted_at": "2026-09-23T10:01:00.000Z",
+              "combo_snapshot": {
+                "combo_label": "Codex · m1",
+                "model": "m1",
+                "executor_id": "codex"
+              }
+            },
+            {
+              "dispatch_id": "dsp_377d770e63f5b5347cf4e843173a6221fe958a88187f034675d3381d2f7596b9",
+              "origin": "user",
+              "source_message_id": "msg_89b2b28621a2a8407bb3a857eaf30aa2e9c745b12de43bd6b0fd9ae62bd935e9",
+              "target_participant_id": "par_5af45888f58c64531c77bb2f7c7a3850fc17402e89b4090024f6581ee1eaed0f",
+              "state": "submitted",
+              "mode": "discuss",
+              "created_at": "2026-09-23T10:01:01.000Z",
+              "submitted_at": "2026-09-23T10:01:01.000Z",
+              "combo_snapshot": {
+                "combo_label": "Claude Code · m1",
+                "model": "m1",
+                "executor_id": "claude-code"
+              }
+            }
+          ],
+          "executions": [
+            {
+              "execution_id": "exe_d4aa9a1cc4647413c5ce7949932581166478f2a0f66b348982fcca5ccd9d985f",
+              "dispatch_id": "dsp_2a34cba3da621121abff42304f3b5e2eacd79a53fbcb48463def1ba2ff2fe76f",
+              "sequence": 1,
+              "executor_id": "codex",
+              "observed_state": "waiting_approval",
+              "started_at": "2026-09-23T10:01:00.000Z",
+              "last_observed_at": "2026-09-23T10:01:01.000Z"
+            },
+            {
+              "execution_id": "exe_6c9708976dec388eb6bd82c1246c639f6d6350f942793ca8660b4237e29fb640",
+              "dispatch_id": "dsp_377d770e63f5b5347cf4e843173a6221fe958a88187f034675d3381d2f7596b9",
+              "sequence": 1,
+              "executor_id": "claude-code",
+              "observed_state": "waiting_input",
+              "started_at": "2026-09-23T10:01:01.000Z",
+              "last_observed_at": "2026-09-23T10:01:01.000Z"
+            }
+          ]
+        },
+        "page": {
+          "messages": [
+            {
+              "message_id": "msg_e447712005be8e16a4800c405dd80e2c842f7278233967c28d7f0395702673c8",
+              "seq": 1,
+              "author_participant_id": "par_ee360a978f3bcb19cc3707fec3a38b27b0ce535b191b8f2a9af0d98ca8e0b1fd",
+              "body": "给缓存层补单测",
+              "mentions": [
+                "par_b6553eac9d8555dda975ffa308b02a0cdb2d65f04346e9ecdaf903a5c3a3086c"
+              ],
+              "created_at": "2026-09-23T10:01:00.000Z"
+            },
+            {
+              "message_id": "msg_89b2b28621a2a8407bb3a857eaf30aa2e9c745b12de43bd6b0fd9ae62bd935e9",
+              "seq": 2,
+              "author_participant_id": "par_ee360a978f3bcb19cc3707fec3a38b27b0ce535b191b8f2a9af0d98ca8e0b1fd",
+              "body": "@Claude 选缓存策略",
+              "mentions": [
+                "par_5af45888f58c64531c77bb2f7c7a3850fc17402e89b4090024f6581ee1eaed0f"
+              ],
+              "created_at": "2026-09-23T10:01:01.000Z"
+            }
+          ],
+          "dispatches": [
+            {
+              "dispatch_id": "dsp_2a34cba3da621121abff42304f3b5e2eacd79a53fbcb48463def1ba2ff2fe76f",
+              "origin": "user",
+              "source_message_id": "msg_e447712005be8e16a4800c405dd80e2c842f7278233967c28d7f0395702673c8",
+              "target_participant_id": "par_b6553eac9d8555dda975ffa308b02a0cdb2d65f04346e9ecdaf903a5c3a3086c",
+              "state": "submitted",
+              "mode": "implement",
+              "created_at": "2026-09-23T10:01:00.000Z",
+              "submitted_at": "2026-09-23T10:01:00.000Z",
+              "combo_snapshot": {
+                "combo_label": "Codex · m1",
+                "model": "m1",
+                "executor_id": "codex"
+              }
+            },
+            {
+              "dispatch_id": "dsp_377d770e63f5b5347cf4e843173a6221fe958a88187f034675d3381d2f7596b9",
+              "origin": "user",
+              "source_message_id": "msg_89b2b28621a2a8407bb3a857eaf30aa2e9c745b12de43bd6b0fd9ae62bd935e9",
+              "target_participant_id": "par_5af45888f58c64531c77bb2f7c7a3850fc17402e89b4090024f6581ee1eaed0f",
+              "state": "submitted",
+              "mode": "discuss",
+              "created_at": "2026-09-23T10:01:01.000Z",
+              "submitted_at": "2026-09-23T10:01:01.000Z",
+              "combo_snapshot": {
+                "combo_label": "Claude Code · m1",
+                "model": "m1",
+                "executor_id": "claude-code"
+              }
+            }
+          ],
+          "executions": [
+            {
+              "execution_id": "exe_d4aa9a1cc4647413c5ce7949932581166478f2a0f66b348982fcca5ccd9d985f",
+              "dispatch_id": "dsp_2a34cba3da621121abff42304f3b5e2eacd79a53fbcb48463def1ba2ff2fe76f",
+              "sequence": 1,
+              "executor_id": "codex",
+              "observed_state": "waiting_approval",
+              "started_at": "2026-09-23T10:01:00.000Z",
+              "last_observed_at": "2026-09-23T10:01:01.000Z"
+            },
+            {
+              "execution_id": "exe_6c9708976dec388eb6bd82c1246c639f6d6350f942793ca8660b4237e29fb640",
+              "dispatch_id": "dsp_377d770e63f5b5347cf4e843173a6221fe958a88187f034675d3381d2f7596b9",
+              "sequence": 1,
+              "executor_id": "claude-code",
+              "observed_state": "waiting_input",
+              "started_at": "2026-09-23T10:01:01.000Z",
+              "last_observed_at": "2026-09-23T10:01:01.000Z"
+            }
+          ],
+          "hasMore": false
+        }
+      },
+      "mutations": {
+        "dropRequired": [
+          "/type",
+          "/header",
+          "/header/room",
+          "/header/room/room_id",
+          "/header/room/title",
+          "/header/room/state",
+          "/header/room/created_at",
+          "/header/behaviors",
+          "/header/behaviors/0/mode",
+          "/header/behaviors/0/label",
+          "/header/behaviors/0/selectable",
+          "/header/behaviors/0/session",
+          "/header/behaviors/0/requiredRoles",
+          "/header/behaviors/0/adoption",
+          "/header/behaviors/0/promptNote",
+          "/header/behaviors/1/mode",
+          "/header/behaviors/1/label",
+          "/header/behaviors/1/selectable",
+          "/header/behaviors/1/session",
+          "/header/behaviors/1/requiredRoles",
+          "/header/behaviors/1/adoption",
+          "/header/behaviors/1/promptNote",
+          "/header/behaviors/2/mode",
+          "/header/behaviors/2/label",
+          "/header/behaviors/2/selectable",
+          "/header/behaviors/2/session",
+          "/header/behaviors/2/requiredRoles",
+          "/header/behaviors/2/adoption",
+          "/header/behaviors/2/promptNote",
+          "/header/behaviors/3/mode",
+          "/header/behaviors/3/label",
+          "/header/behaviors/3/selectable",
+          "/header/behaviors/3/session",
+          "/header/behaviors/3/requiredRoles",
+          "/header/behaviors/3/adoption",
+          "/header/behaviors/3/promptNote",
+          "/header/behaviors/4/mode",
+          "/header/behaviors/4/label",
+          "/header/behaviors/4/selectable",
+          "/header/behaviors/4/session",
+          "/header/behaviors/4/requiredRoles",
+          "/header/behaviors/4/adoption",
+          "/header/behaviors/4/promptNote",
+          "/header/behaviors/5/mode",
+          "/header/behaviors/5/label",
+          "/header/behaviors/5/selectable",
+          "/header/behaviors/5/session",
+          "/header/behaviors/5/requiredRoles",
+          "/header/behaviors/5/adoption",
+          "/header/behaviors/5/promptNote",
+          "/header/behaviors/6/mode",
+          "/header/behaviors/6/label",
+          "/header/behaviors/6/selectable",
+          "/header/behaviors/6/session",
+          "/header/behaviors/6/requiredRoles",
+          "/header/behaviors/6/adoption",
+          "/header/behaviors/6/promptNote",
+          "/header/outputCount",
+          "/members",
+          "/members/0/participant",
+          "/members/0/participant/participant_id",
+          "/members/0/participant/room_id",
+          "/members/0/participant/kind",
+          "/members/0/participant/state",
+          "/members/0/participant/joined_at",
+          "/members/1/participant",
+          "/members/1/participant/participant_id",
+          "/members/1/participant/room_id",
+          "/members/1/participant/kind",
+          "/members/1/participant/state",
+          "/members/1/participant/joined_at",
+          "/members/2/participant",
+          "/members/2/participant/participant_id",
+          "/members/2/participant/room_id",
+          "/members/2/participant/kind",
+          "/members/2/participant/state",
+          "/members/2/participant/joined_at",
+          "/open",
+          "/open/messages",
+          "/open/dispatches",
+          "/open/dispatches/0/dispatch_id",
+          "/open/dispatches/0/origin",
+          "/open/dispatches/0/target_participant_id",
+          "/open/dispatches/0/state",
+          "/open/dispatches/0/created_at",
+          "/open/dispatches/0/combo_snapshot",
+          "/open/dispatches/1/dispatch_id",
+          "/open/dispatches/1/origin",
+          "/open/dispatches/1/target_participant_id",
+          "/open/dispatches/1/state",
+          "/open/dispatches/1/created_at",
+          "/open/dispatches/1/combo_snapshot",
+          "/open/executions",
+          "/open/executions/0/execution_id",
+          "/open/executions/0/dispatch_id",
+          "/open/executions/0/sequence",
+          "/open/executions/0/executor_id",
+          "/open/executions/0/observed_state",
+          "/open/executions/0/last_observed_at",
+          "/open/executions/1/execution_id",
+          "/open/executions/1/dispatch_id",
+          "/open/executions/1/sequence",
+          "/open/executions/1/executor_id",
+          "/open/executions/1/observed_state",
+          "/open/executions/1/last_observed_at",
+          "/page",
+          "/page/messages",
+          "/page/messages/0/message_id",
+          "/page/messages/0/seq",
+          "/page/messages/0/author_participant_id",
+          "/page/messages/0/body",
+          "/page/messages/0/mentions",
+          "/page/messages/0/created_at",
+          "/page/messages/1/message_id",
+          "/page/messages/1/seq",
+          "/page/messages/1/author_participant_id",
+          "/page/messages/1/body",
+          "/page/messages/1/mentions",
+          "/page/messages/1/created_at",
+          "/page/dispatches",
+          "/page/dispatches/0/dispatch_id",
+          "/page/dispatches/0/origin",
+          "/page/dispatches/0/target_participant_id",
+          "/page/dispatches/0/state",
+          "/page/dispatches/0/created_at",
+          "/page/dispatches/0/combo_snapshot",
+          "/page/dispatches/1/dispatch_id",
+          "/page/dispatches/1/origin",
+          "/page/dispatches/1/target_participant_id",
+          "/page/dispatches/1/state",
+          "/page/dispatches/1/created_at",
+          "/page/dispatches/1/combo_snapshot",
+          "/page/executions",
+          "/page/executions/0/execution_id",
+          "/page/executions/0/dispatch_id",
+          "/page/executions/0/sequence",
+          "/page/executions/0/executor_id",
+          "/page/executions/0/observed_state",
+          "/page/executions/0/last_observed_at",
+          "/page/executions/1/execution_id",
+          "/page/executions/1/dispatch_id",
+          "/page/executions/1/sequence",
+          "/page/executions/1/executor_id",
+          "/page/executions/1/observed_state",
+          "/page/executions/1/last_observed_at",
+          "/page/hasMore"
+        ],
+        "unknownEnum": [
+          "/type",
+          "/header/room/state",
+          "/header/approvalTier",
+          "/header/behaviors/0/mode",
+          "/header/behaviors/0/session",
+          "/header/behaviors/1/mode",
+          "/header/behaviors/1/session",
+          "/header/behaviors/2/mode",
+          "/header/behaviors/2/session",
+          "/header/behaviors/3/mode",
+          "/header/behaviors/3/session",
+          "/header/behaviors/3/requiredRoles/0",
+          "/header/behaviors/4/mode",
+          "/header/behaviors/4/session",
+          "/header/behaviors/4/requiredRoles/0",
+          "/header/behaviors/4/requiredRoles/1",
+          "/header/behaviors/5/mode",
+          "/header/behaviors/5/session",
+          "/header/behaviors/6/mode",
+          "/header/behaviors/6/session",
+          "/header/behaviors/6/requiredRoles/0",
+          "/members/0/participant/kind",
+          "/members/0/participant/role",
+          "/members/0/participant/state",
+          "/members/1/participant/kind",
+          "/members/1/participant/state",
+          "/members/2/participant/kind",
+          "/members/2/participant/role",
+          "/members/2/participant/state",
+          "/open/dispatches/0/origin",
+          "/open/dispatches/0/state",
+          "/open/dispatches/0/mode",
+          "/open/dispatches/1/origin",
+          "/open/dispatches/1/state",
+          "/open/dispatches/1/mode",
+          "/open/executions/0/observed_state",
+          "/open/executions/1/observed_state",
+          "/page/dispatches/0/origin",
+          "/page/dispatches/0/state",
+          "/page/dispatches/0/mode",
+          "/page/dispatches/1/origin",
+          "/page/dispatches/1/state",
+          "/page/dispatches/1/mode",
+          "/page/executions/0/observed_state",
+          "/page/executions/1/observed_state"
+        ]
+      }
+    },
+    {
+      "label": "增量更新",
+      "value": {
+        "type": "delta",
+        "header": {
+          "room": {
+            "title_source": "manual",
+            "room_id": "rom_7398a1a17d3f855d4c15d54fc5594d41670a5ee4543a1750f01e7fcdea2cb570",
+            "task_id": "tsk_fd17e9e6e5e74a4afd11f616ac2ad278961552640de00e01ceb876fcfb7c0711",
+            "title": "给缓存层补单测 · 跟进",
+            "state": "active",
+            "created_at": "2026-09-23T10:01:00.000Z"
+          },
+          "approvalTier": "standard",
+          "behaviors": [
+            {
+              "mode": "discuss",
+              "label": "讨论",
+              "selectable": true,
+              "session": "continue",
+              "requiredRoles": [],
+              "adoption": false,
+              "promptNote": "讨论：交流看法、回答问题，不要求产出"
+            },
+            {
+              "mode": "plan",
+              "label": "规划",
+              "selectable": false,
+              "session": "continue",
+              "requiredRoles": [],
+              "adoption": true,
+              "promptNote": "规划：给出计划"
+            },
+            {
+              "mode": "implement",
+              "label": "实现",
+              "selectable": true,
+              "session": "continue",
+              "requiredRoles": [],
+              "adoption": true,
+              "promptNote": "实现：写文档或代码，给出完整结果"
+            },
+            {
+              "mode": "verify",
+              "label": "检视",
+              "selectable": true,
+              "session": "reviewer",
+              "requiredRoles": [
+                "result"
+              ],
+              "adoption": true,
+              "promptNote": "检视：只读，给出通过 / 不通过与依据"
+            },
+            {
+              "mode": "rework",
+              "label": "返工",
+              "selectable": false,
+              "session": "continue",
+              "requiredRoles": [
+                "result",
+                "verdict"
+              ],
+              "adoption": true,
+              "promptNote": "返工：按检视意见修改上次结果"
+            },
+            {
+              "mode": "research",
+              "label": "并行调研",
+              "selectable": false,
+              "session": "fresh",
+              "requiredRoles": [],
+              "adoption": true,
+              "promptNote": "并行调研：独立调研，不依赖他人结果"
+            },
+            {
+              "mode": "execute",
+              "label": "执行",
+              "selectable": true,
+              "session": "fresh",
+              "requiredRoles": [
+                "command_plan"
+              ],
+              "adoption": false,
+              "promptNote": "执行：按命令清单逐条运行，不改写命令；失败时给出分类与依据"
+            }
+          ],
+          "outputCount": 0
+        },
+        "upserts": [
+          {
+            "kind": "dispatch",
+            "dispatch_id": "dsp_2a34cba3da621121abff42304f3b5e2eacd79a53fbcb48463def1ba2ff2fe76f",
+            "origin": "user",
+            "source_message_id": "msg_e447712005be8e16a4800c405dd80e2c842f7278233967c28d7f0395702673c8",
+            "target_participant_id": "par_b6553eac9d8555dda975ffa308b02a0cdb2d65f04346e9ecdaf903a5c3a3086c",
+            "state": "settled",
+            "mode": "implement",
+            "created_at": "2026-09-23T10:01:00.000Z",
+            "submitted_at": "2026-09-23T10:01:00.000Z",
+            "settled_at": "2026-09-23T10:04:02.000Z",
+            "combo_snapshot": {
+              "combo_label": "Codex · m1",
+              "model": "m1",
+              "executor_id": "codex"
+            }
+          },
+          {
+            "kind": "execution",
+            "execution_id": "exe_d4aa9a1cc4647413c5ce7949932581166478f2a0f66b348982fcca5ccd9d985f",
+            "dispatch_id": "dsp_2a34cba3da621121abff42304f3b5e2eacd79a53fbcb48463def1ba2ff2fe76f",
+            "sequence": 1,
+            "executor_id": "codex",
+            "observed_state": "completed",
+            "started_at": "2026-09-23T10:01:00.000Z",
+            "ended_at": "2026-09-23T10:04:02.000Z",
+            "last_observed_at": "2026-09-23T10:04:02.000Z"
+          }
+        ]
+      },
+      "mutations": {
+        "dropRequired": [
+          "/type",
+          "/header/room",
+          "/header/room/room_id",
+          "/header/room/title",
+          "/header/room/state",
+          "/header/room/created_at",
+          "/header/behaviors",
+          "/header/behaviors/0/mode",
+          "/header/behaviors/0/label",
+          "/header/behaviors/0/selectable",
+          "/header/behaviors/0/session",
+          "/header/behaviors/0/requiredRoles",
+          "/header/behaviors/0/adoption",
+          "/header/behaviors/0/promptNote",
+          "/header/behaviors/1/mode",
+          "/header/behaviors/1/label",
+          "/header/behaviors/1/selectable",
+          "/header/behaviors/1/session",
+          "/header/behaviors/1/requiredRoles",
+          "/header/behaviors/1/adoption",
+          "/header/behaviors/1/promptNote",
+          "/header/behaviors/2/mode",
+          "/header/behaviors/2/label",
+          "/header/behaviors/2/selectable",
+          "/header/behaviors/2/session",
+          "/header/behaviors/2/requiredRoles",
+          "/header/behaviors/2/adoption",
+          "/header/behaviors/2/promptNote",
+          "/header/behaviors/3/mode",
+          "/header/behaviors/3/label",
+          "/header/behaviors/3/selectable",
+          "/header/behaviors/3/session",
+          "/header/behaviors/3/requiredRoles",
+          "/header/behaviors/3/adoption",
+          "/header/behaviors/3/promptNote",
+          "/header/behaviors/4/mode",
+          "/header/behaviors/4/label",
+          "/header/behaviors/4/selectable",
+          "/header/behaviors/4/session",
+          "/header/behaviors/4/requiredRoles",
+          "/header/behaviors/4/adoption",
+          "/header/behaviors/4/promptNote",
+          "/header/behaviors/5/mode",
+          "/header/behaviors/5/label",
+          "/header/behaviors/5/selectable",
+          "/header/behaviors/5/session",
+          "/header/behaviors/5/requiredRoles",
+          "/header/behaviors/5/adoption",
+          "/header/behaviors/5/promptNote",
+          "/header/behaviors/6/mode",
+          "/header/behaviors/6/label",
+          "/header/behaviors/6/selectable",
+          "/header/behaviors/6/session",
+          "/header/behaviors/6/requiredRoles",
+          "/header/behaviors/6/adoption",
+          "/header/behaviors/6/promptNote",
+          "/header/outputCount",
+          "/upserts",
+          "/upserts/0/kind",
+          "/upserts/0/dispatch_id",
+          "/upserts/0/origin",
+          "/upserts/0/target_participant_id",
+          "/upserts/0/state",
+          "/upserts/0/created_at",
+          "/upserts/0/combo_snapshot",
+          "/upserts/1/kind",
+          "/upserts/1/execution_id",
+          "/upserts/1/dispatch_id",
+          "/upserts/1/sequence",
+          "/upserts/1/executor_id",
+          "/upserts/1/observed_state",
+          "/upserts/1/last_observed_at"
+        ],
+        "unknownEnum": [
+          "/type",
+          "/header/room/title_source",
+          "/header/room/state",
+          "/header/approvalTier",
+          "/header/behaviors/0/mode",
+          "/header/behaviors/0/session",
+          "/header/behaviors/1/mode",
+          "/header/behaviors/1/session",
+          "/header/behaviors/2/mode",
+          "/header/behaviors/2/session",
+          "/header/behaviors/3/mode",
+          "/header/behaviors/3/session",
+          "/header/behaviors/3/requiredRoles/0",
+          "/header/behaviors/4/mode",
+          "/header/behaviors/4/session",
+          "/header/behaviors/4/requiredRoles/0",
+          "/header/behaviors/4/requiredRoles/1",
+          "/header/behaviors/5/mode",
+          "/header/behaviors/5/session",
+          "/header/behaviors/6/mode",
+          "/header/behaviors/6/session",
+          "/header/behaviors/6/requiredRoles/0",
+          "/upserts/0/kind",
+          "/upserts/0/origin",
+          "/upserts/0/state",
+          "/upserts/0/mode",
+          "/upserts/1/kind",
+          "/upserts/1/observed_state"
+        ]
+      }
+    }
+  ]
+}

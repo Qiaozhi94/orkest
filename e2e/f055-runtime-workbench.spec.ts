@@ -39,7 +39,8 @@ test('F055 AC-001/002/006：概览在线展开/离线折叠、离线不占页签
   const page = await env.current.open()
   try {
     await openRuntime(page)
-    await page.locator('[data-f055-runtime]').waitFor({ timeout: 10_000 })
+    // 外壳先于探测结果出现。等夹具的在线卡片就绪，再独立核对顶层页签。
+    await page.locator('[data-f055-runtime] [data-rt-online-group] [data-runtime-family-card="e2e-full"]').waitFor({ timeout: 10_000 })
 
     // AC-002：顶层页签仅含 overview 与在线 CLI，停用的 codex 与不可用的 claude-code 不占顶层页签
     const keys = await tabKeysOf(page)
@@ -73,13 +74,22 @@ test('F055 UX-001：桌面保留 268px 机器栏，窄屏机器栏移到正文�
     await openRuntime(page)
     const list = page.locator('[data-machine-list]')
     const machine = list.locator('[data-machine-pick="local"][aria-current="true"]')
-    const footer = list.locator('.sp-list-foot')
-    assert.equal((await list.boundingBox())!.width, 268, '桌面机器栏沿用 268px')
-    assert.equal((await machine.boundingBox())!.x - (await list.boundingBox())!.x, 8, '选中行内缩 8px')
-    assert.notEqual(await machine.evaluate(row => getComputedStyle(row).backgroundColor), 'rgba(0, 0, 0, 0)', '选中行有高亮底色')
-    const desktop = (await list.boundingBox())!
-    const action = (await footer.boundingBox())!
-    assert.equal(action.y + action.height, desktop.y + desktop.height, '操作区贴底')
+    // 切换工作面时整栏可能仍在平移。和窄屏一样，同帧读取相对位置。
+    const desktop = await machine.evaluate(row => {
+      const rail = row.closest('[data-machine-list]')
+      const footer = rail?.querySelector('.sp-list-foot')
+      if (!rail || !footer) throw new Error('桌面机器栏或操作区未出现')
+      const bounds = rail.getBoundingClientRect()
+      return {
+        width: bounds.width, inset: row.getBoundingClientRect().left - bounds.left,
+        background: getComputedStyle(row).backgroundColor,
+        actionBottom: footer.getBoundingClientRect().bottom, railBottom: bounds.bottom,
+      }
+    })
+    assert.equal(desktop.width, 268, '桌面机器栏沿用 268px')
+    assert.equal(desktop.inset, 8, '选中行内缩 8px')
+    assert.notEqual(desktop.background, 'rgba(0, 0, 0, 0)', '选中行有高亮底色')
+    assert.equal(desktop.actionBottom, desktop.railBottom, '操作区贴底')
 
     await page.setViewportSize({ width: 390, height: 844 })
     const compact = await list.evaluate(element => {

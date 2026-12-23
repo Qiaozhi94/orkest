@@ -13,6 +13,7 @@ import { createCoreFacade } from '../../src/wiring.ts'
 import type { CoreFacade } from '../../src/wiring-types.ts'
 import type { ExecutionStreamItem } from '../../src/types.ts'
 import { coreFactsOf } from '../../src/core-facts.ts'
+import { encodeRoomCursor } from '../../src/room-follow.ts'
 import { startTask } from '../../src/start-task.ts'
 import { makeRunner, put, sh, tempDir } from '../../../workspace-snapshot/tests/helpers.ts'
 import { coreFixture } from './core.ts'
@@ -84,7 +85,7 @@ async function facadeOf(parent: string) {
       profileDir: () => facts.profileDir,
     }),
   })
-  return { f, executors, core, facts, close: async () => { await core.close(); await f.close() } }
+  return { f, executors, core, facts, listeners, close: async () => { await core.close(); await f.close() } }
 }
 
 function collectStream(core: CoreFacade, executionId: string, ac: AbortController): ExecutionStreamItem[] {
@@ -196,6 +197,28 @@ export async function contractSamples(): Promise<Samples> {
     x.facts.profileDir = '/fixture/dsh-home/profiles/orkest'
     add('CoreFacts', 'F046：带 profileDir（主机终端专用工作区在其下 orkest/host-terminal）', core.coreFacts())
     add('Rejection', 'readProjectFile：越出项目根', await core.projectFiles.readFile({ projectId: project.projectId, repoId: project.repoId, path: '../outside.txt' }))
+
+    // F049（IR-003）：移动端 Room 投影（首帧 snapshot、更早分页 roomPage、增量 delta）
+    const followAc = new AbortController()
+    const followIter = core.followRoom(roomId, followAc.signal)[Symbol.asyncIterator]()
+    const snapFrame = (await followIter.next()).value
+    add('RoomFollowFrame', '首帧快照', snapFrame)
+
+    const roomMessages = core.projection.messagesOf(roomId)
+    const secondMsg = roomMessages[1]!
+    const pageCursor = encodeRoomCursor({ at: secondMsg.created_at, id: secondMsg.message_id }, roomId)
+    add('RoomPage', '更早一页', ok(core.roomPage({ roomId, before: pageCursor }), 'roomPage'))
+
+    f.tick(1000)
+    ok(await core.lifecycle.renameRoom({ roomId, title: '给缓存层补单测 · 跟进' }), 'renameRoom')
+    emit(codex.executor_session_id, { kind: 'turn_completed', ...stamp(11) })
+    await until(() => f.store.get('executions', codex.execution_id)?.observed_state === 'completed', 'Codex 结算用于增量样例')
+    await core.dispatch.idle()
+    for (const l of x.listeners) l()
+    const deltaFrame = (await followIter.next()).value
+    add('RoomFollowFrame', '增量更新', deltaFrame)
+    followAc.abort()
+    await followIter.return?.()
   } finally {
     ac.abort()
     await x.close()

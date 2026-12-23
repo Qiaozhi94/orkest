@@ -72,3 +72,11 @@ export { createCliCredentialCleaner } from './cli-credential-cleaner.ts'
 export type { CleanupCommandResult, CredentialCleanerDeps } from './cli-credential-cleaner.ts'
 export { createModelRecommendService } from './model-recommend-service.ts'
 export type { ModelRecommendService, SetModelRecommendInput } from './model-recommend-service.ts'
+// F049：移动端 Room 投影（白名单、常驻块锚点、分页与游标）。
+export {
+  MOBILE_COMBO_SNAPSHOT_KEYS, MOBILE_DISPATCH_KEYS, MOBILE_EXECUTION_KEYS, MOBILE_MESSAGE_KEYS,
+  ROOM_PAGE_MAX_BYTES, ROOM_PAGE_UNITS, buildRoomUnits, compareUnitKeys, decodeRoomCursor,
+  encodeRoomCursor, pickMobileDispatch, pickMobileExecution, pickMobileMessage, roomHeaderOf,
+  roomOpenOf, roomPageOf, roomSnapshotOf,
+} from './room-follow.ts'
+export { RoomFollowTracker } from './room-follow-stream.ts'

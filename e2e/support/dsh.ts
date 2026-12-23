@@ -17,7 +17,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { assertDshVersion, dshBinOf } from '../../tools/dsh-pin.mjs'
-import { bootOnFreePort, freePort } from './boot-port.ts'
+import { bootOnFreePort } from './boot-port.ts'
 import { normalizeProfileBundles, rowsOfBundles } from './bundles.ts'
 import { realClaudeSkip } from './real-claude.ts'
 import { smokeCliSkip } from './smoke-cli-selection.ts'
@@ -594,7 +594,8 @@ export async function startDsh(options: StartOptions = {}): Promise<Dsh> {
       proc.once('close', code => { clearTimeout(timer); reject(new Error(`dsh 提前退出（${code}）：\n${output.slice(from).slice(-3000)}`)) })
     })
   }
-  const boot = async (reuse = false): Promise<void> => bootOnPort(reuse && port !== 0 ? port : await freePort())
+  // 随机端口重启也有释放占位到 dsh 监听之间的竞争。页面重连用例必须沿用原端口。
+  const boot = (reuse = false): Promise<void> => reuse ? bootOnPort(port) : bootOnFreePort(bootOnPort)
 
   /**
    * 停进程：SIGTERM 后 {@link HALT_BUDGET_MS} 内必须自己退出（F033 FR-012）。需要 SIGKILL 兜底即判失败——
@@ -615,7 +616,7 @@ export async function startDsh(options: StartOptions = {}): Promise<Dsh> {
     }
   }
 
-  await bootOnFreePort(bootOnPort)
+  await boot()
   try {
     await acknowledgeWelcome(url, profile)
   } catch (error) {

@@ -23,7 +23,7 @@ import type { PolicyRegistry } from './policies.ts'
 import type { ProjectionService } from './projection.ts'
 import type { RoomService } from './rooms.ts'
 import type { TaskService } from './tasks.ts'
-import type { ComboOption, ExecutionStreamItem, ExecutorStatus, Rejection, RoomView, StartOptions } from './types.ts'
+import type { ComboOption, ExecutionStreamItem, ExecutorStatus, Rejection, RoomFollowFrame, RoomFollowSource, RoomPage, RoomView, StartOptions } from './types.ts'
 import type { SnapshotBackend } from './workspace-backend.ts'
 import type { AttachmentsLike } from './workspace-capture.ts'
 import type { WorkspaceReader } from './workspace-read.ts'
@@ -119,6 +119,12 @@ export interface CoreFacade {
   readonly capabilityReads: CapabilityReads
   /** F018：异步——在跑成员进程的启动档要问执行器服务（`sessionLaunchTier`）。 */
   roomView(roomId: string): Promise<RoomView>
+  /** F049（design §1 / §5）：移动端投影的统一只读来源，与 `roomView` 共用同一组派生函数。 */
+  roomFollowSource(roomId: string): RoomFollowSource
+  /** F049（FR-003 / IR-002）：按游标取更早一页移动端投影。 */
+  roomPage(input: { roomId: string; before: string }): RoomPage | Rejection
+  /** F049（FR-004 / IR-001 / #25）：移动端 Room 推送流（首帧 snapshot + 条目 delta）；取消或关闭即结束。 */
+  followRoom(roomId: string, signal?: AbortSignal): AsyncIterable<RoomFollowFrame>
   /** `reuseLast`：直接用最近一次探测结论、不起新探测（探测刚结束后的同步用，BUG-20261121001）；没有结论时照常探测。 */
   executors(options?: ProbeReuse): Promise<readonly ExecutorStatus[]>
   /** 同 {@link executors} 的 `reuseLast`；缺省每次都探测（打开 @ 选择器要看到刚变化的在线状态，BUG-20261115004）。 */

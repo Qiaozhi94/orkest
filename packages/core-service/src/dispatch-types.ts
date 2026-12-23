@@ -86,6 +86,8 @@ export interface Rejection {
     | 'not_a_repo' | 'git_unavailable' | 'timeout'
     /** F012：项目文件（IR-003）。 */
     | 'path_outside_root' | 'too_large' | 'binary' | 'root_unavailable'
+    /** F049（IR-002）：移动端 Room 分页游标非法或不属于目标 Room。 */
+    | 'invalid_cursor'
   readonly message: string
   /** 只在 precondition_changed 时填：哪条前提变了（validateConfirm 的规则码，或 confirm_in_progress）。 */
   readonly rule?: string

@@ -43,6 +43,9 @@ const REGISTRY: Readonly<Record<string, Cls>> = {
   'core-service/src/review-context.ts:e.started_at ?? prior?.submitted_at': 'F',
   'core-service/src/replay.ts:advancesScope(x) && Date.parse(x.submitted_at ?? ': 'A',
   'core-service/src/room-list.ts:later(later(activity, d.submitted_at), d.settled_at)': 'D',
+  'core-service/src/room-follow-types.ts:readonly submitted_at?: string': 'W',
+  'core-service/src/room-follow.ts:d.submitted_at === undefined ? {} : { submitted_at: d.submitted_at }': 'D',
+  'core-service/src/room-follow.ts:if (d.settled_at !== undefined && d.submitted_at !== undefined) latestSettled = d.dispatch_id': 'D',
   'core-service/src/wind-down.ts:d.submitted_at ?? d.created_at': 'D',
 }
 

@@ -225,6 +225,27 @@ export class ProjectionService {
     return this.deps.store.list('executions').filter(e => e.dispatch_id === dispatchId).sort((a, b) => a.sequence - b.sequence)
   }
 
+  /** F049-CODE-007：一次读取 executions 表，按本 Room 派工集过滤并分组排序，避免对每个派工重复全表扫描。 */
+  executionsForDispatches(dispatches: readonly Pick<Dispatch, 'dispatch_id'>[]): readonly ExecutionRef[] {
+    if (dispatches.length === 0) return []
+    const wanted = new Set(dispatches.map(d => d.dispatch_id))
+    const byDispatch = new Map<string, ExecutionRef[]>()
+    for (const e of this.deps.store.list('executions')) {
+      if (!wanted.has(e.dispatch_id)) continue
+      const bucket = byDispatch.get(e.dispatch_id)
+      if (bucket === undefined) byDispatch.set(e.dispatch_id, [e])
+      else bucket.push(e)
+    }
+    const out: ExecutionRef[] = []
+    for (const d of dispatches) {
+      const bucket = byDispatch.get(d.dispatch_id)
+      if (bucket === undefined) continue
+      bucket.sort((a, b) => a.sequence - b.sequence)
+      out.push(...bucket)
+    }
+    return out
+  }
+
   /** F033：行为档案的只读视图（UI 经投影取，不 value-import core-domain）。 */
   behaviors(): readonly BehaviorView[] {
     return WORK_MODES.map(mode => {

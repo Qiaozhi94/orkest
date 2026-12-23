@@ -9,7 +9,6 @@ import type { CodexLoginReply, CodexLoginRequest, ModelEffortsRefresh } from '@q
 import type { Context } from '@deepseek-ai/cordis'
 import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
 
-import { coordinatorCallView } from './projection.ts'
 import type { ActionInboxEntry } from './action-inbox.ts'
 import type {
   AnswerApprovalInput, AnswerInputInput, InputAnswerResult, ApprovalBatchInput, ApprovalBatchPreview, ApprovalBatchResult, ApprovalBatchScope, ApprovalCardInfo, ApprovalCardInfoInput, ApprovalSettlement, ApprovalSettlementInput,
@@ -20,15 +19,17 @@ import { abortable } from './abortable.ts'
 import type { CoreFacts } from './types.ts'
 import { reject } from './rejection.ts'
 import type {
-  ApprovalAnswer, ApprovalTier, AskInput, ComboOption, ComboTier, ComboTierValue, ConfirmModifiedInput, ContextPreview, CoordinatorCallView, Dispatch, ExecutionAnswer, ExecutionRef,
-  ExecutionStreamItem, ExecutorStatus, Rejection, Room, PreviewInput, RoomParticipant, RoomView, SendInput, SendResult, StartOptions, StartTaskInput, StartTaskResult, Task, TaskListRow,
+  ApprovalAnswer, ApprovalTier, ComboOption, Dispatch, ExecutionAnswer, ExecutionRef,
+  ExecutionStreamItem, ExecutorStatus, Rejection, Room, PreviewInput, RoomFollowFrame, RoomPage, RoomParticipant, RoomView, SendInput, SendResult, StartOptions, StartTaskInput, StartTaskResult, Task, TaskListRow,
   LifecycleScope, RoomListRow, StartRoomInput, WindDownAction, WindDownPreview,
 } from './types.ts'
 import type { RuntimeView } from '@qiaozhi/orkest-core-domain'
 
+import type { ContextPreview } from './types.ts'
 export { OrkestPolicyRemote } from './remote-policy.ts'
 export { OrkestProjectsRemote } from './remote-projects.ts'
 export { OrkestCapabilitiesRemote } from './remote-capabilities.ts'
+export { OrkestCoordinatorRemote } from './remote-coordinator.ts'
 
 export class OrkestTasksRemote extends TypertRemoteService {
   private readonly gate: CoreGate
@@ -270,6 +271,20 @@ export class OrkestProjectionRemote extends TypertRemoteService {
     for await (const _ of abortable(core.changes(), signal)) yield await core.roomView(input.roomId)
   }
 
+  /** F049（IR-001 / #25）：移动端 Room 推送流（首帧 snapshot + 条目 delta），打开时按需探测一次执行。 */
+  @Remote({ mode: 'stream' })
+  async *followRoom(input: { roomId: string }, signal?: AbortSignal): AsyncIterable<RoomFollowFrame> {
+    const core = this.gate.require()
+    void core.dispatch.probeRoom(input.roomId).catch(() => undefined)
+    yield* core.followRoom(input.roomId, signal)
+  }
+
+  /** F049（IR-002）：按游标取更早一页移动端投影。 */
+  @Remote('roomPage')
+  async roomPage(input: { roomId: string; before: string }): Promise<RoomPage | Rejection> {
+    return this.gate.call(core => core.roomPage(input))
+  }
+
   /** F011（IR-003）：会话列表推送流；收 typert 取消信号（#25）。 */
   @Remote({ mode: 'stream' })
   async *watchRoomList(_input: Record<string, never>, signal?: AbortSignal): AsyncIterable<readonly RoomListRow[]> {
@@ -294,57 +309,5 @@ export class OrkestProjectionRemote extends TypertRemoteService {
   @Remote({ mode: 'stream' })
   async *executionEvents(input: { executionId: string }, signal?: AbortSignal): AsyncIterable<ExecutionStreamItem> {
     yield* this.gate.require().executionEvents(input.executionId, signal)
-  }
-}
-
-/** F005：推荐动作与协调调用（`ctx.orkestCoordinator`，design §4「Core 服务」、IR-002）。全部幂等。 */
-export class OrkestCoordinatorRemote extends TypertRemoteService {
-  private readonly gate: CoreGate
-  constructor(ctx: Context, config: { gate: CoreGate }) { super(ctx, 'orkestCoordinator'); this.gate = config.gate }
-
-  @Remote('listPending')
-  async listPending(input: { roomId: string }): Promise<readonly Dispatch[] | Rejection> { return this.gate.call(core => core.coordinator.listPending(input.roomId)) }
-
-  @Remote('confirm')
-  async confirm(input: { dispatchId: string; idempotencyKey: string }): Promise<Dispatch | Rejection> {
-    return this.gate.call(core => core.coordinator.confirm(input.dispatchId, { idempotencyKey: input.idempotencyKey }))
-  }
-
-  @Remote('confirmModified')
-  async confirmModified(input: { dispatchId: string } & ConfirmModifiedInput): Promise<Dispatch | Rejection> {
-    const { dispatchId, ...rest } = input
-    return this.gate.call(core => core.coordinator.confirmModified(dispatchId, rest))
-  }
-
-  @Remote('reject')
-  async reject(input: { dispatchId: string }): Promise<Dispatch | Rejection> { return this.gate.call(core => core.coordinator.reject(input.dispatchId)) }
-
-  @Remote('cancelSchedule')
-  async cancelSchedule(input: { dispatchId: string }): Promise<Dispatch | Rejection> { return this.gate.call(core => core.coordinator.cancelSchedule(input.dispatchId)) }
-
-  @Remote('askCoordinator')
-  async askCoordinator(input: { roomId: string } & AskInput): Promise<CoordinatorCallView | Rejection> {
-    const { roomId, ...rest } = input
-    return this.gate.call(async core => {
-      const out = await core.coordinator.askCoordinator(roomId, rest)
-      if ('ok' in out) return out
-      return coordinatorCallView(out)
-    })
-  }
-
-  @Remote('setRoomCarrier')
-  async setRoomCarrier(input: { roomId: string; comboRef: string | null }): Promise<Room | Rejection> {
-    return this.gate.call(core => core.coordinator.setRoomCarrier(input.roomId, input.comboRef))
-  }
-
-  @Remote('carriers')
-  async carriers(_input: Record<string, never>): Promise<readonly string[] | Rejection> { return this.gate.call(core => core.coordinator.carriers()) }
-
-  @Remote('tiers')
-  async tiers(_input: Record<string, never>): Promise<readonly ComboTier[] | Rejection> { return this.gate.call(core => core.coordinator.tiers()) }
-
-  @Remote('overrideTier')
-  async overrideTier(input: { comboRef: string; tier: ComboTierValue }): Promise<ComboTier | Rejection> {
-    return this.gate.call(core => core.coordinator.overrideTier(input.comboRef, input.tier))
   }
 }
